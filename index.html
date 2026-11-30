@@ -169,6 +169,12 @@ button:hover{
             <option value="triplo">Vetro triplo</option>
         </select>
 
+        <label for="apertura">Lato di apertura</label>
+        <select id="apertura">
+            <option value="DX">Apertura DX (cerniere a destra)</option>
+            <option value="SX">Apertura SX (cerniere a sinistra)</option>
+        </select>
+
         <div class="riepilogo">
             <h3>Prezzo</h3>
             <div class="prezzo" id="prezzo">Caricamento...</div>
@@ -238,8 +244,9 @@ function variantePresente(nome) {
 }
 
 function primoAbilitato(menu) {
-  for (let i = 0; i < menu.options.length; i++) {
-    if (!menu.options[i].disabled) {
+  const voci = menu.querySelectorAll("option");
+  for (let i = 0; i < voci.length; i++) {
+    if (!voci[i].disabled) {
       menu.selectedIndex = i;
       return;
     }
@@ -252,17 +259,23 @@ function aggiornaMenu() {
   const finitura = document.getElementById("finitura");
   const vetro = document.getElementById("vetro");
 
-  Array.from(finitura.options).forEach(function (voce) {
+  if (!finitura || !vetro) {
+    console.log("Menu colore o vetro non trovati");
+    return;
+  }
+
+  finitura.querySelectorAll("option").forEach(function (voce) {
     voce.disabled =
       !variantePresente(nomeVariante(voce.value, "singolo")) &&
       !variantePresente(nomeVariante(voce.value, "triplo"));
   });
 
-  if (finitura.options[finitura.selectedIndex].disabled) {
+  const coloreScelto = finitura.querySelector("option:checked");
+  if (coloreScelto && coloreScelto.disabled) {
     primoAbilitato(finitura);
   }
 
-  Array.from(vetro.options).forEach(function (voce) {
+  vetro.querySelectorAll("option").forEach(function (voce) {
     if (vetroFissoTriplo) {
       voce.disabled = voce.value !== "triplo";
     } else {
@@ -270,7 +283,8 @@ function aggiornaMenu() {
     }
   });
 
-  if (vetro.options[vetro.selectedIndex].disabled) {
+  const vetroScelto = vetro.querySelector("option:checked");
+  if (vetroScelto && vetroScelto.disabled) {
     primoAbilitato(vetro);
   }
 }
@@ -562,6 +576,25 @@ function aggiornaDisegno() {
     return;
   }
 
+  // Il disegno arrivato da Opera puo' avere un'area sbagliata (disegno tagliato):
+  // la ricalcolo una volta sola dal contenuto vero del disegno
+  if (!svg.dataset.adattato) {
+    try {
+      const b = svg.getBBox();
+      if (b.width > 0 && b.height > 0) {
+        const margine = 4;
+        svg.setAttribute(
+          "viewBox",
+          (b.x - margine) + " " + (b.y - margine) + " " +
+          (b.width + 2 * margine) + " " + (b.height + 2 * margine)
+        );
+      }
+    } catch (errore) {
+      console.log("Area del disegno non calcolabile", errore);
+    }
+    svg.dataset.adattato = "1";
+  }
+
   const larghezza = Number(document.getElementById("larghezza").value);
   const altezza = Number(document.getElementById("altezza").value);
 
@@ -579,6 +612,10 @@ function aggiornaDisegno() {
   svg.style.width = (larghezza * scala) + "px";
   svg.style.height = (altezza * scala) + "px";
   svg.style.maxHeight = "none";
+
+  // Cerniere a destra (come disegnato da Opera) oppure a sinistra (disegno specchiato)
+  svg.style.transform =
+    document.getElementById("apertura").value === "SX" ? "scaleX(-1)" : "none";
 
   // Le linee restano sottili anche quando il disegno si allarga
   svg.querySelectorAll("*").forEach(function (el) {
@@ -669,6 +706,8 @@ document.getElementById("finitura").addEventListener("change", function () {
 });
 
 document.getElementById("vetro").addEventListener("change", calcolaPrezzo);
+
+document.getElementById("apertura").addEventListener("change", aggiornaDisegno);
 
 caricaModelli();
 </script>
