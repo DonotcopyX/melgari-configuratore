@@ -40,17 +40,12 @@ body{
     align-items:center;
     border:1px solid #ddd;
     border-radius:10px;
-
-    background:#ffffff;
-    box-shadow:0 8px 30px rgba(0,0,0,.08);
 }
 
 .preview svg{
     width:100%;
     height:auto;
     max-height:700px;
-
-    filter: drop-shadow(0 10px 20px rgba(0,0,0,.25));
 }
 
 input,
@@ -151,9 +146,10 @@ button:hover{
     <div class="box">
         <h2>Dati finestra</h2>
 
-        <h3 id="nome-listino">
-            Caricamento listino...
-        </h3>
+        <label for="modello">Modello</label>
+        <select id="modello">
+            <option>Caricamento modelli...</option>
+        </select>
 
         <label for="larghezza">Larghezza (mm)</label>
         <input type="number" id="larghezza" value="1000">
@@ -194,12 +190,6 @@ button:hover{
 const SUPABASE_URL = "https://igomytehnuihslzmqpju.supabase.co";
 const SUPABASE_KEY = "sb_publishable_fvd4RHW-w-SIwlW6D67uvQ_40EFdae1";
 
-// Numero del listino da mostrare (11 = Living MD FI1)
-const LISTINO_ID = 11;
-
-// Varianti di prezzo presenti nel listino (si riempie all'avvio)
-let variantiDisponibili = [];
-
 // Nomi dei gruppi di opzioni (si possono cambiare qui)
 const NOMI_CAPITOLI = {
   CREM: "Ferramenta",
@@ -220,15 +210,69 @@ const supabaseClient = supabase.createClient(
 
 console.log("Supabase collegato");
 
-// Prezzo della misura (senza opzioni) e sovrapprezzi delle scelte fatte
-let prezzoBase = null;
-let sovrapprezzi = {};
+// Stato della pagina
+let listinoId = null;            // modello scelto
+let modelli = [];                // elenco dei modelli
+let variantiDisponibili = [];    // varianti di prezzo del modello scelto
+let vetroFissoTriplo = false;    // true se il modello e' gia' a vetro triplo (dal nome)
+let prezzoBase = null;           // prezzo della misura (senza opzioni)
+let sovrapprezzi = {};           // sovrapprezzi delle scelte fatte
 
 function formatoEuro(numero) {
   return Number(numero).toLocaleString("it-IT", {
     style: "currency",
     currency: "EUR"
   });
+}
+
+// Nome della variante di prezzo da colore e vetro (es. "bianco vetro triplo")
+function nomeVariante(finitura, vetro) {
+  if (vetroFissoTriplo) {
+    return finitura;
+  }
+  return finitura + (vetro === "triplo" ? " vetro triplo" : "");
+}
+
+function variantePresente(nome) {
+  return variantiDisponibili.indexOf(nome) !== -1;
+}
+
+function primoAbilitato(menu) {
+  for (let i = 0; i < menu.options.length; i++) {
+    if (!menu.options[i].disabled) {
+      menu.selectedIndex = i;
+      return;
+    }
+  }
+}
+
+// Spegne le scelte di colore e vetro che non esistono per questo modello
+function aggiornaMenu() {
+
+  const finitura = document.getElementById("finitura");
+  const vetro = document.getElementById("vetro");
+
+  Array.from(finitura.options).forEach(function (voce) {
+    voce.disabled =
+      !variantePresente(nomeVariante(voce.value, "singolo")) &&
+      !variantePresente(nomeVariante(voce.value, "triplo"));
+  });
+
+  if (finitura.options[finitura.selectedIndex].disabled) {
+    primoAbilitato(finitura);
+  }
+
+  Array.from(vetro.options).forEach(function (voce) {
+    if (vetroFissoTriplo) {
+      voce.disabled = voce.value !== "triplo";
+    } else {
+      voce.disabled = !variantePresente(nomeVariante(finitura.value, voce.value));
+    }
+  });
+
+  if (vetro.options[vetro.selectedIndex].disabled) {
+    primoAbilitato(vetro);
+  }
 }
 
 // Somma prezzo della misura + sovrapprezzi e lo mostra
@@ -255,10 +299,15 @@ function aggiornaTotale() {
 
 async function calcolaPrezzo() {
 
+  const id = listinoId;
   const larghezza = Number(document.getElementById("larghezza").value);
   const altezza = Number(document.getElementById("altezza").value);
 
   const misuraEl = document.getElementById("misura-listino");
+
+  if (!id) {
+    return;
+  }
 
   if (!larghezza || !altezza) {
     prezzoBase = null;
@@ -267,12 +316,11 @@ async function calcolaPrezzo() {
     return;
   }
 
-  // La variante di prezzo si compone da colore e vetro (es. "bianco vetro triplo")
   const finitura = document.getElementById("finitura").value;
   const vetro = document.getElementById("vetro").value;
-  const nomeVariante = finitura + (vetro === "triplo" ? " vetro triplo" : "");
+  const variante = nomeVariante(finitura, vetro);
 
-  if (variantiDisponibili.indexOf(nomeVariante) === -1) {
+  if (!variantePresente(variante)) {
     prezzoBase = null;
     misuraEl.innerText = "Prezzo non disponibile per questa combinazione di colore e vetro";
     aggiornaTotale();
@@ -283,13 +331,17 @@ async function calcolaPrezzo() {
   const { data, error } = await supabaseClient
     .from("prezzi")
     .select("larghezza, altezza, prezzo")
-    .eq("listino_id", LISTINO_ID)
-    .ilike("variant", nomeVariante)
+    .eq("listino_id", id)
+    .ilike("variant", variante)
     .gte("larghezza", larghezza)
     .gte("altezza", altezza)
     .order("larghezza", { ascending: true })
     .order("altezza", { ascending: true })
     .limit(1);
+
+  if (id !== listinoId) {
+    return;
+  }
 
   if (error) {
     console.error(error);
@@ -312,16 +364,49 @@ async function calcolaPrezzo() {
   aggiornaTotale();
 }
 
+async function caricaVarianti() {
+
+  const id = listinoId;
+
+  const { data, error } = await supabaseClient
+    .from("prezzi")
+    .select("variant")
+    .eq("listino_id", id);
+
+  if (id !== listinoId) {
+    return;
+  }
+
+  if (error) {
+    console.error(error);
+    variantiDisponibili = [];
+    return;
+  }
+
+  const nomi = {};
+  (data || []).forEach(function (riga) {
+    nomi[String(riga.variant).toLowerCase()] = true;
+  });
+
+  variantiDisponibili = Object.keys(nomi);
+  console.log("VARIANTI", variantiDisponibili);
+}
+
 async function caricaOpzioni() {
 
+  const id = listinoId;
   const contenitore = document.getElementById("opzioni");
 
   const { data: opzioni, error: erroreOpzioni } = await supabaseClient
     .from("opzioni")
     .select("id, capitolo, descrizione")
-    .eq("listino_id", LISTINO_ID)
+    .eq("listino_id", id)
     .eq("visibile", true)
     .order("id", { ascending: true });
+
+  if (id !== listinoId) {
+    return;
+  }
 
   console.log("OPZIONI", opzioni);
   console.log("ERRORE OPZIONI", erroreOpzioni);
@@ -332,8 +417,7 @@ async function caricaOpzioni() {
   }
 
   if (!opzioni || opzioni.length === 0) {
-    contenitore.innerText =
-      "Nessuna opzione trovata. Controlla i permessi di lettura su Supabase.";
+    contenitore.innerText = "Nessuna opzione trovata per questo modello.";
     return;
   }
 
@@ -344,6 +428,10 @@ async function caricaOpzioni() {
     .select("id, opzione_id, descrizione, standard, sovrapprezzo")
     .in("opzione_id", ids)
     .order("id", { ascending: true });
+
+  if (id !== listinoId) {
+    return;
+  }
 
   console.log("VALORI", valori);
   console.log("ERRORE VALORI", erroreValori);
@@ -435,34 +523,19 @@ async function caricaOpzioni() {
   aggiornaTotale();
 }
 
-async function caricaListino() {
-
-  const { data, error } = await supabaseClient
-    .from("listini")
-    .select("nome")
-    .eq("id", LISTINO_ID)
-    .limit(1);
-
-  console.log("LISTINI", data);
-  console.log("ERRORE LISTINI", error);
-
-  if (error) {
-    return;
-  }
-
-  if (data && data.length > 0) {
-    document.getElementById("nome-listino").innerText =
-      data[0].nome;
-  }
-}
-
 async function caricaSvg() {
+
+  const id = listinoId;
 
   const { data, error } = await supabaseClient
     .from("listini")
     .select("disegno_svg")
-    .eq("id", LISTINO_ID)
+    .eq("id", id)
     .limit(1);
+
+  if (id !== listinoId) {
+    return;
+  }
 
   console.log("SVG", data);
 
@@ -471,10 +544,13 @@ async function caricaSvg() {
     return;
   }
 
-  if (data && data.length > 0) {
+  if (data && data.length > 0 && data[0].disegno_svg) {
     document.getElementById("anteprima-svg").innerHTML =
       data[0].disegno_svg;
     aggiornaDisegno();
+  } else {
+    document.getElementById("anteprima-svg").innerText =
+      "Disegno non disponibile";
   }
 }
 
@@ -482,19 +558,10 @@ async function caricaSvg() {
 function aggiornaDisegno() {
 
   const svg = document.querySelector("#anteprima-svg svg");
-    const finitura =
-    document.getElementById("finitura").value;
-
-console.log("Finitura:", finitura);
-    
   if (!svg) {
     return;
   }
-// temporanemanete disattivato // const vetro = svg.querySelector("#vetro");
-const vetro = document.getElementById("vetro");
-if (vetro) {
-    vetro.setAttribute("fill", "#ff0000");
-}
+
   const larghezza = Number(document.getElementById("larghezza").value);
   const altezza = Number(document.getElementById("altezza").value);
 
@@ -522,45 +589,88 @@ if (vetro) {
   });
 }
 
-// Quando cambia una misura: nuovo prezzo e nuovo disegno
+// Cambia modello: ricarica disegno, varianti, opzioni e prezzo
+async function cambiaModello(id) {
+
+  listinoId = id;
+
+  const modello = modelli.find(function (m) { return m.id === id; });
+  // Se il nome dice "vetro triplo" il vetro e' gia' triplo (es. PF1)
+  vetroFissoTriplo = !!modello && /vetro triplo/i.test(modello.nome);
+
+  prezzoBase = null;
+  sovrapprezzi = {};
+  variantiDisponibili = [];
+
+  document.getElementById("anteprima-svg").innerText = "Caricamento disegno...";
+  document.getElementById("opzioni").innerText = "Caricamento opzioni...";
+  document.getElementById("misura-listino").innerText = "";
+  aggiornaTotale();
+
+  caricaSvg();
+  caricaOpzioni();
+
+  await caricaVarianti();
+
+  if (id !== listinoId) {
+    return;
+  }
+
+  aggiornaMenu();
+  calcolaPrezzo();
+}
+
+async function caricaModelli() {
+
+  const { data, error } = await supabaseClient
+    .from("listini")
+    .select("id, nome")
+    .order("id", { ascending: true });
+
+  const menu = document.getElementById("modello");
+
+  if (error || !data || data.length === 0) {
+    console.error(error);
+    menu.innerHTML = "<option>Nessun modello trovato</option>";
+    return;
+  }
+
+  modelli = data;
+  menu.innerHTML = "";
+
+  data.forEach(function (m) {
+    const voce = document.createElement("option");
+    voce.value = m.id;
+    voce.textContent = m.nome.replace(/^Listino\s+/i, "");
+    menu.appendChild(voce);
+  });
+
+  cambiaModello(data[0].id);
+}
+
+// Quando cambia una scelta
+document.getElementById("modello").addEventListener("change", function () {
+  cambiaModello(Number(this.value));
+});
+
 document.getElementById("larghezza").addEventListener("input", function () {
   calcolaPrezzo();
   aggiornaDisegno();
 });
+
 document.getElementById("altezza").addEventListener("input", function () {
   calcolaPrezzo();
   aggiornaDisegno();
 });
 
-document.getElementById("finitura").addEventListener("change", calcolaPrezzo);
+document.getElementById("finitura").addEventListener("change", function () {
+  aggiornaMenu();
+  calcolaPrezzo();
+});
+
 document.getElementById("vetro").addEventListener("change", calcolaPrezzo);
 
-// Legge quali varianti di prezzo esistono per questo listino
-async function caricaVarianti() {
-
-  const { data, error } = await supabaseClient
-    .from("prezzi")
-    .select("variant")
-    .eq("listino_id", LISTINO_ID);
-
-  if (error) {
-    console.error(error);
-    return;
-  }
-
-  const nomi = {};
-  (data || []).forEach(function (riga) {
-    nomi[String(riga.variant).toLowerCase()] = true;
-  });
-
-  variantiDisponibili = Object.keys(nomi);
-  console.log("VARIANTI", variantiDisponibili);
-}
-
-caricaVarianti().then(calcolaPrezzo);
-caricaListino();
-caricaSvg();
-caricaOpzioni();
+caricaModelli();
 </script>
 
 </body>
