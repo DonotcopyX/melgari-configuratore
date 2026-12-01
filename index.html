@@ -603,12 +603,33 @@ function disegnaAnta(x0, y0, aw, ah, opz) {
   s += '<rect x="' + cx + '" y="' + (y0 + ah - 70 - ch) + '" width="' + cw + '" height="' + ch + '" rx="4" fill="#e6e9ed" ' + LINEA + '/>';
 
   // Maniglia
-  if (opz.maniglia) {
-    const hx = opz.maniglia === "sx" ? x0 + S / 2 : x0 + aw - S / 2;
-    const hy = y0 + ah / 2;
-    s += '<rect x="' + (hx - 11) + '" y="' + (hy - 100) + '" width="22" height="200" rx="11" fill="#f4f5f7" ' + LINEA + '/>';
-    s += '<rect x="' + (hx - 6) + '" y="' + (hy - 70) + '" width="12" height="165" rx="6" fill="#c5cbd2" ' + LINEA + '/>';
+
+// Maniglia
+if (opz.maniglia) {
+
+  let hx;
+
+  if (opz.maniglia === "sx") {
+    hx = x0 + S / 2;
   }
+  else if (opz.maniglia === "dx") {
+    hx = x0 + aw - S / 2;
+  }
+  else if (opz.maniglia === "centrale-sx") {
+    hx = x0 + S + 26;
+  }
+  else if (opz.maniglia === "centrale-dx") {
+    hx = x0 + aw - S - 26;
+  }
+
+  const hy = y0 + ah / 2;
+
+  s += '<rect x="' + (hx - 11) + '" y="' + (hy - 100) +
+       '" width="22" height="200" rx="11" fill="#f4f5f7" ' + LINEA + '/>';
+
+  s += '<rect x="' + (hx - 6) + '" y="' + (hy - 70) +
+       '" width="12" height="165" rx="6" fill="#c5cbd2" ' + LINEA + '/>';
+}
 
   return s;
 }
