@@ -146,7 +146,7 @@ button:hover{
     <div class="box">
         <h2>Dati finestra</h2>
 
-        <label for="modello">Modello</label>
+        <label for="modello">Tipo di serramento</label>
         <select id="modello">
             <option>Caricamento modelli...</option>
         </select>
@@ -661,8 +661,7 @@ async function caricaModelli() {
 
   const { data, error } = await supabaseClient
     .from("listini")
-    .select("id, nome")
-    .order("id", { ascending: true });
+    .select("id, nome, nome_pubblico");
 
   const menu = document.getElementById("modello");
 
@@ -672,19 +671,28 @@ async function caricaModelli() {
     return;
   }
 
+  // Ordine nel menu: finestre (1, 2, 3 ante), poi porte finestre (1, 2, 3 ante)
+  const ORDINE_MODELLI = [11, 12, 20, 13, 18, 19];
+  data.sort(function (a, b) {
+    let pa = ORDINE_MODELLI.indexOf(a.id);
+    let pb = ORDINE_MODELLI.indexOf(b.id);
+    if (pa === -1) pa = 99;
+    if (pb === -1) pb = 99;
+    return pa - pb;
+  });
+
   modelli = data;
   menu.innerHTML = "";
 
   data.forEach(function (m) {
     const voce = document.createElement("option");
     voce.value = m.id;
-    voce.textContent = m.nome.replace(/^Listino\s+/i, "");
+    voce.textContent = m.nome_pubblico || m.nome.replace(/^Listino\s+/i, "");
     menu.appendChild(voce);
   });
 
   cambiaModello(data[0].id);
 }
-
 // Quando cambia una scelta
 document.getElementById("modello").addEventListener("change", function () {
   cambiaModello(Number(this.value));
