@@ -652,7 +652,7 @@ function disegnaFinestra(W, H, ante, apertureDx) {
   s += '<rect x="22" y="22" width="' + (W - 44) + '" height="' + (H - 44) + '" fill="none" ' + SOTTILE + '/>';
   s += '<rect x="' + T + '" y="' + T + '" width="' + (W - 2 * T) + '" height="' + (H - 2 * T) + '" fill="#ffffff" ' + LINEA + '/>';
 
- if (ante === 1) {
+if (ante === 1) {
 
   s += disegnaAnta(
     x0,
@@ -726,21 +726,6 @@ else if (ante === 3) {
       maniglia: "centrale-sx"
     }
   );
-}
-  // anta destra principale
-  s += disegnaAnta(
-    x0 + (luce * 2) - 20,
-    y0,
-    luce + 20,
-    ah,
-    {
-      cerniere: "dx",
-      ribalta: true,
-      maniglia: null
-    }
-  );
-
-}
 
   // anta destra principale
   s += disegnaAnta(
@@ -751,33 +736,6 @@ else if (ante === 3) {
     {
       cerniere: "dx",
       ribalta: true,
-      maniglia: null
-    }
-  );
-
-}
-  // anta centrale principale
-  s += disegnaAnta(
-    x0 + luce - 10,
-    y0,
-    luce + 20,
-    ah,
-    {
-      cerniere: "dx",
-      ribalta: true,
-      maniglia: "sx"
-    }
-  );
-
-  // anta destra secondaria
-  s += disegnaAnta(
-    x0 + (luce * 2) - 20,
-    y0,
-    luce + 20,
-    ah,
-    {
-      cerniere: "dx",
-      ribalta: false,
       maniglia: null
     }
   );
