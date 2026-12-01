@@ -680,7 +680,7 @@ else if (ante === 3) {
 
   const luce = (W - (2 * x0)) / 3;
 
-  // anta sinistra fissa/apribile
+  // anta sinistra secondaria
   s += disegnaAnta(
     x0,
     y0,
@@ -693,6 +693,33 @@ else if (ante === 3) {
     }
   );
 
+  // anta centrale principale
+  s += disegnaAnta(
+    x0 + luce - 10,
+    y0,
+    luce + 20,
+    ah,
+    {
+      cerniere: "dx",
+      ribalta: true,
+      maniglia: "sx"
+    }
+  );
+
+  // anta destra principale
+  s += disegnaAnta(
+    x0 + (luce * 2) - 20,
+    y0,
+    luce + 20,
+    ah,
+    {
+      cerniere: "dx",
+      ribalta: true,
+      maniglia: null
+    }
+  );
+
+}
   // anta centrale principale
   s += disegnaAnta(
     x0 + luce - 10,
