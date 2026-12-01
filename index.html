@@ -209,6 +209,13 @@ const ORDINE_CAPITOLI = ["CREM", "PROF", "RIF"];
 // Gruppi che all'inizio restano chiusi
 const CAPITOLI_CHIUSI = ["RIF"];
 
+// Modelli il cui disegno e' generato dal codice: id del listino -> numero di ante
+// (gli altri modelli usano ancora il disegno salvato nel database)
+const ANTE_DISEGNATE = { 11: 1, 12: 2 };
+
+// Ordine dei modelli nel menu: finestre (1, 2, 3 ante), poi porte finestre (1, 2, 3 ante)
+const ORDINE_MODELLI = [11, 12, 20, 13, 18, 19];
+
 const supabaseClient = supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
@@ -223,6 +230,7 @@ let variantiDisponibili = [];    // varianti di prezzo del modello scelto
 let vetroFissoTriplo = false;    // true se il modello e' gia' a vetro triplo (dal nome)
 let prezzoBase = null;           // prezzo della misura (senza opzioni)
 let sovrapprezzi = {};           // sovrapprezzi delle scelte fatte
+let anteDisegno = 0;             // 0 = disegno dal database, 1 o 2 = disegno generato dal codice
 
 function formatoEuro(numero) {
   return Number(numero).toLocaleString("it-IT", {
@@ -537,7 +545,120 @@ async function caricaOpzioni() {
   aggiornaTotale();
 }
 
+// ---------------------------------------------------------------
+// DISEGNO GENERATO DAL CODICE (finestra a una e a due ante)
+// ---------------------------------------------------------------
+
+let contatoreDisegni = 0;
+const LINEA = 'stroke="#1d2733" stroke-width="1.4" vector-effect="non-scaling-stroke"';
+const SOTTILE = 'stroke="#1d2733" stroke-opacity="0.35" stroke-width="1" vector-effect="non-scaling-stroke"';
+
+// Disegna una singola anta.
+// opz.cerniere: "sx" o "dx"; opz.ribalta: true/false; opz.maniglia: "sx", "dx" oppure null
+function disegnaAnta(x0, y0, aw, ah, opz) {
+  const S = 64, FER = 12;
+  const id = "v" + (contatoreDisegni++);
+  const gx = x0 + S + FER, gy = y0 + S + FER;
+  const gw = aw - 2 * (S + FER), gh = ah - 2 * (S + FER);
+  const sk = gh * 0.35;
+  let s = "";
+
+  s += '<defs><linearGradient id="g' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9f4fd"/><stop offset="1" stop-color="#c9e2f6"/></linearGradient>';
+  s += '<clipPath id="c' + id + '"><rect x="' + gx + '" y="' + gy + '" width="' + gw + '" height="' + gh + '"/></clipPath></defs>';
+
+  s += '<rect x="' + x0 + '" y="' + y0 + '" width="' + aw + '" height="' + ah + '" fill="#ffffff" ' + LINEA + '/>';
+  s += '<rect x="' + (x0 + 20) + '" y="' + (y0 + 20) + '" width="' + (aw - 40) + '" height="' + (ah - 40) + '" fill="none" ' + SOTTILE + '/>';
+  s += '<rect x="' + (x0 + S) + '" y="' + (y0 + S) + '" width="' + (aw - 2 * S) + '" height="' + (ah - 2 * S) + '" fill="#ffffff" ' + LINEA + '/>';
+  s += '<rect x="' + gx + '" y="' + gy + '" width="' + gw + '" height="' + gh + '" fill="url(#g' + id + ')" ' + LINEA + '/>';
+
+  // Riflessi sul vetro
+  s += '<g clip-path="url(#c' + id + ')">';
+  s += '<polygon fill="#ffffff" fill-opacity="0.55" points="' + (gx + gw * 0.30) + ',' + gy + ' ' + (gx + gw * 0.52) + ',' + gy + ' ' + (gx + gw * 0.52 - sk) + ',' + (gy + gh) + ' ' + (gx + gw * 0.30 - sk) + ',' + (gy + gh) + '"/>';
+  s += '<polygon fill="#ffffff" fill-opacity="0.35" points="' + (gx + gw * 0.60) + ',' + gy + ' ' + (gx + gw * 0.68) + ',' + gy + ' ' + (gx + gw * 0.68 - sk) + ',' + (gy + gh) + ' ' + (gx + gw * 0.60 - sk) + ',' + (gy + gh) + '"/>';
+  s += '</g>';
+
+  // Battente: la punta del triangolo e' dal lato della maniglia
+  const cerniereSx = opz.cerniere === "sx";
+  const a = cerniereSx ? gx : gx + gw;
+  const b = cerniereSx ? gx + gw : gx;
+  s += '<polyline fill="none" ' + LINEA + ' points="' + a + ',' + gy + ' ' + b + ',' + (gy + gh / 2) + ' ' + a + ',' + (gy + gh) + '"/>';
+
+  // Ribalta (tratteggiata)
+  if (opz.ribalta) {
+    s += '<polyline fill="none" stroke="#1d2733" stroke-width="1.2" stroke-dasharray="7 5" vector-effect="non-scaling-stroke" points="' + gx + ',' + (gy + gh) + ' ' + (gx + gw / 2) + ',' + gy + ' ' + (gx + gw) + ',' + (gy + gh) + '"/>';
+  }
+
+  // Cerniere
+  const ch = 90, cw = 24;
+  const cx = cerniereSx ? x0 - 6 : x0 + aw - cw + 6;
+  s += '<rect x="' + cx + '" y="' + (y0 + 70) + '" width="' + cw + '" height="' + ch + '" rx="4" fill="#e6e9ed" ' + LINEA + '/>';
+  s += '<rect x="' + cx + '" y="' + (y0 + ah - 70 - ch) + '" width="' + cw + '" height="' + ch + '" rx="4" fill="#e6e9ed" ' + LINEA + '/>';
+
+  // Maniglia
+  if (opz.maniglia) {
+    const hx = opz.maniglia === "sx" ? x0 + S / 2 : x0 + aw - S / 2;
+    const hy = y0 + ah / 2;
+    s += '<rect x="' + (hx - 11) + '" y="' + (hy - 100) + '" width="22" height="200" rx="11" fill="#f4f5f7" ' + LINEA + '/>';
+    s += '<rect x="' + (hx - 6) + '" y="' + (hy - 70) + '" width="12" height="165" rx="6" fill="#c5cbd2" ' + LINEA + '/>';
+  }
+
+  return s;
+}
+
+// Disegna la finestra intera con le quote. ante: 1 o 2
+function disegnaFinestra(W, H, ante, apertureDx) {
+  const T = 70, OV = 14, M = 190;
+  const x0 = T - OV, y0 = T - OV;
+  const ah = H - 2 * y0;
+  let s = "";
+
+  s += '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (W + 2 * M) + ' ' + (H + 2 * M) + '">';
+  s += '<g transform="translate(' + M + ',' + M + ')">';
+
+  // Una anta: DX = cerniere a destra. Due ante: DX = maniglia sull'anta di destra
+  const specchia = (ante === 1) ? apertureDx : !apertureDx;
+  s += '<g' + (specchia ? ' transform="translate(' + W + ',0) scale(-1,1)"' : '') + '>';
+
+  s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff" ' + LINEA + '/>';
+  s += '<rect x="22" y="22" width="' + (W - 44) + '" height="' + (H - 44) + '" fill="none" ' + SOTTILE + '/>';
+  s += '<rect x="' + T + '" y="' + T + '" width="' + (W - 2 * T) + '" height="' + (H - 2 * T) + '" fill="#ffffff" ' + LINEA + '/>';
+
+  if (ante === 1) {
+    s += disegnaAnta(x0, y0, W - 2 * x0, ah, { cerniere: "sx", ribalta: true, maniglia: "dx" });
+  } else {
+    const centro = W / 2;
+    const meta = centro - x0 + 10;   // le due ante si sovrappongono al centro
+    s += disegnaAnta(x0, y0, meta, ah, { cerniere: "sx", ribalta: false, maniglia: null });
+    s += disegnaAnta(centro - 10, y0, meta, ah, { cerniere: "dx", ribalta: true, maniglia: "sx" });
+  }
+
+  s += '</g>';
+
+  // Quote (larghezza e altezza)
+  const q = 'stroke="#667180" stroke-width="1.2" vector-effect="non-scaling-stroke"';
+  const yq = H + 85, xq = -85;
+  s += '<line x1="0" y1="' + yq + '" x2="' + W + '" y2="' + yq + '" ' + q + '/>';
+  s += '<line x1="0" y1="' + (yq - 28) + '" x2="0" y2="' + (yq + 28) + '" ' + q + '/>';
+  s += '<line x1="' + W + '" y1="' + (yq - 28) + '" x2="' + W + '" y2="' + (yq + 28) + '" ' + q + '/>';
+  s += '<text x="' + (W / 2) + '" y="' + (yq + 75) + '" text-anchor="middle" font-size="62" fill="#667180" font-family="Arial,Helvetica,sans-serif">' + W + ' mm</text>';
+  s += '<line x1="' + xq + '" y1="0" x2="' + xq + '" y2="' + H + '" ' + q + '/>';
+  s += '<line x1="' + (xq - 28) + '" y1="0" x2="' + (xq + 28) + '" y2="0" ' + q + '/>';
+  s += '<line x1="' + (xq - 28) + '" y1="' + H + '" x2="' + (xq + 28) + '" y2="' + H + '" ' + q + '/>';
+  s += '<text transform="translate(' + (xq - 22) + ',' + (H / 2) + ') rotate(-90)" text-anchor="middle" font-size="62" fill="#667180" font-family="Arial,Helvetica,sans-serif">' + H + ' mm</text>';
+
+  s += '</g></svg>';
+  return s;
+}
+
+// ---------------------------------------------------------------
+
 async function caricaSvg() {
+
+  // Se il disegno e' generato dal codice, non serve leggerlo dal database
+  if (anteDisegno > 0) {
+    aggiornaDisegno();
+    return;
+  }
 
   const id = listinoId;
 
@@ -568,9 +689,26 @@ async function caricaSvg() {
   }
 }
 
-// Adatta le proporzioni del disegno alle misure scritte
+// Aggiorna il disegno secondo le misure scritte
 function aggiornaDisegno() {
 
+  // Disegno generato dal codice (finestra a una e a due ante)
+  if (anteDisegno > 0) {
+    const W = Number(document.getElementById("larghezza").value);
+    const H = Number(document.getElementById("altezza").value);
+
+    // Misure non valide (per esempio mentre si scrive): lascia il disegno com'e'
+    if (!W || !H || W < 400 || H < 400 || W > 3000 || H > 3000) {
+      return;
+    }
+
+    const aperturaDx = document.getElementById("apertura").value === "DX";
+    document.getElementById("anteprima-svg").innerHTML =
+      disegnaFinestra(W, H, anteDisegno, aperturaDx);
+    return;
+  }
+
+  // Disegno preso dal database (modelli non ancora ridisegnati)
   const svg = document.querySelector("#anteprima-svg svg");
   if (!svg) {
     return;
@@ -630,6 +768,7 @@ function aggiornaDisegno() {
 async function cambiaModello(id) {
 
   listinoId = id;
+  anteDisegno = ANTE_DISEGNATE[id] || 0;
 
   const modello = modelli.find(function (m) { return m.id === id; });
   // Se il nome dice "vetro triplo" il vetro e' gia' triplo (es. PF1)
@@ -671,8 +810,6 @@ async function caricaModelli() {
     return;
   }
 
-  // Ordine nel menu: finestre (1, 2, 3 ante), poi porte finestre (1, 2, 3 ante)
-  const ORDINE_MODELLI = [11, 12, 20, 13, 18, 19];
   data.sort(function (a, b) {
     let pa = ORDINE_MODELLI.indexOf(a.id);
     let pb = ORDINE_MODELLI.indexOf(b.id);
@@ -693,6 +830,7 @@ async function caricaModelli() {
 
   cambiaModello(data[0].id);
 }
+
 // Quando cambia una scelta
 document.getElementById("modello").addEventListener("change", function () {
   cambiaModello(Number(this.value));
