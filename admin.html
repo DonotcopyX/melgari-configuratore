@@ -317,71 +317,19 @@ bs.addEventListener("click", async function () {
 
   }
 
-});const tdS = h("td");
-      tdS.appendChild(bs);
+});
+     // tdS.appendChild(bs);
       tr.appendChild(tdS);
 
       if (s.elimina) {
         const tdE = h("td");
         const be = h("button", { textContent: "Elimina", className: "rosso" });
-     be.addEventListener("click", async function () {
-
-  if (!confirm("Eliminare definitivamente questo modello?")) {
-    return;
-  }
-
-  let error = null;
-
-  if (s.id === "modelli") {
-
-    const { data: opzioni } = await db
-      .from("opzioni")
-      .select("id")
-      .eq("listino_id", r.id);
-
-    const idsOpzioni = (opzioni || []).map(o => o.id);
-
-    if (idsOpzioni.length > 0) {
-      await db
-        .from("opzioni_valori")
-        .delete()
-        .in("opzione_id", idsOpzioni);
-    }
-
-    await db
-      .from("opzioni")
-      .delete()
-      .eq("listino_id", r.id);
-
-    await db
-      .from("prezzi")
-      .delete()
-      .eq("listino_id", r.id);
-
-    ({ error } = await db
-      .from("listini")
-      .delete()
-      .eq("id", r.id));
-
-  } else {
-
-    ({ error } = await db
-      .from(s.tabella)
-      .delete()
-      .eq("id", r.id));
-
-  }
-
-  scrivi(
-    error ? "Errore: " + error.message : "Eliminato.",
-    !error
-  );
-
-  if (!error) {
-    ricarica();
-  }
-
-});
+        be.addEventListener("click", async function () {
+          if (!confirm("Eliminare questa riga?")) { return; }
+          const { error } = await db.from(s.tabella).delete().eq("id", r.id);
+          scrivi(error ? "Errore: " + error.message : "Eliminato.", !error);
+          if (!error) { ricarica(); }
+        });
         tdE.appendChild(be);
         tr.appendChild(tdE);
       }
