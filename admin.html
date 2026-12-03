@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestione Configuratore Melgari</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:30px;}
+.box{max-width:1100px;margin:0 auto 20px auto;background:white;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
+input,select{padding:9px;border:1px solid #ccc;border-radius:8px;font-size:14px;box-sizing:border-box;}
+input[type=color]{padding:2px;height:36px;width:60px;}
+button{padding:9px 14px;background:#0066cc;color:white;border:none;border-radius:8px;cursor:pointer;font-size:14px;}
+button:hover{background:#004c99;}
+button.grigio{background:#6b7480;}
+button.rosso{background:#c62828;}
+table{width:100%;border-collapse:collapse;margin:10px 0;}
+th,td{text-align:left;padding:6px;border-bottom:1px solid #eee;font-size:14px;vertical-align:middle;}
+td input[type=text],td input[type=number]{width:100%;}
+.riga{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0;align-items:center;}
+.riga input[type=text],.riga input[type=number],.riga select{flex:1;min-width:150px;}
+.messaggio{margin:10px 0;font-size:14px;min-height:18px;}
+.ok{color:#1a7f37;}
+.errore{color:#c62828;}
+#tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.in-alto{display:flex;justify-content:space-between;align-items:center;}
+.scorri{overflow-x:auto;}
+</style>
+</head>
+<body>
+
+<h1>Gestione Configuratore Melgari</h1>
+
+<div class="box" id="box-login">
+  <h2>Accesso</h2>
+  <div class="riga">
+    <input type="text" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password" style="flex:1;min-width:150px">
+    <button id="btn-entra">Entra</button>
+  </div>
+  <div class="messaggio errore" id="msg-login"></div>
+</div>
+
+<div id="area" style="display:none">
+  <div class="box">
+    <div class="in-alto"><div id="tabs"></div><button class="grigio" id="btn-esci">Esci</button></div>
+    <div id="contenuto"></div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://igomytehnuihslzmqpju.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fvd4RHW-w-SIwlW6D67uvQ_40EFdae1";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// c(nome colonna, titolo, tipo): tipo = ro (solo lettura), text, number, check, color
+const c = function (k, n, t) { return { k: k, n: n, t: t }; };
+
+const ctx = { listini: [], listino: null, variante: null };
+
+// ---------- Le sezioni della pagina (si possono aggiungere altre qui) ----------
+const SEZIONI = [
+  { id: "vetri", titolo: "Vetri", tabella: "vetri", ordine: ["prezzo_mq"], elimina: true,
+    info: "Prezzo al metro quadro. Il vetro con codice \"singolo\" deve restare attivo: e' la base del calcolo.",
+    colonne: [c("codice", "Codice", "ro"), c("nome", "Nome", "text"), c("prezzo_mq", "Prezzo al mq (€)", "number"), c("attivo", "Attivo", "check")],
+    nuovo: [c("codice", "Codice (es. acustico)", "text"), c("nome", "Nome", "text"), c("prezzo_mq", "Prezzo al mq", "number")] },
+
+  { id: "tinte", titolo: "Tinte del rivestimento", tabella: "tinte", ordine: ["ordine", "id"], elimina: true,
+    info: "Le tinte che compaiono quando si sceglie il colore Rivestito. Il colore serve per il disegno.",
+    colonne: [c("nome", "Nome", "text"), c("hex", "Colore", "color"), c("ordine", "Ordine", "number"), c("attivo", "Attivo", "check")],
+    nuovo: [c("nome", "Nome tinta", "text"), c("hex", "Colore", "color"), c("ordine", "Ordine", "number")] },
+
+  { id: "modelli", titolo: "Modelli", tabella: "listini", ordine: ["id"],
+    info: "Il nome pubblico e' quello che vede il cliente nel primo menu.",
+    colonne: [c("id", "Id", "ro"), c("nome", "Nome del listino", "ro"), c("nome_pubblico", "Nome pubblico", "text")] },
+
+  { id: "opzioni", titolo: "Opzioni", tabella: "opzioni", listino: true, ordine: ["id"],
+    info: "Le opzioni di ogni modello. Togli la spunta da \"Visibile\" per nasconderne una nel configuratore.",
+    colonne: [c("capitolo", "Gruppo", "ro"), c("descrizione", "Descrizione", "text"), c("visibile", "Visibile", "check")] },
+
+  { id: "scelte", titolo: "Scelte e sovrapprezzi", tabella: "opzioni_valori", listino: true, ordine: ["id"],
+    info: "Le scelte di ogni opzione con il loro sovrapprezzo in euro. \"Standard\" = scelta di partenza.",
+   colonne:[
+
+ c("_opzione", "Opzione", "ro"),
+
+ c("descrizione", "Scelta", "text"),
+
+ c("standard", "Standard", "check"),
+
+ c("visibile_configuratore", "Visibile", "check"),
+
+ c("sovrapprezzo", "Sovrapprezzo (€)", "number")
+
+]
+ },
+
+  { id: "prezzi", titolo: "Prezzi e varianti", tabella: "prezzi", listino: true, variante: true, percentuale: true, elimina: true, ordine: ["larghezza", "altezza"],
+    info: "Prezzo e costo di ogni misura, per ogni variante di colore.",
+    colonne: [c("larghezza", "Larghezza", "number"), c("altezza", "Altezza", "number"), c("prezzo", "Prezzo (€)", "number"), c("costo", "Costo (€)", "number"), c("altezza_maniglia", "H maniglia", "ro")],
+    nuovo: [c("larghezza", "Larghezza", "number"), c("altezza", "Altezza", "number"), c("prezzo", "Prezzo", "number"), c("costo", "Costo", "number")] }
+];
+
+// ---------- Piccoli strumenti ----------
+function h(tag, p, figli) {
+  const e = document.createElement(tag);
+  Object.assign(e, p || {});
+  (figli || []).forEach(function (f) { e.appendChild(typeof f === "string" ? document.createTextNode(f) : f); });
+  return e;
+}
+
+function campo(col, valore) {
+  if (col.t === "check") { return h("input", { type: "checkbox", checked: !!valore }); }
+  if (col.t === "color") { return h("input", { type: "color", value: valore || "#ffffff" }); }
+  if (col.t === "number") { return h("input", { type: "number", step: "0.01", value: (valore === null || valore === undefined) ? "" : valore }); }
+  return h("input", { type: "text", value: (valore === null || valore === undefined) ? "" : valore });
+}
+
+function leggi(col, i) {
+  if (col.t === "check") { return i.checked; }
+  if (col.t === "number") { return i.value === "" ? null : Number(i.value); }
+  return i.value.trim();
+}
+
+// ---------- Accesso ----------
+async function mostraSeAccesso() {
+  const { data } = await db.auth.getSession();
+  const dentro = !!(data && data.session);
+  document.getElementById("box-login").style.display = dentro ? "none" : "block";
+  document.getElementById("area").style.display = dentro ? "block" : "none";
+  if (dentro) { avvia(); }
+}
+
+document.getElementById("btn-entra").addEventListener("click", async function () {
+  const { error } = await db.auth.signInWithPassword({
+    email: document.getElementById("email").value.trim(),
+    password: document.getElementById("password").value
+  });
+  document.getElementById("msg-login").textContent = error ? "Accesso non riuscito: controlla email e password." : "";
+  if (!error) { mostraSeAccesso(); }
+});
+
+document.getElementById("btn-esci").addEventListener("click", async function () {
+  await db.auth.signOut();
+  mostraSeAccesso();
+});
+
+async function avvia() {
+  const { data } = await db.from("listini").select("id, nome, nome_pubblico").order("id");
+  ctx.listini = data || [];
+  if (!ctx.listino && ctx.listini.length) { ctx.listino = ctx.listini[0].id; }
+
+  const tabs = document.getElementById("tabs");
+  tabs.innerHTML = "";
+  SEZIONI.forEach(function (s) {
+    const b = h("button", { textContent: s.titolo, className: "grigio" });
+    b.dataset.id = s.id;
+    b.addEventListener("click", function () { mostra(s); });
+    tabs.appendChild(b);
+  });
+  mostra(SEZIONI[0]);
+}
+
+// ---------- Lettura dei dati di una sezione ----------
+async function caricaDati(s) {
+  if (s.id === "scelte") {
+    const { data: ops, error: e1 } = await db.from("opzioni").select("id, descrizione").eq("listino_id", ctx.listino);
+    if (e1) { return { error: e1 }; }
+    const nomi = {};
+    (ops || []).forEach(function (o) { nomi[o.id] = o.descrizione; });
+    const { data, error } = await db.from("opzioni_valori").select("*").in("opzione_id", Object.keys(nomi).map(Number)).order("id");
+    (data || []).forEach(function (r) { r._opzione = nomi[r.opzione_id]; });
+    return { data: data, error: error };
+  }
+  let q = db.from(s.tabella).select("*");
+  if (s.listino) { q = q.eq("listino_id", ctx.listino); }
+  if (s.variante && ctx.variante) { q = q.eq("variant", ctx.variante); }
+  s.ordine.forEach(function (o) { q = q.order(o, { ascending: true }); });
+  return await q;
+}
+
+// ---------- Disegno di una sezione ----------
+async function mostra(s) {
+  document.querySelectorAll("#tabs button").forEach(function (b) {
+    b.className = b.dataset.id === s.id ? "" : "grigio";
+  });
+  const cont = document.getElementById("contenuto");
+  cont.innerHTML = "";
+  cont.appendChild(h("h2", { textContent: s.titolo }));
+  if (s.info) { cont.appendChild(h("p", { textContent: s.info })); }
+
+  let dati = [];
+  const msg = h("div", { className: "messaggio" });
+  const scrivi = function (t, ok) { msg.textContent = t; msg.className = "messaggio " + (ok ? "ok" : "errore"); };
+
+  const barra = h("div", { className: "riga" });
+  cont.appendChild(barra);
+
+  let selV = null;
+  if (s.listino) {
+    const sel = h("select");
+    ctx.listini.forEach(function (l) {
+      sel.appendChild(h("option", { value: l.id, textContent: (l.nome_pubblico || l.nome) + " (id " + l.id + ")" }));
+    });
+    sel.value = ctx.listino;
+    barra.appendChild(sel);
+    sel.addEventListener("change", async function () {
+      ctx.listino = Number(sel.value);
+      if (s.variante) { await caricaVarianti(); }
+      ricarica();
+    });
+  }
+  if (s.variante) {
+    selV = h("select");
+    barra.appendChild(selV);
+    selV.addEventListener("change", function () { ctx.variante = selV.value; ricarica(); });
+  }
+  const cerca = h("input", { type: "text", placeholder: "Cerca..." });
+  barra.appendChild(cerca);
+  cerca.addEventListener("input", disegna);
+
+  async function caricaVarianti() {
+    const { data } = await db.from("prezzi").select("variant").eq("listino_id", ctx.listino);
+    const nomi = [];
+    (data || []).forEach(function (r) { if (nomi.indexOf(r.variant) === -1) { nomi.push(r.variant); } });
+    selV.innerHTML = "";
+    nomi.forEach(function (n) { selV.appendChild(h("option", { value: n, textContent: n })); });
+    ctx.variante = nomi.length ? nomi[0] : null;
+    if (ctx.variante) { selV.value = ctx.variante; }
+  }
+
+  // Aumento o riduzione percentuale dei prezzi della variante
+  if (s.percentuale) {
+    const riga = h("div", { className: "riga" });
+    const pc = h("input", { type: "number", step: "0.1", placeholder: "% (es. 5 oppure -3)" });
+    const bt = h("button", { textContent: "Applica % ai prezzi mostrati", className: "grigio" });
+    bt.addEventListener("click", async function () {
+      const p = Number(pc.value);
+      if (!p || !dati.length) { scrivi("Scrivi una percentuale.", false); return; }
+      if (!confirm("Cambiare di " + p + "% i prezzi di " + dati.length + " righe?")) { return; }
+      const nuove = dati.map(function (r) {
+        const x = Object.assign({}, r);
+        x.prezzo = Math.round(Number(r.prezzo) * (1 + p / 100) * 100) / 100;
+        return x;
+      });
+      const { error } = await db.from("prezzi").upsert(nuove);
+      scrivi(error ? "Errore: " + error.message : "Prezzi aggiornati.", !error);
+      ricarica();
+    });
+    riga.appendChild(pc);
+    riga.appendChild(bt);
+    cont.appendChild(riga);
+  }
+
+  const scorri = h("div", { className: "scorri" });
+  const tab = h("table");
+  const tr0 = h("tr");
+  s.colonne.forEach(function (col) { tr0.appendChild(h("th", { textContent: col.n })); });
+  tr0.appendChild(h("th"));
+  if (s.elimina) { tr0.appendChild(h("th")); }
+  tab.appendChild(h("thead", {}, [tr0]));
+  const corpo = h("tbody");
+  tab.appendChild(corpo);
+  scorri.appendChild(tab);
+  cont.appendChild(scorri);
+
+  function disegna() {
+    const q = cerca.value.trim().toLowerCase();
+    corpo.innerHTML = "";
+    dati.filter(function (r) {
+      return !q || JSON.stringify(Object.values(r)).toLowerCase().indexOf(q) !== -1;
+    }).forEach(function (r) {
+      const tr = h("tr");
+      const input = {};
+      s.colonne.forEach(function (col) {
+        const td = h("td");
+        if (col.t === "ro") {
+          td.textContent = (r[col.k] === null || r[col.k] === undefined) ? "" : r[col.k];
+        } else {
+          input[col.k] = campo(col, r[col.k]);
+          td.appendChild(input[col.k]);
+        }
+        tr.appendChild(td);
+      });
+
+   const tdS = h("td");
+
+const bs = h("button", { textContent: "Salva" });
+
+bs.addEventListener("click", async function () {
+
+  const upd = {};
+
+  s.colonne.forEach(function (col) {
+    if (col.t !== "ro") {
+      upd[col.k] = leggi(col, input[col.k]);
+    }
+  });
+
+  const { error } = await db.from(s.tabella)
+    .update(upd)
+    .eq("id", r.id);
+
+  scrivi(error ? "Errore: " + error.message : "Salvato.", !error);
+
+  if (!error) {
+
+    Object.assign(r, upd);
+
+    bs.textContent = "Salvato";
+    bs.style.background = "#16a34a";
+
+    setTimeout(function () {
+      bs.textContent = "Salva";
+      bs.style.background = "";
+    }, 2500);
+
+  }
+
+});const tdS = h("td");
+      tdS.appendChild(bs);
+      tr.appendChild(tdS);
+
+      if (s.elimina) {
+        const tdE = h("td");
+        const be = h("button", { textContent: "Elimina", className: "rosso" });
+     be.addEventListener("click", async function () {
+
+  if (!confirm("Eliminare definitivamente questo modello?")) {
+    return;
+  }
+
+  let error = null;
+
+  if (s.id === "modelli") {
+
+    const { data: opzioni } = await db
+      .from("opzioni")
+      .select("id")
+      .eq("listino_id", r.id);
+
+    const idsOpzioni = (opzioni || []).map(o => o.id);
+
+    if (idsOpzioni.length > 0) {
+      await db
+        .from("opzioni_valori")
+        .delete()
+        .in("opzione_id", idsOpzioni);
+    }
+
+    await db
+      .from("opzioni")
+      .delete()
+      .eq("listino_id", r.id);
+
+    await db
+      .from("prezzi")
+      .delete()
+      .eq("listino_id", r.id);
+
+    ({ error } = await db
+      .from("listini")
+      .delete()
+      .eq("id", r.id));
+
+  } else {
+
+    ({ error } = await db
+      .from(s.tabella)
+      .delete()
+      .eq("id", r.id));
+
+  }
+
+  scrivi(
+    error ? "Errore: " + error.message : "Eliminato.",
+    !error
+  );
+
+  if (!error) {
+    ricarica();
+  }
+
+});
+        tdE.appendChild(be);
+        tr.appendChild(tdE);
+      }
+      corpo.appendChild(tr);
+    });
+  }
+
+  async function ricarica() {
+    const { data, error } = await caricaDati(s);
+    if (error) { scrivi("Errore nel caricamento: " + error.message, false); return; }
+    dati = data || [];
+    scrivi(dati.length + " righe", true);
+    disegna();
+  }
+
+  // Aggiunta di una riga nuova
+  if (s.nuovo) {
+    cont.appendChild(h("h3", { textContent: "Aggiungi" }));
+    const riga = h("div", { className: "riga" });
+    const nuovi = {};
+    s.nuovo.forEach(function (col) {
+      nuovi[col.k] = campo(col, col.t === "color" ? "#b8864b" : "");
+      nuovi[col.k].placeholder = col.n;
+      riga.appendChild(nuovi[col.k]);
+    });
+    const ba = h("button", { textContent: "Aggiungi" });
+    ba.addEventListener("click", async function () {
+      const riga2 = {};
+      s.nuovo.forEach(function (col) { riga2[col.k] = leggi(col, nuovi[col.k]); });
+      if (s.id === "vetri") { riga2.codice = String(riga2.codice).toLowerCase().replace(/\s+/g, "-"); }
+      if (s.listino) { riga2.listino_id = ctx.listino; }
+      if (s.variante) { riga2.variant = ctx.variante; }
+      const vuoto = s.nuovo.some(function (col) { return col.t !== "check" && (riga2[col.k] === null || riga2[col.k] === ""); });
+      if (vuoto) { scrivi("Compila tutti i campi.", false); return; }
+      const { error } = await db.from(s.tabella).insert(riga2);
+      scrivi(error ? "Errore: " + error.message : "Aggiunto.", !error);
+      if (!error) { ricarica(); }
+    });
+    riga.appendChild(ba);
+    cont.appendChild(riga);
+  }
+  cont.appendChild(msg);
+
+  if (s.variante) { await caricaVarianti(); }
+  ricarica();
+}
+
+mostraSeAccesso();
+</script>
+
+</body>
+</html>
