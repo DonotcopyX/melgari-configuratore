@@ -57,6 +57,7 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const c = function (k, n, t) { return { k: k, n: n, t: t }; };
 
 const ctx = { listini: [], listino: null, variante: null };
+const IMPORT_URL = SUPABASE_URL + "/functions/v1/import-xml";
 
 // ---------- Le sezioni della pagina (si possono aggiungere altre qui) ----------
 const SEZIONI = [
@@ -98,7 +99,10 @@ const SEZIONI = [
   { id: "prezzi", titolo: "Prezzi e varianti", tabella: "prezzi", listino: true, variante: true, percentuale: true, elimina: true, ordine: ["larghezza", "altezza"],
     info: "Prezzo e costo di ogni misura, per ogni variante di colore.",
     colonne: [c("larghezza", "Larghezza", "number"), c("altezza", "Altezza", "number"), c("prezzo", "Prezzo (€)", "number"), c("costo", "Costo (€)", "number"), c("altezza_maniglia", "H maniglia", "ro")],
-    nuovo: [c("larghezza", "Larghezza", "number"), c("altezza", "Altezza", "number"), c("prezzo", "Prezzo", "number"), c("costo", "Costo", "number")] }
+    nuovo: [c("larghezza", "Larghezza", "number"), c("altezza", "Altezza", "number"), c("prezzo", "Prezzo", "number"), c("costo", "Costo", "number")] },
+
+  { id: "importa", titolo: "Carica file XML",
+    info: "Carica uno o piu' file XML di Opera Commesse nel database. Se il listino esiste gia', viene aggiornato." }
 ];
 
 // ---------- Piccoli strumenti ----------
@@ -179,6 +183,67 @@ async function caricaDati(s) {
   return await q;
 }
 
+// ---------- Caricamento dei file XML ----------
+function disegnaImporta(cont) {
+  const file = h("input", { type: "file", accept: ".xml,text/xml,application/xml", multiple: true });
+  const pw = h("input", { type: "password", placeholder: "Password di importazione" });
+  const bt = h("button", { textContent: "Carica nel database" });
+  const esito = h("div", { className: "messaggio" });
+
+  cont.appendChild(h("div", { className: "riga" }, [file]));
+  cont.appendChild(h("div", { className: "riga" }, [pw, bt]));
+  cont.appendChild(esito);
+
+  bt.addEventListener("click", async function () {
+    const files = Array.from(file.files);
+    esito.innerHTML = "";
+    if (!files.length) { esito.className = "messaggio errore"; esito.textContent = "Scegli almeno un file XML."; return; }
+    if (!pw.value) { esito.className = "messaggio errore"; esito.textContent = "Scrivi la password di importazione."; return; }
+
+    bt.disabled = true;
+    const { data: sess } = await db.auth.getSession();
+    const token = (sess && sess.session) ? sess.session.access_token : SUPABASE_KEY;
+    let caricati = 0;
+
+    for (const f of files) {
+      const riga = h("div", { textContent: f.name + ": caricamento in corso..." });
+      esito.appendChild(riga);
+      try {
+        const testo = await f.text();
+        const res = await fetch(IMPORT_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/xml",
+            "Authorization": "Bearer " + token,
+            "apikey": SUPABASE_KEY,
+            "x-import-password": pw.value
+          },
+          body: testo
+        });
+        let dati = {};
+        try { dati = await res.json(); } catch (e) { dati = {}; }
+        if (res.ok && dati.success) {
+          riga.textContent = f.name + ": caricato (listino id " + dati.listino_id + ").";
+          riga.className = "ok";
+          caricati++;
+        } else {
+          riga.textContent = f.name + ": errore - " + (dati.error || dati.message || ("codice " + res.status));
+          riga.className = "errore";
+          if (res.status === 401) { break; }
+        }
+      } catch (e) {
+        riga.textContent = f.name + ": errore di collegamento - " + e.message;
+        riga.className = "errore";
+      }
+    }
+
+    const { data: nuovi } = await db.from("listini").select("id, nome, nome_pubblico").order("id");
+    ctx.listini = nuovi || [];
+    esito.appendChild(h("div", { textContent: "Finito: " + caricati + " file su " + files.length + " caricati.", className: caricati === files.length ? "ok" : "errore" }));
+    bt.disabled = false;
+  });
+}
+
 // ---------- Disegno di una sezione ----------
 async function mostra(s) {
   document.querySelectorAll("#tabs button").forEach(function (b) {
@@ -188,6 +253,7 @@ async function mostra(s) {
   cont.innerHTML = "";
   cont.appendChild(h("h2", { textContent: s.titolo }));
   if (s.info) { cont.appendChild(h("p", { textContent: s.info })); }
+  if (s.id === "importa") { disegnaImporta(cont); return; }
 
   let dati = [];
   const msg = h("div", { className: "messaggio" });
