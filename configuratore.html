@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Configuratore Melgari</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+body{font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:30px;}
+.container{max-width:1200px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+.box{background:white;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
+.preview{max-width:800px;max-height:800px;display:flex;justify-content:center;align-items:center;border:1px solid #ddd;border-radius:10px;}
+.preview svg{width:100%;height:auto;max-height:700px;}
+input,select{width:100%;padding:12px;margin-bottom:15px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:14px;background:white;}
+.riepilogo{position:sticky;top:0;background:white;padding:10px 0;margin-bottom:10px;border-bottom:1px solid #eee;z-index:1;}
+.prezzo{font-size:36px;font-weight:bold;color:#0066cc;}
+.nota{margin-top:6px;font-size:14px;color:#666;min-height:18px;}
+details{border:1px solid #ddd;border-radius:10px;padding:10px 14px;margin-bottom:12px;}
+summary{font-weight:bold;cursor:pointer;padding:4px 0;}
+.etichetta-opzione{display:block;margin:12px 0 4px 0;font-size:14px;}
+button{width:100%;padding:15px;background:#0066cc;color:white;border:none;border-radius:8px;cursor:pointer;font-size:16px;}
+button:hover{background:#004c99;}
+.elenco{list-style:none;margin:8px 0 0 0;padding:0;font-size:14px;color:#1d2733;}
+.elenco li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dotted #ddd;}
+.elenco li b{white-space:nowrap;color:#0066cc;}
+@media (max-width:800px){
+  body{padding:15px;}
+  .container{grid-template-columns:1fr;}
+}
+</style>
+</head>
+
+<body>
+
+<h1>Configuratore Serramenti Melgari</h1>
+
+<div class="container">
+
+    <div class="box">
+        <h2>Anteprima</h2>
+        <div class="preview" id="anteprima-svg">Caricamento disegno...</div>
+    </div>
+
+    <div class="box">
+        <h2>Dati finestra</h2>
+
+        <label for="modello">Tipo di serramento</label>
+        <select id="modello"><option>Caricamento modelli...</option></select>
+
+        <label for="larghezza">Larghezza (mm)</label>
+        <input type="number" id="larghezza" value="1000">
+
+        <label for="altezza">Altezza (mm)</label>
+        <input type="number" id="altezza" value="1600">
+
+        <label for="finitura">Colore</label>
+        <select id="finitura">
+            <option value="bianco">Bianco in massa</option>
+            <option value="rivestito">Rivestito</option>
+        </select>
+
+        <div id="blocco-tinta" style="display:none">
+            <label for="tinta">Tinta del rivestimento</label>
+            <select id="tinta"></select>
+        </div>
+
+        <label for="vetro">Vetro</label>
+        <select id="vetro">
+            <option value="singolo">Vetro singolo</option>
+            <option value="triplo">Vetro triplo</option>
+        </select>
+
+        <label for="apertura">Lato di apertura</label>
+        <select id="apertura">
+            <option value="DX">Apertura DX (cerniere a destra)</option>
+            <option value="SX">Apertura SX (cerniere a sinistra)</option>
+        </select>
+
+        <div class="riepilogo">
+            <h3>Prezzo</h3>
+            <div class="prezzo" id="prezzo">Caricamento...</div>
+            <div class="nota" id="misura-listino"></div>
+            <div class="nota" id="dettaglio-prezzo"></div>
+            <ul class="elenco" id="elenco-opzioni"></ul>
+        </div>
+
+        <h3>Opzioni</h3>
+        <div id="opzioni">Caricamento opzioni...</div>
+
+        <button>Richiedi Preventivo</button>
+    </div>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://igomytehnuihslzmqpju.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fvd4RHW-w-SIwlW6D67uvQ_40EFdae1";
+
+// Nomi dei gruppi di opzioni (si possono cambiare qui)
+const NOMI_CAPITOLI = { CREM: "Ferramenta", PROF: "Profili", RIF: "Rifilature" };
+
+// Ordine in cui compaiono i gruppi
+const ORDINE_CAPITOLI = ["CREM", "PROF", "RIF"];
+
+// Gruppi che all'inizio restano chiusi
+const CAPITOLI_CHIUSI = ["RIF"];
+
+// Modelli il cui disegno e' generato dal codice: id del listino -> numero di ante
+const ANTE_DISEGNATE = {
+  11: 1, // FI1
+  12: 2, // FI2
+  20: 3, // FI3
+  13: 1, // PF1
+  18: 2, // PF2
+  19: 3  // PF3
+};
+
+// Tra i modelli sopra, quelli che sono porte finestre (disegno con soglia e maniglia piu' in basso)
+const PORTE_FINESTRE = [13, 18, 19];
+
+// Ordine dei modelli nel menu: finestre (1, 2, 3 ante), poi porte finestre (1, 2, 3 ante)
+const ORDINE_MODELLI = [11, 12, 20, 13, 18, 19];
+
+// Prezzo del vetro al metro quadro (euro/mq): il triplo costa la differenza in piu'
+// (valori di riserva: i veri vengono letti dalla tabella "vetri" del database)
+let vetri = [
+  { codice: "singolo", nome: "Vetro singolo", prezzo_mq: 90 },
+  { codice: "triplo",  nome: "Vetro triplo",  prezzo_mq: 115 }
+];
+
+// Il vetro non si vende sotto 1 metro quadro: se la finestra e' piu' piccola si paga comunque 1 mq
+const MQ_MINIMO_VETRO = 1;
+
+// Tinte disponibili per il colore "Rivestito" (nome e colore del disegno): si possono cambiare qui
+let RIVESTIMENTI = [
+  { nome: "Rovere",           hex: "#b8864b" },
+  { nome: "Noce",             hex: "#6b4423" },
+  { nome: "Ciliegio",         hex: "#9a4a2a" },
+  { nome: "Marrone",          hex: "#4a3326" },
+  { nome: "Grigio chiaro",    hex: "#b9bec4" },
+  { nome: "Grigio antracite", hex: "#3b4048" },
+  { nome: "Verde scuro",      hex: "#2f4f3a" }
+];
+
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+console.log("Supabase collegato");
+
+// Stato della pagina
+let listinoId = null;
+let modelli = [];
+let variantiDisponibili = [];
+let vetroFissoTriplo = false;
+let prezzoBase = null;
+let sovrapprezzi = {};
+let anteDisegno = 0;          // 0 = disegno dal database, 1, 2 o 3 = disegno generato dal codice
+let portaFinestra = false;    // true per PF1, PF2, PF3
+let scelteAttive = {};        // scelte fatte nelle opzioni (per elenco e icone)
+let areaListinoMq = null;     // metri quadri della misura di listino usata per il prezzo
+let disegnoFisso = false;     // true per i modelli fissi (FIx): solo telaio e vetro
+let manigliaMm = null;        // altezza maniglia scritta dall'utente (null = standard)
+let coloreProfili = "#ffffff";// colore dei profili nel disegno
+
+function formatoEuro(numero) {
+  return Number(numero).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+}
+
+function nomeVariante(finitura, vetro) {
+  if (vetroFissoTriplo) {
+    return finitura;
+  }
+  return finitura + (vetro === "triplo" ? " vetro triplo" : "");
+}
+
+function variantePresente(nome) {
+  return variantiDisponibili.indexOf(nome) !== -1;
+}
+
+function primoAbilitato(menu) {
+  const voci = menu.querySelectorAll("option");
+  for (let i = 0; i < voci.length; i++) {
+    if (!voci[i].disabled) {
+      menu.selectedIndex = i;
+      return;
+    }
+  }
+}
+
+// Spegne le scelte di colore e vetro che non esistono per questo modello
+function aggiornaMenu() {
+
+  const finitura = document.getElementById("finitura");
+  const vetro = document.getElementById("vetro");
+
+  if (!finitura || !vetro) {
+    console.log("Menu colore o vetro non trovati");
+    return;
+  }
+
+  finitura.querySelectorAll("option").forEach(function (voce) {
+    voce.disabled =
+      !variantePresente(nomeVariante(voce.value, "singolo")) &&
+      !variantePresente(nomeVariante(voce.value, "triplo"));
+  });
+
+  const coloreScelto = finitura.querySelector("option:checked");
+  if (coloreScelto && coloreScelto.disabled) {
+    primoAbilitato(finitura);
+  }
+
+  vetro.querySelectorAll("option").forEach(function (voce) {
+    if (vetroFissoTriplo) {
+      voce.disabled = voce.value !== "triplo";
+    } else {
+      voce.disabled = !variantePresente(nomeVariante(finitura.value, "singolo"));
+    }
+  });
+
+  const vetroScelto = vetro.querySelector("option:checked");
+  if (vetroScelto && vetroScelto.disabled) {
+    primoAbilitato(vetro);
+  }
+}
+
+// Supplemento del vetro triplo: differenza di prezzo al mq x metri quadri
+// Metri quadri di vetro da pagare (almeno il minimo)
+function areaVetroMq() {
+  return Math.max(areaListinoMq || 0, MQ_MINIMO_VETRO);
+}
+
+function vetroScelto() {
+  const codice = document.getElementById("vetro").value;
+  return vetri.find(function (v) { return v.codice === codice; });
+}
+
+function prezzoVetroSingolo() {
+  const s = vetri.find(function (v) { return v.codice === "singolo"; });
+  return s ? Number(s.prezzo_mq) : 0;
+}
+
+function differenzaVetroMq() {
+  const v = vetroScelto();
+  if (!v || v.codice === "singolo") {
+    return 0;
+  }
+  return Number(v.prezzo_mq) - prezzoVetroSingolo();
+}
+
+function supplementoVetro() {
+  if (vetroFissoTriplo || !areaListinoMq) {
+    return 0;
+  }
+  const differenza = differenzaVetroMq();
+  if (differenza <= 0) {
+    return 0;
+  }
+  return Math.round(differenza * areaVetroMq() * 100) / 100;
+}
+
+// Opzioni a pagamento scelte
+function elencoPagamento() {
+  const r = [];
+  const vetro = supplementoVetro();
+  if (vetro > 0) {
+    r.push({
+      nome: "Vetro",
+      scelta: vetroScelto().nome + " (" + areaVetroMq().toFixed(2).replace(".", ",") +
+              (areaListinoMq < MQ_MINIMO_VETRO ? " mq (minimo) x " : " mq x ") +
+              formatoEuro(differenzaVetroMq()) + "/mq)",
+      extra: vetro,
+      vetro: true
+    });
+  }
+  for (const id in scelteAttive) {
+    if (scelteAttive[id].extra > 0) {
+      r.push(scelteAttive[id]);
+    }
+  }
+  return r;
+}
+
+// Scrive sotto il prezzo l'elenco delle opzioni a pagamento con il loro prezzo
+function aggiornaElenco() {
+  const ul = document.getElementById("elenco-opzioni");
+  ul.innerHTML = "";
+  elencoPagamento().forEach(function (r) {
+    let testo = r.nome + ": " + r.scelta;
+    if (r.variabile && manigliaMm) {
+      testo += " (" + manigliaMm + " mm)";
+    }
+    const li = document.createElement("li");
+    const a = document.createElement("span");
+    const b = document.createElement("b");
+    a.textContent = testo;
+    b.textContent = "+ " + formatoEuro(r.extra);
+    li.appendChild(a);
+    li.appendChild(b);
+    ul.appendChild(li);
+  });
+}
+
+// Somma prezzo della misura + sovrapprezzi e lo mostra
+function aggiornaTotale() {
+
+  const prezzoEl = document.getElementById("prezzo");
+  const dettaglioEl = document.getElementById("dettaglio-prezzo");
+  aggiornaElenco();
+
+  if (prezzoBase === null) {
+    prezzoEl.innerText = "-";
+    dettaglioEl.innerText = "";
+    return;
+  }
+
+  let extra = supplementoVetro();
+  for (const id in sovrapprezzi) {
+    extra += sovrapprezzi[id];
+  }
+
+  prezzoEl.innerText = formatoEuro(prezzoBase + extra);
+  dettaglioEl.innerText = "Misura " + formatoEuro(prezzoBase) + " + opzioni " + formatoEuro(extra);
+}
+
+async function calcolaPrezzo() {
+
+  const id = listinoId;
+  const larghezza = Number(document.getElementById("larghezza").value);
+  const altezza = Number(document.getElementById("altezza").value);
+  const misuraEl = document.getElementById("misura-listino");
+
+  if (!id) {
+    return;
+  }
+
+  if (!larghezza || !altezza) {
+    prezzoBase = null;
+    misuraEl.innerText = "Inserisci larghezza e altezza";
+    aggiornaTotale();
+    return;
+  }
+
+  const finitura = document.getElementById("finitura").value;
+  const vetro = document.getElementById("vetro").value;
+  // Il prezzo di base e' sempre quello a vetro singolo: il vetro triplo si aggiunge a parte (mq)
+  const variante = nomeVariante(finitura, "singolo");
+  areaListinoMq = null;
+
+  if (!variantePresente(variante)) {
+    prezzoBase = null;
+    misuraEl.innerText = "Prezzo non disponibile per questa combinazione di colore e vetro";
+    aggiornaTotale();
+    return;
+  }
+
+  // Prende la prima misura del listino uguale o piu' grande di quella scritta
+  const { data, error } = await supabaseClient
+    .from("prezzi")
+    .select("larghezza, altezza, prezzo")
+    .eq("listino_id", id)
+    .ilike("variant", variante)
+    .gte("larghezza", larghezza)
+    .gte("altezza", altezza)
+    .order("larghezza", { ascending: true })
+    .order("altezza", { ascending: true })
+    .limit(1);
+
+  if (id !== listinoId) {
+    return;
+  }
+
+  if (error) {
+    console.error(error);
+    prezzoBase = null;
+    misuraEl.innerText = "Errore nel calcolo del prezzo";
+    aggiornaTotale();
+    return;
+  }
+
+  if (data && data.length > 0) {
+    const riga = data[0];
+    prezzoBase = Number(riga.prezzo);
+    areaListinoMq = (riga.larghezza * riga.altezza) / 1000000;
+    misuraEl.innerText =
+      "Prezzo per la misura di listino " + riga.larghezza + " x " + riga.altezza + " mm";
+  } else {
+    prezzoBase = null;
+    misuraEl.innerText = "Misura fuori listino";
+  }
+
+  aggiornaTotale();
+}
+
+async function caricaVarianti() {
+
+  const id = listinoId;
+
+  const { data, error } = await supabaseClient
+    .from("prezzi")
+    .select("variant")
+    .eq("listino_id", id);
+
+  if (id !== listinoId) {
+    return;
+  }
+
+  if (error) {
+    console.error(error);
+    variantiDisponibili = [];
+    return;
+  }
+
+  const nomi = {};
+  (data || []).forEach(function (riga) {
+    nomi[String(riga.variant).toLowerCase()] = true;
+  });
+
+  variantiDisponibili = Object.keys(nomi);
+  console.log("VARIANTI", variantiDisponibili);
+}
+
+async function caricaOpzioni() {
+
+  const id = listinoId;
+  const contenitore = document.getElementById("opzioni");
+
+  const { data: opzioni, error: erroreOpzioni } = await supabaseClient
+    .from("opzioni")
+    .select("id, capitolo, descrizione")
+    .eq("listino_id", id)
+    .eq("visibile", true)
+    .order("id", { ascending: true });
+
+  if (id !== listinoId) {
+    return;
+  }
+
+  if (erroreOpzioni) {
+    console.log("ERRORE OPZIONI", erroreOpzioni);
+    contenitore.innerText = "Errore nel caricamento delle opzioni.";
+    return;
+  }
+
+  if (!opzioni || opzioni.length === 0) {
+    contenitore.innerText = "Nessuna opzione trovata per questo modello.";
+    return;
+  }
+
+  const ids = opzioni.map(function (o) { return o.id; });
+
+  const { data: valori, error: erroreValori } = await supabaseClient
+    .from("opzioni_valori")
+    .select("id, opzione_id, descrizione, standard, sovrapprezzo")
+    .in("opzione_id", ids)
+    .order("id", { ascending: true });
+
+  if (id !== listinoId) {
+    return;
+  }
+
+  if (erroreValori || !valori || valori.length === 0) {
+    console.log("ERRORE VALORI", erroreValori);
+    contenitore.innerText = "Nessuna scelta trovata. Controlla i permessi di lettura su Supabase.";
+    return;
+  }
+
+  // Divide le opzioni nei gruppi (capitoli)
+  const gruppi = {};
+  opzioni.forEach(function (o) {
+    const chiave = o.capitolo || "ALTRE";
+    if (!gruppi[chiave]) {
+      gruppi[chiave] = [];
+    }
+    gruppi[chiave].push(o);
+  });
+
+  function posizione(chiave) {
+    const i = ORDINE_CAPITOLI.indexOf(chiave);
+    return i === -1 ? 99 : i;
+  }
+
+  const chiavi = Object.keys(gruppi).sort(function (a, b) {
+    return posizione(a) - posizione(b);
+  });
+
+  contenitore.innerHTML = "";
+  sovrapprezzi = {};
+  scelteAttive = {};
+
+  chiavi.forEach(function (chiave) {
+
+    const dettagli = document.createElement("details");
+    dettagli.open = CAPITOLI_CHIUSI.indexOf(chiave) === -1;
+
+    const titolo = document.createElement("summary");
+    titolo.textContent = NOMI_CAPITOLI[chiave] || "Altre opzioni";
+    dettagli.appendChild(titolo);
+
+    gruppi[chiave].forEach(function (opzione) {
+
+      const scelte = valori.filter(function (v) {
+        return v.opzione_id === opzione.id;
+      });
+
+      if (scelte.length === 0) {
+        return;
+      }
+
+      const etichetta = document.createElement("label");
+      etichetta.className = "etichetta-opzione";
+      etichetta.textContent = opzione.descrizione;
+
+      const menu = document.createElement("select");
+
+      scelte.forEach(function (v) {
+        const voce = document.createElement("option");
+        const extra = Number(v.sovrapprezzo) || 0;
+
+        voce.value = v.id;
+        voce.dataset.sovrapprezzo = extra;
+        voce.dataset.nome = v.descrizione;
+        // scelta "altezza maniglia variabile": serve un campo per scrivere il valore
+        voce.dataset.variabile =
+          (/maniglia/i.test(opzione.descrizione + " " + v.descrizione) && /variabil/i.test(v.descrizione)) ? "1" : "";
+        voce.textContent = v.descrizione + (extra > 0 ? " (+ " + formatoEuro(extra) + ")" : "");
+
+        if (v.standard) {
+          voce.selected = true;
+        }
+
+        menu.appendChild(voce);
+      });
+
+      // Campo per l'altezza maniglia (compare solo se si sceglie "variabile")
+      const boxAltezza = document.createElement("div");
+      boxAltezza.style.display = "none";
+      boxAltezza.innerHTML = '<label class="etichetta-opzione">Altezza maniglia da terra (mm)</label>';
+      const campoAltezza = document.createElement("input");
+      campoAltezza.type = "number";
+      campoAltezza.min = 300;
+      campoAltezza.placeholder = "es. 980";
+      boxAltezza.appendChild(campoAltezza);
+
+      campoAltezza.addEventListener("input", function () {
+        const n = Number(campoAltezza.value);
+        manigliaMm = n > 0 ? n : null;
+        aggiornaElenco();
+        aggiornaDisegno();
+      });
+
+      function registraScelta() {
+        const scelta = menu.options[menu.selectedIndex];
+        const extra = Number(scelta.dataset.sovrapprezzo) || 0;
+        const variabile = scelta.dataset.variabile === "1";
+
+        sovrapprezzi[opzione.id] = extra;
+        scelteAttive[opzione.id] = {
+          nome: opzione.descrizione,
+          scelta: scelta.dataset.nome,
+          extra: extra,
+          variabile: variabile
+        };
+
+        boxAltezza.style.display = variabile ? "block" : "none";
+        if (variabile) {
+          if (!campoAltezza.value) {
+            campoAltezza.value = portaFinestra ? 980 : 500;
+          }
+          manigliaMm = Number(campoAltezza.value) || null;
+        } else if (campoAltezza.dataset.attivo === "1") {
+          manigliaMm = null;
+        }
+        campoAltezza.dataset.attivo = variabile ? "1" : "";
+
+        aggiornaTotale();
+        aggiornaDisegno();
+      }
+
+      menu.addEventListener("change", registraScelta);
+      registraScelta();
+
+      dettagli.appendChild(etichetta);
+      dettagli.appendChild(menu);
+      dettagli.appendChild(boxAltezza);
+    });
+
+    contenitore.appendChild(dettagli);
+  });
+
+  aggiornaTotale();
+}
+
+// ---------------------------------------------------------------
+// DISEGNO GENERATO DAL CODICE (finestre e porte finestre a 1, 2 e 3 ante)
+// ---------------------------------------------------------------
+
+let contatoreDisegni = 0;
+const LINEA = 'stroke="#1d2733" stroke-width="1.4" vector-effect="non-scaling-stroke"';
+const SOTTILE = 'stroke="#1d2733" stroke-opacity="0.35" stroke-width="1" vector-effect="non-scaling-stroke"';
+
+// Disegna una singola anta.
+// opz.cerniere: "sx" o "dx"
+// opz.ribalta: true/false
+// opz.maniglia: "sx", "dx", "centrale-sx", "centrale-dx" oppure null
+// opz.hy: altezza (dall'alto dell'anta) a cui mettere la maniglia; se manca va a meta'
+function disegnaAnta(x0, y0, aw, ah, opz) {
+  const S = 64, FER = 12;
+  const id = "v" + (contatoreDisegni++);
+  const gx = x0 + S + FER, gy = y0 + S + FER;
+  const gw = aw - 2 * (S + FER), gh = ah - 2 * (S + FER);
+  const sk = gh * 0.35;
+  let s = "";
+
+  s += '<defs><linearGradient id="g' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9f4fd"/><stop offset="1" stop-color="#c9e2f6"/></linearGradient>';
+  s += '<clipPath id="c' + id + '"><rect x="' + gx + '" y="' + gy + '" width="' + gw + '" height="' + gh + '"/></clipPath></defs>';
+
+  s += '<rect x="' + x0 + '" y="' + y0 + '" width="' + aw + '" height="' + ah + '" fill="' + coloreProfili + '" ' + LINEA + '/>';
+  s += '<rect x="' + (x0 + 20) + '" y="' + (y0 + 20) + '" width="' + (aw - 40) + '" height="' + (ah - 40) + '" fill="none" ' + SOTTILE + '/>';
+  s += '<rect x="' + (x0 + S) + '" y="' + (y0 + S) + '" width="' + (aw - 2 * S) + '" height="' + (ah - 2 * S) + '" fill="#ffffff" ' + LINEA + '/>';
+  s += '<rect x="' + gx + '" y="' + gy + '" width="' + gw + '" height="' + gh + '" fill="url(#g' + id + ')" ' + LINEA + '/>';
+
+  // Riflessi sul vetro
+  s += '<g clip-path="url(#c' + id + ')">';
+  s += '<polygon fill="#ffffff" fill-opacity="0.55" points="' + (gx + gw * 0.30) + ',' + gy + ' ' + (gx + gw * 0.52) + ',' + gy + ' ' + (gx + gw * 0.52 - sk) + ',' + (gy + gh) + ' ' + (gx + gw * 0.30 - sk) + ',' + (gy + gh) + '"/>';
+  s += '<polygon fill="#ffffff" fill-opacity="0.35" points="' + (gx + gw * 0.60) + ',' + gy + ' ' + (gx + gw * 0.68) + ',' + gy + ' ' + (gx + gw * 0.68 - sk) + ',' + (gy + gh) + ' ' + (gx + gw * 0.60 - sk) + ',' + (gy + gh) + '"/>';
+  s += '</g>';
+
+  // Battente: la punta del triangolo e' dal lato della maniglia
+  const cerniereSx = opz.cerniere === "sx";
+  const a = cerniereSx ? gx : gx + gw;
+  const b = cerniereSx ? gx + gw : gx;
+  s += '<polyline fill="none" ' + LINEA + ' points="' + a + ',' + gy + ' ' + b + ',' + (gy + gh / 2) + ' ' + a + ',' + (gy + gh) + '"/>';
+
+  // Ribalta (tratteggiata)
+  if (opz.ribalta) {
+    s += '<polyline fill="none" stroke="#1d2733" stroke-width="1.2" stroke-dasharray="7 5" vector-effect="non-scaling-stroke" points="' + gx + ',' + (gy + gh) + ' ' + (gx + gw / 2) + ',' + gy + ' ' + (gx + gw) + ',' + (gy + gh) + '"/>';
+  }
+
+  // Cerniere
+  const ch = 90, cw = 24;
+  const cx = cerniereSx ? x0 - 6 : x0 + aw - cw + 6;
+  s += '<rect x="' + cx + '" y="' + (y0 + 70) + '" width="' + cw + '" height="' + ch + '" rx="4" fill="#e6e9ed" ' + LINEA + '/>';
+  s += '<rect x="' + cx + '" y="' + (y0 + ah - 70 - ch) + '" width="' + cw + '" height="' + ch + '" rx="4" fill="#e6e9ed" ' + LINEA + '/>';
+
+  // Maniglia
+  if (opz.maniglia) {
+    let hx = x0 + S / 2;
+    if (opz.maniglia === "dx") {
+      hx = x0 + aw - S / 2;
+    } else if (opz.maniglia === "centrale-sx") {
+      hx = x0 + S + 26;
+    } else if (opz.maniglia === "centrale-dx") {
+      hx = x0 + aw - S - 26;
+    }
+
+    const hy = (typeof opz.hy === "number") ? opz.hy : y0 + ah / 2;
+
+    s += '<rect x="' + (hx - 11) + '" y="' + (hy - 100) + '" width="22" height="200" rx="11" fill="#f4f5f7" ' + LINEA + '/>';
+    s += '<rect x="' + (hx - 6) + '" y="' + (hy - 70) + '" width="12" height="165" rx="6" fill="#c5cbd2" ' + LINEA + '/>';
+  }
+
+  return s;
+}
+
+// Fisso (FIx): solo il vetro dentro il telaio
+function disegnaFisso(W, H) {
+  const T = 70, FER = 12;
+  const id = "f" + (contatoreDisegni++);
+  const gx = T + FER, gy = T + FER;
+  const gw = W - 2 * gx, gh = H - 2 * gy;
+  const sk = gh * 0.35;
+  let s = "";
+
+  s += '<defs><linearGradient id="g' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9f4fd"/><stop offset="1" stop-color="#c9e2f6"/></linearGradient>';
+  s += '<clipPath id="c' + id + '"><rect x="' + gx + '" y="' + gy + '" width="' + gw + '" height="' + gh + '"/></clipPath></defs>';
+  s += '<rect x="' + gx + '" y="' + gy + '" width="' + gw + '" height="' + gh + '" fill="url(#g' + id + ')" ' + LINEA + '/>';
+
+  s += '<g clip-path="url(#c' + id + ')">';
+  s += '<polygon fill="#ffffff" fill-opacity="0.55" points="' + (gx + gw * 0.30) + ',' + gy + ' ' + (gx + gw * 0.52) + ',' + gy + ' ' + (gx + gw * 0.52 - sk) + ',' + (gy + gh) + ' ' + (gx + gw * 0.30 - sk) + ',' + (gy + gh) + '"/>';
+  s += '<polygon fill="#ffffff" fill-opacity="0.35" points="' + (gx + gw * 0.60) + ',' + gy + ' ' + (gx + gw * 0.68) + ',' + gy + ' ' + (gx + gw * 0.68 - sk) + ',' + (gy + gh) + ' ' + (gx + gw * 0.60 - sk) + ',' + (gy + gh) + '"/>';
+  s += '</g>';
+  return s;
+}
+
+function esc(testo) {
+  return String(testo).replace(/[&<>"]/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+  });
+}
+
+function rc(x, y, w, h, fill, rx) {
+  return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx || 0) + '" fill="' + fill + '" ' + LINEA + '/>';
+}
+
+// Icone SVG tecniche, vettoriali e indipendenti dalla risoluzione.
+function tipoIcona(nome, scelta) {
+ const t = (nome + " " + scelta).toLowerCase();
+ if (/acust|fonic|db/.test(t)) return "acustico";
+ if (/triplo|3.?vetri|tre.?vetri/.test(t)) return "triplo";
+ if (/microvent/.test(t)) return "microvent";
+ if (/allarm|sensore/.test(t)) return "allarme";
+ if (/effraz|rc1|rc2|rc3|sicurezza/.test(t)) return "sicurezza";
+ if (/incollaggio.*vetro|strutturale/.test(t)) return "incollaggio";
+ if (/altezza.*maniglia/.test(t)) return "quota";
+ if (/maniglietta|maniglia|cremonese/.test(t)) return "maniglia";
+ if (/snapper/.test(t)) return "snapper";
+ if (/cernier|ferrament|riscontro/.test(t)) return "ferramenta";
+ if (/battuta|rifil|coprifil/.test(t)) return "battuta";
+ if (/telaio|profil|anta/.test(t)) return "profilo";
+ if (/apertura|ribalta|vasistas/.test(t)) return "apertura";
+ if (/colore|rivest|tinta/.test(t)) return "colore";
+ return "opzione";
+}
+
+function iconaTecnica(tipo, cx, cy, colore) {
+ const l = 'stroke="#1d2733" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke"';
+ const l2 = 'stroke="#6a7785" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke"';
+ let s = '';
+ if (tipo === "colore") {
+  s += '<circle cx="'+cx+'" cy="'+cy+'" r="31" fill="'+(colore || '#ffffff')+'" '+l+'/>';
+  s += '<path d="M'+(cx-24)+' '+(cy+20)+' Q'+cx+' '+(cy-3)+' '+(cx+24)+' '+(cy-20)+'" '+l2+'/>';
+ } else if (tipo === "triplo") {
+  [-24,0,24].forEach(function(dx){ s += '<rect x="'+(cx+dx-5)+'" y="'+(cy-34)+'" width="10" height="68" rx="2" fill="#dcefff" '+l+'/>'; });
+  s += '<path d="M'+(cx-15)+' '+(cy-23)+' H'+(cx-9)+' M'+(cx+9)+' '+(cy+23)+' H'+(cx+15)+'" '+l2+'/>';
+ } else if (tipo === "acustico") {
+  s += '<rect x="'+(cx+12)+'" y="'+(cy-34)+'" width="12" height="68" rx="2" fill="#dcefff" '+l+'/>';
+  s += '<path d="M'+(cx-35)+' '+cy+' H'+(cx-27)+' L'+(cx-16)+' '+(cy-11)+' V'+(cy+11)+' L'+(cx-27)+' '+cy+'" '+l+'/>';
+  s += '<path d="M'+(cx-10)+' '+(cy-15)+' Q'+(cx+3)+' '+cy+' '+(cx-10)+' '+(cy+15)+' M'+(cx-2)+' '+(cy-24)+' Q'+(cx+18)+' '+cy+' '+(cx-2)+' '+(cy+24)+'" '+l2+'/>';
+ } else if (tipo === "microvent") {
+  s += '<rect x="'+(cx-29)+'" y="'+(cy-31)+'" width="58" height="62" rx="3" '+l+'/>';
+  s += '<path d="M'+(cx-22)+' '+(cy-23)+' L'+cx+' '+(cy-10)+' L'+(cx+22)+' '+(cy-23)+'" '+l+'/>';
+  s += '<path d="M'+(cx-18)+' '+(cy+8)+' C'+(cx-9)+' '+(cy-2)+' '+(cx-4)+' '+(cy+19)+' '+(cx+6)+' '+(cy+8)+' C'+(cx+13)+' '+cy+' '+(cx+17)+' '+(cy+14)+' '+(cx+23)+' '+(cy+7)+'" '+l2+'/>';
+ } else if (tipo === "sicurezza") {
+  s += '<path d="M'+cx+' '+(cy-36)+' L'+(cx+29)+' '+(cy-24)+' V'+(cy-2)+' C'+(cx+29)+' '+(cy+18)+' '+(cx+16)+' '+(cy+31)+' '+cx+' '+(cy+39)+' C'+(cx-16)+' '+(cy+31)+' '+(cx-29)+' '+(cy+18)+' '+(cx-29)+' '+(cy-2)+' V'+(cy-24)+' Z" fill="#f5f8fa" '+l+'/>';
+  s += '<path d="M'+(cx-12)+' '+cy+' L'+(cx-3)+' '+(cy+10)+' L'+(cx+15)+' '+(cy-12)+'" '+l+'/>';
+ } else if (tipo === "allarme") {
+  s += '<path d="M'+(cx-25)+' '+(cy+18)+' H'+(cx+25)+' L'+(cx+17)+' '+(cy+8)+' V'+(cy-9)+' C'+(cx+17)+' '+(cy-22)+' '+(cx+10)+' '+(cy-30)+' '+cx+' '+(cy-30)+' C'+(cx-10)+' '+(cy-30)+' '+(cx-17)+' '+(cy-22)+' '+(cx-17)+' '+(cy-9)+' V'+(cy+8)+' Z" '+l+'/>';
+  s += '<circle cx="'+cx+'" cy="'+(cy+28)+'" r="3" fill="#1d2733"/>';
+  s += '<path d="M'+(cx-34)+' '+(cy-25)+' Q'+(cx-44)+' '+cy+' '+(cx-34)+' '+(cy+25)+' M'+(cx+34)+' '+(cy-25)+' Q'+(cx+44)+' '+cy+' '+(cx+34)+' '+(cy+25)+'" '+l2+'/>';
+ } else if (tipo === "incollaggio") {
+  s += '<rect x="'+(cx-30)+'" y="'+(cy-31)+'" width="60" height="62" rx="2" fill="#dcefff" '+l+'/>';
+  s += '<path d="M'+(cx-22)+' '+(cy+23)+' L'+(cx+22)+' '+(cy-23)+'" stroke="#2c82c9" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+  s += '<circle cx="'+(cx-20)+'" cy="'+(cy-20)+'" r="4" fill="#1d2733"/><circle cx="'+(cx+20)+'" cy="'+(cy+20)+'" r="4" fill="#1d2733"/>';
+ } else if (tipo === "maniglia") {
+  s += '<rect x="'+(cx-9)+'" y="'+(cy-32)+'" width="18" height="64" rx="9" fill="#e2e7ec" '+l+'/>';
+  s += '<path d="M'+cx+' '+(cy-10)+' H'+(cx+30)+' Q'+(cx+36)+' '+(cy-10)+' '+(cx+36)+' '+(cy-4)+' V'+(cy+3)+'" '+l+'/>';
+ } else if (tipo === "quota") {
+  s += '<path d="M'+(cx-18)+' '+(cy-32)+' V'+(cy+32)+' M'+(cx-27)+' '+(cy-24)+' L'+(cx-18)+' '+(cy-32)+' L'+(cx-9)+' '+(cy-24)+' M'+(cx-27)+' '+(cy+24)+' L'+(cx-18)+' '+(cy+32)+' L'+(cx-9)+' '+(cy+24)+'" '+l2+'/>';
+  s += '<rect x="'+(cx+4)+'" y="'+(cy-20)+'" width="12" height="40" rx="6" fill="#e2e7ec" '+l+'/><path d="M'+(cx+10)+' '+(cy-5)+' H'+(cx+32)+'" '+l+'/>';
+ } else if (tipo === "snapper") {
+  s += '<rect x="'+(cx-30)+'" y="'+(cy-26)+'" width="20" height="52" rx="4" '+l+'/><rect x="'+(cx+10)+'" y="'+(cy-26)+'" width="20" height="52" rx="4" '+l+'/>';
+  s += '<path d="M'+(cx-10)+' '+cy+' H'+(cx+10)+' M'+(cx-5)+' '+(cy-7)+' L'+(cx+3)+' '+cy+' L'+(cx-5)+' '+(cy+7)+'" '+l+'/>';
+ } else if (tipo === "ferramenta") {
+  s += '<rect x="'+(cx-30)+'" y="'+(cy-31)+'" width="60" height="62" rx="3" '+l+'/>';
+  s += '<circle cx="'+(cx-17)+'" cy="'+(cy-17)+'" r="5" '+l+'/><circle cx="'+(cx+17)+'" cy="'+(cy+17)+'" r="5" '+l+'/>';
+  s += '<path d="M'+(cx-17)+' '+(cy-12)+' V'+(cy+17)+' H'+(cx+12)+'" '+l2+'/>';
+ } else if (tipo === "battuta") {
+  s += '<path d="M'+(cx-34)+' '+(cy-30)+' V'+(cy+30)+' H'+(cx+34)+' M'+(cx-20)+' '+(cy-30)+' V'+(cy+16)+' H'+(cx+34)+'" '+l+'/>';
+  s += '<path d="M'+(cx-6)+' '+(cy-17)+' H'+(cx+27)+' M'+(cx+19)+' '+(cy-25)+' L'+(cx+27)+' '+(cy-17)+' L'+(cx+19)+' '+(cy-9)+'" '+l2+'/>';
+ } else if (tipo === "profilo") {
+  s += '<path d="M'+(cx-33)+' '+(cy-33)+' H'+(cx+33)+' V'+(cy-9)+' H'+(cx-9)+' V'+(cy+33)+' H'+(cx-33)+' Z" fill="#f8fafc" '+l+'/>';
+  s += '<path d="M'+(cx-20)+' '+(cy-20)+' H'+(cx+20)+' V'+(cy-7)+' H'+(cx-7)+' V'+(cy+20)+' H'+(cx-20)+' Z" '+l2+'/>';
+ } else if (tipo === "apertura") {
+  s += '<rect x="'+(cx-31)+'" y="'+(cy-32)+'" width="62" height="64" rx="2" '+l+'/>';
+  s += '<path d="M'+(cx-27)+' '+(cy-27)+' L'+(cx+25)+' '+cy+' L'+(cx-27)+' '+(cy+27)+'" '+l+'/><path d="M'+(cx+8)+' '+(cy-18)+' Q'+(cx+27)+' '+(cy-20)+' '+(cx+32)+' '+(cy-3)+'" '+l2+'/>';
+ } else {
+  s += '<circle cx="'+cx+'" cy="'+cy+'" r="28" '+l+'/><path d="M'+cx+' '+(cy-14)+' V'+(cy+14)+' M'+(cx-14)+' '+cy+' H'+(cx+14)+'" '+l+'/>';
+ }
+ return s;
+}
+
+// Colonna di icone: mostra tutte le scelte attive significative, non solo quelle a pagamento.
+function disegnaIcone(lista, x) {
+ let s = "";
+ lista.forEach(function (ic, i) {
+  const cx = x + 84, cy = 92 + i * 190;
+  s += '<g aria-label="' + esc(ic.testo) + '">';
+  s += '<circle cx="'+cx+'" cy="'+cy+'" r="64" fill="#ffffff" stroke="#d7dee5" stroke-width="1.4" vector-effect="non-scaling-stroke"/>';
+  s += iconaTecnica(ic.tipo, cx, cy, ic.colore);
+  s += '<text x="'+(cx+88)+'" y="'+(cy-7)+'" font-size="38" font-weight="600" fill="#1d2733" font-family="Arial,Helvetica,sans-serif">'+esc(ic.titolo)+'</text>';
+  s += '<text x="'+(cx+88)+'" y="'+(cy+37)+'" font-size="33" fill="#667180" font-family="Arial,Helvetica,sans-serif">'+esc(ic.testo)+'</text>';
+  s += '</g>';
+ });
+ return s;
+}
+
+function elencoIcone() {
+ const l = [];
+ if (document.getElementById("finitura").value === "rivestito") {
+  const t = tintaScelta();
+  l.push({ tipo:"colore", titolo:"Finitura", testo:t.nome, colore:t.hex });
+ }
+ const vs = vetroScelto();
+ if (vs && vs.codice !== "singolo") {
+  const tx = (vs.nome || vs.codice).toLowerCase();
+  l.push({ tipo:/acust|fonic/.test(tx) ? "acustico" : "triplo", titolo:"Vetro", testo:vs.nome });
+ }
+ Object.keys(scelteAttive).forEach(function(id) {
+  const r = scelteAttive[id];
+  const scelta = String(r.scelta || "").trim();
+  if (!scelta || /^(no|nessuno|nessuna|non previsto|senza)$/i.test(scelta)) return;
+  let testo = scelta;
+  if (r.variabile && manigliaMm) testo += " · " + manigliaMm + " mm";
+  l.push({ tipo:tipoIcona(r.nome, scelta), titolo:r.nome, testo:testo });
+ });
+ return l;
+}
+
+function tintaScelta() {
+  return RIVESTIMENTI[document.getElementById("tinta").selectedIndex] || RIVESTIMENTI[0];
+}
+
+// Disegna il serramento intero con le quote.
+// ante: 1, 2 o 3 - apertureDx: true/false - porta: true per le porte finestre
+function disegnaFinestra(W, H, ante, apertureDx, porta, icone) {
+  const T = 70, OV = 14, M = 190;
+  const x0 = T - OV, y0 = T - OV;
+  const ah = H - 2 * y0;
+  let s = "";
+
+  // Altezza della maniglia: porta finestra = circa 1050 mm da terra, finestra = a meta'
+  let hy = y0 + ah / 2;
+  // FI3: maniglie basse (centro a circa 445 mm dal fondo dell'anta, quota 500 del disegno Opera)
+  if (!porta && ante === 3) {
+    hy = y0 + ah - 445;
+  }
+  if (porta) {
+    // quota 980 del disegno Opera = parte alta della maniglia; il centro e' circa 55 mm piu' in basso
+    hy = y0 + ah - 925;
+    if (hy < y0 + 300) { hy = y0 + 300; }
+    if (hy > y0 + ah - 300) { hy = y0 + ah - 300; }
+  }
+
+  // Altezza maniglia scritta dall'utente: quota dal fondo dell'anta alla parte alta della maniglia
+  if (manigliaMm) {
+    hy = y0 + ah - (manigliaMm - 55);
+    if (hy < y0 + 300) { hy = y0 + 300; }
+    if (hy > y0 + ah - 300) { hy = y0 + ah - 300; }
+  }
+
+  const ICW = icone.length ? 980 : 0;
+  const altSvg = Math.max(H + 2 * M, Math.max(1, icone.length) * 190 + 2 * M);
+
+  s += '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (W + 2 * M + ICW) + ' ' + altSvg + '">';
+  s += '<g transform="translate(' + M + ',' + M + ')">';
+
+  // Una anta: DX = cerniere a destra. Due o tre ante: DX = maniglia sull'anta di destra
+  const specchia = (ante === 1) ? apertureDx : !apertureDx;
+  s += '<g' + (specchia ? ' transform="translate(' + W + ',0) scale(-1,1)"' : '') + '>';
+
+  // Telaio
+  s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="' + coloreProfili + '" ' + LINEA + '/>';
+  s += '<rect x="22" y="22" width="' + (W - 44) + '" height="' + (H - 44) + '" fill="none" ' + SOTTILE + '/>';
+  s += '<rect x="' + T + '" y="' + T + '" width="' + (W - 2 * T) + '" height="' + (H - 2 * T) + '" fill="#ffffff" ' + LINEA + '/>';
+
+  if (disegnoFisso) {
+
+    s += disegnaFisso(W, H);
+
+  } else if (ante === 1) {
+
+    s += disegnaAnta(x0, y0, W - 2 * x0, ah,
+      { cerniere: "sx", ribalta: true, maniglia: "dx", hy: hy });
+
+  } else if (ante === 2) {
+
+    const centro = W / 2;
+    const meta = centro - x0 + 10;
+
+    s += disegnaAnta(x0, y0, meta, ah,
+      { cerniere: "sx", ribalta: false, maniglia: null });
+
+    s += disegnaAnta(centro - 10, y0, meta, ah,
+      { cerniere: "dx", ribalta: true, maniglia: "sx", hy: hy });
+
+  } else if (ante === 3) {
+
+    const luce = (W - 2 * x0) / 3;
+
+    // anta sinistra secondaria
+    s += disegnaAnta(x0, y0, luce, ah,
+      { cerniere: "sx", ribalta: false, maniglia: null });
+
+    // anta centrale: cerniere a destra, maniglia sul lato sinistro, anta-ribalta
+    s += disegnaAnta(x0 + luce - 10, y0, luce + 20, ah,
+      { cerniere: "dx", ribalta: true, maniglia: "sx", hy: hy });
+
+    // anta destra: cerniere a destra, maniglia sul lato sinistro, anta-ribalta
+    s += disegnaAnta(x0 + 2 * luce - 20, y0, luce + 20, ah,
+      { cerniere: "dx", ribalta: true, maniglia: "sx", hy: hy });
+  }
+
+  // Soglia (solo porte finestre)
+  if (porta) {
+    s += '<rect x="0" y="' + (H - 34) + '" width="' + W + '" height="34" fill="#d5dae0" ' + LINEA + '/>';
+  }
+
+  s += '</g>';
+
+  // Quote (larghezza e altezza)
+  const q = 'stroke="#667180" stroke-width="1.2" vector-effect="non-scaling-stroke"';
+  const yq = H + 85, xq = -85;
+  s += '<line x1="0" y1="' + yq + '" x2="' + W + '" y2="' + yq + '" ' + q + '/>';
+  s += '<line x1="0" y1="' + (yq - 28) + '" x2="0" y2="' + (yq + 28) + '" ' + q + '/>';
+  s += '<line x1="' + W + '" y1="' + (yq - 28) + '" x2="' + W + '" y2="' + (yq + 28) + '" ' + q + '/>';
+  s += '<text x="' + (W / 2) + '" y="' + (yq + 75) + '" text-anchor="middle" font-size="62" fill="#667180" font-family="Arial,Helvetica,sans-serif">' + W + ' mm</text>';
+  s += '<line x1="' + xq + '" y1="0" x2="' + xq + '" y2="' + H + '" ' + q + '/>';
+  s += '<line x1="' + (xq - 28) + '" y1="0" x2="' + (xq + 28) + '" y2="0" ' + q + '/>';
+  s += '<line x1="' + (xq - 28) + '" y1="' + H + '" x2="' + (xq + 28) + '" y2="' + H + '" ' + q + '/>';
+  s += '<text transform="translate(' + (xq - 22) + ',' + (H / 2) + ') rotate(-90)" text-anchor="middle" font-size="62" fill="#667180" font-family="Arial,Helvetica,sans-serif">' + H + ' mm</text>';
+
+  s += disegnaIcone(icone, W + 60);
+
+  s += '</g></svg>';
+  return s;
+}
+
+// ---------------------------------------------------------------
+
+async function caricaSvg() {
+
+  // Se il disegno e' generato dal codice, non serve leggerlo dal database
+  if (anteDisegno > 0) {
+    aggiornaDisegno();
+    return;
+  }
+
+  const id = listinoId;
+
+  const { data, error } = await supabaseClient
+    .from("listini")
+    .select("disegno_svg")
+    .eq("id", id)
+    .limit(1);
+
+  if (id !== listinoId) {
+    return;
+  }
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  if (data && data.length > 0 && data[0].disegno_svg) {
+    document.getElementById("anteprima-svg").innerHTML = data[0].disegno_svg;
+    aggiornaDisegno();
+  } else {
+    document.getElementById("anteprima-svg").innerText = "Disegno non disponibile";
+  }
+}
+
+// Aggiorna il disegno secondo le misure scritte
+function aggiornaDisegno() {
+
+  // Disegno generato dal codice
+  if (anteDisegno > 0) {
+    const W = Number(document.getElementById("larghezza").value);
+    const H = Number(document.getElementById("altezza").value);
+
+    // Misure non valide (per esempio mentre si scrive): lascia il disegno com'e'
+    if (!W || !H || W < 400 || H < 400 || W > 4000 || H > 3000) {
+      return;
+    }
+
+    const aperturaDx = document.getElementById("apertura").value === "DX";
+    coloreProfili = document.getElementById("finitura").value === "rivestito" ? tintaScelta().hex : "#ffffff";
+    document.getElementById("anteprima-svg").innerHTML =
+      disegnaFinestra(W, H, anteDisegno, aperturaDx, portaFinestra, elencoIcone());
+    return;
+  }
+
+  // Disegno preso dal database (modelli non ancora ridisegnati)
+  const svg = document.querySelector("#anteprima-svg svg");
+  if (!svg) {
+    return;
+  }
+
+  if (!svg.dataset.adattato) {
+    try {
+      const b = svg.getBBox();
+      if (b.width > 0 && b.height > 0) {
+        const margine = 4;
+        svg.setAttribute(
+          "viewBox",
+          (b.x - margine) + " " + (b.y - margine) + " " +
+          (b.width + 2 * margine) + " " + (b.height + 2 * margine)
+        );
+      }
+    } catch (errore) {
+      console.log("Area del disegno non calcolabile", errore);
+    }
+    svg.dataset.adattato = "1";
+  }
+
+  const larghezza = Number(document.getElementById("larghezza").value);
+  const altezza = Number(document.getElementById("altezza").value);
+
+  if (!larghezza || !altezza) {
+    return;
+  }
+
+  const maxLarghezza = document.getElementById("anteprima-svg").clientWidth - 4;
+  const maxAltezza = 650;
+  const scala = Math.min(maxLarghezza / larghezza, maxAltezza / altezza);
+
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.style.width = (larghezza * scala) + "px";
+  svg.style.height = (altezza * scala) + "px";
+  svg.style.maxHeight = "none";
+
+  svg.style.transform =
+    document.getElementById("apertura").value === "SX" ? "scaleX(-1)" : "none";
+
+  svg.querySelectorAll("*").forEach(function (el) {
+    el.setAttribute("vector-effect", "non-scaling-stroke");
+    if (el.hasAttribute("stroke-width")) {
+      el.setAttribute("stroke-width", "1.2");
+    }
+  });
+}
+
+// Cambia modello: ricarica disegno, varianti, opzioni e prezzo
+async function cambiaModello(id) {
+
+  listinoId = id;
+  anteDisegno = ANTE_DISEGNATE[id] || 0;
+  portaFinestra = PORTE_FINESTRE.indexOf(id) !== -1;
+
+  // Modelli fissi (nome con "FIx"): disegno con solo telaio e vetro, senza anta ne' maniglia
+  const nomeModello = (modelli.find(function (m) { return m.id === id; }) || {}).nome || "";
+  disegnoFisso = /\bFIx\b/i.test(nomeModello);
+  if (disegnoFisso) { anteDisegno = 1; }
+  document.getElementById("apertura").disabled = disegnoFisso;
+
+  const modello = modelli.find(function (m) { return m.id === id; });
+  // Nessun modello e' fisso a vetro triplo: in tutti "bianco" e "rivestito" sono prezzi a vetro singolo
+  vetroFissoTriplo = false;
+
+  prezzoBase = null;
+  sovrapprezzi = {};
+  scelteAttive = {};
+  manigliaMm = null;
+  variantiDisponibili = [];
+
+  document.getElementById("anteprima-svg").innerText = "Caricamento disegno...";
+  document.getElementById("opzioni").innerText = "Caricamento opzioni...";
+  document.getElementById("misura-listino").innerText = "";
+  aggiornaTotale();
+
+  caricaSvg();
+  caricaOpzioni();
+
+  await caricaVarianti();
+
+  if (id !== listinoId) {
+    return;
+  }
+
+  aggiornaMenu();
+  mostraTinte();
+  calcolaPrezzo();
+  aggiornaDisegno();
+}
+
+async function caricaModelli() {
+
+  const { data, error } = await supabaseClient
+    .from("listini")
+    .select("id, nome, nome_pubblico");
+
+  const menu = document.getElementById("modello");
+
+  if (error || !data || data.length === 0) {
+    console.error(error);
+    menu.innerHTML = "<option>Nessun modello trovato</option>";
+    return;
+  }
+
+  data.sort(function (a, b) {
+    let pa = ORDINE_MODELLI.indexOf(a.id);
+    let pb = ORDINE_MODELLI.indexOf(b.id);
+    if (pa === -1) pa = 99;
+    if (pb === -1) pb = 99;
+    return pa - pb;
+  });
+
+  modelli = data;
+  menu.innerHTML = "";
+
+  data.forEach(function (m) {
+    const voce = document.createElement("option");
+    voce.value = m.id;
+    voce.textContent = m.nome_pubblico || m.nome.replace(/^Listino\s+/i, "");
+    menu.appendChild(voce);
+  });
+
+  cambiaModello(data[0].id);
+}
+
+// Quando cambia una scelta
+document.getElementById("modello").addEventListener("change", function () {
+  cambiaModello(Number(this.value));
+});
+
+document.getElementById("larghezza").addEventListener("input", function () {
+  calcolaPrezzo();
+  aggiornaDisegno();
+});
+
+document.getElementById("altezza").addEventListener("input", function () {
+  calcolaPrezzo();
+  aggiornaDisegno();
+});
+
+// Tinte del rivestimento: compaiono solo se il colore e' "Rivestito"
+function mostraTinte() {
+  document.getElementById("blocco-tinta").style.display =
+    document.getElementById("finitura").value === "rivestito" ? "block" : "none";
+}
+
+RIVESTIMENTI.forEach(function (t) {
+  const voce = document.createElement("option");
+  voce.textContent = t.nome;
+  document.getElementById("tinta").appendChild(voce);
+});
+
+document.getElementById("finitura").addEventListener("change", function () {
+  aggiornaMenu();
+  mostraTinte();
+  calcolaPrezzo();
+  aggiornaDisegno();
+});
+
+document.getElementById("tinta").addEventListener("change", aggiornaDisegno);
+
+document.getElementById("vetro").addEventListener("change", function () {
+  aggiornaTotale();
+  aggiornaDisegno();
+});
+
+document.getElementById("apertura").addEventListener("change", aggiornaDisegno);
+
+// Legge i vetri dal database e riempie il menu "Vetro"
+async function caricaVetriDb() {
+  const { data, error } = await supabaseClient
+    .from("vetri")
+    .select("codice, nome, prezzo_mq")
+    .eq("attivo", true)
+    .order("prezzo_mq", { ascending: true });
+
+  if (error || !data || data.length === 0) {
+    console.log("Vetri dal database non disponibili, uso i valori di riserva", error);
+  } else {
+    vetri = data;
+  }
+
+  // Tinte del rivestimento dal database
+  const { data: tinte, error: erroreTinte } = await supabaseClient
+    .from("tinte")
+    .select("nome, hex")
+    .eq("attivo", true)
+    .order("ordine", { ascending: true })
+    .order("id", { ascending: true });
+
+  if (!erroreTinte && tinte && tinte.length > 0) {
+    RIVESTIMENTI = tinte;
+  }
+  const menuTinta = document.getElementById("tinta");
+  menuTinta.innerHTML = "";
+  RIVESTIMENTI.forEach(function (tt) {
+    const voce = document.createElement("option");
+    voce.textContent = tt.nome;
+    menuTinta.appendChild(voce);
+  });
+
+  const menu = document.getElementById("vetro");
+  menu.innerHTML = "";
+  vetri.forEach(function (v) {
+    const voce = document.createElement("option");
+    voce.value = v.codice;
+    voce.textContent = v.nome;
+    menu.appendChild(voce);
+  });
+}
+
+caricaVetriDb().then(caricaModelli);
+</script>
+
+</body>
+</html>
