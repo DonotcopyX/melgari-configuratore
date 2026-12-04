@@ -259,6 +259,49 @@ async function mostra(s) {
   const msg = h("div", { className: "messaggio" });
   const scrivi = function (t, ok) { msg.textContent = t; msg.className = "messaggio " + (ok ? "ok" : "errore"); };
 
+  // ---- Modifiche da salvare ----
+  const modificati = new Set();
+  const bottoniSalva = [];
+  const modificabile = s.colonne.some(function (col) { return col.t !== "ro"; });
+
+  function aggiornaBottoni() {
+    const n = modificati.size;
+    bottoniSalva.forEach(function (b) {
+      b.textContent = n ? "Salva modifiche (" + n + ")" : "Salva modifiche";
+      b.style.background = n ? "#e65100" : "";
+    });
+  }
+
+  async function salvaTutto() {
+    const ids = Array.from(modificati);
+    if (!ids.length) { scrivi("Nessuna modifica da salvare.", true); return; }
+    let ok = 0, errori = 0, primoErrore = "";
+    for (const id of ids) {
+      const r = dati.find(function (x) { return x.id === id; });
+      if (!r) { modificati.delete(id); continue; }
+      const upd = {};
+      s.colonne.forEach(function (col) { if (col.t !== "ro") { upd[col.k] = r[col.k]; } });
+      const { error } = await db.from(s.tabella).update(upd).eq("id", id);
+      if (error) { errori++; primoErrore = error.message; } else { ok++; modificati.delete(id); }
+    }
+    if (errori) {
+      aggiornaBottoni();
+      scrivi("Salvate " + ok + ", con errore " + errori + ": " + primoErrore, false);
+      alert("Alcune modifiche non sono state salvate: " + primoErrore);
+      return;
+    }
+    scrivi("Salvate " + ok + " modifiche.", true);
+    bottoniSalva.forEach(function (b) { b.textContent = "Salvato"; b.style.background = "#16a34a"; });
+    setTimeout(aggiornaBottoni, 2500);
+  }
+
+  function nuovoBottoneSalva() {
+    const b = h("button", { textContent: "Salva modifiche" });
+    b.addEventListener("click", salvaTutto);
+    bottoniSalva.push(b);
+    return b;
+  }
+
   const barra = h("div", { className: "riga" });
   cont.appendChild(barra);
 
@@ -284,6 +327,7 @@ async function mostra(s) {
   const cerca = h("input", { type: "text", placeholder: "Cerca..." });
   barra.appendChild(cerca);
   cerca.addEventListener("input", disegna);
+  if (modificabile) { barra.appendChild(nuovoBottoneSalva()); }
 
   async function caricaVarianti() {
     const { data } = await db.from("prezzi").select("variant").eq("listino_id", ctx.listino);
@@ -329,6 +373,7 @@ async function mostra(s) {
   tab.appendChild(corpo);
   scorri.appendChild(tab);
   cont.appendChild(scorri);
+  if (modificabile) { cont.appendChild(h("div", { className: "riga" }, [nuovoBottoneSalva()])); }
 
   function disegna() {
     const q = cerca.value.trim().toLowerCase();
@@ -344,6 +389,11 @@ async function mostra(s) {
           td.textContent = (r[col.k] === null || r[col.k] === undefined) ? "" : r[col.k];
         } else {
           input[col.k] = campo(col, r[col.k]);
+          input[col.k].addEventListener(col.t === "check" || col.t === "color" ? "change" : "input", function () {
+            r[col.k] = leggi(col, input[col.k]);
+            modificati.add(r.id);
+            aggiornaBottoni();
+          });
           td.appendChild(input[col.k]);
         }
         tr.appendChild(td);
@@ -419,6 +469,8 @@ bs.addEventListener("click", async function () {
     const { data, error } = await caricaDati(s);
     if (error) { scrivi("Errore nel caricamento: " + error.message, false); return; }
     dati = data || [];
+    modificati.clear();
+    aggiornaBottoni();
     scrivi(dati.length + " righe", true);
     disegna();
   }
