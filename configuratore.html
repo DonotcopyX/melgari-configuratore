@@ -25,6 +25,25 @@ button:hover{background:#004c99;}
 .elenco{list-style:none;margin:8px 0 0 0;padding:0;font-size:14px;color:#1d2733;}
 .elenco li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dotted #ddd;}
 .elenco li b{white-space:nowrap;color:#0066cc;}
+	.btn-admin{
+ position:fixed;
+ top:20px;
+ right:20px;
+ background:#1d2733;
+ color:#fff;
+ padding:12px 18px;
+ border-radius:10px;
+ text-decoration:none;
+ font-weight:600;
+ box-shadow:0 2px 8px rgba(0,0,0,.15);
+ z-index:9999;
+}
+
+.btn-admin:hover{
+ background:#0066cc;
+}
+	
+	
 @media (max-width:800px){
   body{padding:15px;}
   .container{grid-template-columns:1fr;}
@@ -36,13 +55,23 @@ button:hover{background:#004c99;}
 
 <h1>Configuratore Serramenti Melgari</h1>
 
+	<a href="admin.html" class="btn-admin">
+ ⚙️ Admin
+</a>
+	
+	
 <div class="container">
 
     <div class="box">
         <h2>Anteprima</h2>
         <div class="preview" id="anteprima-svg">Caricamento disegno...</div>
     </div>
-
+<a
+  href="admin.html"
+  class="btn-admin"
+>
+  ⚙️ Admin
+</a>
     <div class="box">
         <h2>Dati finestra</h2>
 
