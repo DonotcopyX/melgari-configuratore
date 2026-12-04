@@ -70,7 +70,7 @@ const SEZIONI = [
     colonne: [c("nome", "Nome", "text"), c("hex", "Colore", "color"), c("ordine", "Ordine", "number"), c("attivo", "Attivo", "check")],
     nuovo: [c("nome", "Nome tinta", "text"), c("hex", "Colore", "color"), c("ordine", "Ordine", "number")] },
 
-  { id: "modelli", titolo: "Modelli", tabella: "listini", ordine: ["id"],
+  { id: "modelli", titolo: "Modelli", tabella: "listini", ordine: ["id"], elimina: true, rpc: "elimina_listino",
     info: "Il nome pubblico e' quello che vede il cliente nel primo menu.",
     colonne: [c("id", "Id", "ro"), c("nome", "Nome del listino", "ro"), c("nome_pubblico", "Nome pubblico", "text")] },
 
@@ -325,6 +325,18 @@ bs.addEventListener("click", async function () {
         const tdE = h("td");
         const be = h("button", { textContent: "Elimina", className: "rosso" });
         be.addEventListener("click", async function () {
+          if (s.rpc) {
+            const nomeL = r.nome_pubblico || r.nome;
+            if (!confirm("Eliminare il modello \"" + nomeL + "\" (id " + r.id + ")?\n\nVerranno cancellati anche i suoi prezzi, opzioni, scelte e colori.\nUna copia di sicurezza viene salvata.")) { return; }
+            const { data: esito, error: errR } = await db.rpc(s.rpc, { p_id: r.id });
+            if (errR) { scrivi("Errore: " + errR.message, false); return; }
+            const { data: nuovi } = await db.from("listini").select("id, nome, nome_pubblico").order("id");
+            ctx.listini = nuovi || [];
+            if (ctx.listino === r.id) { ctx.listino = ctx.listini.length ? ctx.listini[0].id : null; }
+            await ricarica();
+            scrivi("Eliminato: " + esito.nome + " (" + esito.prezzi + " prezzi, " + esito.opzioni + " opzioni, " + esito.scelte + " scelte, " + esito.colori + " colori). Copia di sicurezza salvata.", true);
+            return;
+          }
           if (!confirm("Eliminare questa riga?")) { return; }
           const { error } = await db.from(s.tabella).delete().eq("id", r.id);
           scrivi(error ? "Errore: " + error.message : "Eliminato.", !error);
