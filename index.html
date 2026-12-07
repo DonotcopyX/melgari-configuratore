@@ -78,6 +78,11 @@ button:hover{background:#004c99;}
         <label for="modello">Tipo di serramento</label>
         <select id="modello"><option>Caricamento modelli...</option></select>
 
+        <div id="blocco-tipo-apertura" style="display:none">
+            <label for="tipo-apertura">Tipo di apertura</label>
+            <select id="tipo-apertura"></select>
+        </div>
+
         <label for="larghezza">Larghezza (mm)</label>
         <input type="number" id="larghezza" value="1000">
 
@@ -191,6 +196,7 @@ let areaListinoMq = null;     // metri quadri della misura di listino usata per 
 let disegnoFisso = false;     // true per i modelli fissi (FIx): solo telaio e vetro
 let manigliaMm = null;        // altezza maniglia scritta dall'utente (null = standard)
 let coloreProfili = "#ffffff";// colore dei profili nel disegno
+let ribaltaAttiva = true;     // scelta iniziale: true = anta a ribalta, false = anta a battente
 
 function formatoEuro(numero) {
   return Number(numero).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
@@ -454,9 +460,13 @@ async function caricaOpzioni() {
   const id = listinoId;
   const contenitore = document.getElementById("opzioni");
 
+  // Scelta iniziale battente/ribalta: parte nascosta e con la ribalta (come prima)
+  document.getElementById("blocco-tipo-apertura").style.display = "none";
+  ribaltaAttiva = true;
+
   const { data: opzioni, error: erroreOpzioni } = await supabaseClient
     .from("opzioni")
-    .select("id, capitolo, descrizione")
+    .select("id, codice, capitolo, descrizione")
     .eq("listino_id", id)
     .eq("visibile", true)
     .order("id", { ascending: true });
@@ -480,7 +490,7 @@ async function caricaOpzioni() {
 
   const { data: valori, error: erroreValori } = await supabaseClient
     .from("opzioni_valori")
-    .select("id, opzione_id, descrizione, standard, sovrapprezzo")
+    .select("id, opzione_id, codice, descrizione, standard, sovrapprezzo")
     .in("opzione_id", ids)
     .order("id", { ascending: true });
 
@@ -494,9 +504,13 @@ async function caricaOpzioni() {
     return;
   }
 
+  // L'opzione "Apertura" (SCH-AP) non sta nell'elenco: e' la scelta iniziale in alto
+  const opzioneApertura = opzioni.find(function (o) { return o.codice === "SCH-AP"; });
+  const altreOpzioni = opzioni.filter(function (o) { return o !== opzioneApertura; });
+
   // Divide le opzioni nei gruppi (capitoli)
   const gruppi = {};
-  opzioni.forEach(function (o) {
+  altreOpzioni.forEach(function (o) {
     const chiave = o.capitolo || "ALTRE";
     if (!gruppi[chiave]) {
       gruppi[chiave] = [];
@@ -516,6 +530,48 @@ async function caricaOpzioni() {
   contenitore.innerHTML = "";
   sovrapprezzi = {};
   scelteAttive = {};
+
+  // ---- Scelta iniziale: anta a battente o anta a ribalta ----
+  if (opzioneApertura) {
+    const scelteAp = valori.filter(function (v) { return v.opzione_id === opzioneApertura.id; });
+    const menuAp = document.getElementById("tipo-apertura");
+    menuAp.innerHTML = "";
+
+    scelteAp.forEach(function (v) {
+      const voce = document.createElement("option");
+      const extra = Number(v.sovrapprezzo) || 0;
+      const ribalta = /_AR$/i.test(v.codice || "") ||
+        (/ribalta/i.test(v.descrizione || "") && !/senza\s+ribalta/i.test(v.descrizione || ""));
+
+      voce.value = v.id;
+      voce.dataset.sovrapprezzo = extra;
+      voce.dataset.nome = v.descrizione;
+      voce.dataset.ribalta = ribalta ? "1" : "";
+      voce.textContent = v.descrizione + (extra > 0 ? " (+ " + formatoEuro(extra) + ")" : "");
+      if (v.standard) { voce.selected = true; }
+      menuAp.appendChild(voce);
+    });
+
+    if (scelteAp.length > 0) {
+      const registraAp = function () {
+        const scelta = menuAp.options[menuAp.selectedIndex];
+        const extra = Number(scelta.dataset.sovrapprezzo) || 0;
+        ribaltaAttiva = scelta.dataset.ribalta === "1";
+        sovrapprezzi[opzioneApertura.id] = extra;
+        scelteAttive[opzioneApertura.id] = {
+          nome: opzioneApertura.descrizione,
+          scelta: scelta.dataset.nome,
+          extra: extra,
+          variabile: false
+        };
+        aggiornaTotale();
+        aggiornaDisegno();
+      };
+      menuAp.onchange = registraAp;
+      registraAp();
+      document.getElementById("blocco-tipo-apertura").style.display = "block";
+    }
+  }
 
   chiavi.forEach(function (chiave) {
 
@@ -736,8 +792,8 @@ function tipoIcona(nome, scelta) {
  if (/snapper/.test(t)) return "snapper";
  if (/cernier|ferrament|riscontro/.test(t)) return "ferramenta";
  if (/battuta|rifil|coprifil/.test(t)) return "battuta";
- if (/telaio|profil|anta/.test(t)) return "profilo";
  if (/apertura|ribalta|vasistas/.test(t)) return "apertura";
+ if (/telaio|profil|anta/.test(t)) return "profilo";
  if (/colore|rivest|tinta/.test(t)) return "colore";
  return "opzione";
 }
@@ -890,7 +946,7 @@ function disegnaFinestra(W, H, ante, apertureDx, porta, icone) {
   } else if (ante === 1) {
 
     s += disegnaAnta(x0, y0, W - 2 * x0, ah,
-      { cerniere: "sx", ribalta: true, maniglia: "dx", hy: hy });
+      { cerniere: "sx", ribalta: ribaltaAttiva, maniglia: "dx", hy: hy });
 
   } else if (ante === 2) {
 
@@ -901,7 +957,7 @@ function disegnaFinestra(W, H, ante, apertureDx, porta, icone) {
       { cerniere: "sx", ribalta: false, maniglia: null });
 
     s += disegnaAnta(centro - 10, y0, meta, ah,
-      { cerniere: "dx", ribalta: true, maniglia: "sx", hy: hy });
+      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: "sx", hy: hy });
 
   } else if (ante === 3) {
 
@@ -913,11 +969,11 @@ function disegnaFinestra(W, H, ante, apertureDx, porta, icone) {
 
     // anta centrale: cerniere a destra, maniglia sul lato sinistro, anta-ribalta
     s += disegnaAnta(x0 + luce - 10, y0, luce + 20, ah,
-      { cerniere: "dx", ribalta: true, maniglia: "sx", hy: hy });
+      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: "sx", hy: hy });
 
     // anta destra: cerniere a destra, maniglia sul lato sinistro, anta-ribalta
     s += disegnaAnta(x0 + 2 * luce - 20, y0, luce + 20, ah,
-      { cerniere: "dx", ribalta: true, maniglia: "sx", hy: hy });
+      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: "sx", hy: hy });
   }
 
   // Soglia (solo porte finestre)
