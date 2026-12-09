@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Configuratore Melgari</title>
-<img src="https://melgari.com/wp-content/uploads/2026/09/logo.png" width="300" >
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -114,14 +114,26 @@ button:disabled{opacity:.55;cursor:not-allowed}
   body{padding:0 12px 140px}
   .container{grid-template-columns:1fr}
   .col-sx{position:static}
-  .stepper{position:static}
-  .stepper ol{grid-template-columns:1fr;gap:4px}
-  .stepper li span{display:none}
+  .stepper{position:static;padding:12px 12px 10px}
+  .stepper ol{grid-template-columns:repeat(5,1fr);gap:4px}
+  .stepper li{flex-direction:column;gap:6px;padding:6px 2px;text-align:center}
+  .stepper li .n{width:28px;height:28px;font-size:13px}
+  .stepper li b{font-size:11px;line-height:1.15}
+  .stepper li span span{display:none}
   .riepilogo-voce{flex-direction:column}
   .riepilogo-voce .disegno{width:100%}
   .azioni-pagina{grid-template-columns:1fr}
   .barra-prezzo .interno{padding:10px 12px}
   .barra-prezzo .tot b{font-size:19px}
+}
+
+@media (max-width:560px){
+  .stepper{padding:10px 8px 8px}
+  .stepper li .n{width:26px;height:26px;font-size:12px}
+  .stepper li b{display:none}
+  .stepper li.attivo b{display:block}
+  .barra-utente input{width:100%}
+  .barra-utente #utente-ospite button{flex:1}
 }
 
 /* --- Cantiere / preventivo: sezione dedicata --- */
