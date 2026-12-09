@@ -194,8 +194,14 @@ Totale preventivo: € 0,00
   <h2>Riepilogo del tuo ordine</h2>
   <div id="riepilogo-voci"></div>
   <div id="riepilogo-totale" style="background:#1d2733;color:white;border-radius:12px;padding:20px;font-size:24px;font-weight:700;text-align:right;"></div>
+  <div class="box" style="margin-top:20px;">
+    <h3 style="margin-top:0;">I tuoi recapiti (facoltativi)</h3>
+    <input type="tel" id="richiesta-telefono" placeholder="Telefono, se vuoi essere richiamato" maxlength="40" autocomplete="tel">
+    <textarea id="richiesta-note" placeholder="Note per Melgari (indirizzo del cantiere, tempi, richieste particolari...)" maxlength="2000" rows="3" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:14px;font-family:inherit;"></textarea>
+    <div class="nota">Riceverai la conferma all'email con cui hai effettuato l'accesso.</div>
+  </div>
   <div class="azioni-pagina">
-    <button id="btn-richiedi-preventivo" class="btn-disattivo" disabled title="In arrivo al prossimo passaggio">Richiedi preventivo a Melgari</button>
+    <button id="btn-richiedi-preventivo">Richiedi preventivo a Melgari</button>
     <button id="btn-ordina" class="btn-disattivo" disabled title="Disponibile prossimamente">Ordina direttamente (prossimamente)</button>
   </div>
   <div id="riepilogo-nota" class="nota" style="margin-top:10px;"></div>
@@ -1542,19 +1548,20 @@ function mostraCantiere() {
 }
 
 async function salvaCantiere() {
-  if (!utenteCorrente) { return; }
+  if (!utenteCorrente) { return false; }
   if (cantiereId) {
     const { error } = await supabaseClient.from("cantieri")
       .update({ configurazione: cantiere, updated_at: new Date().toISOString() })
       .eq("id", cantiereId);
-    if (error) { console.error(error); messaggioUtente("Non sono riuscito a salvare il cantiere. Riprova.", true); }
+    if (error) { console.error(error); messaggioUtente("Non sono riuscito a salvare il cantiere. Riprova.", true); return false; }
   } else {
     const { data, error } = await supabaseClient.from("cantieri")
       .insert({ configurazione: cantiere })
       .select("id").single();
-    if (error) { console.error(error); messaggioUtente("Non sono riuscito a salvare il cantiere. Riprova.", true); return; }
+    if (error) { console.error(error); messaggioUtente("Non sono riuscito a salvare il cantiere. Riprova.", true); return false; }
     cantiereId = data.id;
   }
+  return true;
 }
 
 // Dopo l'accesso: legge il cantiere salvato e ci aggiunge eventuali finestre fatte prima di accedere
@@ -1850,7 +1857,69 @@ function disegnaRiepilogo() {
   document.getElementById("riepilogo-nota").textContent = utenteCorrente
     ? ""
     : "Per richiedere il preventivo devi prima accedere o registrarti (in alto nella pagina del configuratore).";
+
+  const bottoneRichiesta = document.getElementById("btn-richiedi-preventivo");
+  const attivo = !!utenteCorrente && cantiere.length > 0;
+  bottoneRichiesta.disabled = !attivo;
+  bottoneRichiesta.className = attivo ? "" : "btn-disattivo";
+  bottoneRichiesta.textContent = "Richiedi preventivo a Melgari";
 }
+
+async function leggiErroreFunzione(errore) {
+  try {
+    if (errore && errore.context && typeof errore.context.json === "function") {
+      const corpo = await errore.context.json();
+      if (corpo && corpo.errore) { return corpo.errore; }
+    }
+  } catch (e) { /* uso il messaggio generico */ }
+  return "Non sono riuscito a inviare la richiesta. Riprova tra poco.";
+}
+
+document.getElementById("btn-richiedi-preventivo").addEventListener("click", async function () {
+  const bottone = this;
+  const nota = document.getElementById("riepilogo-nota");
+  if (!utenteCorrente || cantiere.length === 0) { return; }
+
+  bottone.disabled = true;
+  bottone.className = "btn-disattivo";
+  bottone.textContent = "Invio in corso...";
+  nota.style.color = "#555";
+  nota.textContent = "";
+
+  // La richiesta legge il cantiere dal database: lo salvo prima di inviare
+  const salvato = await salvaCantiere();
+  if (!salvato) {
+    disegnaRiepilogo();
+    nota.style.color = "#b00020";
+    nota.textContent = "Non sono riuscito a salvare il cantiere: riprova.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient.functions.invoke("richiedi-preventivo", {
+    body: {
+      telefono: document.getElementById("richiesta-telefono").value,
+      note: document.getElementById("richiesta-note").value
+    }
+  });
+
+  if (error) {
+    console.error(error);
+    const messaggio = await leggiErroreFunzione(error);
+    disegnaRiepilogo();
+    nota.style.color = "#b00020";
+    nota.textContent = messaggio;
+    return;
+  }
+
+  disegnaRiepilogo();
+  bottone.disabled = true;
+  bottone.className = "btn-disattivo";
+  bottone.textContent = "Richiesta inviata";
+  nota.style.color = "#1a7f37";
+  nota.textContent = data && data.emailInviata === false
+    ? "Abbiamo registrato la tua richiesta n. " + data.id + ". Ti ricontatteremo al più presto."
+    : "Richiesta n. " + (data ? data.id : "") + " inviata: ti abbiamo mandato una conferma via email e Melgari ti ricontatterà al più presto.";
+});
 
 document.getElementById("btn-conferma").addEventListener("click", function () {
   if (cantiere.length === 0) { return; }
