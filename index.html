@@ -8,82 +8,161 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-body{font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:30px;}
-.container{max-width:1200px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
-.box{background:white;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
-.preview{max-width:800px;max-height:800px;display:flex;justify-content:center;align-items:center;border:1px solid #ddd;border-radius:10px;}
-.preview svg{width:100%;height:auto;max-height:700px;}
-input,select{width:100%;padding:12px;margin-bottom:15px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:14px;background:white;}
-.riepilogo{position:sticky;top:0;background:white;padding:10px 0;margin-bottom:10px;border-bottom:1px solid #eee;z-index:1;}
-.prezzo{font-size:36px;font-weight:bold;color:#0066cc;}
-.nota{margin-top:6px;font-size:14px;color:#666;min-height:18px;}
-details{border:1px solid #ddd;border-radius:10px;padding:10px 14px;margin-bottom:12px;}
-summary{font-weight:bold;cursor:pointer;padding:4px 0;}
-.etichetta-opzione{display:block;margin:12px 0 4px 0;font-size:14px;}
-button{width:100%;padding:15px;background:#0066cc;color:white;border:none;border-radius:8px;cursor:pointer;font-size:16px;}
-button:hover{background:#004c99;}
-.elenco{list-style:none;margin:8px 0 0 0;padding:0;font-size:14px;color:#1d2733;}
-.elenco li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dotted #ddd;}
-.elenco li b{white-space:nowrap;color:#0066cc;}
-	.btn-admin{
- position:fixed;
- top:20px;
- right:20px;
- background:#1d2733;
- color:#fff;
- padding:12px 18px;
- border-radius:10px;
- text-decoration:none;
- font-weight:600;
- box-shadow:0 2px 8px rgba(0,0,0,.15);
- z-index:9999;
+:root{--blu:#0066cc;--blu-scuro:#004c99;--inchiostro:#1d2733;--grigio:#667180;--bordo:#e2e8f0;--sfondo:#f3f5f7;--verde:#1a7f37;--rosso:#b00020;--raggio:14px}
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--sfondo);color:var(--inchiostro);margin:0;padding:0 20px 120px}
+a{color:var(--blu)}
+.topbar{max-width:1240px;margin:0 auto;padding:22px 4px 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.topbar h1{font-size:26px;line-height:1.15;margin:0;letter-spacing:-.02em}
+.topbar p{margin:6px 0 0;color:var(--grigio);font-size:14px;max-width:560px}
+.btn-admin{position:static;background:var(--inchiostro);color:#fff;padding:11px 16px;border-radius:999px;text-decoration:none;font-weight:600;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.15);white-space:nowrap}
+.btn-admin:hover{background:var(--blu)}
+.barra-utente{max-width:1240px;margin:12px auto 20px;background:#fff;border:1px solid var(--bordo);border-radius:var(--raggio);padding:14px 18px;box-shadow:0 1px 4px rgba(0,0,0,.05);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.barra-utente input{width:220px;margin:0;padding:10px 12px}
+.barra-utente button{width:auto;padding:10px 18px;font-size:14px}
+.barra-utente .btn-secondario{background:#fff;color:var(--blu);border:1px solid var(--blu)}
+.barra-utente .btn-secondario:hover{background:#eef5ff}
+#messaggio-utente{font-size:13px;color:#555;flex-basis:100%;min-height:16px}
+/* Stepper */
+.stepper{max-width:1240px;margin:0 auto 18px;background:#fff;border:1px solid var(--bordo);border-radius:var(--raggio);padding:16px 18px 14px;position:sticky;top:12px;z-index:20;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.stepper ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.stepper li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid transparent;cursor:pointer;text-align:left;background:none;width:100%}
+.stepper li .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:#eef2f6;color:var(--grigio);border:1px solid var(--bordo)}
+.stepper li b{display:block;font-size:13px;line-height:1.2}
+.stepper li span{display:block;font-size:12px;color:var(--grigio);line-height:1.2}
+.stepper li.attivo{background:#eef5ff;border-color:#bcd7f5}
+.stepper li.attivo .n{background:var(--blu);color:#fff;border-color:var(--blu)}
+.stepper li.completato .n{background:var(--verde);color:#fff;border-color:var(--verde)}
+.progress{height:6px;background:#eef2f6;border-radius:99px;margin-top:12px;overflow:hidden}
+.progress i{display:block;height:100%;width:20%;background:var(--blu);border-radius:99px;transition:width .3s}
+/* Layout */
+.container{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+.box{background:#fff;border:1px solid var(--bordo);border-radius:var(--raggio);padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.box h2{margin:0 0 6px;font-size:18px}
+.box .sottotitolo{color:var(--grigio);font-size:14px;margin:0 0 16px}
+.preview{max-width:100%;display:flex;justify-content:center;align-items:center;border:1px solid var(--bordo);border-radius:12px;background:#fff;min-height:320px;padding:8px}
+.preview svg{width:100%;height:auto;max-height:640px}
+.col-sx{position:sticky;top:132px}
+input,select,textarea{width:100%;padding:12px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:10px;box-sizing:border-box;font-size:15px;background:#fff;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid #bcd7f5;border-color:var(--blu)}
+label{display:block;margin:14px 0 6px;font-weight:600;font-size:14px}
+label .hint{font-weight:400;color:var(--grigio);font-size:13px}
+.misure{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.misure input{margin-bottom:0}
+.pill{display:inline-flex;gap:6px;align-items:center;background:#eef5ff;color:var(--blu);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600}
+.prezzo{font-size:38px;font-weight:800;color:var(--blu);letter-spacing:-.02em;line-height:1}
+.nota{margin-top:6px;font-size:14px;color:#666;min-height:18px}
+details{border:1px solid var(--bordo);border-radius:12px;padding:10px 14px;margin-bottom:12px;background:#fbfcfe}
+summary{font-weight:700;cursor:pointer;padding:4px 0}
+.etichetta-opzione{display:block;margin:12px 0 4px;font-size:14px;font-weight:600}
+button{width:100%;padding:14px 16px;background:var(--blu);color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:16px;font-weight:600}
+button:hover{background:var(--blu-scuro)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.elenco{list-style:none;margin:10px 0 0;padding:0;font-size:14px;color:#1d2733}
+.elenco li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dotted #ddd}
+.elenco li b{white-space:nowrap;color:var(--blu)}
+.btn-secondario-pagina{background:#fff;color:var(--blu);border:1px solid var(--blu)}
+.btn-secondario-pagina:hover{background:#eef5ff}
+.btn-pericolo{background:#fff;color:var(--rosso);border:1px solid var(--rosso)}
+.btn-pericolo:hover{background:#fdecee}
+.btn-disattivo{background:#c9ced6;color:#fff;cursor:not-allowed}
+.btn-disattivo:hover{background:#c9ced6}
+.input-errore{border-color:var(--rosso)!important;outline-color:#f5c6cb!important}
+.errore{color:var(--rosso);font-size:13px;display:none;margin:4px 0 0}
+.step{display:none}
+.step.attivo{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.nav-step{display:flex;gap:10px;margin-top:22px}
+.nav-step button{flex:1}
+.nav-step .indietro{flex:0 0 130px}
+.riepilogo{position:static;background:#f8fafc;border:1px solid var(--bordo);border-radius:12px;padding:16px;margin:16px 0}
+.riepilogo h3{margin:0 0 4px}
+.suggerimenti{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.suggerimenti button{width:auto;padding:8px 12px;font-size:13px;background:#fff;color:var(--inchiostro);border:1px solid var(--bordo)}
+.suggerimenti button:hover{border-color:var(--blu);color:var(--blu);background:#eef5ff}
+/* Cantiere sotto anteprima */
+#lista-finestre .scheda-cantiere{border:1px solid #ddd;border-radius:10px;padding:14px;margin-top:10px;background:#fff;display:flex;gap:14px;align-items:flex-start}
+#totale-preventivo{margin-top:16px;padding:18px;border-radius:12px;background:var(--inchiostro);color:#fff;font-size:22px;font-weight:700;text-align:right}
+.barra-prezzo{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--bordo);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.barra-prezzo .interno{max-width:1240px;margin:auto;padding:12px 20px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.barra-prezzo .tot{font-size:15px;color:var(--grigio)}
+.barra-prezzo .tot b{display:block;font-size:22px;color:var(--inchiostro)}
+.barra-prezzo .tot b span{color:var(--blu)}
+.barra-prezzo button{width:auto;padding:12px 22px}
+.riepilogo-pagina{max-width:1000px;margin:0 auto}
+.riepilogo-voce{background:#fff;border:1px solid var(--bordo);border-radius:12px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.05);margin-bottom:20px;display:flex;gap:20px;align-items:flex-start}
+.riepilogo-voce .disegno{width:200px;flex:none;border:1px solid #ddd;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box}
+.riepilogo-voce .disegno img{max-width:100%;max-height:220px}
+.riepilogo-voce .dati{flex:1;min-width:0}
+.riepilogo-voce table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.riepilogo-voce td{padding:5px 0;border-bottom:1px dotted #ddd;vertical-align:top}
+.riepilogo-voce td.importo{text-align:right;white-space:nowrap;font-weight:700;color:var(--blu)}
+.riepilogo-voce td.incluso{text-align:right;white-space:nowrap;color:#888}
+.azioni-voce{display:flex;gap:10px;margin-top:14px}
+.azioni-voce button{width:auto;padding:9px 16px;font-size:14px}
+.azioni-pagina{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+@media (max-width:900px){
+  body{padding:0 12px 140px}
+  .container{grid-template-columns:1fr}
+  .col-sx{position:static}
+  .stepper{position:static}
+  .stepper ol{grid-template-columns:1fr;gap:4px}
+  .stepper li span{display:none}
+  .riepilogo-voce{flex-direction:column}
+  .riepilogo-voce .disegno{width:100%}
+  .azioni-pagina{grid-template-columns:1fr}
+  .barra-prezzo .interno{padding:10px 12px}
+  .barra-prezzo .tot b{font-size:19px}
 }
 
-.btn-admin:hover{
- background:#0066cc;
-}
-	
-	
-.barra-utente{max-width:1200px;margin:0 auto 20px auto;background:white;border-radius:12px;padding:14px 20px;box-shadow:0 2px 10px rgba(0,0,0,0.1);display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
-.barra-utente input{width:220px;margin:0;padding:10px;}
-.barra-utente button{width:auto;padding:10px 18px;font-size:14px;}
-.barra-utente .btn-secondario{background:#fff;color:#0066cc;border:1px solid #0066cc;}
-.barra-utente .btn-secondario:hover{background:#eef5ff;}
-#messaggio-utente{font-size:13px;color:#555;flex-basis:100%;min-height:16px;}
-
-.btn-secondario-pagina{background:#fff;color:#0066cc;border:1px solid #0066cc;}
-.btn-secondario-pagina:hover{background:#eef5ff;}
-.btn-pericolo{background:#fff;color:#b00020;border:1px solid #b00020;}
-.btn-pericolo:hover{background:#fdecee;}
-.btn-disattivo{background:#c9ced6;color:#fff;cursor:not-allowed;}
-.btn-disattivo:hover{background:#c9ced6;}
-.riepilogo-pagina{max-width:1000px;margin:0 auto;}
-.riepilogo-voce{background:white;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.1);margin-bottom:20px;display:flex;gap:20px;align-items:flex-start;}
-.riepilogo-voce .disegno{width:200px;flex:none;border:1px solid #ddd;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box;}
-.riepilogo-voce .disegno img{max-width:100%;max-height:220px;}
-.riepilogo-voce .dati{flex:1;min-width:0;}
-.riepilogo-voce table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px;}
-.riepilogo-voce td{padding:5px 0;border-bottom:1px dotted #ddd;vertical-align:top;}
-.riepilogo-voce td.importo{text-align:right;white-space:nowrap;font-weight:bold;color:#0066cc;}
-.riepilogo-voce td.incluso{text-align:right;white-space:nowrap;color:#888;}
-.azioni-voce{display:flex;gap:10px;margin-top:14px;}
-.azioni-voce button{width:auto;padding:9px 16px;font-size:14px;}
-.azioni-pagina{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;}
-@media (max-width:800px){
-  .riepilogo-voce{flex-direction:column;}
-  .riepilogo-voce .disegno{width:100%;}
-  .azioni-pagina{grid-template-columns:1fr;}
-}
-@media (max-width:800px){
-  body{padding:15px;}
-  .container{grid-template-columns:1fr;}
-}
+/* --- Cantiere / preventivo: sezione dedicata --- */
+.sezione-cantiere{max-width:1240px;margin:22px auto 0;background:#fff;border:1px solid var(--bordo);border-radius:var(--raggio);padding:22px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.sezione-cantiere h2{margin:0;font-size:20px}
+.sezione-cantiere .sottotitolo{color:var(--grigio);font-size:14px;margin:6px 0 0}
+.cantiere-testa{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.contatore{flex:none;background:var(--inchiostro);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
+.contatore small{font-weight:400;opacity:.8}
+.cantiere-vuoto{border:2px dashed #cbd5e1;border-radius:12px;padding:26px 20px;text-align:center;margin-top:18px;background:#fbfcfe}
+.cantiere-vuoto b{display:block;font-size:16px;margin-bottom:4px}
+.cantiere-vuoto p{margin:0;color:var(--grigio);font-size:14px}
+.cantiere-vuoto button{width:auto;margin-top:14px;padding:11px 18px;font-size:14px}
+.scheda-cantiere{border:1px solid var(--bordo);border-radius:12px;padding:16px;margin-top:14px;background:#fff;display:flex;gap:16px;align-items:flex-start}
+.scheda-cantiere .numero{flex:none;width:30px;height:30px;border-radius:50%;background:#eef5ff;color:var(--blu);display:grid;place-items:center;font-weight:800;font-size:14px;margin-top:2px}
+.scheda-cantiere .riquadro{width:120px;height:120px;flex:none;border:1px solid var(--bordo);border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}
+.scheda-cantiere .riquadro img{max-width:110px;max-height:110px}
+.scheda-cantiere .testo{flex:1;min-width:0}
+.scheda-cantiere .titolo{font-weight:800;font-size:17px}
+.scheda-cantiere .misure{font-size:14px;color:var(--grigio);margin-top:2px}
+.chip{display:inline-block;background:#eef2f6;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;margin:8px 6px 0 0}
+.chip.blu{background:#eef5ff;color:var(--blu)}
+.scheda-cantiere .extra{margin-top:10px;font-size:13px;color:var(--inchiostro)}
+.scheda-cantiere .extra div{padding:3px 0;border-bottom:1px dotted #e2e8f0;display:flex;justify-content:space-between;gap:10px}
+.scheda-cantiere .extra b{color:var(--blu);white-space:nowrap}
+.scheda-cantiere details{margin-top:10px;padding:8px 12px}
+.scheda-cantiere summary{font-size:13px}
+.scheda-cantiere .prezzo-riga{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px;padding-top:10px;border-top:1px solid var(--bordo)}
+.scheda-cantiere .prezzo-riga .etichetta{font-size:13px;color:var(--grigio)}
+.scheda-cantiere .prezzo-riga .importo{font-size:20px;font-weight:800;color:var(--blu)}
+.azioni-scheda{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.azioni-scheda button{width:auto;padding:8px 14px;font-size:13px}
+.totale-cantiere{margin-top:18px;padding:18px 20px;border-radius:12px;background:var(--inchiostro);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.totale-cantiere .sinistra{font-size:14px;opacity:.9}
+.totale-cantiere .sinistra b{display:block;font-size:15px;color:#fff}
+.totale-cantiere .importo{font-size:26px;font-weight:800;text-align:right}
+#btn-conferma{width:auto;margin-top:16px;padding:14px 22px}
+@media (max-width:700px){.scheda-cantiere{flex-wrap:wrap}.scheda-cantiere .riquadro{width:100%;height:180px}.scheda-cantiere .riquadro img{max-height:170px}}
 </style>
 </head>
 
 <body>
 
-<h1>Configuratore Serramenti Melgari</h1>
+<header class="topbar">
+  <div>
+    <h1>Configuratore Serramenti Melgari</h1>
+    <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
+  </div>
+  <a href="admin.html" class="btn-admin">⚙️ Admin</a>
+</header>
 
 <div class="barra-utente" id="barra-utente">
   <div id="utente-ospite" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
@@ -99,95 +178,164 @@ button:hover{background:#004c99;}
   <div id="messaggio-utente"></div>
 </div>
 
-	<a href="admin.html" class="btn-admin">
- ⚙️ Admin
-</a>
-	
-	
+<nav class="stepper" aria-label="Passi del configuratore">
+  <ol id="lista-step">
+    <li data-step="1" class="attivo"><span class="n">1</span><span><b>Modello</b><span>Finestra o porta finestra</span></span></li>
+    <li data-step="2"><span class="n">2</span><span><b>Misure</b><span>Larghezza, altezza, apertura</span></span></li>
+    <li data-step="3"><span class="n">3</span><span><b>Colore e vetro</b><span>Finitura e vetro</span></span></li>
+    <li data-step="4"><span class="n">4</span><span><b>Opzioni</b><span>Ferramenta e profili</span></span></li>
+    <li data-step="5"><span class="n">5</span><span><b>Riepilogo</b><span>Nome e aggiungi</span></span></li>
+  </ol>
+  <div class="progress"><i id="barra-progresso"></i></div>
+</nav>
+
 <div class="container">
 
-    <div class="box">
-        <h2>Anteprima</h2>
-        <div class="preview" id="anteprima-svg">Caricamento disegno...</div>
-		<div id="nota-cantiere" class="nota" style="margin-top:20px;"></div>
-		<div id="lista-finestre" style="margin-top:10px;"></div>
-		
-		<div id="totale-preventivo" style="
-margin-top:20px;
-padding:20px;
-border-radius:10px;
-background:#1d2733;
-color:white;
-font-size:24px;
-font-weight:700;
-text-align:right;
-">
-Totale preventivo: € 0,00
+  <div class="box col-sx">
+    <h2>Anteprima <span class="pill" id="pill-modello">—</span></h2>
+    <p class="sottotitolo">Si aggiorna mentre configuri. Le quote sono in millimetri.</p>
+    <div class="preview" id="anteprima-svg">Caricamento disegno...</div>
+    <p class="nota" style="margin-top:14px;">Il prezzo della finestra che stai configurando è a destra, nello step 5, e anche nella barra in fondo. Le finestre salvate sono nel preventivo qui sotto.</p>
+  </div>
+
+  <div class="box">
+    <!-- STEP 1 -->
+    <section class="step attivo" data-step="1">
+      <h2>1 · Tipo di serramento</h2>
+      <p class="sottotitolo">Scegli prima il modello: cambia il disegno, le ante e le opzioni disponibili.</p>
+      <label for="modello">Tipo di serramento</label>
+      <select id="modello"><option>Caricamento modelli...</option></select>
+      <div class="nav-step">
+        <span></span>
+        <button type="button" data-avanti="2">Avanti: misure →</button>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step" data-step="2">
+      <h2>2 · Misure e apertura</h2>
+      <p class="sottotitolo">Il prezzo viene calcolato sulla prima misura di listino uguale o più grande di quella che inserisci.</p>
+      <div class="misure">
+        <div>
+          <label for="larghezza">Larghezza (mm)</label>
+          <input type="number" id="larghezza" value="1000" min="400" max="4000">
+        </div>
+        <div>
+          <label for="altezza">Altezza (mm)</label>
+          <input type="number" id="altezza" value="1600" min="400" max="3000">
+        </div>
+      </div>
+      <p class="nota" id="misura-listino"></p>
+      <div id="blocco-tipo-apertura" style="display:none">
+        <label for="tipo-apertura">Tipo di apertura</label>
+        <select id="tipo-apertura"></select>
+      </div>
+      <label for="apertura">Lato di apertura</label>
+      <select id="apertura">
+        <option value="DX">Apertura DX (cerniere a destra)</option>
+        <option value="SX">Apertura SX (cerniere a sinistra)</option>
+      </select>
+      <p class="errore" id="errore-misure">Controlla le misure: larghezza 400–4000 mm, altezza 400–3000 mm.</p>
+      <div class="nav-step">
+        <button type="button" class="btn-secondario-pagina indietro" data-indietro="1">← Indietro</button>
+        <button type="button" data-avanti="3">Avanti: colore e vetro →</button>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step" data-step="3">
+      <h2>3 · Colore e vetro</h2>
+      <p class="sottotitolo">Il colore cambia anche il disegno in anteprima.</p>
+      <label for="finitura">Colore</label>
+      <select id="finitura">
+        <option value="bianco">Bianco in massa</option>
+        <option value="rivestito">Rivestito</option>
+      </select>
+      <div id="blocco-tinta" style="display:none">
+        <label for="tinta">Tinta del rivestimento</label>
+        <select id="tinta"></select>
+      </div>
+      <label for="vetro">Vetro <span class="hint">— il triplo ha un supplemento al mq, vedi il dettaglio prezzo nello step 5</span></label>
+      <select id="vetro">
+        <option value="singolo">Vetro singolo</option>
+        <option value="triplo">Vetro triplo</option>
+      </select>
+      <div class="nav-step">
+        <button type="button" class="btn-secondario-pagina indietro" data-indietro="2">← Indietro</button>
+        <button type="button" data-avanti="4">Avanti: opzioni →</button>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="step" data-step="4">
+      <h2>4 · Opzioni</h2>
+      <p class="sottotitolo">Solo le scelte con supplemento compaiono nel prezzo. Le altre restano nel riepilogo della finestra.</p>
+      <div id="opzioni">Caricamento opzioni...</div>
+      <div class="nav-step">
+        <button type="button" class="btn-secondario-pagina indietro" data-indietro="3">← Indietro</button>
+        <button type="button" data-avanti="5">Avanti: riepilogo →</button>
+      </div>
+    </section>
+
+    <!-- STEP 5 -->
+    <section class="step" data-step="5">
+      <h2>5 · Riepilogo e aggiungi</h2>
+      <p class="sottotitolo">Dai un nome a questo serramento, controlla il prezzo e aggiungilo al preventivo.</p>
+      <label for="nome-serramento">Nome serramento <span class="hint">— es. Cucina, Bagno, Soggiorno</span></label>
+      <input type="text" id="nome-serramento" placeholder="es. Soggiorno" maxlength="60" autocomplete="off">
+      <p class="errore" id="errore-nome">Scrivi un nome per il serramento, così lo ritrovi nel cantiere.</p>
+      <div class="suggerimenti" id="suggerimenti-nome">
+        <button type="button" data-nome="Cucina">Cucina</button>
+        <button type="button" data-nome="Soggiorno">Soggiorno</button>
+        <button type="button" data-nome="Camera">Camera</button>
+        <button type="button" data-nome="Bagno">Bagno</button>
+        <button type="button" data-nome="Studio">Studio</button>
+      </div>
+      <div class="riepilogo">
+        <h3>Prezzo di questa finestra</h3>
+        <div class="prezzo" id="prezzo">Caricamento...</div>
+        <div class="nota" id="dettaglio-prezzo"></div>
+        <ul class="elenco" id="elenco-opzioni"></ul>
+      </div>
+      <button id="btn-aggiungi">Aggiungi al Preventivo</button>
+      <button id="btn-annulla-modifica" class="btn-secondario-pagina" style="display:none;margin-top:10px;">Annulla modifica</button>
+      <div class="nav-step">
+        <button type="button" class="btn-secondario-pagina indietro" data-indietro="4">← Indietro</button>
+        <button type="button" id="btn-vai-cantiere">Vedi il cantiere ↓</button>
+      </div>
+    </section>
+  </div>
+
 </div>
-<button id="btn-conferma" style="margin-top:12px;" disabled class="btn-disattivo">Conferma</button>
-		
+
+<section class="sezione-cantiere" id="sezione-cantiere" aria-label="Il tuo preventivo">
+  <div class="cantiere-testa">
+    <div>
+      <h2>Il tuo preventivo</h2>
+      <p class="sottotitolo">Queste sono le finestre che hai già aggiunto. Puoi modificarle, duplicarle o eliminarle prima di richiedere il preventivo a Melgari.</p>
     </div>
-<a
-  href="admin.html"
-  class="btn-admin"
->
-  ⚙️ Admin
-</a>
-    <div class="box">
-        <h2>Dati finestra</h2>
+    <div class="contatore" id="contatore-cantiere">0 serramenti</div>
+  </div>
+  <div id="nota-cantiere" class="nota" style="margin-top:12px;"></div>
+  <div class="cantiere-vuoto" id="cantiere-vuoto">
+    <b>Ancora nessun serramento</b>
+    <p>Configura la prima finestra nei 5 passi qui sopra, poi premi “Aggiungi al Preventivo” nello step 5.</p>
+    <button type="button" id="btn-inizia-prima">Configura la prima finestra →</button>
+  </div>
+  <div id="lista-finestre"></div>
+  <div class="totale-cantiere" id="totale-preventivo">
+    <div class="sinistra"><b>Totale preventivo</b><span id="totale-dettaglio">0 serramenti · somma dei prezzi qui sotto</span></div>
+    <div class="importo" id="totale-importo">€ 0,00</div>
+  </div>
+  <button id="btn-conferma" disabled class="btn-disattivo">Vedi riepilogo e richiedi preventivo →</button>
+  <p class="nota" id="nota-conferma">Aggiungi almeno un serramento per vedere il riepilogo.</p>
+</section>
 
-        <label for="modello">Tipo di serramento</label>
-        <select id="modello"><option>Caricamento modelli...</option></select>
-
-        <div id="blocco-tipo-apertura" style="display:none">
-            <label for="tipo-apertura">Tipo di apertura</label>
-            <select id="tipo-apertura"></select>
-        </div>
-
-        <label for="larghezza">Larghezza (mm)</label>
-        <input type="number" id="larghezza" value="1000">
-
-        <label for="altezza">Altezza (mm)</label>
-        <input type="number" id="altezza" value="1600">
-
-        <label for="finitura">Colore</label>
-        <select id="finitura">
-            <option value="bianco">Bianco in massa</option>
-            <option value="rivestito">Rivestito</option>
-        </select>
-
-        <div id="blocco-tinta" style="display:none">
-            <label for="tinta">Tinta del rivestimento</label>
-            <select id="tinta"></select>
-        </div>
-
-        <label for="vetro">Vetro</label>
-        <select id="vetro">
-            <option value="singolo">Vetro singolo</option>
-            <option value="triplo">Vetro triplo</option>
-        </select>
-
-        <label for="apertura">Lato di apertura</label>
-        <select id="apertura">
-            <option value="DX">Apertura DX (cerniere a destra)</option>
-            <option value="SX">Apertura SX (cerniere a sinistra)</option>
-        </select>
-
-        <div class="riepilogo">
-            <h3>Prezzo</h3>
-            <div class="prezzo" id="prezzo">Caricamento...</div>
-            <div class="nota" id="misura-listino"></div>
-            <div class="nota" id="dettaglio-prezzo"></div>
-            <ul class="elenco" id="elenco-opzioni"></ul>
-        </div>
-
-        <h3>Opzioni</h3>
-        <div id="opzioni">Caricamento opzioni...</div>
-
-   <button id="btn-aggiungi">Aggiungi al Preventivo</button>
-   <button id="btn-annulla-modifica" class="btn-secondario-pagina" style="display:none;margin-top:10px;">Annulla modifica</button>
-    </div>
-
+<div class="barra-prezzo">
+  <div class="interno">
+    <div class="tot">Finestra in configurazione<b><span id="prezzo-barra">—</span></b></div>
+    <button type="button" id="btn-avanti-barra">Avanti →</button>
+  </div>
 </div>
 
 <div id="pagina-riepilogo" class="riepilogo-pagina" style="display:none;">
@@ -207,6 +355,83 @@ Totale preventivo: € 0,00
   <div id="riepilogo-nota" class="nota" style="margin-top:10px;"></div>
   <button id="btn-torna-configuratore" class="btn-secondario-pagina" style="margin-top:14px;">Torna al configuratore</button>
 </div>
+
+<script>
+// --- Navigazione a step (solo UI, non tocca prezzi / disegno / Supabase) ---
+let stepCorrente = 1;
+const TOT_STEP = 5;
+function vaiStep(n) {
+  n = Math.max(1, Math.min(TOT_STEP, Number(n) || 1));
+  if (n === 3 || n === 4 || n === 5) {
+    // le misure devono essere valide prima di andare avanti
+    if (!misureValide()) { vaiStep(2); return; }
+  }
+  stepCorrente = n;
+  document.querySelectorAll(".step").forEach(function(s){ s.classList.toggle("attivo", Number(s.dataset.step) === n); });
+  document.querySelectorAll("#lista-step li").forEach(function(li){
+    const k = Number(li.dataset.step);
+    li.classList.toggle("attivo", k === n);
+    li.classList.toggle("completato", k < n);
+    li.querySelector(".n").textContent = k < n ? "✓" : String(k);
+  });
+  const barra = document.getElementById("barra-progresso");
+  if (barra) barra.style.width = (n / TOT_STEP * 100) + "%";
+  const btnBarra = document.getElementById("btn-avanti-barra");
+  if (btnBarra) btnBarra.textContent = n >= TOT_STEP ? "Aggiungi al preventivo ↓" : "Avanti →";
+  const box = document.querySelector(".box:not(.col-sx)");
+  if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function misureValide() {
+  const l = Number(document.getElementById("larghezza").value);
+  const a = Number(document.getElementById("altezza").value);
+  const ok = l >= 400 && l <= 4000 && a >= 400 && a <= 3000;
+  const err = document.getElementById("errore-misure");
+  if (err) err.style.display = ok ? "none" : "block";
+  return ok;
+}
+document.querySelectorAll("[data-avanti]").forEach(function(b){
+  b.addEventListener("click", function(){ vaiStep(Number(b.dataset.avanti)); });
+});
+document.querySelectorAll("[data-indietro]").forEach(function(b){
+  b.addEventListener("click", function(){ vaiStep(Number(b.dataset.indietro)); });
+});
+document.querySelectorAll("#lista-step li").forEach(function(li){
+  li.addEventListener("click", function(){ vaiStep(Number(li.dataset.step)); });
+});
+document.getElementById("btn-avanti-barra").addEventListener("click", function(){
+  if (stepCorrente >= TOT_STEP) { document.getElementById("btn-aggiungi").click(); }
+  else { vaiStep(stepCorrente + 1); }
+});
+document.getElementById("btn-inizia-prima").addEventListener("click", function(){
+  vaiStep(1);
+  document.getElementById("modello").focus();
+});
+document.getElementById("btn-vai-cantiere").addEventListener("click", function(){
+  document.querySelector(".col-sx").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+document.querySelectorAll("#suggerimenti-nome button").forEach(function(b){
+  b.addEventListener("click", function(){
+    const c = document.getElementById("nome-serramento");
+    if (c) { c.value = b.dataset.nome; c.classList.remove("input-errore"); document.getElementById("errore-nome").style.display = "none"; c.focus(); }
+  });
+});
+document.getElementById("nome-serramento").addEventListener("input", function(){
+  this.classList.remove("input-errore");
+  document.getElementById("errore-nome").style.display = "none";
+});
+// Aggiorna pill modello e prezzo in barra quando cambia il prezzo
+const osservaPrezzo = new MutationObserver(function(){
+  const p = document.getElementById("prezzo");
+  const b = document.getElementById("prezzo-barra");
+  if (p && b) b.textContent = p.innerText;
+});
+osservaPrezzo.observe(document.getElementById("prezzo"), { childList: true, characterData: true, subtree: true });
+document.getElementById("modello").addEventListener("change", function(){
+  const pill = document.getElementById("pill-modello");
+  if (pill && this.selectedOptions[0]) pill.textContent = this.selectedOptions[0].textContent;
+});
+// Sincronizza la pill all'avvio, quando i modelli sono caricati
+</script>
 
 <script>
 const SUPABASE_URL = "https://igomytehnuihslzmqpju.supabase.co";
@@ -1472,79 +1697,177 @@ function disegnoCorrente() {
 function mostraCantiere() {
   const contenitore = document.getElementById("lista-finestre");
   contenitore.innerHTML = "";
+  const n = cantiere.length;
+  const parola = n === 1 ? "serramento" : "serramenti";
+  const contatore = document.getElementById("contatore-cantiere");
+  if (contatore) contatore.textContent = n + " " + parola;
+  const vuoto = document.getElementById("cantiere-vuoto");
+  if (vuoto) vuoto.style.display = n === 0 ? "block" : "none";
+  const dettaglioTot = document.getElementById("totale-dettaglio");
+  if (dettaglioTot) dettaglioTot.textContent = n + " " + parola + " \u00b7 somma dei prezzi qui sotto";
+  const importoTot = document.getElementById("totale-importo");
+  if (importoTot) importoTot.textContent = formatoEuro(totaleCantiere());
 
   cantiere.forEach(function (f, indice) {
     const scheda = document.createElement("div");
-    scheda.style.cssText = "border:1px solid #ddd;border-radius:10px;padding:15px;margin-top:10px;background:#fff;display:flex;gap:15px;align-items:flex-start;";
+    scheda.className = "scheda-cantiere";
+
+    const numero = document.createElement("div");
+    numero.className = "numero";
+    numero.textContent = String(indice + 1);
+    scheda.appendChild(numero);
 
     const riquadro = document.createElement("div");
-    riquadro.style.cssText = "width:120px;height:120px;flex:none;border:1px solid #ddd;border-radius:8px;display:flex;align-items:center;justify-content:center;background:white;overflow:hidden;";
+    riquadro.className = "riquadro";
     const immagine = disegnoComeImmagine(f.disegno);
     if (immagine) {
       const img = document.createElement("img");
       img.src = immagine;
       img.alt = "";
-      img.style.cssText = "max-width:110px;max-height:110px;";
       if (f.apertura === "SX") { img.style.transform = "scaleX(-1)"; }
       riquadro.appendChild(img);
     }
+    scheda.appendChild(riquadro);
 
     const testo = document.createElement("div");
-    testo.style.flex = "1";
+    testo.className = "testo";
 
     const titolo = document.createElement("div");
-    titolo.style.cssText = "font-weight:700;font-size:16px";
-    titolo.textContent = String(f.nome || "");
+    titolo.className = "titolo";
+    titolo.textContent = String(f.nome || "Serramento " + (indice + 1));
     testo.appendChild(titolo);
 
     const misure = document.createElement("div");
-    misure.style.cssText = "font-size:13px;color:#666";
-    misure.textContent = String(f.modello || "") + " - " + String(f.larghezza) + " x " + String(f.altezza) + " mm";
+    misure.className = "misure";
+    misure.textContent = String(f.modello || "") + " \u00b7 " + String(f.larghezza) + " x " + String(f.altezza) + " mm";
     testo.appendChild(misure);
 
-    const dettagli = document.createElement("div");
-    dettagli.style.cssText = "margin-top:8px;font-size:13px";
-    const righe = ["Colore: " + String(f.colore || ""), "Vetro: " + String(f.vetro || "")];
-    (Array.isArray(f.opzioni) ? f.opzioni : []).forEach(function (o) {
-      righe.push(String(o.nome) + ": " + String(o.scelta));
-    });
-    righe.forEach(function (riga) {
-      const r = document.createElement("div");
-      r.textContent = riga;
-      dettagli.appendChild(r);
-    });
-    testo.appendChild(dettagli);
+    const chips = document.createElement("div");
+    const chipColore = document.createElement("span");
+    chipColore.className = "chip blu";
+    chipColore.textContent = "Colore: " + String(f.colore || "—");
+    chips.appendChild(chipColore);
+    const chipVetro = document.createElement("span");
+    chipVetro.className = "chip blu";
+    chipVetro.textContent = "Vetro: " + String(f.vetro || "—");
+    chips.appendChild(chipVetro);
+    if (f.aperturaTesto) {
+      const chipAp = document.createElement("span");
+      chipAp.className = "chip";
+      chipAp.textContent = String(f.aperturaTesto);
+      chips.appendChild(chipAp);
+    }
+    testo.appendChild(chips);
 
-    const prezzo = document.createElement("div");
-    prezzo.style.cssText = "margin-top:8px;font-weight:700;color:#0066cc";
-    prezzo.textContent = formatoEuro(Number(f.prezzo) || 0);
-    testo.appendChild(prezzo);
+    // Solo i supplementi a pagamento, in evidenza; le altre scelte in "Tutte le opzioni"
+    const voci = Array.isArray(f.voci) ? f.voci : [];
+    const aPagamento = voci.filter(function (v) { return Number(v.importo) > 0; });
+    if (aPagamento.length > 0) {
+      const extra = document.createElement("div");
+      extra.className = "extra";
+      aPagamento.forEach(function (v) {
+        const riga = document.createElement("div");
+        const a = document.createElement("span");
+        a.textContent = String(v.nome) + ": " + String(v.scelta);
+        const b = document.createElement("b");
+        b.textContent = "+ " + formatoEuro(Number(v.importo));
+        riga.appendChild(a); riga.appendChild(b);
+        extra.appendChild(riga);
+      });
+      testo.appendChild(extra);
+    }
+    const tutte = Array.isArray(f.opzioni) ? f.opzioni : [];
+    if (tutte.length > 0) {
+      const det = document.createElement("details");
+      const sum = document.createElement("summary");
+      sum.textContent = "Tutte le opzioni (" + tutte.length + ")";
+      det.appendChild(sum);
+      tutte.forEach(function (o) {
+        const r = document.createElement("div");
+        r.style.cssText = "font-size:13px;padding:2px 0;";
+        r.textContent = String(o.nome) + ": " + String(o.scelta) + (Number(o.extra) > 0 ? " (+" + formatoEuro(Number(o.extra)) + ")" : "");
+        det.appendChild(r);
+      });
+      testo.appendChild(det);
+    }
 
+    const prezzoRiga = document.createElement("div");
+    prezzoRiga.className = "prezzo-riga";
+    const et = document.createElement("span");
+    et.className = "etichetta";
+    et.textContent = "Prezzo di questo serramento";
+    const imp = document.createElement("span");
+    imp.className = "importo";
+    imp.textContent = formatoEuro(Number(f.prezzo) || 0);
+    prezzoRiga.appendChild(et); prezzoRiga.appendChild(imp);
+    testo.appendChild(prezzoRiga);
+
+    const azioni = document.createElement("div");
+    azioni.className = "azioni-scheda";
+    const modifica = document.createElement("button");
+    modifica.type = "button";
+    modifica.textContent = "Modifica";
+    modifica.className = "btn-secondario-pagina";
+    modifica.addEventListener("click", function () { modificaDaCantiere(indice); });
+    azioni.appendChild(modifica);
+    const duplica = document.createElement("button");
+    duplica.type = "button";
+    duplica.textContent = "Duplica";
+    duplica.className = "btn-secondario-pagina";
+    duplica.addEventListener("click", function () {
+      uscitaDallaModificaSePresente();
+      const copia = JSON.parse(JSON.stringify(cantiere[indice]));
+      copia.nome = (copia.nome || "Serramento") + " (copia)";
+      cantiere.push(copia);
+      mostraCantiere();
+      salvaCantiere();
+    });
+    azioni.appendChild(duplica);
     const rimuovi = document.createElement("button");
+    rimuovi.type = "button";
     rimuovi.textContent = "Rimuovi";
-    rimuovi.style.cssText = "width:auto;padding:6px 12px;font-size:13px;margin-top:8px;background:#fff;color:#b00020;border:1px solid #b00020;";
+    rimuovi.className = "btn-pericolo";
     rimuovi.addEventListener("click", function () {
+      if (!confirm("Eliminare il serramento \"" + String(f.nome || "") + "\"?")) { return; }
       uscitaDallaModificaSePresente();
       cantiere.splice(indice, 1);
       mostraCantiere();
       salvaCantiere();
     });
-    testo.appendChild(rimuovi);
+    azioni.appendChild(rimuovi);
+    testo.appendChild(azioni);
 
-    scheda.appendChild(riquadro);
     scheda.appendChild(testo);
     contenitore.appendChild(scheda);
   });
 
-  document.getElementById("totale-preventivo").textContent = "Totale preventivo: " + formatoEuro(totaleCantiere());
   const bottoneConferma = document.getElementById("btn-conferma");
-  bottoneConferma.disabled = cantiere.length === 0;
-  bottoneConferma.className = cantiere.length === 0 ? "btn-disattivo" : "";
+  bottoneConferma.disabled = n === 0;
+  bottoneConferma.className = n === 0 ? "btn-disattivo" : "";
+  const notaConf = document.getElementById("nota-conferma");
+  if (notaConf) notaConf.textContent = n === 0
+    ? "Aggiungi almeno un serramento per vedere il riepilogo."
+    : "Nel riepilogo puoi controllare tutto e richiedere il preventivo a Melgari.";
   totalePreventivo = totaleCantiere();
 
   document.getElementById("nota-cantiere").textContent = utenteCorrente
-    ? (cantiere.length ? "Il tuo cantiere è salvato nel tuo account." : "Il tuo cantiere è vuoto: aggiungi la prima finestra.")
-    : (cantiere.length ? "Accedi o registrati per non perdere queste finestre." : "");
+    ? (n ? "Salvato nel tuo account: lo ritrovi anche se chiudi la pagina." : "Il tuo cantiere \u00e8 vuoto: aggiungi la prima finestra.")
+    : (n ? "Accedi o registrati in alto per non perdere queste finestre se chiudi la pagina." : "");
+}
+
+// Modifica un serramento direttamente dal cantiere (stessa logica del riepilogo)
+async function modificaDaCantiere(indice) {
+  const f = cantiere[indice];
+  if (!f || !f.modelloId) { return; }
+  chiudiRiepilogo();
+  indiceInModifica = indice;
+  document.getElementById("btn-aggiungi").textContent = "Salva modifiche";
+  document.getElementById("btn-annulla-modifica").style.display = "block";
+  const cn = document.getElementById("nome-serramento");
+  if (cn) { cn.value = f.nome || ""; }
+  await caricaNelModulo(f);
+  vaiStep(5);
+  window.scrollTo(0, 0);
 }
 
 async function salvaCantiere() {
@@ -1645,11 +1968,17 @@ function uscitaDallaModifica() {
 
 document.getElementById("btn-aggiungi").addEventListener("click", function () {
   const inModifica = indiceInModifica !== null && cantiere[indiceInModifica];
-  const nome = prompt(
-    "Nome serramento (es. Cucina, Bagno, Soggiorno, Camera)",
-    inModifica ? cantiere[indiceInModifica].nome : ""
-  );
-  if (!nome || !nome.trim()) { return; }
+  const campoNome = document.getElementById("nome-serramento");
+  const nome = campoNome ? campoNome.value : "";
+  const erroreNome = document.getElementById("errore-nome");
+  if (!nome || !nome.trim()) {
+    if (campoNome) { campoNome.focus(); campoNome.classList.add("input-errore"); }
+    if (erroreNome) { erroreNome.style.display = "block"; }
+    vaiStep(5);
+    return;
+  }
+  if (erroreNome) { erroreNome.style.display = "none"; }
+  if (campoNome) { campoNome.classList.remove("input-errore"); }
 
   const finestra = fotografiaFinestra(nome);
   if (inModifica) {
@@ -1657,10 +1986,14 @@ document.getElementById("btn-aggiungi").addEventListener("click", function () {
     uscitaDallaModifica();
   } else {
     cantiere.push(finestra);
+    const cn = document.getElementById("nome-serramento");
+    if (cn) { cn.value = ""; }
   }
 
   mostraCantiere();
   salvaCantiere();
+  const sez = document.getElementById("sezione-cantiere");
+  if (sez) { sez.scrollIntoView({ behavior: "smooth", block: "start" }); }
 });
 
 document.getElementById("btn-annulla-modifica").addEventListener("click", uscitaDallaModifica);
@@ -1826,6 +2159,8 @@ function disegnaRiepilogo() {
         modifica.textContent = "Caricamento...";
         chiudiRiepilogo();
         indiceInModifica = indice;
+        const cn2 = document.getElementById("nome-serramento");
+        if (cn2) { cn2.value = f.nome || ""; }
         document.getElementById("btn-aggiungi").textContent = "Salva modifiche";
         document.getElementById("btn-annulla-modifica").style.display = "block";
         await caricaNelModulo(f);
