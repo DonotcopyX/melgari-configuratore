@@ -51,6 +51,29 @@ button:hover{background:#004c99;}
 .barra-utente .btn-secondario:hover{background:#eef5ff;}
 #messaggio-utente{font-size:13px;color:#555;flex-basis:100%;min-height:16px;}
 
+.btn-secondario-pagina{background:#fff;color:#0066cc;border:1px solid #0066cc;}
+.btn-secondario-pagina:hover{background:#eef5ff;}
+.btn-pericolo{background:#fff;color:#b00020;border:1px solid #b00020;}
+.btn-pericolo:hover{background:#fdecee;}
+.btn-disattivo{background:#c9ced6;color:#fff;cursor:not-allowed;}
+.btn-disattivo:hover{background:#c9ced6;}
+.riepilogo-pagina{max-width:1000px;margin:0 auto;}
+.riepilogo-voce{background:white;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.1);margin-bottom:20px;display:flex;gap:20px;align-items:flex-start;}
+.riepilogo-voce .disegno{width:200px;flex:none;border:1px solid #ddd;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box;}
+.riepilogo-voce .disegno img{max-width:100%;max-height:220px;}
+.riepilogo-voce .dati{flex:1;min-width:0;}
+.riepilogo-voce table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px;}
+.riepilogo-voce td{padding:5px 0;border-bottom:1px dotted #ddd;vertical-align:top;}
+.riepilogo-voce td.importo{text-align:right;white-space:nowrap;font-weight:bold;color:#0066cc;}
+.riepilogo-voce td.incluso{text-align:right;white-space:nowrap;color:#888;}
+.azioni-voce{display:flex;gap:10px;margin-top:14px;}
+.azioni-voce button{width:auto;padding:9px 16px;font-size:14px;}
+.azioni-pagina{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;}
+@media (max-width:800px){
+  .riepilogo-voce{flex-direction:column;}
+  .riepilogo-voce .disegno{width:100%;}
+  .azioni-pagina{grid-template-columns:1fr;}
+}
 @media (max-width:800px){
   body{padding:15px;}
   .container{grid-template-columns:1fr;}
@@ -101,6 +124,7 @@ text-align:right;
 ">
 Totale preventivo: € 0,00
 </div>
+<button id="btn-conferma" style="margin-top:12px;" disabled class="btn-disattivo">Conferma</button>
 		
     </div>
 <a
@@ -161,8 +185,21 @@ Totale preventivo: € 0,00
         <div id="opzioni">Caricamento opzioni...</div>
 
    <button id="btn-aggiungi">Aggiungi al Preventivo</button>
+   <button id="btn-annulla-modifica" class="btn-secondario-pagina" style="display:none;margin-top:10px;">Annulla modifica</button>
     </div>
 
+</div>
+
+<div id="pagina-riepilogo" class="riepilogo-pagina" style="display:none;">
+  <h2>Riepilogo del tuo ordine</h2>
+  <div id="riepilogo-voci"></div>
+  <div id="riepilogo-totale" style="background:#1d2733;color:white;border-radius:12px;padding:20px;font-size:24px;font-weight:700;text-align:right;"></div>
+  <div class="azioni-pagina">
+    <button id="btn-richiedi-preventivo" class="btn-disattivo" disabled title="In arrivo al prossimo passaggio">Richiedi preventivo a Melgari</button>
+    <button id="btn-ordina" class="btn-disattivo" disabled title="Disponibile prossimamente">Ordina direttamente (prossimamente)</button>
+  </div>
+  <div id="riepilogo-nota" class="nota" style="margin-top:10px;"></div>
+  <button id="btn-torna-configuratore" class="btn-secondario-pagina" style="margin-top:14px;">Torna al configuratore</button>
 </div>
 
 <script>
@@ -609,6 +646,7 @@ async function caricaOpzioni() {
         aggiornaTotale();
         aggiornaDisegno();
       };
+      menuAp.dataset.opzioneId = opzioneApertura.id;
       menuAp.onchange = registraAp;
       registraAp();
       document.getElementById("blocco-tipo-apertura").style.display = "block";
@@ -639,6 +677,7 @@ async function caricaOpzioni() {
       etichetta.textContent = opzione.descrizione;
 
       const menu = document.createElement("select");
+      menu.dataset.opzioneId = opzione.id;
 
       scelte.forEach(function (v) {
         const voce = document.createElement("option");
@@ -667,6 +706,7 @@ async function caricaOpzioni() {
       campoAltezza.type = "number";
       campoAltezza.min = 300;
       campoAltezza.placeholder = "es. 980";
+      campoAltezza.className = "campo-maniglia";
       boxAltezza.appendChild(campoAltezza);
 
       campoAltezza.addEventListener("input", function () {
@@ -1177,7 +1217,7 @@ async function cambiaModello(id) {
   aggiornaTotale();
 
   caricaSvg();
-  caricaOpzioni();
+  const attesaOpzioni = caricaOpzioni();
 
   await caricaVarianti();
 
@@ -1187,8 +1227,10 @@ async function cambiaModello(id) {
 
   aggiornaMenu();
   mostraTinte();
-  calcolaPrezzo();
+  const attesaPrezzo = calcolaPrezzo();
   aggiornaDisegno();
+  await attesaOpzioni;
+  await attesaPrezzo;
 }
 
 async function caricaModelli() {
@@ -1397,6 +1439,10 @@ supabaseClient.auth.getSession().then(function (r) {
 let cantiere = [];          // finestre aggiunte al preventivo
 let cantiereId = null;      // riga della tabella cantieri del cliente collegato
 
+function uscitaDallaModificaSePresente() {
+  if (typeof uscitaDallaModifica === "function") { uscitaDallaModifica(); }
+}
+
 function totaleCantiere() {
   return cantiere.reduce(function (somma, f) { return somma + (Number(f.prezzo) || 0); }, 0);
 }
@@ -1472,6 +1518,7 @@ function mostraCantiere() {
     rimuovi.textContent = "Rimuovi";
     rimuovi.style.cssText = "width:auto;padding:6px 12px;font-size:13px;margin-top:8px;background:#fff;color:#b00020;border:1px solid #b00020;";
     rimuovi.addEventListener("click", function () {
+      uscitaDallaModificaSePresente();
       cantiere.splice(indice, 1);
       mostraCantiere();
       salvaCantiere();
@@ -1484,6 +1531,9 @@ function mostraCantiere() {
   });
 
   document.getElementById("totale-preventivo").textContent = "Totale preventivo: " + formatoEuro(totaleCantiere());
+  const bottoneConferma = document.getElementById("btn-conferma");
+  bottoneConferma.disabled = cantiere.length === 0;
+  bottoneConferma.className = cantiere.length === 0 ? "btn-disattivo" : "";
   totalePreventivo = totaleCantiere();
 
   document.getElementById("nota-cantiere").textContent = utenteCorrente
@@ -1529,36 +1579,285 @@ async function caricaCantiere() {
   if (daAggiungere.length > 0 || !cantiereId) { await salvaCantiere(); }
 }
 
-document.getElementById("btn-aggiungi").addEventListener("click", function () {
-  const nome = prompt("Nome serramento (es. Cucina, Bagno, Soggiorno, Camera)");
-  if (!nome) { return; }
+let indiceInModifica = null;   // posizione del serramento che si sta modificando (null = nuovo)
 
+function fotografiaFinestra(nome) {
   const menuModello = document.getElementById("modello");
   const menuColore = document.getElementById("finitura");
   const menuVetro = document.getElementById("vetro");
+  const menuApertura = document.getElementById("apertura");
   const prezzo = parseFloat(
     document.getElementById("prezzo").innerText.replace(/[^\d,]/g, "").replace(",", ".")
   ) || 0;
 
   let colore = menuColore.options[menuColore.selectedIndex].text;
-  if (menuColore.value === "rivestito") { colore += " - " + tintaScelta().nome; }
+  const rivestito = menuColore.value === "rivestito";
+  if (rivestito) { colore += " - " + tintaScelta().nome; }
 
-  cantiere.push({
+  const scelte = {};
+  Object.keys(scelteAttive).forEach(function (id) { scelte[id] = scelteAttive[id].scelta; });
+
+  return {
     nome: nome.trim().slice(0, 60),
+    modelloId: listinoId,
     modello: menuModello.options[menuModello.selectedIndex].text,
     larghezza: Number(document.getElementById("larghezza").value) || 0,
     altezza: Number(document.getElementById("altezza").value) || 0,
+    coloreCodice: menuColore.value,
+    tinta: rivestito ? tintaScelta().nome : null,
     colore: colore,
+    vetroCodice: menuVetro.value,
     vetro: menuVetro.options[menuVetro.selectedIndex].text,
-    apertura: document.getElementById("apertura").value,
+    apertura: menuApertura.value,
+    aperturaTesto: menuApertura.options[menuApertura.selectedIndex].text,
     prezzo: prezzo,
-    opzioni: Object.values(scelteAttive).map(function (o) { return { nome: o.nome, scelta: o.scelta }; }),
+    prezzoBase: prezzoBase,
+    misuraListino: document.getElementById("misura-listino").innerText,
+    voci: elencoPagamento().map(function (r) {
+      return {
+        nome: r.nome,
+        scelta: r.scelta + (r.variabile && manigliaMm ? " (" + manigliaMm + " mm)" : ""),
+        importo: r.extra,
+        vetro: r.vetro === true
+      };
+    }),
+    opzioni: Object.values(scelteAttive).map(function (o) {
+      return { nome: o.nome, scelta: o.scelta, extra: Number(o.extra) || 0 };
+    }),
+    scelte: scelte,
+    manigliaMm: manigliaMm,
     disegno: disegnoCorrente()
-  });
+  };
+}
+
+function uscitaDallaModifica() {
+  indiceInModifica = null;
+  document.getElementById("btn-aggiungi").textContent = "Aggiungi al Preventivo";
+  document.getElementById("btn-annulla-modifica").style.display = "none";
+}
+
+document.getElementById("btn-aggiungi").addEventListener("click", function () {
+  const inModifica = indiceInModifica !== null && cantiere[indiceInModifica];
+  const nome = prompt(
+    "Nome serramento (es. Cucina, Bagno, Soggiorno, Camera)",
+    inModifica ? cantiere[indiceInModifica].nome : ""
+  );
+  if (!nome || !nome.trim()) { return; }
+
+  const finestra = fotografiaFinestra(nome);
+  if (inModifica) {
+    cantiere[indiceInModifica] = finestra;
+    uscitaDallaModifica();
+  } else {
+    cantiere.push(finestra);
+  }
 
   mostraCantiere();
   salvaCantiere();
 });
+
+document.getElementById("btn-annulla-modifica").addEventListener("click", uscitaDallaModifica);
+
+// Rimette nel configuratore le scelte di un serramento già salvato
+async function caricaNelModulo(f) {
+  document.getElementById("modello").value = String(f.modelloId);
+  await cambiaModello(Number(f.modelloId));
+
+  document.getElementById("larghezza").value = f.larghezza;
+  document.getElementById("altezza").value = f.altezza;
+
+  const menuColore = document.getElementById("finitura");
+  menuColore.value = f.coloreCodice;
+  menuColore.dispatchEvent(new Event("change"));
+
+  if (f.tinta) {
+    const i = RIVESTIMENTI.findIndex(function (t) { return t.nome === f.tinta; });
+    if (i >= 0) {
+      document.getElementById("tinta").selectedIndex = i;
+      document.getElementById("tinta").dispatchEvent(new Event("change"));
+    }
+  }
+
+  const menuVetro = document.getElementById("vetro");
+  menuVetro.value = f.vetroCodice;
+  menuVetro.dispatchEvent(new Event("change"));
+
+  const menuApertura = document.getElementById("apertura");
+  menuApertura.value = f.apertura;
+  menuApertura.dispatchEvent(new Event("change"));
+
+  const scelte = f.scelte || {};
+  document.querySelectorAll("#tipo-apertura, #opzioni select").forEach(function (menu) {
+    const nomeScelta = scelte[menu.dataset.opzioneId];
+    if (nomeScelta === undefined) { return; }
+    for (let i = 0; i < menu.options.length; i++) {
+      if (menu.options[i].dataset.nome === nomeScelta) {
+        menu.selectedIndex = i;
+        menu.dispatchEvent(new Event("change"));
+        break;
+      }
+    }
+  });
+
+  if (f.manigliaMm) {
+    const campo = document.querySelector("#opzioni .campo-maniglia");
+    if (campo) {
+      campo.value = f.manigliaMm;
+      campo.dispatchEvent(new Event("input"));
+    }
+  }
+
+  await calcolaPrezzo();
+  aggiornaDisegno();
+}
+
+// ---------- PAGINA DI RIEPILOGO ----------
+function mostraRiepilogo() {
+  document.querySelector(".container").style.display = "none";
+  document.getElementById("pagina-riepilogo").style.display = "block";
+  disegnaRiepilogo();
+  window.scrollTo(0, 0);
+}
+
+function chiudiRiepilogo() {
+  document.getElementById("pagina-riepilogo").style.display = "none";
+  document.querySelector(".container").style.display = "grid";
+}
+
+function rigaTabella(etichetta, valore, importo) {
+  const tr = document.createElement("tr");
+  const c1 = document.createElement("td");
+  const c2 = document.createElement("td");
+  c1.textContent = etichetta + (valore ? ": " + valore : "");
+  if (importo === null || importo === undefined) {
+    c2.textContent = "";
+  } else if (importo > 0) {
+    c2.className = "importo";
+    c2.textContent = "+ " + formatoEuro(importo);
+  } else {
+    c2.className = "incluso";
+    c2.textContent = "incluso";
+  }
+  tr.appendChild(c1);
+  tr.appendChild(c2);
+  return tr;
+}
+
+function disegnaRiepilogo() {
+  const contenitore = document.getElementById("riepilogo-voci");
+  contenitore.innerHTML = "";
+
+  if (cantiere.length === 0) {
+    const vuoto = document.createElement("p");
+    vuoto.textContent = "Il cantiere è vuoto: torna al configuratore e aggiungi un serramento.";
+    contenitore.appendChild(vuoto);
+  }
+
+  cantiere.forEach(function (f, indice) {
+    const voce = document.createElement("div");
+    voce.className = "riepilogo-voce";
+
+    const box = document.createElement("div");
+    box.className = "disegno";
+    const immagine = disegnoComeImmagine(f.disegno);
+    if (immagine) {
+      const img = document.createElement("img");
+      img.src = immagine;
+      img.alt = "";
+      if (f.apertura === "SX") { img.style.transform = "scaleX(-1)"; }
+      box.appendChild(img);
+    }
+
+    const dati = document.createElement("div");
+    dati.className = "dati";
+
+    const titolo = document.createElement("h3");
+    titolo.style.margin = "0";
+    titolo.textContent = String(f.nome || "");
+    dati.appendChild(titolo);
+
+    const tabella = document.createElement("table");
+    const supplementoVetroVoce = (Array.isArray(f.voci) ? f.voci : []).find(function (v) { return v.vetro; });
+
+    tabella.appendChild(rigaTabella("Modello", String(f.modello || ""), null));
+    tabella.appendChild(rigaTabella("Misure", String(f.larghezza) + " x " + String(f.altezza) + " mm", null));
+    tabella.appendChild(rigaTabella("Colore", String(f.colore || ""), null));
+    tabella.appendChild(rigaTabella("Vetro", String(f.vetro || ""), supplementoVetroVoce ? Number(supplementoVetroVoce.importo) : 0));
+    if (f.aperturaTesto) {
+      tabella.appendChild(rigaTabella("Lato di apertura", String(f.aperturaTesto), null));
+    }
+    (Array.isArray(f.opzioni) ? f.opzioni : []).forEach(function (o) {
+      let valore = String(o.scelta);
+      if (f.manigliaMm && /maniglia/i.test(String(o.nome)) && /variabil/i.test(String(o.scelta))) {
+        valore += " (" + f.manigliaMm + " mm)";
+      }
+      tabella.appendChild(rigaTabella(String(o.nome), valore, Number(o.extra) || 0));
+    });
+    dati.appendChild(tabella);
+
+    const base = document.createElement("div");
+    base.style.cssText = "margin-top:10px;font-size:13px;color:#666;";
+    base.textContent = f.prezzoBase !== null && f.prezzoBase !== undefined
+      ? "Prezzo base della misura: " + formatoEuro(Number(f.prezzoBase))
+      : "";
+    dati.appendChild(base);
+
+    const prezzo = document.createElement("div");
+    prezzo.style.cssText = "margin-top:6px;font-size:20px;font-weight:700;";
+    prezzo.textContent = "Totale serramento: " + formatoEuro(Number(f.prezzo) || 0);
+    dati.appendChild(prezzo);
+
+    const azioni = document.createElement("div");
+    azioni.className = "azioni-voce";
+
+    if (f.modelloId) {
+      const modifica = document.createElement("button");
+      modifica.textContent = "Modifica serramento";
+      modifica.className = "btn-secondario-pagina";
+      modifica.addEventListener("click", async function () {
+        modifica.disabled = true;
+        modifica.textContent = "Caricamento...";
+        chiudiRiepilogo();
+        indiceInModifica = indice;
+        document.getElementById("btn-aggiungi").textContent = "Salva modifiche";
+        document.getElementById("btn-annulla-modifica").style.display = "block";
+        await caricaNelModulo(f);
+        window.scrollTo(0, 0);
+      });
+      azioni.appendChild(modifica);
+    }
+
+    const elimina = document.createElement("button");
+    elimina.textContent = "Elimina serramento";
+    elimina.className = "btn-pericolo";
+    elimina.addEventListener("click", function () {
+      if (!confirm("Eliminare il serramento \"" + String(f.nome || "") + "\"?")) { return; }
+      cantiere.splice(indice, 1);
+      uscitaDallaModifica();
+      mostraCantiere();
+      salvaCantiere();
+      disegnaRiepilogo();
+    });
+    azioni.appendChild(elimina);
+
+    dati.appendChild(azioni);
+    voce.appendChild(box);
+    voce.appendChild(dati);
+    contenitore.appendChild(voce);
+  });
+
+  document.getElementById("riepilogo-totale").textContent = "Totale: " + formatoEuro(totaleCantiere());
+  document.getElementById("riepilogo-nota").textContent = utenteCorrente
+    ? ""
+    : "Per richiedere il preventivo devi prima accedere o registrarti (in alto nella pagina del configuratore).";
+}
+
+document.getElementById("btn-conferma").addEventListener("click", function () {
+  if (cantiere.length === 0) { return; }
+  mostraRiepilogo();
+});
+
+document.getElementById("btn-torna-configuratore").addEventListener("click", chiudiRiepilogo);
 
 mostraCantiere();
 
