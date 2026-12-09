@@ -44,6 +44,13 @@ button:hover{background:#004c99;}
 }
 	
 	
+.barra-utente{max-width:1200px;margin:0 auto 20px auto;background:white;border-radius:12px;padding:14px 20px;box-shadow:0 2px 10px rgba(0,0,0,0.1);display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+.barra-utente input{width:220px;margin:0;padding:10px;}
+.barra-utente button{width:auto;padding:10px 18px;font-size:14px;}
+.barra-utente .btn-secondario{background:#fff;color:#0066cc;border:1px solid #0066cc;}
+.barra-utente .btn-secondario:hover{background:#eef5ff;}
+#messaggio-utente{font-size:13px;color:#555;flex-basis:100%;min-height:16px;}
+
 @media (max-width:800px){
   body{padding:15px;}
   .container{grid-template-columns:1fr;}
@@ -55,6 +62,20 @@ button:hover{background:#004c99;}
 
 <h1>Configuratore Serramenti Melgari</h1>
 
+<div class="barra-utente" id="barra-utente">
+  <div id="utente-ospite" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+    <input type="email" id="utente-email" placeholder="Email" autocomplete="email">
+    <input type="password" id="utente-password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
+    <button id="btn-accedi">Accedi</button>
+    <button id="btn-registrati" class="btn-secondario">Registrati</button>
+  </div>
+  <div id="utente-collegato" style="display:none;align-items:center;gap:12px;">
+    <span>Accesso eseguito come <b id="utente-nome"></b></span>
+    <button id="btn-esci" class="btn-secondario">Esci</button>
+  </div>
+  <div id="messaggio-utente"></div>
+</div>
+
 	<a href="admin.html" class="btn-admin">
  ⚙️ Admin
 </a>
@@ -65,6 +86,22 @@ button:hover{background:#004c99;}
     <div class="box">
         <h2>Anteprima</h2>
         <div class="preview" id="anteprima-svg">Caricamento disegno...</div>
+		<div id="nota-cantiere" class="nota" style="margin-top:20px;"></div>
+		<div id="lista-finestre" style="margin-top:10px;"></div>
+		
+		<div id="totale-preventivo" style="
+margin-top:20px;
+padding:20px;
+border-radius:10px;
+background:#1d2733;
+color:white;
+font-size:24px;
+font-weight:700;
+text-align:right;
+">
+Totale preventivo: € 0,00
+</div>
+		
     </div>
 <a
   href="admin.html"
@@ -123,7 +160,7 @@ button:hover{background:#004c99;}
         <h3>Opzioni</h3>
         <div id="opzioni">Caricamento opzioni...</div>
 
-        <button>Richiedi Preventivo</button>
+   <button id="btn-aggiungi">Aggiungi al Preventivo</button>
     </div>
 
 </div>
@@ -194,6 +231,11 @@ let portaFinestra = false;    // true per PF1, PF2, PF3
 let scelteAttive = {};        // scelte fatte nelle opzioni (per elenco e icone)
 let areaListinoMq = null;     // metri quadri della misura di listino usata per il prezzo
 let disegnoFisso = false;     // true per i modelli fissi (FIx): solo telaio e vetro
+	
+	let preventivo = [];
+	let totalePreventivo = 0;
+let configurazionePrecedente = null;
+	
 let manigliaMm = null;        // altezza maniglia scritta dall'utente (null = standard)
 let coloreProfili = "#ffffff";// colore dei profili nel disegno
 let ribaltaAttiva = true;     // scelta iniziale: true = anta a ribalta, false = anta a battente
@@ -1150,6 +1192,7 @@ async function cambiaModello(id) {
 }
 
 async function caricaModelli() {
+	
 
   const { data, error } = await supabaseClient
     .from("listini")
@@ -1269,6 +1312,255 @@ async function caricaVetriDb() {
     menu.appendChild(voce);
   });
 }
+
+
+// ---------- ACCOUNT CLIENTE (accesso e registrazione) ----------
+let utenteCorrente = null;
+
+function messaggioUtente(testo, errore) {
+  const el = document.getElementById("messaggio-utente");
+  el.textContent = testo || "";
+  el.style.color = errore ? "#b00020" : "#555";
+}
+
+function mostraUtente(utente) {
+  utenteCorrente = utente || null;
+  document.getElementById("utente-ospite").style.display = utente ? "none" : "flex";
+  document.getElementById("utente-collegato").style.display = utente ? "flex" : "none";
+  document.getElementById("utente-nome").textContent = utente ? utente.email : "";
+}
+
+function traduciErroreAccesso(errore) {
+  const t = (errore && errore.message ? errore.message : "").toLowerCase();
+  if (t.indexOf("invalid login") !== -1) return "Email o password non corrette.";
+  if (t.indexOf("email not confirmed") !== -1) return "Devi prima confermare l'email: controlla la tua posta.";
+  if (t.indexOf("already registered") !== -1) return "Questa email è già registrata: usa Accedi.";
+  if (t.indexOf("password") !== -1 && t.indexOf("least") !== -1) return "La password deve avere almeno 6 caratteri.";
+  if (t.indexOf("rate limit") !== -1) return "Troppi tentativi: riprova tra qualche minuto.";
+  return "Operazione non riuscita. Riprova.";
+}
+
+document.getElementById("btn-accedi").addEventListener("click", async function () {
+  const email = document.getElementById("utente-email").value.trim();
+  const password = document.getElementById("utente-password").value;
+  if (!email || !password) { messaggioUtente("Scrivi email e password.", true); return; }
+  messaggioUtente("Accesso in corso...");
+  const { error } = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
+  if (error) { messaggioUtente(traduciErroreAccesso(error), true); return; }
+  document.getElementById("utente-password").value = "";
+  messaggioUtente("");
+});
+
+document.getElementById("btn-registrati").addEventListener("click", async function () {
+  const email = document.getElementById("utente-email").value.trim();
+  const password = document.getElementById("utente-password").value;
+  if (!email || !password) { messaggioUtente("Scrivi email e password.", true); return; }
+  if (password.length < 6) { messaggioUtente("La password deve avere almeno 6 caratteri.", true); return; }
+  messaggioUtente("Registrazione in corso...");
+  const { error } = await supabaseClient.auth.signUp({ email: email, password: password });
+  if (error) { messaggioUtente(traduciErroreAccesso(error), true); return; }
+  document.getElementById("utente-password").value = "";
+  messaggioUtente("Registrazione quasi completata: ti abbiamo mandato un'email, clicca il link per confermare, poi usa Accedi.");
+});
+
+document.getElementById("btn-esci").addEventListener("click", async function () {
+  await supabaseClient.auth.signOut();
+  messaggioUtente("");
+});
+
+let ultimoUtenteId = null;
+function utenteCambiato(utente) {
+  const nuovoId = utente ? utente.id : null;
+  if (nuovoId === ultimoUtenteId) { return; }
+  ultimoUtenteId = nuovoId;
+  mostraUtente(utente);
+  if (utente) {
+    // setTimeout: Supabase non vuole richieste dentro la funzione di ascolto
+    setTimeout(caricaCantiere, 0);
+  } else {
+    cantiere = [];
+    cantiereId = null;
+    mostraCantiere();
+  }
+}
+
+supabaseClient.auth.onAuthStateChange(function (evento, sessione) {
+  utenteCambiato(sessione ? sessione.user : null);
+});
+
+supabaseClient.auth.getSession().then(function (r) {
+  utenteCambiato(r.data && r.data.session ? r.data.session.user : null);
+});
+
+
+// ---------- IL MIO CANTIERE (finestre salvate nel database) ----------
+let cantiere = [];          // finestre aggiunte al preventivo
+let cantiereId = null;      // riga della tabella cantieri del cliente collegato
+
+function totaleCantiere() {
+  return cantiere.reduce(function (somma, f) { return somma + (Number(f.prezzo) || 0); }, 0);
+}
+
+function disegnoComeImmagine(testoSvg) {
+  if (!testoSvg) { return ""; }
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(testoSvg);
+}
+
+function disegnoCorrente() {
+  const svg = document.querySelector("#anteprima-svg svg");
+  if (!svg) { return null; }
+  const copia = svg.cloneNode(true);
+  copia.removeAttribute("style");
+  copia.removeAttribute("width");
+  copia.removeAttribute("height");
+  const testo = new XMLSerializer().serializeToString(copia);
+  return testo.length > 300000 ? null : testo;
+}
+
+function mostraCantiere() {
+  const contenitore = document.getElementById("lista-finestre");
+  contenitore.innerHTML = "";
+
+  cantiere.forEach(function (f, indice) {
+    const scheda = document.createElement("div");
+    scheda.style.cssText = "border:1px solid #ddd;border-radius:10px;padding:15px;margin-top:10px;background:#fff;display:flex;gap:15px;align-items:flex-start;";
+
+    const riquadro = document.createElement("div");
+    riquadro.style.cssText = "width:120px;height:120px;flex:none;border:1px solid #ddd;border-radius:8px;display:flex;align-items:center;justify-content:center;background:white;overflow:hidden;";
+    const immagine = disegnoComeImmagine(f.disegno);
+    if (immagine) {
+      const img = document.createElement("img");
+      img.src = immagine;
+      img.alt = "";
+      img.style.cssText = "max-width:110px;max-height:110px;";
+      if (f.apertura === "SX") { img.style.transform = "scaleX(-1)"; }
+      riquadro.appendChild(img);
+    }
+
+    const testo = document.createElement("div");
+    testo.style.flex = "1";
+
+    const titolo = document.createElement("div");
+    titolo.style.cssText = "font-weight:700;font-size:16px";
+    titolo.textContent = String(f.nome || "");
+    testo.appendChild(titolo);
+
+    const misure = document.createElement("div");
+    misure.style.cssText = "font-size:13px;color:#666";
+    misure.textContent = String(f.modello || "") + " - " + String(f.larghezza) + " x " + String(f.altezza) + " mm";
+    testo.appendChild(misure);
+
+    const dettagli = document.createElement("div");
+    dettagli.style.cssText = "margin-top:8px;font-size:13px";
+    const righe = ["Colore: " + String(f.colore || ""), "Vetro: " + String(f.vetro || "")];
+    (Array.isArray(f.opzioni) ? f.opzioni : []).forEach(function (o) {
+      righe.push(String(o.nome) + ": " + String(o.scelta));
+    });
+    righe.forEach(function (riga) {
+      const r = document.createElement("div");
+      r.textContent = riga;
+      dettagli.appendChild(r);
+    });
+    testo.appendChild(dettagli);
+
+    const prezzo = document.createElement("div");
+    prezzo.style.cssText = "margin-top:8px;font-weight:700;color:#0066cc";
+    prezzo.textContent = formatoEuro(Number(f.prezzo) || 0);
+    testo.appendChild(prezzo);
+
+    const rimuovi = document.createElement("button");
+    rimuovi.textContent = "Rimuovi";
+    rimuovi.style.cssText = "width:auto;padding:6px 12px;font-size:13px;margin-top:8px;background:#fff;color:#b00020;border:1px solid #b00020;";
+    rimuovi.addEventListener("click", function () {
+      cantiere.splice(indice, 1);
+      mostraCantiere();
+      salvaCantiere();
+    });
+    testo.appendChild(rimuovi);
+
+    scheda.appendChild(riquadro);
+    scheda.appendChild(testo);
+    contenitore.appendChild(scheda);
+  });
+
+  document.getElementById("totale-preventivo").textContent = "Totale preventivo: " + formatoEuro(totaleCantiere());
+  totalePreventivo = totaleCantiere();
+
+  document.getElementById("nota-cantiere").textContent = utenteCorrente
+    ? (cantiere.length ? "Il tuo cantiere è salvato nel tuo account." : "Il tuo cantiere è vuoto: aggiungi la prima finestra.")
+    : (cantiere.length ? "Accedi o registrati per non perdere queste finestre." : "");
+}
+
+async function salvaCantiere() {
+  if (!utenteCorrente) { return; }
+  if (cantiereId) {
+    const { error } = await supabaseClient.from("cantieri")
+      .update({ configurazione: cantiere, updated_at: new Date().toISOString() })
+      .eq("id", cantiereId);
+    if (error) { console.error(error); messaggioUtente("Non sono riuscito a salvare il cantiere. Riprova.", true); }
+  } else {
+    const { data, error } = await supabaseClient.from("cantieri")
+      .insert({ configurazione: cantiere })
+      .select("id").single();
+    if (error) { console.error(error); messaggioUtente("Non sono riuscito a salvare il cantiere. Riprova.", true); return; }
+    cantiereId = data.id;
+  }
+}
+
+// Dopo l'accesso: legge il cantiere salvato e ci aggiunge eventuali finestre fatte prima di accedere
+async function caricaCantiere() {
+  if (!utenteCorrente) { return; }
+  const { data, error } = await supabaseClient.from("cantieri")
+    .select("id, configurazione")
+    .order("created_at", { ascending: true })
+    .limit(1);
+  if (error) { console.error(error); return; }
+
+  const daAggiungere = cantiere.slice();
+  if (data && data.length > 0) {
+    cantiereId = data[0].id;
+    cantiere = Array.isArray(data[0].configurazione) ? data[0].configurazione : [];
+  } else {
+    cantiereId = null;
+    cantiere = [];
+  }
+  cantiere = cantiere.concat(daAggiungere);
+  mostraCantiere();
+  if (daAggiungere.length > 0 || !cantiereId) { await salvaCantiere(); }
+}
+
+document.getElementById("btn-aggiungi").addEventListener("click", function () {
+  const nome = prompt("Nome serramento (es. Cucina, Bagno, Soggiorno, Camera)");
+  if (!nome) { return; }
+
+  const menuModello = document.getElementById("modello");
+  const menuColore = document.getElementById("finitura");
+  const menuVetro = document.getElementById("vetro");
+  const prezzo = parseFloat(
+    document.getElementById("prezzo").innerText.replace(/[^\d,]/g, "").replace(",", ".")
+  ) || 0;
+
+  let colore = menuColore.options[menuColore.selectedIndex].text;
+  if (menuColore.value === "rivestito") { colore += " - " + tintaScelta().nome; }
+
+  cantiere.push({
+    nome: nome.trim().slice(0, 60),
+    modello: menuModello.options[menuModello.selectedIndex].text,
+    larghezza: Number(document.getElementById("larghezza").value) || 0,
+    altezza: Number(document.getElementById("altezza").value) || 0,
+    colore: colore,
+    vetro: menuVetro.options[menuVetro.selectedIndex].text,
+    apertura: document.getElementById("apertura").value,
+    prezzo: prezzo,
+    opzioni: Object.values(scelteAttive).map(function (o) { return { nome: o.nome, scelta: o.scelta }; }),
+    disegno: disegnoCorrente()
+  });
+
+  mostraCantiere();
+  salvaCantiere();
+});
+
+mostraCantiere();
 
 caricaVetriDb().then(caricaModelli);
 </script>
