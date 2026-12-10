@@ -118,6 +118,38 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .riepilogo-voce table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
 .riepilogo-voce td{padding:5px 0;border-bottom:1px dotted #ddd;vertical-align:top}
 .riepilogo-voce td.importo{text-align:right;white-space:nowrap;font-weight:700;color:var(--blu)}
+.riepilogo-voce .disegno{cursor:pointer}
+.riepilogo-voce .disegno:hover{border-color:var(--blu)}
+.modale-scheda{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto}
+.modale-scheda-contenuto{position:relative;background:#fff;border-radius:14px;max-width:720px;width:100%;padding:24px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.modale-scheda-chiudi{position:absolute;top:10px;right:12px;background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:#667180}
+.modale-scheda .logo-scheda{display:block;height:52px;margin-bottom:12px}
+.modale-scheda .disegno-grande{text-align:center;border:1px solid #ddd;border-radius:10px;padding:12px;margin:12px 0}
+.modale-scheda .disegno-grande img{max-width:100%;max-height:460px}
+.modale-scheda table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.modale-scheda td{padding:5px 0;border-bottom:1px dotted #ddd;vertical-align:top}
+.modale-scheda td.importo{text-align:right;white-space:nowrap;font-weight:700;color:var(--blu)}
+.modale-scheda td.incluso{text-align:right;white-space:nowrap;color:#888}
+.modale-scheda-azioni{display:flex;gap:10px;margin-top:16px}
+.modale-scheda-azioni button{width:auto;padding:10px 18px}
+#area-stampa{display:none}
+.foglio-stampa{max-width:700px;margin:0 auto 24px;padding:8px 0}
+.foglio-stampa .logo-scheda{display:block;height:52px;margin-bottom:12px}
+.foglio-stampa .disegno-grande{text-align:center;border:1px solid #ddd;border-radius:10px;padding:12px;margin:12px 0}
+.foglio-stampa .disegno-grande img{max-width:100%;max-height:440px}
+.foglio-stampa h2{margin:0 0 4px;font-size:22px}
+.foglio-stampa table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.foglio-stampa td{padding:5px 0;border-bottom:1px dotted #ddd;vertical-align:top}
+.foglio-stampa td.importo{text-align:right;white-space:nowrap;font-weight:700;color:var(--blu)}
+.foglio-stampa td.incluso{text-align:right;white-space:nowrap;color:#888}
+.foglio-stampa .totale-progetto{margin-top:18px;font-size:22px;font-weight:700;text-align:right}
+.foglio-stampa .recapiti-scheda{margin-top:14px;font-size:13px;color:#444;white-space:pre-line}
+@media print{
+  body>*:not(#area-stampa){display:none !important}
+  #area-stampa{display:block !important}
+  .foglio-stampa{page-break-after:always;max-width:none}
+  .foglio-stampa:last-child{page-break-after:auto}
+}
 .riepilogo-voce td.incluso{text-align:right;white-space:nowrap;color:#888}
 .azioni-voce{display:flex;gap:10px;margin-top:14px}
 .azioni-voce button{width:auto;padding:9px 16px;font-size:14px}
@@ -394,10 +426,26 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div class="azioni-pagina">
     <button id="btn-richiedi-preventivo">Richiedi preventivo a Melgari</button>
     <button id="btn-ordina" class="btn-disattivo" disabled title="Disponibile prossimamente">Ordina direttamente (prossimamente)</button>
+    <button id="btn-stampa-progetto" class="btn-secondario-pagina" style="grid-column:1 / -1;">🖨️ Stampa il tuo progetto</button>
   </div>
   <div id="riepilogo-nota" class="nota" style="margin-top:10px;"></div>
   <button id="btn-torna-configuratore" class="btn-secondario-pagina" style="margin-top:14px;">Torna al configuratore</button>
 </div>
+
+<!-- Scheda grande del serramento (si apre cliccando la miniatura nel riepilogo) -->
+<div id="modale-scheda" class="modale-scheda" style="display:none;">
+  <div class="modale-scheda-contenuto">
+    <button type="button" id="btn-chiudi-scheda" class="modale-scheda-chiudi" aria-label="Chiudi">×</button>
+    <div id="modale-scheda-corpo"></div>
+    <div class="modale-scheda-azioni">
+      <button type="button" id="btn-stampa-scheda">🖨️ Stampa questa scheda</button>
+      <button type="button" id="btn-chiudi-scheda-2" class="btn-secondario-pagina">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fogli di stampa del progetto (visibili solo in stampa) -->
+<div id="area-stampa"></div>
 
 <script>
 // --- Navigazione a step (solo UI, non tocca prezzi / disegno / Supabase) ---
@@ -2619,6 +2667,122 @@ async function caricaNelModulo(f) {
 }
 
 // ---------- PAGINA DI RIEPILOGO ----------
+// Logo Melgari (stesso del sito, incorporato per la scheda e la stampa)
+const LOGO_MELGARI = "data:image/png;base64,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";
+
+// --- Scheda grande e stampa del progetto ---
+
+function immagineDisegnoGrande(f) {
+  const img = document.createElement("img");
+  img.src = disegnoComeImmagine(f.disegno);
+  img.alt = String(f.nome || "");
+  if (f.apertura === "SX") { img.style.transform = "scaleX(-1)"; }
+  return img;
+}
+
+function intestazioneScheda(titolo) {
+  const testa = document.createElement("div");
+  const logo = document.createElement("img");
+  logo.className = "logo-scheda";
+  logo.src = LOGO_MELGARI;
+  logo.alt = "Melgari";
+  testa.appendChild(logo);
+  const h = document.createElement("h2");
+  h.textContent = titolo;
+  testa.appendChild(h);
+  const data = document.createElement("div");
+  data.style.cssText = "font-size:13px;color:#667180;";
+  data.textContent = new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+  testa.appendChild(data);
+  return testa;
+}
+
+let schedaCorrente = null; // indice nel cantiere della scheda aperta
+
+function apriScheda(indice) {
+  const f = cantiere[indice];
+  if (!f) { return; }
+  schedaCorrente = indice;
+  const corpo = document.getElementById("modale-scheda-corpo");
+  corpo.innerHTML = "";
+  corpo.appendChild(intestazioneScheda("Scheda serramento"));
+  const box = document.createElement("div");
+  box.className = "disegno-grande";
+  if (f.disegno) { box.appendChild(immagineDisegnoGrande(f)); }
+  corpo.appendChild(box);
+  corpo.appendChild(creaDatiScheda(f));
+  document.getElementById("modale-scheda").style.display = "flex";
+}
+
+function chiudiScheda() {
+  document.getElementById("modale-scheda").style.display = "none";
+  schedaCorrente = null;
+}
+
+function foglioStampa(f) {
+  const foglio = document.createElement("div");
+  foglio.className = "foglio-stampa";
+  foglio.appendChild(intestazioneScheda("Scheda serramento"));
+  const box = document.createElement("div");
+  box.className = "disegno-grande";
+  if (f.disegno) { box.appendChild(immagineDisegnoGrande(f)); }
+  foglio.appendChild(box);
+  foglio.appendChild(creaDatiScheda(f));
+  return foglio;
+}
+
+function stampaFogli(indici, conTotale) {
+  const area = document.getElementById("area-stampa");
+  area.innerHTML = "";
+  indici.forEach(function (i, pos) {
+    const f = cantiere[i];
+    if (!f) { return; }
+    const foglio = foglioStampa(f);
+    if (conTotale && pos === indici.length - 1) {
+      const tot = document.createElement("div");
+      tot.className = "totale-progetto";
+      tot.textContent = "Totale progetto: " + formatoEuro(totaleCantiere());
+      foglio.appendChild(tot);
+      const tel = (document.getElementById("richiesta-telefono") || {}).value || "";
+      const note = (document.getElementById("richiesta-note") || {}).value || "";
+      if (tel || note) {
+        const rec = document.createElement("div");
+        rec.className = "recapiti-scheda";
+        rec.textContent = (tel ? "Telefono: " + tel + "\n" : "") + (note ? "Note: " + note : "");
+        foglio.appendChild(rec);
+      }
+    }
+    area.appendChild(foglio);
+  });
+  window.print();
+}
+
+function stampaProgetto() {
+  if (cantiere.length === 0) { return; }
+  stampaFogli(cantiere.map(function (_, i) { return i; }), true);
+}
+
+function stampaSchedaCorrente() {
+  const i = schedaCorrente;
+  if (i === null || i === undefined) { return; }
+  chiudiScheda();
+  stampaFogli([i], false);
+}
+
+document.getElementById("btn-chiudi-scheda").addEventListener("click", chiudiScheda);
+document.getElementById("btn-chiudi-scheda-2").addEventListener("click", chiudiScheda);
+document.getElementById("btn-stampa-scheda").addEventListener("click", stampaSchedaCorrente);
+document.getElementById("btn-stampa-progetto").addEventListener("click", stampaProgetto);
+document.getElementById("modale-scheda").addEventListener("click", function (e) {
+  if (e.target === this) { chiudiScheda(); }
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") { chiudiScheda(); }
+});
+window.addEventListener("afterprint", function () {
+  document.getElementById("area-stampa").innerHTML = "";
+});
+
 function mostraRiepilogo() {
   document.querySelector(".container").style.display = "none";
   document.getElementById("pagina-riepilogo").style.display = "block";
@@ -2650,33 +2814,11 @@ function rigaTabella(etichetta, valore, importo) {
   return tr;
 }
 
-function disegnaRiepilogo() {
-  const contenitore = document.getElementById("riepilogo-voci");
-  contenitore.innerHTML = "";
-
-  if (cantiere.length === 0) {
-    const vuoto = document.createElement("p");
-    vuoto.textContent = "Il cantiere è vuoto: torna al configuratore e aggiungi un serramento.";
-    contenitore.appendChild(vuoto);
-  }
-
-  cantiere.forEach(function (f, indice) {
-    const voce = document.createElement("div");
-    voce.className = "riepilogo-voce";
-
-    const box = document.createElement("div");
-    box.className = "disegno";
-    const immagine = disegnoComeImmagine(f.disegno);
-    if (immagine) {
-      const img = document.createElement("img");
-      img.src = immagine;
-      img.alt = "";
-      if (f.apertura === "SX") { img.style.transform = "scaleX(-1)"; }
-      box.appendChild(img);
-    }
-
-    const dati = document.createElement("div");
-    dati.className = "dati";
+// Dati di un serramento (titolo, tabella, prezzo base, totale): usati sia
+// nel riepilogo sia nella scheda grande e nei fogli di stampa.
+function creaDatiScheda(f) {
+  const dati = document.createElement("div");
+  dati.className = "dati";
 
     const titolo = document.createElement("h3");
     titolo.style.margin = "0";
@@ -2713,6 +2855,38 @@ function disegnaRiepilogo() {
     prezzo.style.cssText = "margin-top:6px;font-size:20px;font-weight:700;";
     prezzo.textContent = "Totale serramento: " + formatoEuro(Number(f.prezzo) || 0);
     dati.appendChild(prezzo);
+  return dati;
+}
+
+function disegnaRiepilogo() {
+  const contenitore = document.getElementById("riepilogo-voci");
+  contenitore.innerHTML = "";
+
+  if (cantiere.length === 0) {
+    const vuoto = document.createElement("p");
+    vuoto.textContent = "Il cantiere è vuoto: torna al configuratore e aggiungi un serramento.";
+    contenitore.appendChild(vuoto);
+  }
+
+  cantiere.forEach(function (f, indice) {
+    const voce = document.createElement("div");
+    voce.className = "riepilogo-voce";
+
+    const box = document.createElement("div");
+    box.className = "disegno";
+    const immagine = disegnoComeImmagine(f.disegno);
+    if (immagine) {
+      const img = document.createElement("img");
+      img.src = immagine;
+      img.alt = "";
+      if (f.apertura === "SX") { img.style.transform = "scaleX(-1)"; }
+      box.appendChild(img);
+    }
+    box.style.cursor = "pointer";
+    box.title = "Clicca per vedere la scheda grande";
+    box.addEventListener("click", function () { apriScheda(indice); });
+
+    const dati = creaDatiScheda(f);
 
     const azioni = document.createElement("div");
     azioni.className = "azioni-voce";
