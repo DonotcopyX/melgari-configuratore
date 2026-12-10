@@ -1489,7 +1489,7 @@ function freccia(x1, y1, x2, y2, sz) {
  return 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 + ' ' + capoFreccia(x2, y2, dx / len, dy / len, sz || 7);
 }
 
-function iconaTecnica(tipo, cx, cy, colore) {
+function iconaTecnica(tipo, cx, cy, colore, rifilata) {
  const l = 'stroke="#1d2733" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke"';
  const l2 = 'stroke="#6a7785" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke"';
  let s = '';
@@ -1533,7 +1533,7 @@ function iconaTecnica(tipo, cx, cy, colore) {
   s += '<path d="M'+(cx-17)+' '+(cy-12)+' V'+(cy+17)+' H'+(cx+12)+'" '+l2+'/>';
  } else if (tipo.indexOf("battuta") === 0) {
   // Serramento visto dal davanti: il lato interessato e' evidenziato e indicato da una freccia verso l'esterno
-  const ACC = '#2c82c9';
+  const ACC = rifilata ? '#c52b2b' : '#2c82c9';
   const lato = tipo.replace("battuta", "").replace("_", "");
   const sp = { dx: [-6, 0], sx: [6, 0], sup: [0, 6], inf: [0, -6] }[lato] || [0, 0];
   s += '<g transform="translate(' + sp[0] + ' ' + sp[1] + ')">';
@@ -1572,7 +1572,7 @@ function disegnaIcone(lista, x) {
   const cx = x + 84, cy = 92 + i * 190;
   s += '<g aria-label="' + esc(ic.testo) + '">';
   s += '<circle cx="'+cx+'" cy="'+cy+'" r="64" fill="#ffffff" stroke="#d7dee5" stroke-width="1.4" vector-effect="non-scaling-stroke"/>';
-  s += iconaTecnica(ic.tipo, cx, cy, ic.colore);
+  s += iconaTecnica(ic.tipo, cx, cy, ic.colore, ic.rifilata);
   s += '<text x="'+(cx+88)+'" y="'+(cy-7)+'" font-size="38" font-weight="600" fill="#1d2733" font-family="Arial,Helvetica,sans-serif">'+esc(ic.titolo)+'</text>';
   s += '<text x="'+(cx+88)+'" y="'+(cy+37)+'" font-size="33" fill="#667180" font-family="Arial,Helvetica,sans-serif">'+esc(ic.testo)+'</text>';
   s += '</g>';
@@ -1597,7 +1597,11 @@ function elencoIcone() {
   if (!scelta || /^(no|nessuno|nessuna|non previsto|senza)$/i.test(scelta)) return;
   let testo = scelta;
   if (r.variabile && manigliaMm) testo += " · " + manigliaMm + " mm";
-  l.push({ tipo:tipoIcona(r.nome, scelta), titolo:r.nome, testo:testo });
+  const tipo = tipoIcona(r.nome, scelta);
+  const voce = { tipo:tipo, titolo:r.nome, testo:testo };
+  // Battuta rifilata (a zero o misura in mm): l'evidenziatura diventa rossa
+  if (tipo.indexOf("battuta") === 0 && !/non\s*rifilat/i.test(scelta)) { voce.rifilata = true; }
+  l.push(voce);
  });
  return l;
 }
