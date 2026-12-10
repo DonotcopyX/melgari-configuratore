@@ -64,6 +64,7 @@ summary{font-weight:700;cursor:pointer;padding:4px 0}
 .anteprima-telaio svg{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
 .anteprima-telaio .didascalia{margin-top:8px;font-size:13px;color:#1d2733;font-weight:600;text-align:center}
 .anteprima-telaio .nota-immagine{margin-top:2px;font-size:12px;color:#667180;text-align:center}
+.nota-rifilature{margin:6px 0 10px;font-size:12px;color:#667180}
 button{width:100%;padding:14px 16px;background:var(--blu);color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:16px;font-weight:600}
 button:hover{background:var(--blu-scuro)}
 button:disabled{opacity:.55;cursor:not-allowed}
@@ -179,7 +180,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <header class="topbar">
   <div>
-	  <img src="https://melgari.com/wp-content/uploads/2026/09/logo.png" width="300">
     <h1>Configuratore Serramenti Melgari</h1>
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
   </div>
@@ -787,6 +787,56 @@ async function caricaVarianti() {
   console.log("VARIANTI", variantiDisponibili);
 }
 
+// Rifilature e telaio a L: con un telaio a L la battuta rifilata non e' disponibile.
+// La voce resta visibile ma disattivata nei menu del capitolo Rifilature;
+// se era selezionata, si ripiega su "Battuta non rifilata" e il prezzo si ricalcola.
+let menuTelaioCorrente = null;
+const menuRifilatureCorrenti = [];
+let notaRifilatureCorrente = null;
+
+function telaioCorrenteEL() {
+  if (!menuTelaioCorrente || !menuTelaioCorrente.isConnected) { return false; }
+  const sel = menuTelaioCorrente.options[menuTelaioCorrente.selectedIndex];
+  if (!sel) { return false; }
+  const t = String((sel.dataset.codice || "") + " " + (sel.dataset.nome || "")).toUpperCase().replace(/[\s_\-.]/g, "");
+  return t.indexOf("TELAIOAL") !== -1 || t.indexOf("TELAIOL") !== -1 ||
+    t.indexOf("MAGGIORATO") !== -1 || t.indexOf("L70") !== -1 || t.indexOf("L90") !== -1;
+}
+
+function valoreBattutaRifilata(voce) {
+  const n = String(voce.dataset.nome || "");
+  return /rifilat/i.test(n) && !/non\s*rifilat/i.test(n);
+}
+
+function aggiornaRifilaturePerTelaio() {
+  const soloL = telaioCorrenteEL();
+  menuRifilatureCorrenti.forEach(function (menu) {
+    if (!menu.isConnected) { return; }
+    let selezionataDisattivata = false;
+    for (let i = 0; i < menu.options.length; i++) {
+      const voce = menu.options[i];
+      const disattiva = soloL && valoreBattutaRifilata(voce);
+      voce.disabled = disattiva;
+      if (disattiva && menu.selectedIndex === i) { selezionataDisattivata = true; }
+    }
+    if (selezionataDisattivata) {
+      let ripiego = -1;
+      for (let i = 0; i < menu.options.length; i++) {
+        if (menu.options[i].disabled) { continue; }
+        if (/non\s*rifilat/i.test(String(menu.options[i].dataset.nome || ""))) { ripiego = i; break; }
+        if (ripiego === -1) { ripiego = i; }
+      }
+      if (ripiego >= 0) {
+        menu.selectedIndex = ripiego;
+        menu.dispatchEvent(new Event("change"));
+      }
+    }
+  });
+  if (notaRifilatureCorrente) {
+    notaRifilatureCorrente.style.display = soloL ? "block" : "none";
+  }
+}
+
 async function caricaOpzioni() {
 
   const id = listinoId;
@@ -862,6 +912,9 @@ async function caricaOpzioni() {
   contenitore.innerHTML = "";
   sovrapprezzi = {};
   scelteAttive = {};
+  menuTelaioCorrente = null;
+  menuRifilatureCorrenti.length = 0;
+  notaRifilatureCorrente = null;
 
   // ---- Scelta iniziale: anta a battente o anta a ribalta ----
   if (opzioneApertura) {
@@ -958,6 +1011,13 @@ function telaioAnteprima(testo) {
     const titolo = document.createElement("summary");
     titolo.textContent = NOMI_CAPITOLI[chiave] || "Altre opzioni";
     dettagli.appendChild(titolo);
+    if (chiave === "RIF") {
+      notaRifilatureCorrente = document.createElement("div");
+      notaRifilatureCorrente.className = "nota-rifilature";
+      notaRifilatureCorrente.style.display = "none";
+      notaRifilatureCorrente.textContent = "Con telaio a L la battuta rifilata non \u00e8 disponibile.";
+      dettagli.appendChild(notaRifilatureCorrente);
+    }
 
     gruppi[chiave].forEach(function (opzione) {
 
@@ -998,6 +1058,8 @@ function telaioAnteprima(testo) {
 
       // Icona del profilo telaio accanto al menu "Profili Telaio" (se presente nel database)
       const eProfiloTelaio = /telaio/i.test(opzione.descrizione || "");
+      if (chiave === "RIF") { menuRifilatureCorrenti.push(menu); }
+      if (eProfiloTelaio) { menuTelaioCorrente = menu; }
       let rigaProfilo = null;
       let boxIconaProfilo = null;
       let boxAnteprimaTelaio = null;
@@ -1108,8 +1170,26 @@ function telaioAnteprima(testo) {
         menu.addEventListener("input", aggiornaIconaProfilo);
         menu.addEventListener("change", aggiornaAnteprimaTelaio);
         menu.addEventListener("input", aggiornaAnteprimaTelaio);
+        menu.addEventListener("focusout", aggiornaIconaProfilo);
+        menu.addEventListener("focusout", aggiornaAnteprimaTelaio);
+        menu.addEventListener("change", aggiornaRifilaturePerTelaio);
+        menu.addEventListener("input", aggiornaRifilaturePerTelaio);
+        menu.addEventListener("focusout", aggiornaRifilaturePerTelaio);
         aggiornaIconaProfilo();
         aggiornaAnteprimaTelaio();
+        // Fallback iPad: controlla ogni 250 ms se la scelta è cambiata
+        // anche senza eventi del selettore nativo.
+        var indiceTelaioVisto = menu.selectedIndex;
+        var controlloTelaio = setInterval(function () {
+          if (!menu.isConnected) { clearInterval(controlloTelaio); return; }
+          if (menu.selectedIndex !== indiceTelaioVisto) {
+            indiceTelaioVisto = menu.selectedIndex;
+            registraScelta();
+            aggiornaIconaProfilo();
+            aggiornaAnteprimaTelaio();
+            aggiornaRifilaturePerTelaio();
+          }
+        }, 250);
       }
 
       dettagli.appendChild(etichetta);
@@ -1122,6 +1202,7 @@ function telaioAnteprima(testo) {
   });
 
   aggiornaTotale();
+  aggiornaRifilaturePerTelaio();
 }
 
 // ---------------------------------------------------------------
@@ -2182,6 +2263,7 @@ async function caricaNelModulo(f) {
     }
   }
 
+  aggiornaRifilaturePerTelaio();
   await calcolaPrezzo();
   aggiornaDisegno();
 }
