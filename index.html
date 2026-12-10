@@ -787,9 +787,11 @@ async function caricaVarianti() {
   console.log("VARIANTI", variantiDisponibili);
 }
 
-// Rifilature e telaio a L: con un telaio a L la battuta rifilata non e' disponibile.
-// La voce resta visibile ma disattivata nei menu del capitolo Rifilature;
-// se era selezionata, si ripiega su "Battuta non rifilata" e il prezzo si ricalcola.
+// Rifilature e telaio a L: con un telaio a L la battuta non si puo' rifilare.
+// Nei menu del capitolo Rifilature resta attiva solo "Battuta non rifilata";
+// "a zero" e le misure in mm restano visibili ma disattivate. Se era
+// selezionata una misura, si ripiega su "Battuta non rifilata" e il prezzo
+// si ricalcola.
 let menuTelaioCorrente = null;
 const menuRifilatureCorrenti = [];
 let notaRifilatureCorrente = null;
@@ -805,7 +807,9 @@ function telaioCorrenteEL() {
 
 function valoreBattutaRifilata(voce) {
   const n = String(voce.dataset.nome || "");
-  return /rifilat/i.test(n) && !/non\s*rifilat/i.test(n);
+  // Le scelte di rifilatura sono "a zero" e le misure in mm (1mm..49mm):
+  // l'unica scelta che NON rifila e' "Battuta non rifilata".
+  return !/non\s*rifilat/i.test(n);
 }
 
 function aggiornaRifilaturePerTelaio() {
