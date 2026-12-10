@@ -943,7 +943,7 @@ function aggiornaAnteprimaRifilatura() {
       : nomeBattuta + " — aletta rifilata a " + residuo + " mm";
     nota = "Aletta residua: " + residuo + " mm · rimossi " + rimossi + " mm su " + aletta.mm + " mm";
   }
-  boxAnteprimaRifilatura.innerHTML = '<div style="position:relative"><img src="' + imgSrc + '" alt="Sezione telaio" style="display:block;width:100%"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + sez.w + ' ' + sez.h + '" role="img" aria-label="Taglio rifilatura" style="position:absolute;inset:0;width:100%;height:100%">' + overlay + '</svg></div>';
+  boxAnteprimaRifilatura.innerHTML = '<div style="position:relative"><img src="' + imgSrc + '" alt="Sezione telaio" style="display:block;width:100%"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + sez.w + ' ' + sez.h + '" role="img" aria-label="Taglio rifilatura" style="position:absolute;inset:0;width:100%;height:100%;background:transparent">' + overlay + '</svg></div>';
   const did = document.createElement("div");
   did.className = "didascalia";
   did.textContent = didascalia;
