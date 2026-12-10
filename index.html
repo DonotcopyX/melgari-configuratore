@@ -104,6 +104,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
 /* Cantiere sotto anteprima */
 #lista-finestre .scheda-cantiere{border:1px solid #ddd;border-radius:10px;padding:14px;margin-top:10px;background:#fff;display:flex;gap:14px;align-items:flex-start}
 #totale-preventivo{margin-top:16px;padding:18px;border-radius:12px;background:var(--inchiostro);color:#fff;font-size:22px;font-weight:700;text-align:right}
+#mini-anteprima{display:none}
+#mini-anteprima-svg{flex:0 0 auto;width:150px;height:96px;display:flex;align-items:center;justify-content:center}
+#mini-anteprima-svg svg{width:100%;height:100%}
+#mini-anteprima-testo{font-size:13px;color:var(--grigio);line-height:1.35}
 .barra-prezzo{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--bordo);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
 .barra-prezzo .interno{max-width:1240px;margin:auto;padding:12px 20px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .barra-prezzo .tot{font-size:15px;color:var(--grigio)}
@@ -167,6 +171,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   .riepilogo-voce{flex-direction:column}
   .riepilogo-voce .disegno{width:100%}
   .azioni-pagina{grid-template-columns:1fr}
+  #mini-anteprima{display:flex;position:sticky;top:0;z-index:25;background:#fff;border:1px solid var(--bordo);border-radius:var(--raggio);padding:8px 12px;gap:12px;align-items:center;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
   .barra-prezzo .interno{padding:10px 12px}
   .barra-prezzo .tot b{font-size:19px}
 }
@@ -261,6 +266,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </ol>
   <div class="progress"><i id="barra-progresso"></i></div>
 </nav>
+
+<div id="mini-anteprima" aria-hidden="true"><div id="mini-anteprima-svg"></div><span id="mini-anteprima-testo"></span></div>
 
 <div class="container">
 
@@ -426,6 +433,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div class="azioni-pagina">
     <button id="btn-richiedi-preventivo">Richiedi preventivo a Melgari</button>
     <button id="btn-ordina" class="btn-disattivo" disabled title="Disponibile prossimamente">Ordina direttamente (prossimamente)</button>
+    <button id="btn-accedi-riepilogo" class="btn-secondario-pagina" style="grid-column:1 / -1;display:none;">Accedi o registrati per richiedere il preventivo</button>
     <button id="btn-stampa-progetto" class="btn-secondario-pagina" style="grid-column:1 / -1;">🖨️ Stampa il tuo progetto</button>
   </div>
   <div id="riepilogo-nota" class="nota" style="margin-top:10px;"></div>
@@ -2035,6 +2043,35 @@ function aggiornaDisegno() {
   });
 }
 
+// Mini anteprima fissa (solo telefono): copia in piccolo del disegno,
+// resta visibile mentre si scorrono le opzioni. Si aggiorna da sola
+// quando cambia il disegno principale.
+function aggiornaMiniAnteprima() {
+  const contenitore = document.getElementById("mini-anteprima-svg");
+  const testo = document.getElementById("mini-anteprima-testo");
+  if (!contenitore) { return; }
+  const svg = document.querySelector("#anteprima-svg svg");
+  if (!svg) { contenitore.innerHTML = ""; if (testo) { testo.textContent = ""; } return; }
+  const copia = svg.cloneNode(true);
+  copia.removeAttribute("style");
+  copia.removeAttribute("width");
+  copia.removeAttribute("height");
+  copia.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  contenitore.innerHTML = "";
+  contenitore.appendChild(copia);
+  if (testo) {
+    const pill = document.getElementById("pill-modello");
+    const larg = document.getElementById("larghezza");
+    const alt = document.getElementById("altezza");
+    testo.textContent = (pill ? pill.textContent : "") + " \u00b7 " + (larg ? larg.value : "") + " \u00d7 " + (alt ? alt.value : "") + " mm";
+  }
+}
+if (window.MutationObserver) {
+  new MutationObserver(function () { aggiornaMiniAnteprima(); }).observe(
+    document.getElementById("anteprima-svg"), { childList: true, attributes: true, subtree: true });
+  aggiornaMiniAnteprima();
+}
+
 // Cambia modello: ricarica disegno, varianti, opzioni e prezzo
 async function cambiaModello(id) {
 
@@ -2370,6 +2407,7 @@ function utenteCambiato(utente) {
   if (nuovoId === ultimoUtenteId) { return; }
   ultimoUtenteId = nuovoId;
   mostraUtente(utente);
+  if (document.getElementById("pagina-riepilogo").style.display !== "none") { disegnaRiepilogo(); }
   if (utente) {
     // setTimeout: Supabase non vuole richieste dentro la funzione di ascolto
     setTimeout(caricaCantiere, 0);
@@ -2634,6 +2672,7 @@ async function caricaCantiere() {
   cantiere = cantiere.concat(daAggiungere);
   mostraCantiere();
   if (daAggiungere.length > 0 || !cantiereId) { await salvaCantiere(); }
+  if (document.getElementById("pagina-riepilogo").style.display !== "none") { disegnaRiepilogo(); }
 }
 
 let indiceInModifica = null;   // posizione del serramento che si sta modificando (null = nuovo)
@@ -3053,7 +3092,15 @@ function disegnaRiepilogo() {
   bottoneRichiesta.disabled = !attivo;
   bottoneRichiesta.className = attivo ? "" : "btn-disattivo";
   bottoneRichiesta.textContent = "Richiedi preventivo a Melgari";
+  const bottoneAccedi = document.getElementById("btn-accedi-riepilogo");
+  if (bottoneAccedi) { bottoneAccedi.style.display = (!utenteCorrente && cantiere.length > 0) ? "block" : "none"; }
 }
+
+document.getElementById("btn-accedi-riepilogo").addEventListener("click", function () {
+  window.scrollTo(0, 0);
+  const email = document.getElementById("utente-email");
+  if (email) { email.focus(); }
+});
 
 async function leggiErroreFunzione(errore) {
   try {
