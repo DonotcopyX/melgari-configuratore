@@ -62,11 +62,11 @@ summary{font-weight:700;cursor:pointer;padding:4px 0}
 .riga-opzione-con-icona select{flex:1;min-width:0}
 .icona-profilo-telaio{flex:0 0 auto;width:64px;height:64px;border:1px solid #d7dee5;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .icona-profilo-telaio svg{width:56px;height:56px}
-.stepper-battuta{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
-.btn-stepper-battuta{width:44px;height:44px;padding:0;font-size:22px;font-weight:700;flex:0 0 auto}
+.stepper-battuta{display:flex;gap:8px;align-items:center;margin:3px 0 7px}
+.btn-stepper-battuta{width:38px;height:38px;padding:0;font-size:20px;font-weight:700;flex:0 0 auto}
 .btn-stepper-battuta:disabled,.btn-stepper-reset:disabled{opacity:.35;cursor:default}
-.valore-stepper-battuta{flex:1;text-align:center;font-weight:700;font-size:16px;background:#f1f5f9;border:1px solid var(--bordo);border-radius:10px;padding:11px 6px;min-width:0}
-.btn-stepper-reset{width:auto;padding:11px 12px;font-size:13px;flex:0 0 auto;background:#fff;color:var(--inchiostro);border:1px solid var(--bordo)}
+.valore-stepper-battuta{flex:1;text-align:center;font-weight:700;font-size:15px;background:#f1f5f9;border:1px solid var(--bordo);border-radius:10px;padding:8px 6px;min-width:0}
+.btn-stepper-reset{width:auto;padding:8px 10px;font-size:13px;flex:0 0 auto;background:#fff;color:var(--inchiostro);border:1px solid var(--bordo)}
 .miniature-modelli{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
 .miniatura-modello{flex:1 1 72px;max-width:104px;background:#fff;color:var(--inchiostro);border:2px solid var(--bordo);border-radius:12px;padding:8px 6px;cursor:pointer;text-align:center;width:auto}
 .miniatura-modello .disegno{height:100px;display:flex;align-items:center;justify-content:center}
@@ -76,10 +76,12 @@ summary{font-weight:700;cursor:pointer;padding:4px 0}
 .anteprima-telaio{margin-top:12px;border:1px solid #d7dee5;border-radius:12px;background:#f4f6f8;padding:12px}
 .anteprima-telaio img{width:100%;height:auto;display:block;border-radius:8px;background:#e9edf1}
 .anteprima-profilo img{height:205px;object-fit:cover;object-position:center}
-.palco-rifilatura{position:relative;height:480px}
-.profilo-rifilatura{position:absolute;left:50%;top:50%;width:min(360px,78%);transform:translate(-50%,-50%);transition:transform .55s ease}
+.palco-rifilatura{position:relative;height:410px}
+.profilo-rifilatura{position:absolute;left:50%;top:50%;width:min(315px,74%);transform:translate(-50%,-50%);transition:transform .55s ease}
 .profilo-rifilatura img{display:block;width:100%}
-.profilo-rifilatura svg{position:absolute;inset:0;width:100%;height:100%;background:transparent}
+.palco-rifilatura .profilo-rifilatura svg{position:absolute;inset:0;width:100%;height:100%;background:transparent}
+.capitolo-rifilature .anteprima-telaio{position:sticky;top:142px;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.10)}
+.capitolo-rifilature .etichetta-opzione{margin:9px 0 3px}
 .anteprima-telaio svg{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
 .anteprima-telaio .didascalia{margin-top:8px;font-size:13px;color:#1d2733;font-weight:600;text-align:center}
 .anteprima-telaio .nota-immagine{margin-top:2px;font-size:12px;color:#667180;text-align:center}
@@ -193,7 +195,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
   .barra-prezzo .interno{padding:10px 12px}
   .barra-prezzo .tot b{font-size:19px}
   .box,.sezione-cantiere,#pagina-riepilogo{scroll-margin-top:104px}
-  .palco-rifilatura{height:380px}
+  .palco-rifilatura{height:320px}
+  .capitolo-rifilature .anteprima-telaio{top:100px}
 }
 
 @media (max-width:560px){
@@ -1188,13 +1191,13 @@ function aggiornaAnteprimaRifilatura() {
     nota = "La misura scelta (" + residuo + " mm) è uguale o superiore all'aletta da " + aletta.mm + " mm: nessuna rimozione.";
   } else {
     overlay += '<rect x="' + sez.x0 + '" y="' + taglioY.toFixed(1) + '" width="' + (sez.x1 - sez.x0) + '" height="' + (sez.punta - taglioY).toFixed(1) + '" fill="rgba(197,43,43,0.15)"/>';
-    overlay += '<line x1="' + (sez.x0 - 6) + '" y1="' + taglioY.toFixed(1) + '" x2="' + (sez.x1 + 6) + '" y2="' + taglioY.toFixed(1) + '" stroke="#c52b2b" stroke-width="2.5" stroke-dasharray="6 4"/>';
+    overlay += '<line x1="' + (sez.x0 - 6) + '" y1="' + taglioY.toFixed(1) + '" x2="' + (sez.x1 + 6) + '" y2="' + taglioY.toFixed(1) + '" stroke="#c52b2b" stroke-width="3" stroke-dasharray="6 4"/>';
     const testo = residuo === 0 ? "a zero" : residuo + " mm";
     const testoX = sez.x1 + 10;
     const testoY = taglioY + 6;
     const controRotazione = angolo !== 0
       ? ' transform="rotate(' + (-angolo) + ' ' + (testoX + 24) + ' ' + testoY.toFixed(1) + ')"' : "";
-    overlay += '<text x="' + testoX + '" y="' + testoY.toFixed(1) + '" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#c52b2b"' + controRotazione + '>' + testo + '</text>';
+    overlay += '<text x="' + testoX + '" y="' + testoY.toFixed(1) + '" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#c52b2b"' + controRotazione + '>' + testo + '</text>';
     const rimossi = aletta.mm - residuo;
     didascalia = residuo === 0
       ? nomeBattuta + " — aletta rimossa (a zero)"
@@ -1210,7 +1213,7 @@ function aggiornaAnteprimaRifilatura() {
     boxAnteprimaRifilatura.innerHTML =
       '<div class="palco-rifilatura"><div class="profilo-rifilatura">' +
       '<img alt="Sezione telaio">' +
-      '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Taglio rifilatura"></svg>' +
+      '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Taglio rifilatura" style="background:transparent"></svg>' +
       '</div></div><div class="didascalia"></div><div class="nota-immagine"></div>';
     palco = boxAnteprimaRifilatura.querySelector(".palco-rifilatura");
   }
@@ -1455,6 +1458,9 @@ function antaAnteprima(testo) {
       boxAnteprimaRifilatura = document.createElement("div");
       boxAnteprimaRifilatura.className = "anteprima-telaio";
       boxAnteprimaRifilatura.style.display = "none";
+      // Anteprima in cima al capitolo, sopra gli stepper delle battute:
+      // resta visibile (sticky) mentre si modificano i lati.
+      dettagli.appendChild(boxAnteprimaRifilatura);
     }
 
     gruppi[chiave].forEach(function (opzione) {
@@ -1735,7 +1741,6 @@ function antaAnteprima(testo) {
       dettagli.appendChild(boxAltezza);
     });
 
-    if (chiave === "RIF" && boxAnteprimaRifilatura) { dettagli.appendChild(boxAnteprimaRifilatura); }
     contenitore.appendChild(dettagli);
   });
 
