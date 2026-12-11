@@ -61,6 +61,17 @@ summary{font-weight:700;cursor:pointer;padding:4px 0}
 .riga-opzione-con-icona select{flex:1;min-width:0}
 .icona-profilo-telaio{flex:0 0 auto;width:64px;height:64px;border:1px solid #d7dee5;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .icona-profilo-telaio svg{width:56px;height:56px}
+.stepper-battuta{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.btn-stepper-battuta{width:44px;height:44px;padding:0;font-size:22px;font-weight:700;flex:0 0 auto}
+.btn-stepper-battuta:disabled,.btn-stepper-reset:disabled{opacity:.35;cursor:default}
+.valore-stepper-battuta{flex:1;text-align:center;font-weight:700;font-size:16px;background:#f1f5f9;border:1px solid var(--bordo);border-radius:10px;padding:11px 6px;min-width:0}
+.btn-stepper-reset{width:auto;padding:11px 12px;font-size:13px;flex:0 0 auto;background:#fff;color:var(--inchiostro);border:1px solid var(--bordo)}
+.miniature-modelli{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
+.miniatura-modello{flex:1 1 90px;max-width:130px;background:#fff;color:var(--inchiostro);border:2px solid var(--bordo);border-radius:12px;padding:8px 6px;cursor:pointer;text-align:center;width:auto}
+.miniatura-modello .disegno{height:110px;display:flex;align-items:center;justify-content:center}
+.miniatura-modello .disegno svg{width:100%;height:100%}
+.miniatura-modello .nome{display:block;font-size:12px;font-weight:600;margin-top:6px;line-height:1.25}
+.miniatura-modello.selezionata{border-color:var(--blu);box-shadow:0 0 0 2px #bcd7f5}
 .anteprima-telaio{margin-top:12px;border:1px solid #d7dee5;border-radius:12px;background:#f4f6f8;padding:12px}
 .anteprima-telaio img{width:100%;height:auto;display:block;border-radius:8px;background:#e9edf1}
 .anteprima-telaio svg{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
@@ -285,6 +296,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <p class="sottotitolo">Scegli prima il modello: cambia il disegno, le ante e le opzioni disponibili.</p>
       <label for="modello">Tipo di serramento</label>
       <select id="modello"><option>Caricamento modelli...</option></select>
+      <div id="miniature-modelli" class="miniature-modelli"></div>
       <div class="nav-step">
         <span></span>
         <button type="button" data-avanti="2">Avanti: misure →</button>
@@ -537,10 +549,10 @@ const SUPABASE_URL = "https://igomytehnuihslzmqpju.supabase.co";
 const SUPABASE_KEY = "sb_publishable_fvd4RHW-w-SIwlW6D67uvQ_40EFdae1";
 
 // Nomi dei gruppi di opzioni (si possono cambiare qui)
-const NOMI_CAPITOLI = { CREM: "Ferramenta", PROF: "Profili", RIF: "Rifilature" };
+const NOMI_CAPITOLI = { CREM: "Ferramenta", PROF: "Profili", RIF: "Rifilature", SICUREZZA: "Sicurezza", SNAPPER: "Snapper" };
 
 // Ordine in cui compaiono i gruppi
-const ORDINE_CAPITOLI = ["CREM", "PROF", "RIF"];
+const ORDINE_CAPITOLI = ["CREM", "PROF", "RIF", "SICUREZZA", "SNAPPER"];
 
 // Gruppi che all'inizio restano chiusi
 const CAPITOLI_CHIUSI = ["RIF"];
@@ -931,6 +943,109 @@ function valoreBattutaRifilata(voce) {
   return !/non\s*rifilat/i.test(n);
 }
 
+// Stepper per le battute: - / valore / + con "Non rifilata" e tenuta
+// premuta per scorrere veloce. Il select resta nascosto come fonte di
+// verita': lo stepper ne cambia solo selectedIndex e lancia "change",
+// cosi' prezzo, regola telaio a L, anteprima rifilatura e icone rosse
+// continuano a funzionare come prima.
+function creaStepperBattuta(menu) {
+  const contenitore = document.createElement("div");
+  contenitore.className = "stepper-battuta";
+  const btnMeno = document.createElement("button");
+  btnMeno.type = "button";
+  btnMeno.className = "btn-stepper-battuta";
+  btnMeno.textContent = "\u2212";
+  btnMeno.setAttribute("aria-label", "Diminuisci di 1 mm");
+  const valore = document.createElement("span");
+  valore.className = "valore-stepper-battuta";
+  const btnPiu = document.createElement("button");
+  btnPiu.type = "button";
+  btnPiu.className = "btn-stepper-battuta";
+  btnPiu.textContent = "+";
+  btnPiu.setAttribute("aria-label", "Aumenta di 1 mm");
+  const btnReset = document.createElement("button");
+  btnReset.type = "button";
+  btnReset.className = "btn-stepper-reset";
+  btnReset.textContent = "Non rifilata";
+  contenitore.appendChild(btnMeno);
+  contenitore.appendChild(valore);
+  contenitore.appendChild(btnPiu);
+  contenitore.appendChild(btnReset);
+
+  // Ordine logico dei valori: prima "Battuta non rifilata", poi "a zero",
+  // poi le misure in mm crescenti (nel select l'ordine e' inverso in coda).
+  function indiceNonRifilata() {
+    for (let i = 0; i < menu.options.length; i++) {
+      if (/non\s*rifilat/i.test(String(menu.options[i].dataset.nome || ""))) { return i; }
+    }
+    return -1;
+  }
+  function ordineValori() {
+    const idxNonRif = indiceNonRifilata();
+    const ordine = [];
+    if (idxNonRif >= 0) { ordine.push(idxNonRif); }
+    for (let i = 0; i < menu.options.length; i++) {
+      if (i !== idxNonRif) { ordine.push(i); }
+    }
+    return ordine;
+  }
+  function passo(direzione) {
+    if (!menu.isConnected) { return; }
+    const ordine = ordineValori();
+    let pos = ordine.indexOf(menu.selectedIndex);
+    if (pos < 0) { pos = 0; }
+    for (let p = pos + direzione; p >= 0 && p < ordine.length; p += direzione) {
+      const idx = ordine[p];
+      if (!menu.options[idx].disabled) {
+        menu.selectedIndex = idx;
+        menu.dispatchEvent(new Event("change"));
+        return;
+      }
+    }
+  }
+  function aggiorna() {
+    const sel = menu.options[menu.selectedIndex];
+    valore.textContent = sel ? (sel.dataset.nome || sel.textContent) : "\u2014";
+    const ordine = ordineValori();
+    const pos = ordine.indexOf(menu.selectedIndex);
+    let prec = false, succ = false;
+    for (let p = pos - 1; p >= 0; p--) { if (!menu.options[ordine[p]].disabled) { prec = true; break; } }
+    for (let p = pos + 1; p < ordine.length; p++) { if (!menu.options[ordine[p]].disabled) { succ = true; break; } }
+    btnMeno.disabled = !prec || menu.disabled;
+    btnPiu.disabled = !succ || menu.disabled;
+    btnReset.disabled = menu.disabled || menu.selectedIndex === indiceNonRifilata();
+  }
+  btnMeno.addEventListener("click", function () { passo(-1); });
+  btnPiu.addEventListener("click", function () { passo(1); });
+  btnReset.addEventListener("click", function () {
+    const idx = indiceNonRifilata();
+    if (idx >= 0 && !menu.options[idx].disabled) {
+      menu.selectedIndex = idx;
+      menu.dispatchEvent(new Event("change"));
+    }
+  });
+  // Tenuta premuta: dopo una breve attesa ripete lo scorrimento.
+  function tieniPremuto(btn, direzione) {
+    let timerAttesa = null, timerRipeti = null;
+    function ferma() { clearTimeout(timerAttesa); clearInterval(timerRipeti); timerAttesa = null; timerRipeti = null; }
+    btn.addEventListener("pointerdown", function () {
+      timerAttesa = setTimeout(function () {
+        timerRipeti = setInterval(function () { passo(direzione); }, 110);
+      }, 380);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { btn.addEventListener(ev, ferma); });
+  }
+  tieniPremuto(btnMeno, -1);
+  tieniPremuto(btnPiu, 1);
+  menu.addEventListener("change", aggiorna);
+  menu.addEventListener("input", aggiorna);
+  // La regola "telaio a L" disattiva le opzioni senza lanciare "change":
+  // aggiornaRifilaturePerTelaio richiama questa funzione per rinfrescare i pulsanti.
+  menu._aggiornaStepper = aggiorna;
+  aggiorna();
+  return contenitore;
+}
+
 function aggiornaRifilaturePerTelaio() {
   const soloL = telaioCorrenteEL();
   menuRifilatureCorrenti.forEach(function (menu) {
@@ -954,6 +1069,11 @@ function aggiornaRifilaturePerTelaio() {
         menu.dispatchEvent(new Event("change"));
       }
     }
+  });
+  // Rinfresca gli stepper delle battute: la regola qui sopra puo'
+  // disattivare le opzioni senza lanciare "change" sui menu.
+  menuRifilatureCorrenti.forEach(function (menu) {
+    if (menu._aggiornaStepper) { menu._aggiornaStepper(); }
   });
   if (notaRifilatureCorrente) {
     notaRifilatureCorrente.style.display = soloL ? "block" : "none";
@@ -1125,7 +1245,10 @@ async function caricaOpzioni() {
   // Divide le opzioni nei gruppi (capitoli)
   const gruppi = {};
   altreOpzioni.forEach(function (o) {
-    const chiave = o.capitolo || "ALTRE";
+    // Le opzioni senza capitolo si dividono: sicurezza (riscontri,
+    // sensore allarme) in un capitolo proprio, il resto resta in "Altre opzioni".
+    let chiave = o.capitolo || "ALTRE";
+    if (!o.capitolo && /sicurezza|allarme|sensore/i.test(o.descrizione || "")) { chiave = "SICUREZZA"; }
     if (!gruppi[chiave]) {
       gruppi[chiave] = [];
     }
@@ -1336,6 +1459,10 @@ function antaAnteprima(testo) {
         menu.addEventListener("change", aggiornaAnteprimaRifilatura);
         menu.addEventListener("input", aggiornaAnteprimaRifilatura);
         menu.addEventListener("focusout", aggiornaAnteprimaRifilatura);
+      }
+      let stepperBattuta = null;
+      if (chiave === "RIF") {
+        stepperBattuta = creaStepperBattuta(menu);
       }
       if (eProfiloTelaio) { menuTelaioCorrente = menu; }
       let rigaProfilo = null;
@@ -1556,6 +1683,7 @@ function antaAnteprima(testo) {
 
       dettagli.appendChild(etichetta);
       dettagli.appendChild(rigaAnta || rigaProfilo || menu);
+      if (stepperBattuta) { dettagli.appendChild(stepperBattuta); menu.style.display = "none"; }
       if (boxAnteprimaTelaio) { dettagli.appendChild(boxAnteprimaTelaio); }
       if (boxAnteprimaAnta) { dettagli.appendChild(boxAnteprimaAnta); }
       dettagli.appendChild(boxAltezza);
@@ -2046,6 +2174,36 @@ function aggiornaDisegno() {
 // Mini anteprima fissa (solo telefono): copia in piccolo del disegno,
 // resta visibile mentre si scorrono le opzioni. Si aggiorna da sola
 // quando cambia il disegno principale.
+// Rinomina gli id di un SVG clonato e aggiorna i riferimenti url(#...)
+// al suo interno: senza questo, il clone condivide gradienti e clipPath
+// con l'originale e il browser risolve url(#...) al primo in ordine di
+// documento, cioe' al clone (nascosto con display:none su desktop), cosi'
+// l'anteprima principale perde il gradiente del vetro e il ritaglio dei
+// riflessi. Il clone resta autoconsistente e corretto su telefono, dove
+// la mini-anteprima e' visibile.
+function rinominaIdSvgClonato(svg, suffisso) {
+  if (!svg) { return; }
+  const mappa = {};
+  if (svg.id) { const vecchio = svg.id; svg.id = vecchio + suffisso; mappa[vecchio] = svg.id; }
+  svg.querySelectorAll("[id]").forEach(function (el) {
+    mappa[el.id] = el.id + suffisso;
+    el.id = mappa[el.id];
+  });
+  const riscrivi = function (valore) {
+    return String(valore).replace(/url\(#([^)]+)\)/g, function (m, id) {
+      return "url(#" + (mappa[id] || id) + ")";
+    });
+  };
+  [svg].concat(Array.prototype.slice.call(svg.querySelectorAll("*"))).forEach(function (el) {
+    ["fill", "stroke", "clip-path", "mask", "filter"].forEach(function (att) {
+      const v = el.getAttribute(att);
+      if (v && v.indexOf("url(#") !== -1) { el.setAttribute(att, riscrivi(v)); }
+    });
+    const st = el.getAttribute("style");
+    if (st && st.indexOf("url(#") !== -1) { el.setAttribute("style", riscrivi(st)); }
+  });
+}
+
 function aggiornaMiniAnteprima() {
   const contenitore = document.getElementById("mini-anteprima-svg");
   const testo = document.getElementById("mini-anteprima-testo");
@@ -2053,6 +2211,7 @@ function aggiornaMiniAnteprima() {
   const svg = document.querySelector("#anteprima-svg svg");
   if (!svg) { contenitore.innerHTML = ""; if (testo) { testo.textContent = ""; } return; }
   const copia = svg.cloneNode(true);
+  rinominaIdSvgClonato(copia, "-mini");
   copia.removeAttribute("style");
   copia.removeAttribute("width");
   copia.removeAttribute("height");
@@ -2074,6 +2233,7 @@ if (window.MutationObserver) {
 
 // Cambia modello: ricarica disegno, varianti, opzioni e prezzo
 async function cambiaModello(id) {
+  evidenziaMiniaturaModello();
 
   listinoId = id;
   anteDisegno = ANTE_DISEGNATE[id] || 0;
@@ -2117,6 +2277,97 @@ async function cambiaModello(id) {
   await attesaPrezzo;
 }
 
+// Miniature dei modelli al passo 1: si sceglie il modello anche
+// dall'immagine. Il disegno e' lo stesso dell'anteprima (generato con
+// disegnaFinestra); per i modelli senza disegno generato (es. Fisso) si
+// legge disegno_svg dal database.
+function normalizzaSvgMiniatura(svgEl) {
+  if (!svgEl) { return; }
+  try {
+    svgEl.removeAttribute("width");
+    svgEl.removeAttribute("height");
+    svgEl.removeAttribute("style");
+    svgEl.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    // Ingombro del contenuto visibile, come unione dei getBBox dei
+    // singoli elementi geometrici. Si escludono i gruppi con clip-path
+    // (i riflessi sul vetro: la loro geometria sborda dal vetro ma e'
+    // ritagliata in rendering, e getBBox non tiene conto del ritaglio)
+    // e le definizioni in <defs>. Serve a ricalcolare il viewBox quando
+    // quello dichiarato non contiene il disegno: il Fisso dichiara
+    // "0 0 1000 1600" ma disegna 0-2500 x -900-1600, e senza correzione
+    // la miniatura mostra solo un frammento. Se il contenuto sta gia'
+    // dentro il viewBox dichiarato, lo si tiene e le miniature generate
+    // restano con la stessa inquadratura.
+    let bb = null;
+    const unisci = function (b) {
+      if (!b || b.width <= 0 || b.height <= 0) { return; }
+      if (!bb) { bb = { x: b.x, y: b.y, width: b.width, height: b.height }; return; }
+      const x = Math.min(bb.x, b.x), y = Math.min(bb.y, b.y);
+      bb = { x: x, y: y, width: Math.max(bb.x + bb.width, b.x + b.width) - x, height: Math.max(bb.y + bb.height, b.y + b.height) - y };
+    };
+    svgEl.querySelectorAll("rect, line, polyline, polygon, circle, path, text").forEach(function (el) {
+      if (el.closest("[clip-path]") || el.closest("defs")) { return; }
+      try { unisci(el.getBBox()); } catch (e) { /* ignora */ }
+    });
+    if (bb) {
+      const vb = (svgEl.getAttribute("viewBox") || "").trim().split(/\s+/).map(Number);
+      const dentro = vb.length === 4 && vb.every(function (n) { return isFinite(n); }) &&
+        bb.x >= vb[0] - 1 && bb.y >= vb[1] - 1 &&
+        bb.x + bb.width <= vb[0] + vb[2] + 1 &&
+        bb.y + bb.height <= vb[1] + vb[3] + 1;
+      if (!dentro) {
+        svgEl.setAttribute("viewBox", (bb.x - 4) + " " + (bb.y - 4) + " " + (bb.width + 8) + " " + (bb.height + 8));
+      }
+    }
+  } catch (errore) { /* lascia il disegno com'e' */ }
+}
+function costruisciMiniatureModelli() {
+  const contenitore = document.getElementById("miniature-modelli");
+  const menu = document.getElementById("modello");
+  if (!contenitore || !menu || !modelli || modelli.length === 0) { return; }
+  contenitore.innerHTML = "";
+  modelli.forEach(function (m) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "miniatura-modello";
+    b.dataset.modelloId = m.id;
+    const nome = m.nome_pubblico || String(m.nome || "").replace(/^Listino\s+/i, "");
+    const boxDisegno = document.createElement("span");
+    boxDisegno.className = "disegno";
+    const etichettaNome = document.createElement("span");
+    etichettaNome.className = "nome";
+    etichettaNome.textContent = nome;
+    b.appendChild(boxDisegno);
+    b.appendChild(etichettaNome);
+    b.addEventListener("click", function () {
+      menu.value = String(m.id);
+      menu.dispatchEvent(new Event("change"));
+    });
+    contenitore.appendChild(b);
+    const ante = ANTE_DISEGNATE[m.id] || 0;
+    if (ante > 0) {
+      boxDisegno.innerHTML = disegnaFinestra(1000, 1600, ante, true, PORTE_FINESTRE.indexOf(m.id) !== -1, []);
+      normalizzaSvgMiniatura(boxDisegno.querySelector("svg"));
+    } else {
+      supabaseClient.from("listini").select("disegno_svg").eq("id", m.id).limit(1).then(function (ris) {
+        if (ris.data && ris.data.length > 0 && ris.data[0].disegno_svg) {
+          boxDisegno.innerHTML = ris.data[0].disegno_svg;
+          normalizzaSvgMiniatura(boxDisegno.querySelector("svg"));
+        }
+      });
+    }
+  });
+  evidenziaMiniaturaModello();
+}
+function evidenziaMiniaturaModello() {
+  const menu = document.getElementById("modello");
+  if (!menu) { return; }
+  const id = String(menu.value || "");
+  document.querySelectorAll(".miniatura-modello").forEach(function (b) {
+    b.classList.toggle("selezionata", b.dataset.modelloId === id);
+  });
+}
+
 async function caricaModelli() {
 	
 
@@ -2150,6 +2401,7 @@ async function caricaModelli() {
     menu.appendChild(voce);
   });
 
+  costruisciMiniatureModelli();
   cambiaModello(data[0].id);
 }
 
