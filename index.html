@@ -40,6 +40,7 @@ a{color:var(--blu)}
 /* Layout */
 .container{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
 .box{background:#fff;border:1px solid var(--bordo);border-radius:var(--raggio);padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.box,.sezione-cantiere,#pagina-riepilogo{scroll-margin-top:148px}
 .box h2{margin:0 0 6px;font-size:18px}
 .box .sottotitolo{color:var(--grigio);font-size:14px;margin:0 0 16px}
 .preview{max-width:100%;display:flex;justify-content:center;align-items:center;border:1px solid var(--bordo);border-radius:12px;background:#fff;min-height:320px;padding:8px}
@@ -74,17 +75,19 @@ summary{font-weight:700;cursor:pointer;padding:4px 0}
 .miniatura-modello.selezionata{border-color:var(--blu);box-shadow:0 0 0 2px #bcd7f5}
 .anteprima-telaio{margin-top:12px;border:1px solid #d7dee5;border-radius:12px;background:#f4f6f8;padding:12px}
 .anteprima-telaio img{width:100%;height:auto;display:block;border-radius:8px;background:#e9edf1}
+.anteprima-profilo img{height:205px;object-fit:cover;object-position:center}
 .anteprima-telaio svg{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
 .anteprima-telaio .didascalia{margin-top:8px;font-size:13px;color:#1d2733;font-weight:600;text-align:center}
 .anteprima-telaio .nota-immagine{margin-top:2px;font-size:12px;color:#667180;text-align:center}
 .nota-rifilature{margin:6px 0 10px;font-size:12px;color:#667180}
+.capitolo-rifilature.non-disponibili .etichetta-opzione,.capitolo-rifilature.non-disponibili select,.capitolo-rifilature.non-disponibili .stepper-battuta{display:none}
 #tinta{display:none}
 .tinta-scelta{margin:2px 0 10px;font-size:13px;font-weight:600;color:#1d2733}
 #griglia-tinte{display:flex;flex-wrap:wrap;gap:10px 8px}
 .gruppo-tinte{flex-basis:100%;margin:8px 0 2px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#667180}
-.campione-tinta{width:64px;padding:0;background:none;border:0;cursor:pointer;text-align:center}
-.campione-tinta img,.campione-tinta .campione-colore{display:block;width:56px;height:56px;margin:0 auto;border-radius:50%;border:2px solid #d7dee5;object-fit:cover;background:#fff}
-.campione-tinta .nome-tinta{display:block;margin-top:4px;font-size:10px;line-height:1.25;color:#3d4a57;word-break:break-word}
+.campione-tinta{width:84px;padding:0;background:none;border:0;cursor:pointer;text-align:center}
+.campione-tinta img,.campione-tinta .campione-colore{display:block;width:58px;height:58px;margin:0 auto;border-radius:50%;border:2px solid #d7dee5;object-fit:cover;background:#fff}
+.campione-tinta .nome-tinta{display:block;margin-top:5px;font-size:11px;line-height:1.25;min-height:2.5em;color:#3d4a57;overflow-wrap:break-word}
 .campione-tinta.selezionato img,.campione-tinta.selezionato .campione-colore{border-color:var(--blu);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--blu)}
 .campione-tinta.selezionato .nome-tinta{font-weight:700;color:#1d2733}
 button{width:100%;padding:14px 16px;background:var(--blu);color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:16px;font-weight:600}
@@ -185,6 +188,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   #mini-anteprima{display:flex;position:sticky;top:0;z-index:25;background:#fff;border:1px solid var(--bordo);border-radius:var(--raggio);padding:8px 12px;gap:12px;align-items:center;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
   .barra-prezzo .interno{padding:10px 12px}
   .barra-prezzo .tot b{font-size:19px}
+  .box,.sezione-cantiere,#pagina-riepilogo{scroll-margin-top:104px}
 }
 
 @media (max-width:560px){
@@ -343,17 +347,17 @@ button:disabled{opacity:.55;cursor:not-allowed}
         <option value="bianco">Bianco in massa</option>
         <option value="rivestito">Rivestito</option>
       </select>
+      <label for="vetro">Vetro <span class="hint">— il triplo ha un supplemento al mq</span></label>
+      <select id="vetro">
+        <option value="singolo">Vetro singolo</option>
+        <option value="triplo">Vetro triplo</option>
+      </select>
       <div id="blocco-tinta" style="display:none">
         <label for="tinta">Tinta del rivestimento</label>
         <select id="tinta"></select>
         <div id="tinta-scelta" class="tinta-scelta"></div>
         <div id="griglia-tinte"></div>
       </div>
-      <label for="vetro">Vetro <span class="hint">— il triplo ha un supplemento al mq, vedi il dettaglio prezzo nello step 5</span></label>
-      <select id="vetro">
-        <option value="singolo">Vetro singolo</option>
-        <option value="triplo">Vetro triplo</option>
-      </select>
       <div class="nav-step">
         <button type="button" class="btn-secondario-pagina indietro" data-indietro="2">← Indietro</button>
         <button type="button" data-avanti="4">Avanti: opzioni →</button>
@@ -1078,6 +1082,12 @@ function aggiornaRifilaturePerTelaio() {
   if (notaRifilatureCorrente) {
     notaRifilatureCorrente.style.display = soloL ? "block" : "none";
   }
+  // Con telaio a L il capitolo mostra solo la nota: niente stepper
+  // disabilitati che occupano spazio e sembrano cliccabili.
+  const capitoloRifilature = document.querySelector(".capitolo-rifilature");
+  if (capitoloRifilature) {
+    capitoloRifilature.classList.toggle("non-disponibili", soloL);
+  }
 }
 
 // Anteprima rifilatura: quando si sceglie una misura di rifilatura, in fondo
@@ -1401,6 +1411,7 @@ function antaAnteprima(testo) {
     titolo.textContent = NOMI_CAPITOLI[chiave] || "Altre opzioni";
     dettagli.appendChild(titolo);
     if (chiave === "RIF") {
+      dettagli.className = "capitolo-rifilature";
       notaRifilatureCorrente = document.createElement("div");
       notaRifilatureCorrente.className = "nota-rifilature";
       notaRifilatureCorrente.style.display = "none";
@@ -1477,7 +1488,7 @@ function antaAnteprima(testo) {
         boxIconaProfilo.style.display = "none";
         rigaProfilo.appendChild(boxIconaProfilo);
         boxAnteprimaTelaio = document.createElement("div");
-        boxAnteprimaTelaio.className = "anteprima-telaio";
+        boxAnteprimaTelaio.className = "anteprima-telaio anteprima-profilo";
         boxAnteprimaTelaio.style.display = "none";
       }
       let rigaAnta = null;
@@ -1492,7 +1503,7 @@ function antaAnteprima(testo) {
         boxIconaAnta.style.display = "none";
         rigaAnta.appendChild(boxIconaAnta);
         boxAnteprimaAnta = document.createElement("div");
-        boxAnteprimaAnta.className = "anteprima-telaio";
+        boxAnteprimaAnta.className = "anteprima-telaio anteprima-profilo";
         boxAnteprimaAnta.style.display = "none";
       }
       function aggiornaAnteprimaAnta() {
