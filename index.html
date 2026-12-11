@@ -111,7 +111,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .btn-disattivo{background:#c9ced6;color:#fff;cursor:not-allowed}
 .btn-disattivo:hover{background:#c9ced6}
 .input-errore{border-color:var(--rosso)!important;outline-color:#f5c6cb!important}
-.errore{color:var(--rosso);font-size:13px;display:none;margin:4px 0 0}
+.errore{display:none;margin:10px 0 0;background:#fff7e6;border:1px solid #f0c36d;color:#7a4d00;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45}
 .step{display:none}
 .step.attivo{display:block;animation:fade .25s ease}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -230,6 +230,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .scheda-cantiere .misure{font-size:14px;color:var(--grigio);margin-top:2px}
 .chip{display:inline-block;background:#eef2f6;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;margin:8px 6px 0 0}
 .chip.blu{background:#eef5ff;color:var(--blu)}
+.chip.avviso{background:#fff7e6;color:#7a4d00;border:1px solid #f0c36d}
 .scheda-cantiere .extra{margin-top:10px;font-size:13px;color:var(--inchiostro)}
 .scheda-cantiere .extra div{padding:3px 0;border-bottom:1px dotted #e2e8f0;display:flex;justify-content:space-between;gap:10px}
 .scheda-cantiere .extra b{color:var(--blu);white-space:nowrap}
@@ -335,7 +336,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
           <input type="number" id="altezza" value="1600" min="400" max="3000">
         </div>
       </div>
-      <p class="nota">Larghezza da 400 a 4000 mm · Altezza da 400 a 3000 mm</p>
+      <p class="nota" id="nota-limiti-misure">Larghezza da 400 a 4000 mm · Altezza da 400 a 3000 mm</p>
       <p class="nota" id="misura-listino"></p>
       <div id="blocco-tipo-apertura" style="display:none">
         <label for="tipo-apertura">Tipo di apertura</label>
@@ -511,13 +512,17 @@ function vaiStep(n) {
   const box = document.querySelector(".box:not(.col-sx)");
   if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+// Limiti misure del modello corrente, letti dalla griglia prezzi nel
+// database (vedi caricaLimitiMisure nel secondo script). Finche' non
+// arrivano valgono i limiti generici.
+window.limitiMisureCorrenti = { larghezzaMin: 400, larghezzaMax: 4000, altezzaMin: 400, altezzaMax: 3000 };
 function misureValide() {
+  // Le misure fuori dalla griglia prezzi sono "non standard": si puo'
+  // continuare, con l'avviso di chiedere a un consulente Melgari.
+  // Qui si bloccano solo misure vuote o assurde.
   const l = Number(document.getElementById("larghezza").value);
   const a = Number(document.getElementById("altezza").value);
-  const ok = l >= 400 && l <= 4000 && a >= 400 && a <= 3000;
-  const err = document.getElementById("errore-misure");
-  if (err) err.style.display = ok ? "none" : "block";
-  return ok;
+  return l >= 100 && l <= 6000 && a >= 100 && a <= 6000;
 }
 document.querySelectorAll("[data-avanti]").forEach(function(b){
   b.addEventListener("click", function(){ vaiStep(Number(b.dataset.avanti)); });
@@ -826,8 +831,11 @@ function aggiornaTotale() {
   aggiornaElenco();
 
   if (prezzoBase === null) {
-    prezzoEl.innerText = "-";
-    dettaglioEl.innerText = "";
+    prezzoEl.innerText = window.misuraNonStandardCorrente ? "Su richiesta" : "-";
+    dettaglioEl.innerText = window.misuraNonStandardCorrente
+      ? "Prezzo definito con un consulente Melgari" : "";
+    const barraNull = document.getElementById("prezzo-barra");
+    if (barraNull) { barraNull.textContent = prezzoEl.innerText; }
     return;
   }
 
@@ -838,6 +846,8 @@ function aggiornaTotale() {
 
   prezzoEl.innerText = formatoEuro(prezzoBase + extra);
   dettaglioEl.innerText = "Serramento " + formatoEuro(prezzoBase) + " + opzioni " + formatoEuro(extra);
+  const barra = document.getElementById("prezzo-barra");
+  if (barra) { barra.textContent = prezzoEl.innerText; }
 }
 
 async function calcolaPrezzo() {
@@ -867,6 +877,13 @@ async function calcolaPrezzo() {
   if (!variantePresente(variante)) {
     prezzoBase = null;
     misuraEl.innerText = "Prezzo non disponibile per questa combinazione di colore e vetro";
+    aggiornaTotale();
+    return;
+  }
+
+  if (misuraNonStandard()) {
+    prezzoBase = null;
+    misuraEl.innerText = "Misura non standard: chiedi a un consulente Melgari.";
     aggiornaTotale();
     return;
   }
@@ -2322,6 +2339,9 @@ async function cambiaModello(id) {
     if (!portaFinestra && Number(campoAltezza.value) === 2000) { campoAltezza.value = 1600; }
   }
 
+  // Limiti misure del modello dalla griglia prezzi (se gia' letti).
+  applicaLimitiMisure(id);
+
   // Modelli fissi (nome con "FIx"): disegno con solo telaio e vetro, senza anta ne' maniglia
   const nomeModello = (modelli.find(function (m) { return m.id === id; }) || {}).nome || "";
   disegnoFisso = /\bFIx\b/i.test(nomeModello);
@@ -2422,6 +2442,88 @@ function evidenziaMiniaturaModello() {
   });
 }
 
+// Limiti misure per modello dalla griglia prezzi: per ogni listino la
+// larghezza e l'altezza piu' piccole e piu' grandi presenti in prezzi.
+const limitiMisurePerModello = {};
+async function caricaLimitiMisure(ids) {
+  await Promise.all(ids.map(async function (id) {
+    try {
+      const estremo = function (dimensione, crescente) {
+        return supabaseClient.from("prezzi").select(dimensione)
+          .eq("listino_id", id).order(dimensione, { ascending: crescente }).limit(1);
+      };
+      const risultati = await Promise.all([
+        estremo("larghezza", true), estremo("larghezza", false),
+        estremo("altezza", true), estremo("altezza", false)
+      ]);
+      const valori = risultati.map(function (r) {
+        return (r.data && r.data[0]) ? r.data[0] : null;
+      });
+      if (valori[0] && valori[1] && valori[2] && valori[3]) {
+        limitiMisurePerModello[id] = {
+          larghezzaMin: valori[0].larghezza, larghezzaMax: valori[1].larghezza,
+          altezzaMin: valori[2].altezza, altezzaMax: valori[3].altezza
+        };
+      }
+    } catch (errore) { /* restano i limiti generici */ }
+  }));
+  if (listinoId && applicaLimitiMisure(listinoId)) {
+    calcolaPrezzo();
+    aggiornaDisegno();
+  }
+}
+
+// Applica i limiti del modello: attributi min/max, nota, messaggio di
+// errore, validazione. Le misure fuori intervallo rientrano nei limiti.
+// Restituisce true se una misura e' stata corretta.
+function applicaLimitiMisure(id) {
+  const lim = limitiMisurePerModello[id];
+  if (!lim) { return false; }
+  window.limitiMisureCorrenti = lim;
+  const campoL = document.getElementById("larghezza");
+  const campoA = document.getElementById("altezza");
+  campoL.min = lim.larghezzaMin; campoL.max = lim.larghezzaMax;
+  campoA.min = lim.altezzaMin; campoA.max = lim.altezzaMax;
+  const nota = document.getElementById("nota-limiti-misure");
+  if (nota) {
+    nota.textContent = "Per questo modello: larghezza da " + lim.larghezzaMin + " a " + lim.larghezzaMax +
+      " mm · altezza da " + lim.altezzaMin + " a " + lim.altezzaMax + " mm";
+  }
+  // Le misure scritte dall'utente restano come sono anche fuori dai
+  // limiti (comparira' l'avviso misura non standard). Rientrano nei
+  // limiti solo i valori di default mai toccati, per non far comparire
+  // l'avviso cambiando modello.
+  let corretta = false;
+  const l = Number(campoL.value), a = Number(campoA.value);
+  if (l === 1000 && l < lim.larghezzaMin) { campoL.value = lim.larghezzaMin; corretta = true; }
+  if (l === 1000 && l > lim.larghezzaMax) { campoL.value = lim.larghezzaMax; corretta = true; }
+  if ((a === 1600 || a === 2000) && a < lim.altezzaMin) { campoA.value = lim.altezzaMin; corretta = true; }
+  if ((a === 1600 || a === 2000) && a > lim.altezzaMax) { campoA.value = lim.altezzaMax; corretta = true; }
+  aggiornaAvvisoMisura();
+  return corretta;
+}
+
+// Misura fuori dalle misure possibili del modello (griglia prezzi)?
+function misuraNonStandard() {
+  const lim = window.limitiMisureCorrenti;
+  const l = Number(document.getElementById("larghezza").value);
+  const a = Number(document.getElementById("altezza").value);
+  if (!l || !a) { return false; }
+  return l < lim.larghezzaMin || l > lim.larghezzaMax || a < lim.altezzaMin || a > lim.altezzaMax;
+}
+
+function aggiornaAvvisoMisura() {
+  const nonStandard = misuraNonStandard();
+  window.misuraNonStandardCorrente = nonStandard;
+  const avviso = document.getElementById("errore-misure");
+  if (avviso) {
+    avviso.textContent = "⚠️ Misura non standard: chiedi a un consulente Melgari. " +
+      "Puoi comunque completare la configurazione, il prezzo verrà definito con il consulente.";
+    avviso.style.display = nonStandard ? "block" : "none";
+  }
+  return nonStandard;
+}
+
 async function caricaModelli() {
 	
 
@@ -2456,6 +2558,7 @@ async function caricaModelli() {
   });
 
   costruisciMiniatureModelli();
+  caricaLimitiMisure(data.map(function (m) { return m.id; }));
   cambiaModello(data[0].id);
 }
 
@@ -2465,11 +2568,12 @@ document.getElementById("modello").addEventListener("change", function () {
 });
 
 document.getElementById("larghezza").addEventListener("input", function () {
+  aggiornaAvvisoMisura();
   calcolaPrezzo();
   aggiornaDisegno();
 });
-
 document.getElementById("altezza").addEventListener("input", function () {
+  aggiornaAvvisoMisura();
   calcolaPrezzo();
   aggiornaDisegno();
 });
@@ -2793,7 +2897,9 @@ function mostraCantiere() {
   const vuoto = document.getElementById("cantiere-vuoto");
   if (vuoto) vuoto.style.display = n === 0 ? "block" : "none";
   const dettaglioTot = document.getElementById("totale-dettaglio");
-  if (dettaglioTot) dettaglioTot.textContent = n + " " + parola + " \u00b7 somma dei serramenti qui sopra";
+  if (dettaglioTot) dettaglioTot.textContent = n + " " + parola + " \u00b7 somma dei serramenti qui sopra" +
+    (cantiere.some(function (f) { return f.misuraNonStandard; })
+      ? " · esclusi i serramenti con misura non standard (prezzo su richiesta)" : "");
   const importoTot = document.getElementById("totale-importo");
   if (importoTot) importoTot.textContent = formatoEuro(totaleCantiere());
 
@@ -2846,6 +2952,12 @@ function mostraCantiere() {
       chipAp.textContent = String(f.aperturaTesto);
       chips.appendChild(chipAp);
     }
+    if (f.misuraNonStandard) {
+      const chipAvviso = document.createElement("span");
+      chipAvviso.className = "chip avviso";
+      chipAvviso.textContent = "⚠️ Misura non standard";
+      chips.appendChild(chipAvviso);
+    }
     testo.appendChild(chips);
 
     // Solo i supplementi a pagamento, in evidenza; le altre scelte in "Tutte le opzioni"
@@ -2887,7 +2999,7 @@ function mostraCantiere() {
     et.textContent = "Prezzo di questo serramento";
     const imp = document.createElement("span");
     imp.className = "importo";
-    imp.textContent = formatoEuro(Number(f.prezzo) || 0);
+    imp.textContent = f.misuraNonStandard ? "Su richiesta" : formatoEuro(Number(f.prezzo) || 0);
     prezzoRiga.appendChild(et); prezzoRiga.appendChild(imp);
     testo.appendChild(prezzoRiga);
 
@@ -3032,6 +3144,7 @@ function fotografiaFinestra(nome) {
     aperturaTesto: menuApertura.options[menuApertura.selectedIndex].text,
     prezzo: prezzo,
     prezzoBase: prezzoBase,
+    misuraNonStandard: !!window.misuraNonStandardCorrente,
     misuraListino: document.getElementById("misura-listino").innerText,
     voci: elencoPagamento().map(function (r) {
       return {
@@ -3306,7 +3419,8 @@ function creaDatiScheda(f) {
     const supplementoVetroVoce = (Array.isArray(f.voci) ? f.voci : []).find(function (v) { return v.vetro; });
 
     tabella.appendChild(rigaTabella("Modello", String(f.modello || ""), null));
-    tabella.appendChild(rigaTabella("Misure", String(f.larghezza) + " x " + String(f.altezza) + " mm", null));
+    tabella.appendChild(rigaTabella("Misure", String(f.larghezza) + " x " + String(f.altezza) + " mm" +
+      (f.misuraNonStandard ? " (non standard)" : ""), null));
     tabella.appendChild(rigaTabella("Colore", String(f.colore || ""), null));
     tabella.appendChild(rigaTabella("Vetro", String(f.vetro || ""), supplementoVetroVoce ? Number(supplementoVetroVoce.importo) : 0));
     if (f.aperturaTesto) {
@@ -3323,14 +3437,17 @@ function creaDatiScheda(f) {
 
     const base = document.createElement("div");
     base.style.cssText = "margin-top:10px;font-size:13px;color:#666;";
-    base.textContent = f.prezzoBase !== null && f.prezzoBase !== undefined
-      ? "Prezzo base della misura: " + formatoEuro(Number(f.prezzoBase))
-      : "";
+    base.textContent = f.misuraNonStandard
+      ? "Misura non standard: chiedi a un consulente Melgari."
+      : f.prezzoBase !== null && f.prezzoBase !== undefined
+        ? "Prezzo base della misura: " + formatoEuro(Number(f.prezzoBase))
+        : "";
     dati.appendChild(base);
 
     const prezzo = document.createElement("div");
     prezzo.style.cssText = "margin-top:6px;font-size:20px;font-weight:700;";
-    prezzo.textContent = "Totale serramento: " + formatoEuro(Number(f.prezzo) || 0);
+    prezzo.textContent = "Totale serramento: " +
+      (f.misuraNonStandard ? "su richiesta" : formatoEuro(Number(f.prezzo) || 0));
     dati.appendChild(prezzo);
   return dati;
 }
@@ -3406,7 +3523,9 @@ function disegnaRiepilogo() {
     contenitore.appendChild(voce);
   });
 
-  document.getElementById("riepilogo-totale").textContent = "Totale: " + formatoEuro(totaleCantiere());
+  document.getElementById("riepilogo-totale").textContent = "Totale: " + formatoEuro(totaleCantiere()) +
+    (cantiere.some(function (f) { return f.misuraNonStandard; })
+      ? " (esclusi i serramenti con misura non standard)" : "");
   document.getElementById("riepilogo-nota").textContent = utenteCorrente
     ? ""
     : "Per richiedere il preventivo devi prima accedere o registrarti (in alto nella pagina del configuratore).";
