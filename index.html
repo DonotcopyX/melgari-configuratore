@@ -68,7 +68,7 @@ summary{font-weight:700;cursor:pointer;padding:4px 0}
 .btn-stepper-reset{width:auto;padding:11px 12px;font-size:13px;flex:0 0 auto;background:#fff;color:var(--inchiostro);border:1px solid var(--bordo)}
 .miniature-modelli{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
 .miniatura-modello{flex:1 1 90px;max-width:130px;background:#fff;color:var(--inchiostro);border:2px solid var(--bordo);border-radius:12px;padding:8px 6px;cursor:pointer;text-align:center;width:auto}
-.miniatura-modello .disegno{height:110px;display:flex;align-items:center;justify-content:center}
+.miniatura-modello .disegno{height:150px;display:flex;align-items:center;justify-content:center}
 .miniatura-modello .disegno svg{width:100%;height:100%}
 .miniatura-modello .nome{display:block;font-size:12px;font-weight:600;margin-top:6px;line-height:1.25}
 .miniatura-modello.selezionata{border-color:var(--blu);box-shadow:0 0 0 2px #bcd7f5}
@@ -1963,7 +1963,7 @@ function tintaScelta() {
 
 // Disegna il serramento intero con le quote.
 // ante: 1, 2 o 3 - apertureDx: true/false - porta: true per le porte finestre
-function disegnaFinestra(W, H, ante, apertureDx, porta, icone) {
+function disegnaFinestra(W, H, ante, apertureDx, porta, icone, compatto) {
   const T = 70, OV = 14, M = 190;
   const x0 = T - OV, y0 = T - OV;
   const ah = H - 2 * y0;
@@ -1992,7 +1992,13 @@ function disegnaFinestra(W, H, ante, apertureDx, porta, icone) {
   const ICW = icone.length ? 980 : 0;
   const altSvg = Math.max(H + 2 * M, Math.max(1, icone.length) * 190 + 2 * M);
 
-  s += '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (W + 2 * M + ICW) + ' ' + altSvg + '">';
+  // Miniatura compatta: niente quote, viewBox ritagliato sul telaio con
+  // un piccolo margine, cosi' il disegno riempie la scheda ed e' centrato.
+  if (compatto) {
+    s += '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (M - 24) + ' ' + (M - 24) + ' ' + (W + 48) + ' ' + (H + 48) + '">';
+  } else {
+    s += '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (W + 2 * M + ICW) + ' ' + altSvg + '">';
+  }
   s += '<g transform="translate(' + M + ',' + M + ')">';
 
   // Una anta: DX = cerniere a destra. Due o tre ante: DX = maniglia sull'anta di destra
@@ -2004,7 +2010,7 @@ function disegnaFinestra(W, H, ante, apertureDx, porta, icone) {
   s += '<rect x="22" y="22" width="' + (W - 44) + '" height="' + (H - 44) + '" fill="none" ' + SOTTILE + '/>';
   s += '<rect x="' + T + '" y="' + T + '" width="' + (W - 2 * T) + '" height="' + (H - 2 * T) + '" fill="#ffffff" ' + LINEA + '/>';
 
-  if (disegnoFisso) {
+  if (disegnoFisso || ante === 0) {
 
     s += disegnaFisso(W, H);
 
@@ -2048,17 +2054,20 @@ function disegnaFinestra(W, H, ante, apertureDx, porta, icone) {
 
   s += '</g>';
 
-  // Quote (larghezza e altezza)
-  const q = 'stroke="#667180" stroke-width="1.2" vector-effect="non-scaling-stroke"';
-  const yq = H + 85, xq = -85;
-  s += '<line x1="0" y1="' + yq + '" x2="' + W + '" y2="' + yq + '" ' + q + '/>';
-  s += '<line x1="0" y1="' + (yq - 28) + '" x2="0" y2="' + (yq + 28) + '" ' + q + '/>';
-  s += '<line x1="' + W + '" y1="' + (yq - 28) + '" x2="' + W + '" y2="' + (yq + 28) + '" ' + q + '/>';
-  s += '<text x="' + (W / 2) + '" y="' + (yq + 75) + '" text-anchor="middle" font-size="62" fill="#667180" font-family="Arial,Helvetica,sans-serif">' + W + ' mm</text>';
-  s += '<line x1="' + xq + '" y1="0" x2="' + xq + '" y2="' + H + '" ' + q + '/>';
-  s += '<line x1="' + (xq - 28) + '" y1="0" x2="' + (xq + 28) + '" y2="0" ' + q + '/>';
-  s += '<line x1="' + (xq - 28) + '" y1="' + H + '" x2="' + (xq + 28) + '" y2="' + H + '" ' + q + '/>';
-  s += '<text transform="translate(' + (xq - 22) + ',' + (H / 2) + ') rotate(-90)" text-anchor="middle" font-size="62" fill="#667180" font-family="Arial,Helvetica,sans-serif">' + H + ' mm</text>';
+  // Quote (larghezza e altezza): solo nell'anteprima principale, non
+  // nelle miniature compatte (numeri illeggibili e disegno piu' piccolo).
+  if (!compatto) {
+    const q = 'stroke="#667180" stroke-width="1.2" vector-effect="non-scaling-stroke"';
+    const yq = H + 85, xq = -85;
+    s += '<line x1="0" y1="' + yq + '" x2="' + W + '" y2="' + yq + '" ' + q + '/>';
+    s += '<line x1="0" y1="' + (yq - 28) + '" x2="0" y2="' + (yq + 28) + '" ' + q + '/>';
+    s += '<line x1="' + W + '" y1="' + (yq - 28) + '" x2="' + W + '" y2="' + (yq + 28) + '" ' + q + '/>';
+    s += '<text x="' + (W / 2) + '" y="' + (yq + 75) + '" text-anchor="middle" font-size="62" fill="#667180" font-family="Arial,Helvetica,sans-serif">' + W + ' mm</text>';
+    s += '<line x1="' + xq + '" y1="0" x2="' + xq + '" y2="' + H + '" ' + q + '/>';
+    s += '<line x1="' + (xq - 28) + '" y1="0" x2="' + (xq + 28) + '" y2="0" ' + q + '/>';
+    s += '<line x1="' + (xq - 28) + '" y1="' + H + '" x2="' + (xq + 28) + '" y2="' + H + '" ' + q + '/>';
+    s += '<text transform="translate(' + (xq - 22) + ',' + (H / 2) + ') rotate(-90)" text-anchor="middle" font-size="62" fill="#667180" font-family="Arial,Helvetica,sans-serif">' + H + ' mm</text>';
+  }
 
   s += disegnaIcone(icone, W + 60);
 
@@ -2279,8 +2288,8 @@ async function cambiaModello(id) {
 
 // Miniature dei modelli al passo 1: si sceglie il modello anche
 // dall'immagine. Il disegno e' lo stesso dell'anteprima (generato con
-// disegnaFinestra); per i modelli senza disegno generato (es. Fisso) si
-// legge disegno_svg dal database.
+// disegnaFinestra in versione compatta: niente quote, disegno ritagliato
+// sul telaio); anche il Fisso e' generato cosi', come l'anteprima.
 function normalizzaSvgMiniatura(svgEl) {
   if (!svgEl) { return; }
   try {
@@ -2345,17 +2354,11 @@ function costruisciMiniatureModelli() {
     });
     contenitore.appendChild(b);
     const ante = ANTE_DISEGNATE[m.id] || 0;
-    if (ante > 0) {
-      boxDisegno.innerHTML = disegnaFinestra(1000, 1600, ante, true, PORTE_FINESTRE.indexOf(m.id) !== -1, []);
-      normalizzaSvgMiniatura(boxDisegno.querySelector("svg"));
-    } else {
-      supabaseClient.from("listini").select("disegno_svg").eq("id", m.id).limit(1).then(function (ris) {
-        if (ris.data && ris.data.length > 0 && ris.data[0].disegno_svg) {
-          boxDisegno.innerHTML = ris.data[0].disegno_svg;
-          normalizzaSvgMiniatura(boxDisegno.querySelector("svg"));
-        }
-      });
-    }
+    // Tutte le miniature sono generate in versione compatta: anche il
+    // Fisso mostra telaio e vetro azzurro come l'anteprima principale,
+    // invece del contorno vuoto letto dal database.
+    boxDisegno.innerHTML = disegnaFinestra(1000, 1600, ante, true, PORTE_FINESTRE.indexOf(m.id) !== -1, [], true);
+    normalizzaSvgMiniatura(boxDisegno.querySelector("svg"));
   });
   evidenziaMiniaturaModello();
 }
