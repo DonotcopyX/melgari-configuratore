@@ -185,12 +185,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .totale-evidenza .importo{font-size:26px;font-weight:800;white-space:nowrap}
 .foglio-stampa .recapiti-scheda{margin-top:16px;font-size:12.5px;color:#333;white-space:pre-line;line-height:1.6}
 .foglio-stampa .nota-stampa{margin-top:14px;font-size:11.5px;color:#667180;line-height:1.55}
-.pie-stampa{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:10.5px;color:#667180;border-top:1px solid #ddd;padding-top:6px;background:#fff}
+.pie-stampa{margin-top:auto;text-align:center;font-size:10.5px;color:#667180;border-top:1px solid #ddd;padding-top:8px}
 @page{size:A4;margin:13mm 13mm 17mm}
 @media print{
   body>*:not(#area-stampa){display:none !important}
   #area-stampa{display:block !important}
-  .foglio-stampa{page-break-after:always;page-break-inside:avoid;max-width:none;margin-bottom:0}
+  .foglio-stampa{page-break-after:always;page-break-inside:avoid;max-width:none;margin-bottom:0;display:flex;flex-direction:column;min-height:255mm}
   .foglio-stampa:last-child{page-break-after:auto}
 }
 .riepilogo-voce td.incluso{text-align:right;white-space:nowrap;color:#888}
@@ -3601,6 +3601,7 @@ function foglioRiepilogoStampa(riferimento) {
     "misure, caratteristiche e prezzi sono da confermare con un consulente Melgari. " +
     "Nelle pagine seguenti trovi la scheda dettagliata di ogni serramento.";
   foglio.appendChild(nota);
+  foglio.appendChild(piePaginaStampa());
   return foglio;
 }
 
@@ -3633,10 +3634,16 @@ function foglioStampa(f, riferimento, indice, totale) {
   colDati.appendChild(creaDatiScheda(f));
   colonne.appendChild(colDati);
   foglio.appendChild(colonne);
+  foglio.appendChild(piePaginaStampa());
   return foglio;
 }
 
-function stampaFogli(indici, conTotale) {
+// Il logo viene precaricato subito: senza, alla prima stampa il
+// browser puo' fotografare la pagina prima che l'immagine incorporata
+// sia decodificata, e il logo non compare.
+(function () { const pre = new Image(); pre.src = LOGO_MELGARI; })();
+
+async function stampaFogli(indici, conTotale) {
   const area = document.getElementById("area-stampa");
   area.innerHTML = "";
   const riferimento = riferimentoPreventivo();
@@ -3655,7 +3662,14 @@ function stampaFogli(indici, conTotale) {
     }
     area.appendChild(foglio);
   });
-  area.appendChild(piePaginaStampa());
+  // Aspetta che logo e disegni siano decodificati prima di stampare
+  const immagini = Array.from(area.querySelectorAll("img"));
+  await Promise.race([
+    Promise.all(immagini.map(function (img) {
+      return img.decode ? img.decode().catch(function () {}) : Promise.resolve();
+    })),
+    new Promise(function (resolve) { setTimeout(resolve, 1200); })
+  ]);
   window.print();
 }
 
