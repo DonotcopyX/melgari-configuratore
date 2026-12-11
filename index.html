@@ -1179,12 +1179,14 @@ function aggiornaAnteprimaRifilatura() {
   const taglioY = sez.base + Math.min(residuo, aletta.mm) * scala;
   let overlay = "";
   const nomeBattuta = menu.dataset.battuta || "Battuta";
-  // Il profilo ruota in base al lato rifilato: l'aletta punta verso
-  // quel lato (inferiore com'e', superiore capovolto, destra in senso
-  // orario, sinistra in senso antiorario).
+  // Il profilo ruota in base al lato rifilato: inferiore com'e',
+  // superiore capovolto (180), destra -90 (antiorario: corpo a
+  // sinistra, aletta a destra in basso), sinistra specchiata rispetto
+  // all'asse verticale rispetto alla destra (rotate 90 + scale -1).
   const angolo = /superiore/i.test(nomeBattuta) ? 180
-    : /destra/i.test(nomeBattuta) ? 90
-    : /sinistra/i.test(nomeBattuta) ? -90 : 0;
+    : /destra/i.test(nomeBattuta) ? -90
+    : /sinistra/i.test(nomeBattuta) ? 90 : 0;
+  const specchio = /sinistra/i.test(nomeBattuta);
   let didascalia, nota;
   if (residuo >= aletta.mm) {
     didascalia = nomeBattuta + " — misura scelta " + residuo + " mm";
@@ -1195,8 +1197,11 @@ function aggiornaAnteprimaRifilatura() {
     const testo = residuo === 0 ? "a zero" : residuo + " mm";
     const testoX = sez.x1 + 10;
     const testoY = taglioY + 6;
-    const controRotazione = angolo !== 0
-      ? ' transform="rotate(' + (-angolo) + ' ' + (testoX + 24) + ' ' + testoY.toFixed(1) + ')"' : "";
+    const centroTestoX = testoX + 24;
+    const controRotazione = specchio
+      ? ' transform="translate(' + centroTestoX + ' ' + testoY.toFixed(1) + ') scale(-1 1) rotate(' + (-angolo) + ') translate(' + (-centroTestoX) + ' ' + (-testoY).toFixed(1) + ')"'
+      : angolo !== 0
+        ? ' transform="rotate(' + (-angolo) + ' ' + centroTestoX + ' ' + testoY.toFixed(1) + ')"' : "";
     overlay += '<text x="' + testoX + '" y="' + testoY.toFixed(1) + '" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#c52b2b"' + controRotazione + '>' + testo + '</text>';
     const rimossi = aletta.mm - residuo;
     didascalia = residuo === 0
@@ -1226,9 +1231,9 @@ function aggiornaAnteprimaRifilatura() {
   boxAnteprimaRifilatura.querySelector(".nota-immagine").textContent =
     nota + (aletta.nota ? " " + aletta.nota : "");
   boxAnteprimaRifilatura.style.display = "block";
-  const trasforma = "translate(-50%,-50%) rotate(" + angolo + "deg)";
-  if (appenaCreato && angolo !== 0) {
-    profilo.style.transform = "translate(-50%,-50%) rotate(0deg)";
+  const trasforma = "translate(-50%,-50%) rotate(" + angolo + "deg) scale(" + (specchio ? -1 : 1) + ",1)";
+  if (appenaCreato && (angolo !== 0 || specchio)) {
+    profilo.style.transform = "translate(-50%,-50%) rotate(0deg) scale(1,1)";
     requestAnimationFrame(function () {
       requestAnimationFrame(function () { profilo.style.transform = trasforma; });
     });
