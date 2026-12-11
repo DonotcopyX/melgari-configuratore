@@ -161,8 +161,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 #area-stampa{display:none}
 .foglio-stampa{max-width:760px;margin:0 auto 24px;padding:8px 0;color:#1d2733}
 .testa-stampa{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:3px solid var(--blu);padding-bottom:10px;margin-bottom:16px}
-.testa-stampa .logo-scheda{display:block;height:46px}
-.dati-testata{text-align:right;font-size:12.5px;color:#44515f;line-height:1.55}
+.testa-stampa .logo-scheda{display:block;width:160px;height:auto;flex:0 0 auto}
+.dati-testata{flex:1;text-align:right;font-size:12.5px;color:#44515f;line-height:1.55}
 .dati-testata .titolo-doc{font-size:18px;font-weight:800;color:#1d2733}
 .titolo-serramento{font-size:22px;font-weight:800;margin:0}
 .sotto-titolo-serramento{color:#667180;font-size:13.5px;margin:3px 0 14px}
@@ -179,7 +179,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .tabella-riepilogo{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
 .tabella-riepilogo th{background:#eef2f6;text-align:left;padding:8px 10px;border-bottom:2px solid #cfd8e0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .tabella-riepilogo td{padding:8px 10px;border-bottom:1px solid #e2e8f0;vertical-align:top}
-.tabella-riepilogo td.prezzo,.tabella-riepilogo th.prezzo{text-align:right;white-space:nowrap;font-weight:700}
+.tabella-riepilogo td.cifra,.tabella-riepilogo th.cifra{text-align:right;white-space:nowrap;font-weight:700;font-size:13px}
 .totale-evidenza{background:#1d2733;color:#fff;border-radius:10px;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .totale-evidenza .etichetta{font-size:14px;opacity:.85}
 .totale-evidenza .importo{font-size:26px;font-weight:800;white-space:nowrap}
@@ -3560,7 +3560,7 @@ function foglioRiepilogoStampa(riferimento) {
   ["#", "Serramento", "Modello", "Misure (mm)", "Colore", "Prezzo"].forEach(function (testo, i) {
     const th = document.createElement("th");
     th.textContent = testo;
-    if (i === 5) { th.className = "prezzo"; }
+    if (i === 5) { th.className = "cifra"; }
     testa.appendChild(th);
   });
   tabella.appendChild(testa);
@@ -3579,7 +3579,7 @@ function foglioRiepilogoStampa(riferimento) {
       tr.appendChild(td);
     });
     const tdPrezzo = document.createElement("td");
-    tdPrezzo.className = "prezzo";
+    tdPrezzo.className = "cifra";
     tdPrezzo.textContent = f.misuraNonStandard ? "Su richiesta" : formatoEuro(Number(f.prezzo) || 0);
     tr.appendChild(tdPrezzo);
     tabella.appendChild(tr);
