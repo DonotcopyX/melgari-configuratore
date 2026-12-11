@@ -431,6 +431,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <div class="contatore" id="contatore-cantiere">0 serramenti</div>
   </div>
   <div id="nota-cantiere" class="nota" style="margin-top:12px;"></div>
+  <button type="button" id="btn-altro-serramento" class="btn-secondario-pagina" style="display:none;margin-top:12px;width:auto;padding:11px 18px;">＋ Aggiungi un altro serramento</button>
   <div class="cantiere-vuoto" id="cantiere-vuoto">
     <b>Ancora nessun serramento</b>
     <p>Configura la prima finestra nei 5 passi qui sopra, poi premi “Aggiungi al preventivo” nello step 5.</p>
@@ -480,6 +481,23 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <div class="modale-scheda-azioni">
       <button type="button" id="btn-stampa-scheda">🖨️ Stampa questa scheda</button>
       <button type="button" id="btn-chiudi-scheda-2" class="btn-secondario-pagina">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scelta dopo aver aggiunto un serramento -->
+<div id="modale-aggiunto" class="modale-scheda" style="display:none;">
+  <div class="modale-scheda-contenuto" style="max-width:480px;">
+    <button type="button" id="btn-chiudi-aggiunto" class="modale-scheda-chiudi" aria-label="Chiudi">×</button>
+    <h3 style="margin:0 0 8px;">Serramento aggiunto al preventivo ✓</h3>
+    <p style="margin:0 0 18px;color:var(--grigio);font-size:14px;line-height:1.5;">
+      Vuoi aggiungerne un altro? Le caratteristiche che hai impostato restano
+      già selezionate, dovrai solo dare un nome al nuovo serramento e
+      controllare le rifilature, che ripartono da zero.
+    </p>
+    <div style="display:grid;gap:10px;">
+      <button type="button" id="btn-continua-aggiungi">Continua aggiungendo un altro serramento</button>
+      <button type="button" id="btn-salva-preventivo" class="btn-secondario-pagina">Salva il preventivo</button>
     </div>
   </div>
 </div>
@@ -1508,6 +1526,7 @@ function antaAnteprima(testo) {
 
       const menu = document.createElement("select");
       menu.dataset.opzioneId = opzione.id;
+      menu.dataset.descrizione = opzione.descrizione || "";
 
       scelte.forEach(function (v) {
         const voce = document.createElement("option");
@@ -1791,8 +1810,8 @@ const SOTTILE = 'stroke="#1d2733" stroke-opacity="0.35" stroke-width="1" vector-
 // opz.ribalta: true/false
 // opz.maniglia: "sx", "dx", "centrale-sx", "centrale-dx" oppure null
 // opz.hy: altezza (dall'alto dell'anta) a cui mettere la maniglia; se manca va a meta'
-function disegnaAnta(x0, y0, aw, ah, opz) {
-  const S = 64, FER = 12;
+function disegnaAnta(x0, y0, aw, ah, opz, spessoreAnta) {
+  const S = 64 + (spessoreAnta || 0), FER = 12;
   const id = "v" + (contatoreDisegni++);
   const gx = x0 + S + FER, gy = y0 + S + FER;
   const gw = aw - 2 * (S + FER), gh = ah - 2 * (S + FER);
@@ -1851,8 +1870,8 @@ function disegnaAnta(x0, y0, aw, ah, opz) {
 }
 
 // Fisso (FIx): solo il vetro dentro il telaio
-function disegnaFisso(W, H) {
-  const T = 70, FER = 12;
+function disegnaFisso(W, H, spessoreTelaio) {
+  const T = 70 + (spessoreTelaio || 0), FER = 12;
   const id = "f" + (contatoreDisegni++);
   const gx = T + FER, gy = T + FER;
   const gw = W - 2 * gx, gh = H - 2 * gy;
@@ -2043,8 +2062,10 @@ function tintaScelta() {
 
 // Disegna il serramento intero con le quote.
 // ante: 1, 2 o 3 - apertureDx: true/false - porta: true per le porte finestre
-function disegnaFinestra(W, H, ante, apertureDx, porta, icone, compatto) {
-  const T = 70, OV = 14, M = 190;
+function disegnaFinestra(W, H, ante, apertureDx, porta, icone, compatto, spessori) {
+  const spTelaio = spessori ? (spessori.telaio || 0) : 0;
+  const spAnta = spessori ? (spessori.anta || 0) : 0;
+  const T = 70 + spTelaio, OV = 14, M = 190;
   const x0 = T - OV, y0 = T - OV;
   const ah = H - 2 * y0;
   let s = "";
@@ -2092,12 +2113,12 @@ function disegnaFinestra(W, H, ante, apertureDx, porta, icone, compatto) {
 
   if (disegnoFisso || ante === 0) {
 
-    s += disegnaFisso(W, H);
+    s += disegnaFisso(W, H, spTelaio);
 
   } else if (ante === 1) {
 
     s += disegnaAnta(x0, y0, W - 2 * x0, ah,
-      { cerniere: "sx", ribalta: ribaltaAttiva, maniglia: "dx", hy: hy });
+      { cerniere: "sx", ribalta: ribaltaAttiva, maniglia: "dx", hy: hy }, spAnta);
 
   } else if (ante === 2) {
 
@@ -2105,10 +2126,10 @@ function disegnaFinestra(W, H, ante, apertureDx, porta, icone, compatto) {
     const meta = centro - x0 + 10;
 
     s += disegnaAnta(x0, y0, meta, ah,
-      { cerniere: "sx", ribalta: false, maniglia: null });
+      { cerniere: "sx", ribalta: false, maniglia: null }, spAnta);
 
     s += disegnaAnta(centro - 10, y0, meta, ah,
-      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: "sx", hy: hy });
+      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: "sx", hy: hy }, spAnta);
 
   } else if (ante === 3) {
 
@@ -2116,15 +2137,15 @@ function disegnaFinestra(W, H, ante, apertureDx, porta, icone, compatto) {
 
     // anta sinistra secondaria
     s += disegnaAnta(x0, y0, luce, ah,
-      { cerniere: "sx", ribalta: false, maniglia: null });
+      { cerniere: "sx", ribalta: false, maniglia: null }, spAnta);
 
     // anta centrale: cerniere a destra, maniglia sul lato sinistro, anta-ribalta
     s += disegnaAnta(x0 + luce - 10, y0, luce + 20, ah,
-      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: "sx", hy: hy });
+      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: "sx", hy: hy }, spAnta);
 
     // anta destra: cerniere a destra, maniglia sul lato sinistro, anta-ribalta
     s += disegnaAnta(x0 + 2 * luce - 20, y0, luce + 20, ah,
-      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: "sx", hy: hy });
+      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: "sx", hy: hy }, spAnta);
   }
 
   // Soglia (solo porte finestre)
@@ -2191,6 +2212,25 @@ async function caricaSvg() {
 }
 
 // Aggiorna il disegno secondo le misure scritte
+// Spessore extra dei profili in anteprima in base a telaio e anta
+// scelti: maggiorato piu' spesso, slim piu' sottile.
+function spessoriProfiliCorrenti() {
+  let telaio = 0, anta = 0;
+  Object.values(scelteAttive).forEach(function (r) {
+    const nome = String(r.nome || ""), scelta = String(r.scelta || "");
+    if (/tipo\s*telaio/i.test(nome)) {
+      if (/maggiorato/i.test(scelta)) { telaio = 20; }
+      else if (/Z\s*50/i.test(scelta)) { telaio = 8; }
+      else if (/Z\s*20/i.test(scelta)) { telaio = -4; }
+    }
+    if (/tipo\s*anta/i.test(nome)) {
+      if (/maggiorata/i.test(scelta)) { anta = 16; }
+      else if (/slim/i.test(scelta)) { anta = -14; }
+    }
+  });
+  return { telaio: telaio, anta: anta };
+}
+
 function aggiornaDisegno() {
 
   // Disegno generato dal codice
@@ -2199,14 +2239,14 @@ function aggiornaDisegno() {
     const H = Number(document.getElementById("altezza").value);
 
     // Misure non valide (per esempio mentre si scrive): lascia il disegno com'e'
-    if (!W || !H || W < 400 || H < 400 || W > 4000 || H > 3000) {
+    if (!W || !H || W < 100 || H < 100 || W > 6000 || H > 6000) {
       return;
     }
 
     const aperturaDx = document.getElementById("apertura").value === "DX";
     coloreProfili = document.getElementById("finitura").value === "rivestito" ? tintaScelta().hex : "#ffffff";
     document.getElementById("anteprima-svg").innerHTML =
-      disegnaFinestra(W, H, anteDisegno, aperturaDx, portaFinestra, elencoIcone());
+      disegnaFinestra(W, H, anteDisegno, aperturaDx, portaFinestra, elencoIcone(), false, spessoriProfiliCorrenti());
     return;
   }
 
@@ -2321,7 +2361,57 @@ if (window.MutationObserver) {
 }
 
 // Cambia modello: ricarica disegno, varianti, opzioni e prezzo
+// Scelte da riportare sul modello successivo (stesse caratteristiche
+// per il serramento dopo), esclusi i rifili: descrizione -> scelta.
+let scelteDaRiportare = {};
+let manigliaDaRiportare = null;
+function fotografaScelteDaRiportare() {
+  scelteDaRiportare = {};
+  Object.values(scelteAttive).forEach(function (r) {
+    if (/battuta/i.test(String(r.nome || ""))) { return; }
+    scelteDaRiportare[r.nome] = r.scelta;
+  });
+  const menuApertura = document.getElementById("tipo-apertura");
+  if (menuApertura && menuApertura.options[menuApertura.selectedIndex]) {
+    scelteDaRiportare["__tipoApertura"] =
+      menuApertura.options[menuApertura.selectedIndex].dataset.nome || "";
+  }
+  manigliaDaRiportare = manigliaMm;
+}
+function riapplicaScelteRiportate() {
+  document.querySelectorAll("#opzioni select").forEach(function (menu) {
+    const descrizione = menu.dataset.descrizione || "";
+    if (/battuta/i.test(descrizione)) { return; }
+    const scelta = scelteDaRiportare[descrizione];
+    if (scelta === undefined) { return; }
+    for (let i = 0; i < menu.options.length; i++) {
+      if (menu.options[i].dataset.nome === scelta && !menu.options[i].disabled) {
+        if (menu.selectedIndex !== i) {
+          menu.selectedIndex = i;
+          menu.dispatchEvent(new Event("change"));
+        }
+        break;
+      }
+    }
+  });
+  const menuApertura = document.getElementById("tipo-apertura");
+  const sceltaApertura = scelteDaRiportare["__tipoApertura"];
+  if (menuApertura && sceltaApertura) {
+    for (let i = 0; i < menuApertura.options.length; i++) {
+      if (menuApertura.options[i].dataset.nome === sceltaApertura) {
+        if (menuApertura.selectedIndex !== i) {
+          menuApertura.selectedIndex = i;
+          menuApertura.dispatchEvent(new Event("change"));
+        }
+        break;
+      }
+    }
+  }
+  if (manigliaDaRiportare) { manigliaMm = manigliaDaRiportare; }
+}
+
 async function cambiaModello(id) {
+  fotografaScelteDaRiportare();
   evidenziaMiniaturaModello();
 
   listinoId = id;
@@ -2377,7 +2467,10 @@ async function cambiaModello(id) {
   const attesaPrezzo = calcolaPrezzo();
   aggiornaDisegno();
   await attesaOpzioni;
+  riapplicaScelteRiportate();
   await attesaPrezzo;
+  calcolaPrezzo();
+  aggiornaDisegno();
 }
 
 // Miniature dei modelli al passo 1: si sceglie il modello anche
@@ -3042,6 +3135,8 @@ function mostraCantiere() {
     contenitore.appendChild(scheda);
   });
 
+  const btnAltro = document.getElementById("btn-altro-serramento");
+  if (btnAltro) { btnAltro.style.display = n > 0 ? "inline-block" : "none"; }
   const bottoneConferma = document.getElementById("btn-conferma");
   bottoneConferma.disabled = n === 0;
   bottoneConferma.className = n === 0 ? "btn-disattivo" : "";
@@ -3195,8 +3290,55 @@ document.getElementById("btn-aggiungi").addEventListener("click", function () {
 
   mostraCantiere();
   salvaCantiere();
+  if (inModifica) {
+    const sez = document.getElementById("sezione-cantiere");
+    if (sez) { sez.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  } else {
+    document.getElementById("modale-aggiunto").style.display = "flex";
+  }
+});
+
+// Nuovo serramento con le stesse caratteristiche: restano modello,
+// misure, colore, vetro, apertura e opzioni; si azzerano nome e
+// rifilature (specifiche di ogni infisso).
+function continuaAltroSerramento() {
+  document.getElementById("modale-aggiunto").style.display = "none";
+  menuRifilatureCorrenti.forEach(function (menu) {
+    if (!menu.isConnected) { return; }
+    for (let i = 0; i < menu.options.length; i++) {
+      if (/non\s*rifilat/i.test(String(menu.options[i].dataset.nome || ""))) {
+        if (menu.selectedIndex !== i) {
+          menu.selectedIndex = i;
+          menu.dispatchEvent(new Event("change"));
+        }
+        break;
+      }
+    }
+  });
+  const cn = document.getElementById("nome-serramento");
+  if (cn) { cn.value = ""; }
+  vaiStep(1);
+}
+document.getElementById("btn-continua-aggiungi").addEventListener("click", continuaAltroSerramento);
+document.getElementById("btn-altro-serramento").addEventListener("click", continuaAltroSerramento);
+document.getElementById("btn-chiudi-aggiunto").addEventListener("click", function () {
+  document.getElementById("modale-aggiunto").style.display = "none";
   const sez = document.getElementById("sezione-cantiere");
   if (sez) { sez.scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
+document.getElementById("btn-salva-preventivo").addEventListener("click", function () {
+  document.getElementById("modale-aggiunto").style.display = "none";
+  if (utenteCorrente) {
+    salvaCantiere();
+    const sez = document.getElementById("sezione-cantiere");
+    if (sez) { sez.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    document.getElementById("nota-cantiere").textContent =
+      "Preventivo salvato nel tuo account: lo ritrovi anche se chiudi la pagina.";
+  } else {
+    window.scrollTo(0, 0);
+    apriAccesso();
+    messaggioUtente("Accedi o registrati per salvare il preventivo nel tuo account.");
+  }
 });
 
 document.getElementById("btn-annulla-modifica").addEventListener("click", uscitaDallaModifica);
