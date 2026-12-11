@@ -76,6 +76,10 @@ summary{font-weight:700;cursor:pointer;padding:4px 0}
 .anteprima-telaio{margin-top:12px;border:1px solid #d7dee5;border-radius:12px;background:#f4f6f8;padding:12px}
 .anteprima-telaio img{width:100%;height:auto;display:block;border-radius:8px;background:#e9edf1}
 .anteprima-profilo img{height:205px;object-fit:cover;object-position:center}
+.palco-rifilatura{position:relative;height:480px}
+.profilo-rifilatura{position:absolute;left:50%;top:50%;width:min(360px,78%);transform:translate(-50%,-50%);transition:transform .55s ease}
+.profilo-rifilatura img{display:block;width:100%}
+.profilo-rifilatura svg{position:absolute;inset:0;width:100%;height:100%;background:transparent}
 .anteprima-telaio svg{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
 .anteprima-telaio .didascalia{margin-top:8px;font-size:13px;color:#1d2733;font-weight:600;text-align:center}
 .anteprima-telaio .nota-immagine{margin-top:2px;font-size:12px;color:#667180;text-align:center}
@@ -189,6 +193,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   .barra-prezzo .interno{padding:10px 12px}
   .barra-prezzo .tot b{font-size:19px}
   .box,.sezione-cantiere,#pagina-riepilogo{scroll-margin-top:104px}
+  .palco-rifilatura{height:380px}
 }
 
 @media (max-width:560px){
@@ -1157,7 +1162,6 @@ function aggiornaAnteprimaRifilatura() {
   }
   const nascondi = function () {
     boxAnteprimaRifilatura.style.display = "none";
-    boxAnteprimaRifilatura.innerHTML = "";
   };
   if (!menu) { nascondi(); return; }
   const residuo = valoreRifilaturaMm(menu);
@@ -1172,31 +1176,62 @@ function aggiornaAnteprimaRifilatura() {
   const taglioY = sez.base + Math.min(residuo, aletta.mm) * scala;
   let overlay = "";
   const nomeBattuta = menu.dataset.battuta || "Battuta";
+  // Il profilo ruota in base al lato rifilato: l'aletta punta verso
+  // quel lato (inferiore com'e', superiore capovolto, destra in senso
+  // orario, sinistra in senso antiorario).
+  const angolo = /superiore/i.test(nomeBattuta) ? 180
+    : /destra/i.test(nomeBattuta) ? 90
+    : /sinistra/i.test(nomeBattuta) ? -90 : 0;
   let didascalia, nota;
   if (residuo >= aletta.mm) {
     didascalia = nomeBattuta + " — misura scelta " + residuo + " mm";
     nota = "La misura scelta (" + residuo + " mm) è uguale o superiore all'aletta da " + aletta.mm + " mm: nessuna rimozione.";
   } else {
     overlay += '<rect x="' + sez.x0 + '" y="' + taglioY.toFixed(1) + '" width="' + (sez.x1 - sez.x0) + '" height="' + (sez.punta - taglioY).toFixed(1) + '" fill="rgba(197,43,43,0.15)"/>';
-    overlay += '<line x1="' + (sez.x0 - 6) + '" y1="' + taglioY.toFixed(1) + '" x2="' + (sez.x1 + 6) + '" y2="' + taglioY.toFixed(1) + '" stroke="#c52b2b" stroke-width="2" stroke-dasharray="6 4"/>';
+    overlay += '<line x1="' + (sez.x0 - 6) + '" y1="' + taglioY.toFixed(1) + '" x2="' + (sez.x1 + 6) + '" y2="' + taglioY.toFixed(1) + '" stroke="#c52b2b" stroke-width="2.5" stroke-dasharray="6 4"/>';
     const testo = residuo === 0 ? "a zero" : residuo + " mm";
-    overlay += '<text x="' + (sez.x1 + 10) + '" y="' + (taglioY + 5).toFixed(1) + '" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#c52b2b">' + testo + '</text>';
+    const testoX = sez.x1 + 10;
+    const testoY = taglioY + 6;
+    const controRotazione = angolo !== 0
+      ? ' transform="rotate(' + (-angolo) + ' ' + (testoX + 24) + ' ' + testoY.toFixed(1) + ')"' : "";
+    overlay += '<text x="' + testoX + '" y="' + testoY.toFixed(1) + '" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#c52b2b"' + controRotazione + '>' + testo + '</text>';
     const rimossi = aletta.mm - residuo;
     didascalia = residuo === 0
       ? nomeBattuta + " — aletta rimossa (a zero)"
       : nomeBattuta + " — aletta rifilata a " + residuo + " mm";
     nota = "Aletta residua: " + residuo + " mm · rimossi " + rimossi + " mm su " + aletta.mm + " mm";
   }
-  boxAnteprimaRifilatura.innerHTML = '<div style="position:relative"><img src="' + imgSrc + '" alt="Sezione telaio" style="display:block;width:100%"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + sez.w + ' ' + sez.h + '" role="img" aria-label="Taglio rifilatura" style="position:absolute;inset:0;width:100%;height:100%;background:transparent">' + overlay + '</svg></div>';
-  const did = document.createElement("div");
-  did.className = "didascalia";
-  did.textContent = didascalia;
-  boxAnteprimaRifilatura.appendChild(did);
-  const notaEl = document.createElement("div");
-  notaEl.className = "nota-immagine";
-  notaEl.textContent = nota + (aletta.nota ? " " + aletta.nota : "");
-  boxAnteprimaRifilatura.appendChild(notaEl);
+  // Struttura persistente: il profilo resta lo stesso elemento, cosi'
+  // il cambio di lato anima la rotazione invece di saltare.
+  let palco = boxAnteprimaRifilatura.querySelector(".palco-rifilatura");
+  let appenaCreato = false;
+  if (!palco) {
+    appenaCreato = true;
+    boxAnteprimaRifilatura.innerHTML =
+      '<div class="palco-rifilatura"><div class="profilo-rifilatura">' +
+      '<img alt="Sezione telaio">' +
+      '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Taglio rifilatura"></svg>' +
+      '</div></div><div class="didascalia"></div><div class="nota-immagine"></div>';
+    palco = boxAnteprimaRifilatura.querySelector(".palco-rifilatura");
+  }
+  const profilo = palco.querySelector(".profilo-rifilatura");
+  profilo.querySelector("img").src = imgSrc;
+  const svg = profilo.querySelector("svg");
+  svg.setAttribute("viewBox", "0 0 " + sez.w + " " + sez.h);
+  svg.innerHTML = overlay;
+  boxAnteprimaRifilatura.querySelector(".didascalia").textContent = didascalia;
+  boxAnteprimaRifilatura.querySelector(".nota-immagine").textContent =
+    nota + (aletta.nota ? " " + aletta.nota : "");
   boxAnteprimaRifilatura.style.display = "block";
+  const trasforma = "translate(-50%,-50%) rotate(" + angolo + "deg)";
+  if (appenaCreato && angolo !== 0) {
+    profilo.style.transform = "translate(-50%,-50%) rotate(0deg)";
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { profilo.style.transform = trasforma; });
+    });
+  } else {
+    profilo.style.transform = trasforma;
+  }
 }
 
 async function caricaOpzioni() {
