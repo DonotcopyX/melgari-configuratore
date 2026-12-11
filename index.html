@@ -159,21 +159,38 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .modale-scheda-azioni{display:flex;gap:10px;margin-top:16px}
 .modale-scheda-azioni button{width:auto;padding:10px 18px}
 #area-stampa{display:none}
-.foglio-stampa{max-width:700px;margin:0 auto 24px;padding:8px 0}
-.foglio-stampa .logo-scheda{display:block;height:47px;margin-bottom:11px}
-.foglio-stampa .disegno-grande{text-align:center;border:1px solid #ddd;border-radius:10px;padding:11px;margin:11px 0}
-.foglio-stampa .disegno-grande img{max-width:100%;max-height:396px}
-.foglio-stampa h2{margin:0 0 4px;font-size:20px}
-.foglio-stampa table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-.foglio-stampa td{padding:4px 0;border-bottom:1px dotted #ddd;vertical-align:top}
+.foglio-stampa{max-width:760px;margin:0 auto 24px;padding:8px 0;color:#1d2733}
+.testa-stampa{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:3px solid var(--blu);padding-bottom:10px;margin-bottom:16px}
+.testa-stampa .logo-scheda{display:block;height:46px}
+.dati-testata{text-align:right;font-size:12.5px;color:#44515f;line-height:1.55}
+.dati-testata .titolo-doc{font-size:18px;font-weight:800;color:#1d2733}
+.titolo-serramento{font-size:22px;font-weight:800;margin:0}
+.sotto-titolo-serramento{color:#667180;font-size:13.5px;margin:3px 0 14px}
+.colonne-stampa{display:flex;gap:20px;align-items:flex-start}
+.col-disegno{flex:1.12;min-width:0}
+.col-dati{flex:1;min-width:0}
+.foglio-stampa .disegno-grande{text-align:center;border:1px solid #ddd;border-radius:10px;padding:12px;margin:0}
+.foglio-stampa .disegno-grande img{max-width:100%;max-height:640px}
+.foglio-stampa .dati h3{display:none}
+.foglio-stampa table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:0}
+.foglio-stampa td{padding:3.5px 0;border-bottom:1px dotted #ddd;vertical-align:top}
 .foglio-stampa td.importo{text-align:right;white-space:nowrap;font-weight:700;color:var(--blu)}
 .foglio-stampa td.incluso{text-align:right;white-space:nowrap;color:#888}
-.foglio-stampa .totale-progetto{margin-top:16px;font-size:20px;font-weight:700;text-align:right}
-.foglio-stampa .recapiti-scheda{margin-top:13px;font-size:12px;color:#444;white-space:pre-line}
+.tabella-riepilogo{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.tabella-riepilogo th{background:#eef2f6;text-align:left;padding:8px 10px;border-bottom:2px solid #cfd8e0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tabella-riepilogo td{padding:8px 10px;border-bottom:1px solid #e2e8f0;vertical-align:top}
+.tabella-riepilogo td.prezzo,.tabella-riepilogo th.prezzo{text-align:right;white-space:nowrap;font-weight:700}
+.totale-evidenza{background:#1d2733;color:#fff;border-radius:10px;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.totale-evidenza .etichetta{font-size:14px;opacity:.85}
+.totale-evidenza .importo{font-size:26px;font-weight:800;white-space:nowrap}
+.foglio-stampa .recapiti-scheda{margin-top:16px;font-size:12.5px;color:#333;white-space:pre-line;line-height:1.6}
+.foglio-stampa .nota-stampa{margin-top:14px;font-size:11.5px;color:#667180;line-height:1.55}
+.pie-stampa{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:10.5px;color:#667180;border-top:1px solid #ddd;padding-top:6px;background:#fff}
+@page{size:A4;margin:13mm 13mm 17mm}
 @media print{
   body>*:not(#area-stampa){display:none !important}
   #area-stampa{display:block !important}
-  .foglio-stampa{page-break-after:always;max-width:none;margin-bottom:0}
+  .foglio-stampa{page-break-after:always;page-break-inside:avoid;max-width:none;margin-bottom:0}
   .foglio-stampa:last-child{page-break-after:auto}
 }
 .riepilogo-voce td.incluso{text-align:right;white-space:nowrap;color:#888}
@@ -459,6 +476,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div id="riepilogo-totale" style="background:#1d2733;color:white;border-radius:12px;padding:20px;font-size:24px;font-weight:700;text-align:right;"></div>
   <div class="box" style="margin-top:20px;">
     <h3 style="margin-top:0;">I tuoi recapiti (facoltativi)</h3>
+    <input type="text" id="richiesta-nome" placeholder="Nome e cognome (per l'intestazione della stampa)" maxlength="80" autocomplete="name">
     <input type="tel" id="richiesta-telefono" placeholder="Telefono, se vuoi essere richiamato" maxlength="40" autocomplete="tel">
     <textarea id="richiesta-note" placeholder="Note per Melgari (indirizzo del cantiere, tempi, richieste particolari...)" maxlength="2000" rows="3" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:14px;font-family:inherit;"></textarea>
     <div class="nota">Riceverai la conferma all'email con cui hai effettuato l'accesso.</div>
@@ -3451,41 +3469,193 @@ function chiudiScheda() {
   schedaCorrente = null;
 }
 
-function foglioStampa(f) {
+function riferimentoPreventivo() {
+  const ora = new Date();
+  const data = ora.getFullYear() +
+    String(ora.getMonth() + 1).padStart(2, "0") +
+    String(ora.getDate()).padStart(2, "0");
+  return "MG-" + data + "-" + String(Math.floor(1000 + Math.random() * 9000));
+}
+
+function datiClienteStampa() {
+  return {
+    nome: ((document.getElementById("richiesta-nome") || {}).value || "").trim(),
+    telefono: ((document.getElementById("richiesta-telefono") || {}).value || "").trim(),
+    note: ((document.getElementById("richiesta-note") || {}).value || "").trim()
+  };
+}
+
+function intestazioneStampa(riferimento, titoloDoc) {
+  const cliente = datiClienteStampa();
+  const testa = document.createElement("div");
+  testa.className = "testa-stampa";
+  const logo = document.createElement("img");
+  logo.className = "logo-scheda";
+  logo.src = LOGO_MELGARI;
+  logo.alt = "Melgari";
+  testa.appendChild(logo);
+  const dati = document.createElement("div");
+  dati.className = "dati-testata";
+  const titolo = document.createElement("div");
+  titolo.className = "titolo-doc";
+  titolo.textContent = titoloDoc;
+  dati.appendChild(titolo);
+  const righe = [
+    "Riferimento: " + riferimento,
+    "Data: " + new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })
+  ];
+  if (cliente.nome) { righe.push("Cliente: " + cliente.nome); }
+  righe.forEach(function (riga) {
+    const div = document.createElement("div");
+    div.textContent = riga;
+    dati.appendChild(div);
+  });
+  testa.appendChild(dati);
+  return testa;
+}
+
+function piePaginaStampa() {
+  const pie = document.createElement("div");
+  pie.className = "pie-stampa";
+  pie.textContent = "Melgari Srl · Via Risorgimento 22, 26033 Pescarolo ed Uniti (CR) · " +
+    "Tel. 0372 835238 · info@melgari.com · www.melgari.com · P.IVA 00337260194";
+  return pie;
+}
+
+function totaleEvidenza(etichetta, importoTesto) {
+  const box = document.createElement("div");
+  box.className = "totale-evidenza";
+  const et = document.createElement("span");
+  et.className = "etichetta";
+  et.textContent = etichetta;
+  const imp = document.createElement("span");
+  imp.className = "importo";
+  imp.textContent = importoTesto;
+  box.appendChild(et);
+  box.appendChild(imp);
+  return box;
+}
+
+function recapitiStampa() {
+  const cliente = datiClienteStampa();
+  const righe = [];
+  if (cliente.nome) { righe.push("Cliente: " + cliente.nome); }
+  if (cliente.telefono) { righe.push("Telefono: " + cliente.telefono); }
+  if (cliente.note) { righe.push("Note: " + cliente.note); }
+  if (righe.length === 0) { return null; }
+  const rec = document.createElement("div");
+  rec.className = "recapiti-scheda";
+  rec.textContent = righe.join("\n");
+  return rec;
+}
+
+function foglioRiepilogoStampa(riferimento) {
   const foglio = document.createElement("div");
   foglio.className = "foglio-stampa";
-  foglio.appendChild(intestazioneScheda("Scheda serramento"));
+  foglio.appendChild(intestazioneStampa(riferimento, "Preventivo serramenti"));
+
+  const tabella = document.createElement("table");
+  tabella.className = "tabella-riepilogo";
+  const testa = document.createElement("tr");
+  ["#", "Serramento", "Modello", "Misure (mm)", "Colore", "Prezzo"].forEach(function (testo, i) {
+    const th = document.createElement("th");
+    th.textContent = testo;
+    if (i === 5) { th.className = "prezzo"; }
+    testa.appendChild(th);
+  });
+  tabella.appendChild(testa);
+  cantiere.forEach(function (f, i) {
+    const tr = document.createElement("tr");
+    const celle = [
+      String(i + 1),
+      String(f.nome || ""),
+      String(f.modello || ""),
+      String(f.larghezza) + " x " + String(f.altezza) + (f.misuraNonStandard ? " (non standard)" : ""),
+      String(f.colore || "")
+    ];
+    celle.forEach(function (testo) {
+      const td = document.createElement("td");
+      td.textContent = testo;
+      tr.appendChild(td);
+    });
+    const tdPrezzo = document.createElement("td");
+    tdPrezzo.className = "prezzo";
+    tdPrezzo.textContent = f.misuraNonStandard ? "Su richiesta" : formatoEuro(Number(f.prezzo) || 0);
+    tr.appendChild(tdPrezzo);
+    tabella.appendChild(tr);
+  });
+  foglio.appendChild(tabella);
+
+  const nonStandard = cantiere.some(function (f) { return f.misuraNonStandard; });
+  foglio.appendChild(totaleEvidenza(
+    "Totale progetto" + (nonStandard ? " (esclusi i serramenti con misura non standard)" : ""),
+    formatoEuro(totaleCantiere())
+  ));
+
+  const rec = recapitiStampa();
+  if (rec) { foglio.appendChild(rec); }
+
+  const nota = document.createElement("div");
+  nota.className = "nota-stampa";
+  nota.textContent = "Preventivo indicativo generato dal configuratore online: " +
+    "misure, caratteristiche e prezzi sono da confermare con un consulente Melgari. " +
+    "Nelle pagine seguenti trovi la scheda dettagliata di ogni serramento.";
+  foglio.appendChild(nota);
+  return foglio;
+}
+
+function foglioStampa(f, riferimento, indice, totale) {
+  const foglio = document.createElement("div");
+  foglio.className = "foglio-stampa";
+  foglio.appendChild(intestazioneStampa(riferimento, "Scheda serramento"));
+
+  const titolo = document.createElement("h2");
+  titolo.className = "titolo-serramento";
+  titolo.textContent = String(f.nome || "Serramento");
+  foglio.appendChild(titolo);
+  const sotto = document.createElement("div");
+  sotto.className = "sotto-titolo-serramento";
+  sotto.textContent = String(f.modello || "") + " · " + f.larghezza + " x " + f.altezza + " mm" +
+    (totale > 1 ? " · Serramento " + (indice + 1) + " di " + totale : "");
+  foglio.appendChild(sotto);
+
+  const colonne = document.createElement("div");
+  colonne.className = "colonne-stampa";
+  const colDisegno = document.createElement("div");
+  colDisegno.className = "col-disegno";
   const box = document.createElement("div");
   box.className = "disegno-grande";
   if (f.disegno) { box.appendChild(immagineDisegnoGrande(f)); }
-  foglio.appendChild(box);
-  foglio.appendChild(creaDatiScheda(f));
+  colDisegno.appendChild(box);
+  colonne.appendChild(colDisegno);
+  const colDati = document.createElement("div");
+  colDati.className = "col-dati";
+  colDati.appendChild(creaDatiScheda(f));
+  colonne.appendChild(colDati);
+  foglio.appendChild(colonne);
   return foglio;
 }
 
 function stampaFogli(indici, conTotale) {
   const area = document.getElementById("area-stampa");
   area.innerHTML = "";
+  const riferimento = riferimentoPreventivo();
+  const conRiepilogo = conTotale && indici.length > 1;
+  if (conRiepilogo) {
+    area.appendChild(foglioRiepilogoStampa(riferimento));
+  }
   indici.forEach(function (i, pos) {
     const f = cantiere[i];
     if (!f) { return; }
-    const foglio = foglioStampa(f);
-    if (conTotale && pos === indici.length - 1) {
-      const tot = document.createElement("div");
-      tot.className = "totale-progetto";
-      tot.textContent = "Totale progetto: " + formatoEuro(totaleCantiere());
-      foglio.appendChild(tot);
-      const tel = (document.getElementById("richiesta-telefono") || {}).value || "";
-      const note = (document.getElementById("richiesta-note") || {}).value || "";
-      if (tel || note) {
-        const rec = document.createElement("div");
-        rec.className = "recapiti-scheda";
-        rec.textContent = (tel ? "Telefono: " + tel + "\n" : "") + (note ? "Note: " + note : "");
-        foglio.appendChild(rec);
-      }
+    const foglio = foglioStampa(f, riferimento, pos, indici.length);
+    if (conTotale && !conRiepilogo && pos === indici.length - 1) {
+      foglio.appendChild(totaleEvidenza("Totale progetto", formatoEuro(totaleCantiere())));
+      const rec = recapitiStampa();
+      if (rec) { foglio.appendChild(rec); }
     }
     area.appendChild(foglio);
   });
+  area.appendChild(piePaginaStampa());
   window.print();
 }
 
