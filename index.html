@@ -15,7 +15,8 @@ a{color:var(--blu)}
 .topbar{max-width:1240px;margin:0 auto;padding:22px 4px 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
 .topbar h1{font-size:26px;line-height:1.15;margin:0;letter-spacing:-.02em}
 .topbar p{margin:6px 0 0;color:var(--grigio);font-size:14px;max-width:560px}
-.btn-admin{position:static;background:var(--inchiostro);color:#fff;padding:11px 16px;border-radius:999px;text-decoration:none;font-weight:600;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.15);white-space:nowrap}
+.btn-admin{position:static;background:transparent;color:var(--grigio);border:1px solid var(--bordo);padding:7px 12px;border-radius:999px;text-decoration:none;font-weight:600;font-size:13px;white-space:nowrap}
+.btn-admin:hover{color:var(--inchiostro);border-color:#b9c4cf}
 .btn-admin:hover{background:var(--blu)}
 .barra-utente{max-width:1240px;margin:12px auto 20px;background:#fff;border:1px solid var(--bordo);border-radius:var(--raggio);padding:14px 18px;box-shadow:0 1px 4px rgba(0,0,0,.05);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .barra-utente input{width:220px;margin:0;padding:10px 12px}
@@ -88,6 +89,7 @@ summary{font-weight:700;cursor:pointer;padding:4px 0}
 .nota-rifilature{margin:6px 0 10px;font-size:12px;color:#667180}
 .capitolo-rifilature.non-disponibili .etichetta-opzione,.capitolo-rifilature.non-disponibili select,.capitolo-rifilature.non-disponibili .stepper-battuta{display:none}
 #tinta{display:none}
+#modello{display:none}
 .tinta-scelta{margin:2px 0 10px;font-size:13px;font-weight:600;color:#1d2733}
 #griglia-tinte{display:flex;flex-wrap:wrap;gap:10px 8px}
 .gruppo-tinte{flex-basis:100%;margin:8px 0 2px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#667180}
@@ -259,7 +261,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </header>
 
 <div class="barra-utente" id="barra-utente">
-  <div id="utente-ospite" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+  <div id="utente-accesso-chiuso" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+    <span>Hai già un account? Il preventivo si salva e lo ritrovi quando torni.</span>
+    <button id="btn-mostra-accesso" class="btn-secondario">Accedi o registrati</button>
+  </div>
+  <div id="utente-ospite" style="display:none;flex-wrap:wrap;gap:10px;align-items:center;">
     <input type="email" id="utente-email" placeholder="Email" autocomplete="email">
     <input type="password" id="utente-password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
     <button id="btn-accedi">Accedi</button>
@@ -329,6 +335,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
           <input type="number" id="altezza" value="1600" min="400" max="3000">
         </div>
       </div>
+      <p class="nota">Larghezza da 400 a 4000 mm · Altezza da 400 a 3000 mm</p>
       <p class="nota" id="misura-listino"></p>
       <div id="blocco-tipo-apertura" style="display:none">
         <label for="tipo-apertura">Tipo di apertura</label>
@@ -389,7 +396,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <p class="sottotitolo">Dai un nome a questo serramento, controlla il prezzo e aggiungilo al preventivo.</p>
       <label for="nome-serramento">Nome serramento <span class="hint">— es. Cucina, Bagno, Soggiorno</span></label>
       <input type="text" id="nome-serramento" placeholder="es. Soggiorno" maxlength="60" autocomplete="off">
-      <p class="errore" id="errore-nome">Scrivi un nome per il serramento, così lo ritrovi nel cantiere.</p>
+      <p class="errore" id="errore-nome">Scrivi un nome per il serramento, così lo ritrovi nel preventivo.</p>
       <div class="suggerimenti" id="suggerimenti-nome">
         <button type="button" data-nome="Cucina">Cucina</button>
         <button type="button" data-nome="Soggiorno">Soggiorno</button>
@@ -403,11 +410,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
         <div class="nota" id="dettaglio-prezzo"></div>
         <ul class="elenco" id="elenco-opzioni"></ul>
       </div>
-      <button id="btn-aggiungi">Aggiungi al Preventivo</button>
+      <button id="btn-aggiungi">Aggiungi al preventivo</button>
       <button id="btn-annulla-modifica" class="btn-secondario-pagina" style="display:none;margin-top:10px;">Annulla modifica</button>
       <div class="nav-step">
         <button type="button" class="btn-secondario-pagina indietro" data-indietro="4">← Indietro</button>
-        <button type="button" id="btn-vai-cantiere">Vedi il cantiere ↓</button>
+        <button type="button" id="btn-vai-cantiere">Vedi il preventivo ↓</button>
       </div>
     </section>
   </div>
@@ -425,12 +432,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div id="nota-cantiere" class="nota" style="margin-top:12px;"></div>
   <div class="cantiere-vuoto" id="cantiere-vuoto">
     <b>Ancora nessun serramento</b>
-    <p>Configura la prima finestra nei 5 passi qui sopra, poi premi “Aggiungi al Preventivo” nello step 5.</p>
+    <p>Configura la prima finestra nei 5 passi qui sopra, poi premi “Aggiungi al preventivo” nello step 5.</p>
     <button type="button" id="btn-inizia-prima">Configura la prima finestra →</button>
   </div>
   <div id="lista-finestre"></div>
   <div class="totale-cantiere" id="totale-preventivo">
-    <div class="sinistra"><b>Totale preventivo</b><span id="totale-dettaglio">0 serramenti · somma dei prezzi qui sotto</span></div>
+    <div class="sinistra"><b>Totale preventivo</b><span id="totale-dettaglio">0 serramenti · somma dei serramenti qui sopra</span></div>
     <div class="importo" id="totale-importo">€ 0,00</div>
   </div>
   <button id="btn-conferma" disabled class="btn-disattivo">Vedi riepilogo e richiedi preventivo →</button>
@@ -445,7 +452,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </div>
 
 <div id="pagina-riepilogo" class="riepilogo-pagina" style="display:none;">
-  <h2>Riepilogo del tuo ordine</h2>
+  <h2>Riepilogo del preventivo</h2>
   <div id="riepilogo-voci"></div>
   <div id="riepilogo-totale" style="background:#1d2733;color:white;border-radius:12px;padding:20px;font-size:24px;font-weight:700;text-align:right;"></div>
   <div class="box" style="margin-top:20px;">
@@ -830,7 +837,7 @@ function aggiornaTotale() {
   }
 
   prezzoEl.innerText = formatoEuro(prezzoBase + extra);
-  dettaglioEl.innerText = "Misura " + formatoEuro(prezzoBase) + " + opzioni " + formatoEuro(extra);
+  dettaglioEl.innerText = "Serramento " + formatoEuro(prezzoBase) + " + opzioni " + formatoEuro(extra);
 }
 
 async function calcolaPrezzo() {
@@ -1980,8 +1987,8 @@ function disegnaIcone(lista, x) {
   s += '<g aria-label="' + esc(ic.testo) + '">';
   s += '<circle cx="'+cx+'" cy="'+cy+'" r="64" fill="#ffffff" stroke="#d7dee5" stroke-width="1.4" vector-effect="non-scaling-stroke"/>';
   s += iconaTecnica(ic.tipo, cx, cy, ic.colore, ic.rifilata);
-  s += '<text x="'+(cx+88)+'" y="'+(cy-7)+'" font-size="38" font-weight="600" fill="#1d2733" font-family="Arial,Helvetica,sans-serif">'+esc(ic.titolo)+'</text>';
-  s += '<text x="'+(cx+88)+'" y="'+(cy+37)+'" font-size="33" fill="#667180" font-family="Arial,Helvetica,sans-serif">'+esc(ic.testo)+'</text>';
+  s += '<text x="'+(cx+88)+'" y="'+(cy-9)+'" font-size="50" font-weight="600" fill="#1d2733" font-family="Arial,Helvetica,sans-serif">'+esc(ic.titolo)+'</text>';
+  s += '<text x="'+(cx+88)+'" y="'+(cy+46)+'" font-size="44" fill="#667180" font-family="Arial,Helvetica,sans-serif">'+esc(ic.testo)+'</text>';
   s += '</g>';
  });
  return s;
@@ -2618,10 +2625,27 @@ function messaggioUtente(testo, errore) {
   el.style.color = errore ? "#b00020" : "#555";
 }
 
+let accessoAperto = false;
+function aggiornaBarraUtente() {
+  const collegato = !!utenteCorrente;
+  document.getElementById("utente-accesso-chiuso").style.display =
+    (!collegato && !accessoAperto) ? "flex" : "none";
+  document.getElementById("utente-ospite").style.display =
+    (!collegato && accessoAperto) ? "flex" : "none";
+  document.getElementById("utente-collegato").style.display = collegato ? "flex" : "none";
+}
+function apriAccesso() {
+  accessoAperto = true;
+  aggiornaBarraUtente();
+  const email = document.getElementById("utente-email");
+  if (email) { email.focus(); }
+}
+document.getElementById("btn-mostra-accesso").addEventListener("click", apriAccesso);
+
 function mostraUtente(utente) {
   utenteCorrente = utente || null;
-  document.getElementById("utente-ospite").style.display = utente ? "none" : "flex";
-  document.getElementById("utente-collegato").style.display = utente ? "flex" : "none";
+  if (utente) { accessoAperto = false; }
+  aggiornaBarraUtente();
   document.getElementById("utente-nome").textContent = utente ? utente.email : "";
 }
 
@@ -2667,6 +2691,7 @@ document.getElementById("btn-esci").addEventListener("click", async function () 
 function mostraNuovaPassword(mostra) {
   document.getElementById("utente-nuova-password").style.display = mostra ? "flex" : "none";
   if (mostra) {
+    document.getElementById("utente-accesso-chiuso").style.display = "none";
     document.getElementById("utente-ospite").style.display = "none";
     document.getElementById("utente-collegato").style.display = "none";
   }
@@ -2768,7 +2793,7 @@ function mostraCantiere() {
   const vuoto = document.getElementById("cantiere-vuoto");
   if (vuoto) vuoto.style.display = n === 0 ? "block" : "none";
   const dettaglioTot = document.getElementById("totale-dettaglio");
-  if (dettaglioTot) dettaglioTot.textContent = n + " " + parola + " \u00b7 somma dei prezzi qui sotto";
+  if (dettaglioTot) dettaglioTot.textContent = n + " " + parola + " \u00b7 somma dei serramenti qui sopra";
   const importoTot = document.getElementById("totale-importo");
   if (importoTot) importoTot.textContent = formatoEuro(totaleCantiere());
 
@@ -2915,7 +2940,7 @@ function mostraCantiere() {
   totalePreventivo = totaleCantiere();
 
   document.getElementById("nota-cantiere").textContent = utenteCorrente
-    ? (n ? "Salvato nel tuo account: lo ritrovi anche se chiudi la pagina." : "Il tuo cantiere \u00e8 vuoto: aggiungi la prima finestra.")
+    ? (n ? "Salvato nel tuo account: lo ritrovi anche se chiudi la pagina." : "Il tuo preventivo \u00e8 vuoto: aggiungi il primo serramento.")
     : (n ? "Accedi o registrati in alto per non perdere queste finestre se chiudi la pagina." : "");
 }
 
@@ -2940,12 +2965,12 @@ async function salvaCantiere() {
     const { error } = await supabaseClient.from("cantieri")
       .update({ configurazione: cantiere, updated_at: new Date().toISOString() })
       .eq("id", cantiereId);
-    if (error) { console.error(error); messaggioUtente("Non sono riuscito a salvare il cantiere. Riprova.", true); return false; }
+    if (error) { console.error(error); messaggioUtente("Non sono riuscito a salvare il preventivo. Riprova.", true); return false; }
   } else {
     const { data, error } = await supabaseClient.from("cantieri")
       .insert({ configurazione: cantiere })
       .select("id").single();
-    if (error) { console.error(error); messaggioUtente("Non sono riuscito a salvare il cantiere. Riprova.", true); return false; }
+    if (error) { console.error(error); messaggioUtente("Non sono riuscito a salvare il preventivo. Riprova.", true); return false; }
     cantiereId = data.id;
   }
   return true;
@@ -3027,7 +3052,7 @@ function fotografiaFinestra(nome) {
 
 function uscitaDallaModifica() {
   indiceInModifica = null;
-  document.getElementById("btn-aggiungi").textContent = "Aggiungi al Preventivo";
+  document.getElementById("btn-aggiungi").textContent = "Aggiungi al preventivo";
   document.getElementById("btn-annulla-modifica").style.display = "none";
 }
 
@@ -3316,7 +3341,7 @@ function disegnaRiepilogo() {
 
   if (cantiere.length === 0) {
     const vuoto = document.createElement("p");
-    vuoto.textContent = "Il cantiere è vuoto: torna al configuratore e aggiungi un serramento.";
+    vuoto.textContent = "Il preventivo è vuoto: torna al configuratore e aggiungi un serramento.";
     contenitore.appendChild(vuoto);
   }
 
@@ -3397,8 +3422,7 @@ function disegnaRiepilogo() {
 
 document.getElementById("btn-accedi-riepilogo").addEventListener("click", function () {
   window.scrollTo(0, 0);
-  const email = document.getElementById("utente-email");
-  if (email) { email.focus(); }
+  apriAccesso();
 });
 
 async function leggiErroreFunzione(errore) {
@@ -3427,7 +3451,7 @@ document.getElementById("btn-richiedi-preventivo").addEventListener("click", asy
   if (!salvato) {
     disegnaRiepilogo();
     nota.style.color = "#b00020";
-    nota.textContent = "Non sono riuscito a salvare il cantiere: riprova.";
+    nota.textContent = "Non sono riuscito a salvare il preventivo: riprova.";
     return;
   }
 
