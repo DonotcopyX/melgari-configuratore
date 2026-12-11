@@ -2246,7 +2246,18 @@ async function cambiaModello(id) {
 
   listinoId = id;
   anteDisegno = ANTE_DISEGNATE[id] || 0;
+  const eraPortaFinestra = portaFinestra;
   portaFinestra = PORTE_FINESTRE.indexOf(id) !== -1;
+
+  // Altezza di default: 2000 mm per le porte finestra (maniglia a quota
+  // naturale), 1600 mm per le finestre. Si cambia solo passando da un
+  // tipo all'altro e solo se l'altezza e' ancora quella di default
+  // dell'altro tipo: un valore scritto dall'utente resta com'e'.
+  if (eraPortaFinestra !== portaFinestra) {
+    const campoAltezza = document.getElementById("altezza");
+    if (portaFinestra && Number(campoAltezza.value) === 1600) { campoAltezza.value = 2000; }
+    if (!portaFinestra && Number(campoAltezza.value) === 2000) { campoAltezza.value = 1600; }
+  }
 
   // Modelli fissi (nome con "FIx"): disegno con solo telaio e vetro, senza anta ne' maniglia
   const nomeModello = (modelli.find(function (m) { return m.id === id; }) || {}).nome || "";
@@ -2297,37 +2308,12 @@ function normalizzaSvgMiniatura(svgEl) {
     svgEl.removeAttribute("height");
     svgEl.removeAttribute("style");
     svgEl.setAttribute("preserveAspectRatio", "xMidYMid meet");
-    // Ingombro del contenuto visibile, come unione dei getBBox dei
-    // singoli elementi geometrici. Si escludono i gruppi con clip-path
-    // (i riflessi sul vetro: la loro geometria sborda dal vetro ma e'
-    // ritagliata in rendering, e getBBox non tiene conto del ritaglio)
-    // e le definizioni in <defs>. Serve a ricalcolare il viewBox quando
-    // quello dichiarato non contiene il disegno: il Fisso dichiara
-    // "0 0 1000 1600" ma disegna 0-2500 x -900-1600, e senza correzione
-    // la miniatura mostra solo un frammento. Se il contenuto sta gia'
-    // dentro il viewBox dichiarato, lo si tiene e le miniature generate
-    // restano con la stessa inquadratura.
-    let bb = null;
-    const unisci = function (b) {
-      if (!b || b.width <= 0 || b.height <= 0) { return; }
-      if (!bb) { bb = { x: b.x, y: b.y, width: b.width, height: b.height }; return; }
-      const x = Math.min(bb.x, b.x), y = Math.min(bb.y, b.y);
-      bb = { x: x, y: y, width: Math.max(bb.x + bb.width, b.x + b.width) - x, height: Math.max(bb.y + bb.height, b.y + b.height) - y };
-    };
-    svgEl.querySelectorAll("rect, line, polyline, polygon, circle, path, text").forEach(function (el) {
-      if (el.closest("[clip-path]") || el.closest("defs")) { return; }
-      try { unisci(el.getBBox()); } catch (e) { /* ignora */ }
-    });
-    if (bb) {
-      const vb = (svgEl.getAttribute("viewBox") || "").trim().split(/\s+/).map(Number);
-      const dentro = vb.length === 4 && vb.every(function (n) { return isFinite(n); }) &&
-        bb.x >= vb[0] - 1 && bb.y >= vb[1] - 1 &&
-        bb.x + bb.width <= vb[0] + vb[2] + 1 &&
-        bb.y + bb.height <= vb[1] + vb[3] + 1;
-      if (!dentro) {
-        svgEl.setAttribute("viewBox", (bb.x - 4) + " " + (bb.y - 4) + " " + (bb.width + 8) + " " + (bb.height + 8));
-      }
-    }
+    // Niente ricalcolo del viewBox: le miniature sono generate da
+    // disegnaFinestra con viewBox gia' corretto. (Il ricalcolo con
+    // getBBox sui singoli elementi spostava il disegno e tagliava le
+    // miniature ai lati: getBBox restituisce coordinate locali, senza
+    // le trasformazioni degli antenati, quindi l'ingombro risultava
+    // fuori dal viewBox dichiarato e la riscrittura lo rovinava.)
   } catch (errore) { /* lascia il disegno com'e' */ }
 }
 function costruisciMiniatureModelli() {
@@ -2354,10 +2340,12 @@ function costruisciMiniatureModelli() {
     });
     contenitore.appendChild(b);
     const ante = ANTE_DISEGNATE[m.id] || 0;
+    const porta = PORTE_FINESTRE.indexOf(m.id) !== -1;
     // Tutte le miniature sono generate in versione compatta: anche il
     // Fisso mostra telaio e vetro azzurro come l'anteprima principale,
-    // invece del contorno vuoto letto dal database.
-    boxDisegno.innerHTML = disegnaFinestra(1000, 1600, ante, true, PORTE_FINESTRE.indexOf(m.id) !== -1, [], true);
+    // invece del contorno vuoto letto dal database. Le porte finestra
+    // sono disegnate alte 2000 mm, cosi' la maniglia sta a quota naturale.
+    boxDisegno.innerHTML = disegnaFinestra(1000, porta ? 2000 : 1600, ante, true, porta, [], true);
     normalizzaSvgMiniatura(boxDisegno.querySelector("svg"));
   });
   evidenziaMiniaturaModello();
