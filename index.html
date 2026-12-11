@@ -3656,9 +3656,10 @@ async function stampaFogli(indici, conTotale) {
     if (!f) { return; }
     const foglio = foglioStampa(f, riferimento, pos, indici.length);
     if (conTotale && !conRiepilogo && pos === indici.length - 1) {
-      foglio.appendChild(totaleEvidenza("Totale progetto", formatoEuro(totaleCantiere())));
+      const pie = foglio.querySelector(".pie-stampa");
+      foglio.insertBefore(totaleEvidenza("Totale progetto", formatoEuro(totaleCantiere())), pie);
       const rec = recapitiStampa();
-      if (rec) { foglio.appendChild(rec); }
+      if (rec) { foglio.insertBefore(rec, pie); }
     }
     area.appendChild(foglio);
   });
