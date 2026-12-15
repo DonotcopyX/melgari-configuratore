@@ -32,21 +32,22 @@ a{color:var(--blu)}
 .barra-utente .btn-link{background:none;border:none;color:var(--blu);text-decoration:underline;padding:10px 4px;font-size:13px}
 .barra-utente .btn-link:hover{background:none;color:var(--blu-scuro)}
 #messaggio-utente{font-size:13px;color:#555;flex-basis:100%;min-height:16px}
-.badge-modalita{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:800;border:1px solid #bcd7f5;background:#eef5ff;color:var(--blu-scuro)}
-.badge-modalita.verifica{border-color:#f2d492;background:#fff7e0;color:#7a5200}
-.badge-modalita.b2b{border-color:#a9d8b4;background:#eaf7ee;color:#145c2b}
-#profilo-modalita{flex-basis:100%;border-top:1px solid var(--bordo);padding-top:14px}
-.scelta-modalita-testa{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.scelta-modalita-testa b{font-size:15px}
-#nota-modalita{font-size:13px;color:var(--grigio);line-height:1.45}
-.scelta-modalita{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.scelta-modalita button{width:100%;min-height:68px;padding:14px 16px;text-align:left;border-radius:12px;border:2px solid var(--bordo);background:#fff;color:var(--inchiostro);cursor:pointer;font:inherit}
-.scelta-modalita button:hover{border-color:#9fc4ec;background:#f7fbff}
-.scelta-modalita button.attiva{border-color:var(--blu);background:#eef5ff;box-shadow:0 0 0 2px #d7e9fb inset}
-.scelta-modalita button.business.attiva{border-color:var(--verde);background:#eef8f0;box-shadow:0 0 0 2px #d3ecd9 inset}
-.scelta-modalita .titolo-scelta{display:block;font-size:16px;font-weight:850;margin-bottom:4px}
-.scelta-modalita .testo-scelta{display:block;font-size:13px;line-height:1.4;color:var(--grigio);font-weight:500}
-@media(max-width:760px){.scelta-modalita button{min-height:68px}}
+.scelta-ingresso{max-width:1240px;margin:14px auto 0;background:#fff;border:1px solid var(--bordo);border-radius:var(--raggio);padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.scelta-ingresso h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+.scelta-ingresso .intro-scelta{margin:0 0 14px;color:var(--grigio);font-size:14px;line-height:1.45}
+.aree-ingresso{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.aree-ingresso button{position:relative;width:100%;min-height:118px;padding:20px;text-align:left;border-radius:14px;border:2px solid var(--bordo);background:#fff;color:var(--inchiostro);cursor:pointer;font:inherit;transition:border-color .15s,background .15s,box-shadow .15s}
+.aree-ingresso button:hover{border-color:#9fc4ec;background:#f7fbff}
+.aree-ingresso button:focus-visible{outline:3px solid #9fc4ec;outline-offset:2px}
+.aree-ingresso button.attiva{border-color:var(--blu);background:#eef5ff;box-shadow:0 0 0 3px #d7e9fb inset}
+.aree-ingresso button.business.attiva{border-color:var(--verde);background:#eef8f0;box-shadow:0 0 0 3px #d3ecd9 inset}
+.aree-ingresso .titolo-scelta{display:block;font-size:24px;font-weight:900;letter-spacing:.02em;margin:0 110px 7px 0}
+.aree-ingresso .testo-scelta{display:block;font-size:14.5px;line-height:1.45;color:var(--grigio);font-weight:550;max-width:520px}
+.aree-ingresso .stato-scelta{position:absolute;top:16px;right:16px;padding:6px 10px;border-radius:999px;font-size:12.5px;font-weight:850;border:1px solid #bcd7f5;background:#fff;color:var(--blu-scuro);white-space:nowrap}
+.aree-ingresso button.business .stato-scelta{border-color:#a9d8b4;color:#145c2b}
+.aree-ingresso button.business .stato-scelta.verifica{border-color:#f2d492;background:#fff7e0;color:#7a5200}
+#nota-modalita{margin:12px 2px 0;font-size:13.5px;color:var(--grigio);line-height:1.45}
+@media(max-width:760px){.scelta-ingresso{padding:14px}.aree-ingresso{grid-template-columns:1fr}.aree-ingresso button{min-height:104px;padding:17px}.aree-ingresso .titolo-scelta{font-size:22px}}
 #profilo-account{flex-basis:100%;border-top:1px solid var(--bordo);padding-top:14px}
 #profilo-account .profilo-campi{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 #profilo-account select{width:220px;margin:0;padding:10px 12px}
@@ -337,6 +338,24 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
 </header>
 
+<section class="scelta-ingresso" aria-labelledby="titolo-scelta-ingresso">
+  <h2 id="titolo-scelta-ingresso">Come vuoi iscriverti?</h2>
+  <p class="intro-scelta">Scegli prima il percorso, poi inserisci i tuoi dati qui sotto.</p>
+  <div class="aree-ingresso" role="group" aria-label="Scelta percorso configuratore">
+    <button id="btn-modalita-privato" class="privato attiva" type="button" aria-pressed="true">
+      <span class="stato-scelta" id="stato-scelta-privato">Selezionato</span>
+      <span class="titolo-scelta">PRIVATO</span>
+      <span class="testo-scelta">Percorso guidato e semplice, con le scelte essenziali e meno possibilità di errore.</span>
+    </button>
+    <button id="btn-modalita-business" class="business" type="button" aria-pressed="false">
+      <span class="stato-scelta" id="stato-scelta-business">Con Partita IVA</span>
+      <span class="titolo-scelta">BUSINESS</span>
+      <span class="testo-scelta">Per aziende e professionisti: più opzioni, accessori e informazioni tecniche dopo la verifica Melgari.</span>
+    </button>
+  </div>
+  <p id="nota-modalita" aria-live="polite">Percorso Privato selezionato: accedi o registrati qui sotto per salvare i preventivi.</p>
+</section>
+
 <div class="barra-utente" id="barra-utente">
   <div id="utente-accesso-chiuso" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
     <span>Hai già un account? Il preventivo si salva e lo ritrovi quando torni.</span>
@@ -358,19 +377,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div id="utente-collegato" style="display:none;align-items:center;gap:12px;">
     <span>Accesso eseguito come <b id="utente-nome"></b></span>
     <button id="btn-esci" class="btn-secondario">Esci</button>
-  </div>
-  <div id="profilo-modalita" aria-live="polite">
-    <div class="scelta-modalita-testa">
-      <b>Sei un’azienda o un professionista?</b>
-      <span id="badge-modalita" class="badge-modalita">Modalità Privato</span>
-      <span id="nota-modalita">Stai usando il percorso guidato predefinito, con scelte semplici e sicure. Per più opzioni, accessori e informazioni tecniche attiva la Modalità Business.</span>
-    </div>
-    <div class="scelta-modalita">
-      <button id="btn-modalita-business" class="business" type="button" aria-pressed="false">
-        <span class="titolo-scelta">Modalità Business / B2B</span>
-        <span class="testo-scelta">Per aziende e professionisti con Partita IVA: più opzioni, accessori e informazioni dopo la verifica Melgari.</span>
-      </button>
-    </div>
   </div>
   <div id="profilo-account" style="display:none;">
     <b>Il tuo profilo</b>
@@ -843,13 +849,41 @@ function salvaIntenzioneBusiness() {
 function rimuoviIntenzioneBusiness() {
   try { localStorage.removeItem(CHIAVE_INTENZIONE_BUSINESS); } catch (e) {}
 }
+let sceltaIngresso = null; // "privato" | "business" | null = deduci dal profilo
+function modalitaSelezionata() {
+  if (profiloB2bApprovato()) { return "business"; }
+  if (sceltaIngresso) { return sceltaIngresso; }
+  return (profiloCorrente.tipo_account === "professionale" ||
+    intenzioneBusinessSalvata()) ? "business" : "privato";
+}
 function aggiornaBottoniModalita() {
+  const privato = document.getElementById("btn-modalita-privato");
   const business = document.getElementById("btn-modalita-business");
-  if (!business) { return; }
-  const businessScelto = profiloB2bApprovato() ||
-    profiloCorrente.tipo_account === "professionale" || intenzioneBusinessSalvata();
+  if (!privato || !business) { return; }
+  const businessScelto = modalitaSelezionata() === "business";
+  privato.classList.toggle("attiva", !businessScelto);
+  privato.setAttribute("aria-pressed", businessScelto ? "false" : "true");
   business.classList.toggle("attiva", businessScelto);
   business.setAttribute("aria-pressed", businessScelto ? "true" : "false");
+  const statoPrivato = document.getElementById("stato-scelta-privato");
+  const statoBusiness = document.getElementById("stato-scelta-business");
+  if (statoPrivato) {
+    statoPrivato.textContent = !businessScelto ? "Selezionato" : "Percorso guidato";
+  }
+  if (statoBusiness) {
+    statoBusiness.className = "stato-scelta";
+    if (profiloB2bApprovato()) { statoBusiness.textContent = "Attiva"; }
+    else if (profiloCorrente.tipo_account === "professionale" &&
+        profiloCorrente.stato_b2b === "in_verifica") {
+      statoBusiness.textContent = "In verifica";
+      statoBusiness.classList.add("verifica");
+    } else if (profiloCorrente.tipo_account === "professionale" &&
+        profiloCorrente.stato_b2b === "rifiutato") {
+      statoBusiness.textContent = "Da correggere";
+      statoBusiness.classList.add("verifica");
+    } else if (businessScelto) { statoBusiness.textContent = "Selezionato"; }
+    else { statoBusiness.textContent = "Con Partita IVA"; }
+  }
 }
 let profiloCaricato = false; // finche' e' false non applicare limiti preventivi
 let modalitaOpzioniCaricate = "privato";
@@ -984,40 +1018,34 @@ function filtraValoriPerProfilo(opzione, valori) {
 }
 
 function aggiornaBadgeProfilo() {
-  const badge = document.getElementById("badge-modalita");
   const nota = document.getElementById("nota-modalita");
   const stato = document.getElementById("profilo-stato");
   const sottotitolo = document.getElementById("sottotitolo-opzioni");
-  if (!badge || !nota) { return; }
-  badge.className = "badge-modalita";
+  if (!nota) { return; }
   if (profiloB2bApprovato()) {
-    badge.textContent = "Modalità Business attiva";
-    badge.classList.add("b2b");
-    nota.textContent = "Configuratore completo: tutte le modifiche, gli accessori e le informazioni tecniche.";
+    nota.textContent = "BUSINESS attiva: configuratore completo, con tutte le modifiche, gli accessori e le informazioni tecniche.";
     if (stato) { stato.textContent = "Account professionale approvato."; }
     if (sottotitolo) {
       sottotitolo.textContent = "Modalità professionale: sono disponibili tutte le opzioni. Solo le scelte con supplemento compaiono nel prezzo.";
     }
   } else if (profiloCorrente.tipo_account === "professionale" && profiloCorrente.stato_b2b === "in_verifica") {
-    badge.textContent = "Business in verifica";
-    badge.classList.add("verifica");
-    nota.textContent = "Richiesta Business ricevuta: Melgari sta verificando ragione sociale e Partita IVA. Fino all’approvazione resti in Modalità Privato.";
+    nota.textContent = modalitaSelezionata() === "privato"
+      ? "Hai selezionato PRIVATO, ma la richiesta Business è ancora in verifica: per cambiare davvero tipo account premi “Salva profilo” qui sotto."
+      : "BUSINESS in verifica: Melgari sta controllando ragione sociale e Partita IVA. Fino all’approvazione usi il percorso guidato Privato.";
     if (stato) { stato.textContent = "In verifica presso Melgari."; }
     if (sottotitolo) {
       sottotitolo.textContent = "Percorso guidato: vedi solo le scelte semplici e sicure. Le opzioni professionali si sbloccano dopo l’approvazione Melgari.";
     }
   } else if (profiloCorrente.tipo_account === "professionale" && profiloCorrente.stato_b2b === "rifiutato") {
-    badge.textContent = "Modalità Privato";
-    nota.textContent = "La richiesta professionale non è stata approvata: puoi correggere i dati e riprovare, o contattare Melgari.";
+    nota.textContent = "La richiesta Business non è stata approvata: correggi ragione sociale e Partita IVA e riprova, oppure continua con il percorso Privato.";
     if (stato) { stato.textContent = "Richiesta non approvata."; }
     if (sottotitolo) {
       sottotitolo.textContent = "Percorso guidato: vedi solo le scelte semplici e sicure, così riduci le possibilità di errore.";
     }
   } else {
-    badge.textContent = "Modalità Privato";
-    nota.textContent = intenzioneBusinessSalvata()
-      ? "Hai scelto Modalità Business: accedi o registrati, poi inserisci ragione sociale e Partita IVA. Fino alla verifica Melgari resti in Modalità Privato."
-      : "Stai usando il percorso guidato predefinito, con scelte semplici e sicure. Per più opzioni, accessori e informazioni tecniche attiva la Modalità Business.";
+    nota.textContent = modalitaSelezionata() === "business"
+      ? "BUSINESS selezionato: accedi o registrati qui sotto, poi inserisci ragione sociale e Partita IVA. Dopo la verifica Melgari sblocchiamo tutto."
+      : "PRIVATO selezionato: percorso guidato con scelte semplici e sicure. Accedi o registrati qui sotto per salvare i preventivi.";
     if (stato) { stato.textContent = profiloCorrente.tipo_account === "professionale" ? "" : "Account privato."; }
     if (sottotitolo) {
       sottotitolo.textContent = "Percorso guidato: vedi solo le scelte semplici e sicure, così riduci le possibilità di errore.";
@@ -3244,6 +3272,7 @@ function apriAccesso() {
 document.getElementById("btn-mostra-accesso").addEventListener("click", apriAccesso);
 
 function mostraCampiProfessionali() {
+  sceltaIngresso = "business";
   const tipo = document.getElementById("profilo-tipo");
   const ragione = document.getElementById("profilo-ragione-sociale");
   const piva = document.getElementById("profilo-partita-iva");
@@ -3251,6 +3280,16 @@ function mostraCampiProfessionali() {
   if (ragione) { ragione.style.display = ""; }
   if (piva) { piva.style.display = ""; }
   aggiornaBottoniModalita();
+}
+function mostraCampiPrivati() {
+  sceltaIngresso = "privato";
+  const tipo = document.getElementById("profilo-tipo");
+  const ragione = document.getElementById("profilo-ragione-sociale");
+  const piva = document.getElementById("profilo-partita-iva");
+  if (tipo) { tipo.value = "privato"; }
+  if (ragione) { ragione.style.display = "none"; }
+  if (piva) { piva.style.display = "none"; }
+  aggiornaBadgeProfilo();
 }
 function vaiAlProfiloBusiness(messaggio) {
   mostraCampiProfessionali();
@@ -3277,7 +3316,33 @@ function applicaIntenzioneBusinessDopoAccesso() {
   }
   vaiAlProfiloBusiness("Inserisci ragione sociale e Partita IVA, poi premi “Salva profilo”: dopo la verifica Melgari sblocchiamo tutto. Il preventivo che stavi preparando non va perso.");
 }
+document.getElementById("btn-modalita-privato").addEventListener("click", function () {
+  if (profiloB2bApprovato()) {
+    sceltaIngresso = "business";
+    aggiornaBadgeProfilo();
+    messaggioUtente("BUSINESS è attiva sul tuo account. Per tornare Privato modifica il tipo account nel profilo e premi “Salva profilo”: non lo cambiamo con un click accidentale.");
+    const profilo = document.getElementById("profilo-account");
+    if (profilo) { profilo.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    return;
+  }
+  rimuoviIntenzioneBusiness();
+  mostraCampiPrivati();
+  if (!utenteCorrente) {
+    apriAccesso();
+    document.getElementById("barra-utente").scrollIntoView({ behavior: "smooth", block: "start" });
+    messaggioUtente("PRIVATO selezionato: accedi o registrati con email e password. Potrai salvare fino a 3 preventivi.");
+    return;
+  }
+  if (profiloCorrente.tipo_account === "professionale") {
+    messaggioUtente("PRIVATO selezionato nel profilo, ma non ancora salvato: premi “Salva profilo” per confermare il cambio. Fino ad allora vale lo stato Business attuale.");
+    const profilo = document.getElementById("profilo-account");
+    if (profilo) { profilo.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  } else {
+    messaggioUtente("PRIVATO selezionato: percorso guidato attivo.");
+  }
+});
 document.getElementById("btn-modalita-business").addEventListener("click", function () {
+  sceltaIngresso = "business";
   salvaIntenzioneBusiness();
   aggiornaBadgeProfilo();
   if (profiloB2bApprovato()) {
@@ -3379,8 +3444,11 @@ async function caricaProfilo(utente) {
 
 document.getElementById("profilo-tipo").addEventListener("change", function () {
   const professionale = this.value === "professionale";
+  sceltaIngresso = professionale ? "business" : "privato";
+  if (professionale) { salvaIntenzioneBusiness(); } else { rimuoviIntenzioneBusiness(); }
   document.getElementById("profilo-ragione-sociale").style.display = professionale ? "" : "none";
   document.getElementById("profilo-partita-iva").style.display = professionale ? "" : "none";
+  aggiornaBadgeProfilo();
 });
 
 document.getElementById("btn-salva-profilo").addEventListener("click", async function () {
@@ -3433,6 +3501,7 @@ document.getElementById("btn-salva-profilo").addEventListener("click", async fun
   }
   profiloTabellaDisponibile = true;
   rimuoviIntenzioneBusiness();
+  sceltaIngresso = tipo === "professionale" ? "business" : "privato";
   applicaProfilo(payload, true);
   messaggioUtente(tipo === "professionale"
     ? "Richiesta Business salvata. Melgari verificherà ragione sociale e Partita IVA: dopo l’approvazione sblocchiamo tutto. Fino ad allora resti in Modalità Privato."
@@ -3475,6 +3544,7 @@ document.getElementById("btn-registrati").addEventListener("click", async functi
 });
 
 document.getElementById("btn-esci").addEventListener("click", async function () {
+  sceltaIngresso = "privato";
   rimuoviIntenzioneBusiness();
   await supabaseClient.auth.signOut();
   messaggioUtente("");
