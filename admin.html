@@ -17,6 +17,9 @@ button.rosso{background:#c62828;}
 table{width:100%;border-collapse:collapse;margin:10px 0;}
 th,td{text-align:left;padding:6px;border-bottom:1px solid #eee;font-size:14px;vertical-align:middle;}
 td input[type=text],td input[type=number]{width:100%;}
+td select{width:100%;min-width:170px;}
+.legenda-visibilita{background:#eef6ff;border:1px solid #b9d6f2;border-radius:8px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.45;}
+.riepilogo-visibilita{font-size:14px;color:#444;}
 .riga{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0;align-items:center;}
 .riga input[type=text],.riga input[type=number],.riga select{flex:1;min-width:150px;}
 .messaggio{margin:10px 0;font-size:14px;min-height:18px;}
@@ -53,7 +56,13 @@ const SUPABASE_URL = "https://igomytehnuihslzmqpju.supabase.co";
 const SUPABASE_KEY = "sb_publishable_fvd4RHW-w-SIwlW6D67uvQ_40EFdae1";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// c(nome colonna, titolo, tipo): tipo = ro (solo lettura), text, number, check, color
+// c(nome colonna, titolo, tipo): tipo = ro (solo lettura), text, number, check, color, visibilita
+const VALORI_VISIBILITA = [
+  { valore: "", etichetta: "Automatico" },
+  { valore: "privato", etichetta: "Solo Privato" },
+  { valore: "b2b", etichetta: "Solo Business" },
+  { valore: "entrambi", etichetta: "Privato e Business" }
+];
 const c = function (k, n, t) { return { k: k, n: n, t: t }; };
 
 const ctx = { listini: [], listino: null, variante: null };
@@ -76,11 +85,11 @@ const SEZIONI = [
     colonne: [c("id", "Id", "ro"), c("nome", "Nome del listino", "ro"), c("nome_pubblico", "Nome pubblico", "text")] },
 
   { id: "opzioni", titolo: "Opzioni", tabella: "opzioni", listino: true, ordine: ["id"],
-    info: "Le opzioni di ogni modello. Togli la spunta da \"Visibile\" per nasconderne una nel configuratore.",
-    colonne: [c("capitolo", "Gruppo", "ro"), c("descrizione", "Descrizione", "text"), c("visibile", "Visibile", "check")] },
+    info: "Le opzioni di ogni modello. Togli la spunta da \"Visibile\" per nasconderne una a tutti. Con \"Chi la vede\" scegli se mostrarla al Privato, al Business approvato o a entrambi.",
+    colonne: [c("capitolo", "Gruppo", "ro"), c("descrizione", "Descrizione", "text"), c("visibile", "Visibile", "check"), c("visibilita", "Chi la vede", "visibilita")] },
 
   { id: "scelte", titolo: "Scelte e sovrapprezzi", tabella: "opzioni_valori", listino: true, ordine: ["id"],
-    info: "Le scelte di ogni opzione con il loro sovrapprezzo in euro. \"Standard\" = scelta di partenza.",
+    info: "Le scelte di ogni opzione con il loro sovrapprezzo in euro. \"Standard\" = scelta di partenza. Con \"Chi la vede\" puoi riservare una singola scelta tecnica al Business approvato.",
    colonne:[
 
  c("_opzione", "Opzione", "ro"),
@@ -90,6 +99,8 @@ const SEZIONI = [
  c("standard", "Standard", "check"),
 
  c("visibile_configuratore", "Visibile", "check"),
+
+ c("visibilita", "Chi la vede", "visibilita"),
 
  c("sovrapprezzo", "Sovrapprezzo (€)", "number")
 
@@ -114,6 +125,14 @@ function h(tag, p, figli) {
 }
 
 function campo(col, valore) {
+  if (col.t === "visibilita") {
+    const sel = h("select", { title: "Automatico lascia decidere la classificazione prudente del configuratore" });
+    VALORI_VISIBILITA.forEach(function (v) {
+      sel.appendChild(h("option", { value: v.valore, textContent: v.etichetta }));
+    });
+    sel.value = ["privato", "b2b", "entrambi"].indexOf(valore) !== -1 ? valore : "";
+    return sel;
+  }
   if (col.t === "check") { return h("input", { type: "checkbox", checked: !!valore }); }
   if (col.t === "color") { return h("input", { type: "color", value: valore || "#ffffff" }); }
   if (col.t === "number") { return h("input", { type: "number", step: "0.01", value: (valore === null || valore === undefined) ? "" : valore }); }
@@ -121,9 +140,30 @@ function campo(col, valore) {
 }
 
 function leggi(col, i) {
+  if (col.t === "visibilita") { return i.value === "" ? null : i.value; }
   if (col.t === "check") { return i.checked; }
   if (col.t === "number") { return i.value === "" ? null : Number(i.value); }
   return i.value.trim();
+}
+
+function erroreColonnaVisibilita(error) {
+  const t = ((error && error.code) || "") + " " + ((error && error.message) || "") + " " + ((error && error.details) || "");
+  return /visibilita/i.test(t) && /(column|colonna|schema|cache|PGRST204|42703|does not exist|non esiste|could not find)/i.test(t);
+}
+
+async function aggiornaRiga(s, id, upd) {
+  const esito = await db.from(s.tabella).update(upd).eq("id", id);
+  if (!esito.error) { return { error: null, avviso: "" }; }
+  if (Object.prototype.hasOwnProperty.call(upd, "visibilita") && erroreColonnaVisibilita(esito.error)) {
+    const senzaVisibilita = Object.assign({}, upd);
+    delete senzaVisibilita.visibilita;
+    const riprova = await db.from(s.tabella).update(senzaVisibilita).eq("id", id);
+    if (!riprova.error) {
+      return { error: null, avviso: "colonna visibilita assente: esegui supabase-privato-b2b.sql in Supabase. Le altre modifiche sono state salvate, la scelta Privato/Business no." };
+    }
+    return { error: riprova.error, avviso: "" };
+  }
+  return { error: esito.error, avviso: "" };
 }
 
 // ---------- Accesso ----------
@@ -275,19 +315,26 @@ async function mostra(s) {
   async function salvaTutto() {
     const ids = Array.from(modificati);
     if (!ids.length) { scrivi("Nessuna modifica da salvare.", true); return; }
-    let ok = 0, errori = 0, primoErrore = "";
+    let ok = 0, errori = 0, primoErrore = "", avvisi = 0;
     for (const id of ids) {
       const r = dati.find(function (x) { return x.id === id; });
       if (!r) { modificati.delete(id); continue; }
       const upd = {};
       s.colonne.forEach(function (col) { if (col.t !== "ro") { upd[col.k] = r[col.k]; } });
-      const { error } = await db.from(s.tabella).update(upd).eq("id", id);
-      if (error) { errori++; primoErrore = error.message; } else { ok++; modificati.delete(id); }
+      const esito = await aggiornaRiga(s, id, upd);
+      if (esito.error) { errori++; primoErrore = esito.error.message; }
+      else { ok++; modificati.delete(id); if (esito.avviso) { avvisi++; primoErrore = esito.avviso; } }
     }
     if (errori) {
       aggiornaBottoni();
       scrivi("Salvate " + ok + ", con errore " + errori + ": " + primoErrore, false);
       alert("Alcune modifiche non sono state salvate: " + primoErrore);
+      return;
+    }
+    if (avvisi) {
+      scrivi("Salvate " + ok + " modifiche, ma " + primoErrore, false);
+      alert("Attenzione: " + primoErrore);
+      aggiornaBottoni();
       return;
     }
     scrivi("Salvate " + ok + " modifiche.", true);
@@ -327,6 +374,21 @@ async function mostra(s) {
   const cerca = h("input", { type: "text", placeholder: "Cerca..." });
   barra.appendChild(cerca);
   cerca.addEventListener("input", disegna);
+  const haVisibilita = s.colonne.some(function (col) { return col.k === "visibilita"; });
+  let filtroVisibilita = null;
+  let riepilogoVisibilita = null;
+  if (haVisibilita) {
+    filtroVisibilita = h("select", { title: "Filtro rapido per Chi la vede" });
+    filtroVisibilita.appendChild(h("option", { value: "tutte", textContent: "Chi la vede: tutte" }));
+    VALORI_VISIBILITA.forEach(function (v) {
+      filtroVisibilita.appendChild(h("option", { value: v.valore || "automatico", textContent: v.etichetta }));
+    });
+    filtroVisibilita.addEventListener("change", disegna);
+    barra.appendChild(filtroVisibilita);
+    cont.appendChild(h("div", { className: "legenda-visibilita", textContent: "Chi la vede: Automatico lascia decidere la classificazione prudente del configuratore (scelte semplici al Privato, tecniche al Business). Solo Privato, Solo Business e Privato e Business forzano la tua scelta. La spunta Visibile resta l'interruttore generale: se è tolta, non la vede nessuno." }));
+    riepilogoVisibilita = h("div", { className: "riepilogo-visibilita" });
+    cont.appendChild(riepilogoVisibilita);
+  }
   if (modificabile) { barra.appendChild(nuovoBottoneSalva()); }
 
   async function caricaVarianti() {
@@ -375,11 +437,28 @@ async function mostra(s) {
   cont.appendChild(scorri);
   if (modificabile) { cont.appendChild(h("div", { className: "riga" }, [nuovoBottoneSalva()])); }
 
+  function aggiornaRiepilogoVisibilita() {
+    if (!riepilogoVisibilita) { return; }
+    const conteggi = { automatico: 0, privato: 0, b2b: 0, entrambi: 0 };
+    dati.forEach(function (r) {
+      const v = ["privato", "b2b", "entrambi"].indexOf(r.visibilita) !== -1 ? r.visibilita : "automatico";
+      conteggi[v]++;
+    });
+    riepilogoVisibilita.textContent = "Riepilogo Chi la vede: Automatico " + conteggi.automatico +
+      " · Solo Privato " + conteggi.privato + " · Solo Business " + conteggi.b2b +
+      " · Privato e Business " + conteggi.entrambi + ".";
+  }
+
   function disegna() {
     const q = cerca.value.trim().toLowerCase();
     corpo.innerHTML = "";
+    aggiornaRiepilogoVisibilita();
     dati.filter(function (r) {
-      return !q || JSON.stringify(Object.values(r)).toLowerCase().indexOf(q) !== -1;
+      const testoOk = !q || JSON.stringify(Object.values(r)).toLowerCase().indexOf(q) !== -1;
+      if (!testoOk) { return false; }
+      if (!filtroVisibilita || filtroVisibilita.value === "tutte") { return true; }
+      const v = ["privato", "b2b", "entrambi"].indexOf(r.visibilita) !== -1 ? r.visibilita : "automatico";
+      return v === filtroVisibilita.value;
     }).forEach(function (r) {
       const tr = h("tr");
       const input = {};
@@ -389,10 +468,11 @@ async function mostra(s) {
           td.textContent = (r[col.k] === null || r[col.k] === undefined) ? "" : r[col.k];
         } else {
           input[col.k] = campo(col, r[col.k]);
-          input[col.k].addEventListener(col.t === "check" || col.t === "color" ? "change" : "input", function () {
+          input[col.k].addEventListener(col.t === "check" || col.t === "color" || col.t === "visibilita" ? "change" : "input", function () {
             r[col.k] = leggi(col, input[col.k]);
             modificati.add(r.id);
             aggiornaBottoni();
+            if (col.k === "visibilita") { aggiornaRiepilogoVisibilita(); }
           });
           td.appendChild(input[col.k]);
         }
@@ -413,11 +493,10 @@ bs.addEventListener("click", async function () {
     }
   });
 
-  const { error } = await db.from(s.tabella)
-    .update(upd)
-    .eq("id", r.id);
+  const esito = await aggiornaRiga(s, r.id, upd);
+  const error = esito.error;
 
-  scrivi(error ? "Errore: " + error.message : "Salvato.", !error);
+  scrivi(error ? "Errore: " + error.message : (esito.avviso ? "Salvato in parte: " + esito.avviso : "Salvato."), !error && !esito.avviso);
 
   if (!error) {
 
