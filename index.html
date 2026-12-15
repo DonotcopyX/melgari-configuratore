@@ -288,6 +288,25 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .totale-cantiere .sinistra b{display:block;font-size:15px;color:#fff}
 .totale-cantiere .importo{font-size:26px;font-weight:800;text-align:right}
 #btn-conferma{width:auto;margin-top:16px;padding:14px 22px}
+.preventivi-multipli{margin-top:18px;border:1px solid var(--bordo);border-radius:12px;padding:16px;background:#fbfcfe}
+.preventivi-testa{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.preventivi-testa h3{margin:0;font-size:17px}.preventivi-testa p{margin:4px 0 0;color:var(--grigio);font-size:13px;line-height:1.45;max-width:780px}
+#btn-nuovo-preventivo{width:auto;padding:10px 16px;font-size:14px;white-space:nowrap}
+#nota-limite-preventivi{font-size:13px;color:var(--grigio);margin-top:10px;line-height:1.45}
+.lista-preventivi{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:14px}
+.scheda-preventivo{border:1px solid var(--bordo);border-radius:12px;padding:14px;background:#fff}
+.scheda-preventivo.attivo{border-color:var(--blu);box-shadow:0 0 0 2px #dbeafe}
+.scheda-preventivo .nome{font-weight:800;font-size:16px;overflow-wrap:anywhere}
+.scheda-preventivo .meta{font-size:13px;color:var(--grigio);line-height:1.5;margin-top:4px}
+.scheda-preventivo .totale{font-size:18px;font-weight:800;color:var(--blu);margin-top:8px}
+.scheda-preventivo .azioni{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.scheda-preventivo .azioni button{width:auto;padding:8px 11px;font-size:13px}
+.badge-attivo{display:inline-block;background:#eef5ff;color:var(--blu);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;margin-bottom:8px}
+.dettagli-preventivo{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:14px}
+.dettagli-preventivo label{font-size:13px;font-weight:700;margin:0}
+.dettagli-preventivo input,.dettagli-preventivo textarea{width:100%;box-sizing:border-box;margin-top:5px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:14px}
+.dettagli-preventivo .note-campo{grid-column:1/-1}.dettagli-preventivo button{width:auto;padding:10px 16px;font-size:14px}
+@media(max-width:700px){.dettagli-preventivo{grid-template-columns:1fr}.preventivi-multipli{padding:14px}}
 @media (max-width:700px){.scheda-cantiere{flex-wrap:wrap}.scheda-cantiere .riquadro{width:100%;height:180px}.scheda-cantiere .riquadro img{max-height:170px}}
 </style>
 </head>
@@ -490,10 +509,33 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <section class="sezione-cantiere" id="sezione-cantiere" aria-label="Il tuo preventivo">
   <div class="cantiere-testa">
     <div>
-      <h2>Il tuo preventivo</h2>
+      <h2 id="titolo-preventivo-attivo">Il tuo preventivo</h2>
       <p class="sottotitolo">Queste sono le finestre che hai già aggiunto. Puoi modificarle, duplicarle o eliminarle prima di richiedere il preventivo a Melgari.</p>
     </div>
     <div class="contatore" id="contatore-cantiere">0 serramenti</div>
+  </div>
+  <div class="preventivi-multipli" id="preventivi-multipli">
+    <div class="preventivi-testa">
+      <div>
+        <h3>I tuoi preventivi</h3>
+        <p>Ogni preventivo è separato: aprine uno per vedere e modificare solo i suoi serramenti. Quello attivo è evidenziato.</p>
+      </div>
+      <button type="button" id="btn-nuovo-preventivo">＋ Nuovo preventivo</button>
+    </div>
+    <div id="nota-limite-preventivi" aria-live="polite"></div>
+    <div class="lista-preventivi" id="lista-preventivi"></div>
+    <div class="dettagli-preventivo">
+      <label>Nome preventivo
+        <input type="text" id="preventivo-nome" maxlength="120" placeholder="Es. Cliente Rossi – Villa Cremona" autocomplete="off">
+      </label>
+      <label>Cliente
+        <input type="text" id="preventivo-cliente" maxlength="120" placeholder="Es. Mario Rossi" autocomplete="off">
+      </label>
+      <label class="note-campo">Note del preventivo
+        <textarea id="preventivo-note" maxlength="2000" rows="2" placeholder="Indirizzo, tempi, richieste particolari..."></textarea>
+      </label>
+      <button type="button" id="btn-salva-dettagli-preventivo" class="btn-secondario-pagina">Salva nome e dettagli</button>
+    </div>
   </div>
   <div id="nota-cantiere" class="nota" style="margin-top:12px;"></div>
   <button type="button" id="btn-altro-serramento" class="btn-secondario-pagina" style="display:none;margin-top:12px;width:auto;padding:11px 18px;">＋ Aggiungi un altro serramento</button>
@@ -520,7 +562,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </div>
 
 <div id="pagina-riepilogo" class="riepilogo-pagina" style="display:none;">
-  <h2>Riepilogo del preventivo</h2>
+  <h2 id="titolo-riepilogo-preventivo">Riepilogo del preventivo</h2>
   <div id="riepilogo-voci"></div>
   <div id="riepilogo-totale" style="background:#1d2733;color:white;border-radius:12px;padding:20px;font-size:24px;font-weight:700;text-align:right;"></div>
   <div class="box" style="margin-top:20px;">
@@ -761,6 +803,7 @@ let profiloCorrente = {
   stato_b2b: "non_richiesto"
 };
 let profiloTabellaDisponibile = null; // null = non ancora verificata
+let profiloCaricato = false; // finche' e' false non applicare limiti preventivi
 let modalitaOpzioniCaricate = "privato";
 
 function profiloB2bApprovato() {
@@ -3173,6 +3216,7 @@ function applicaProfilo(profilo, ricaricaSeCambiaModalita) {
   const modalitaPrima = modalitaProfilo();
   profiloCorrente = normalizzaProfilo(profilo);
   aggiornaCampiProfilo();
+  try { if (typeof mostraPreventivi === "function") { mostraPreventivi(); } } catch (e) {}
   if (ricaricaSeCambiaModalita && modalitaProfilo() !== modalitaOpzioniCaricate) {
     ricaricaOpzioniPerProfilo();
   }
@@ -3184,9 +3228,11 @@ function applicaProfilo(profilo, ricaricaSeCambiaModalita) {
 // bloccarsi: e' il comportamento sicuro di default.
 async function caricaProfilo(utente) {
   if (!utente) {
+    profiloCaricato = false;
     applicaProfilo(null, true);
     return;
   }
+  profiloCaricato = false;
   try {
     const { data, error } = await supabaseClient
       .from("profili")
@@ -3197,6 +3243,8 @@ async function caricaProfilo(utente) {
     profiloTabellaDisponibile = true;
     if (data) {
       applicaProfilo(data, true);
+      profiloCaricato = true;
+      if (typeof mostraPreventivi === "function") { mostraPreventivi(); }
       return;
     }
     // Primo accesso: crea il profilo privato di default.
@@ -3210,7 +3258,10 @@ async function caricaProfilo(utente) {
     const inserimento = await supabaseClient.from("profili").insert(nuovo);
     if (inserimento.error) { throw inserimento.error; }
     applicaProfilo(nuovo, true);
+    profiloCaricato = true;
+    if (typeof mostraPreventivi === "function") { mostraPreventivi(); }
   } catch (errore) {
+    profiloCaricato = true;
     profiloTabellaDisponibile = false;
     console.log("Profilo non disponibile, resto in Modalità Privato", errore);
     applicaProfilo(null, true);
@@ -3372,9 +3423,14 @@ function utenteCambiato(utente) {
       caricaCantiere();
     }, 0);
   } else {
+    profiloCaricato = false;
     applicaProfilo(null, true);
-    cantiere = [];
-    cantiereId = null;
+    if (typeof reimpostaPreventiviOspite === "function") {
+      reimpostaPreventiviOspite();
+    } else {
+      cantiere = [];
+      cantiereId = null;
+    }
     mostraCantiere();
   }
 }
@@ -3393,9 +3449,291 @@ supabaseClient.auth.getSession().then(function (r) {
 aggiornaCampiProfilo();
 
 
-// ---------- IL MIO CANTIERE (finestre salvate nel database) ----------
-let cantiere = [];          // finestre aggiunte al preventivo
-let cantiereId = null;      // riga della tabella cantieri del cliente collegato
+// ---------- PREVENTIVI MULTIPLI (v45) ----------
+// Ogni riga della tabella "cantieri" e' un preventivo separato.
+// "cantiere" resta l'array dei serramenti del preventivo attivo, cosi'
+// prezzi, anteprima, riepilogo e stampa continuano a lavorare come prima.
+let cantiere = [];          // serramenti del preventivo attivo
+let cantiereId = null;      // id database del preventivo attivo
+let preventivi = [];        // tutti i preventivi dell'utente (o uno locale ospite)
+let preventivoAttivo = null;
+let preventiviCaricatiPerUtente = null;
+let codaSalvataggiPreventivi = Promise.resolve();
+let ultimoPreventivoDettagliId = "__mai__";
+
+function copiaProfonda(valore) {
+  return JSON.parse(JSON.stringify(valore || []));
+}
+function nomePreventivoValido(nome, indice) {
+  const pulito = String(nome || "").trim().replace(/\s+/g, " ").slice(0, 120);
+  return pulito || ("Preventivo " + ((indice || 0) + 1));
+}
+function totaleConfigurazione(configurazione) {
+  return (Array.isArray(configurazione) ? configurazione : []).reduce(function (somma, f) {
+    return somma + (Number(f && f.prezzo) || 0);
+  }, 0);
+}
+function limitePreventivi() {
+  if (!utenteCorrente) { return 1; }
+  if (!profiloCaricato) { return Infinity; } // profilo in lettura: non bloccare
+  return profiloB2bApprovato() ? Infinity : 3;
+}
+function puoCrearePreventivo() {
+  return preventivi.length < limitePreventivi();
+}
+function messaggioLimitePreventivi() {
+  if (!utenteCorrente) {
+    return "Come ospite puoi preparare un preventivo temporaneo. Accedi o registrati per salvarlo e crearne altri.";
+  }
+  if (!profiloCaricato) {
+    return "Sto leggendo il tuo profilo: intanto puoi continuare a lavorare.";
+  }
+  if (profiloB2bApprovato()) {
+    return "Account B2B professionale: puoi salvare tutti i preventivi che ti servono, uno per cliente o cantiere.";
+  }
+  return "Con l'account privato puoi salvare fino a 3 preventivi. Se lavori per clienti e cantieri diversi, richiedi l'account professionale B2B per averne senza limite pratico.";
+}
+function normalizzaPreventivo(riga, indice) {
+  const r = riga || {};
+  return {
+    id: r.id || null,
+    nome: nomePreventivoValido(r.nome, indice),
+    cliente: String(r.cliente || "").trim().slice(0, 120),
+    note: String(r.note || "").slice(0, 2000),
+    stato: String(r.stato || "bozza"),
+    configurazione: Array.isArray(r.configurazione) ? r.configurazione : [],
+    created_at: r.created_at || null,
+    updated_at: r.updated_at || r.created_at || null
+  };
+}
+function sincronizzaPreventivoAttivo() {
+  if (!preventivoAttivo) {
+    preventivoAttivo = normalizzaPreventivo({ nome: "Preventivo 1", configurazione: cantiere }, 0);
+    preventivi = [preventivoAttivo];
+  }
+  preventivoAttivo.configurazione = cantiere;
+  cantiereId = preventivoAttivo.id || null;
+  return preventivoAttivo;
+}
+function reimpostaPreventiviOspite() {
+  cantiere = [];
+  cantiereId = null;
+  preventivoAttivo = normalizzaPreventivo({ nome: "Preventivo 1", configurazione: cantiere }, 0);
+  preventivi = [preventivoAttivo];
+  preventiviCaricatiPerUtente = null;
+  ultimoPreventivoDettagliId = "__mai__";
+}
+function dataPreventivoTesto(preventivo) {
+  const valore = preventivo && (preventivo.updated_at || preventivo.created_at);
+  if (!valore) { return "Data non disponibile"; }
+  const data = new Date(valore);
+  if (isNaN(data.getTime())) { return "Data non disponibile"; }
+  return "Aggiornato " + data.toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" }) +
+    " · " + data.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+}
+function aggiornaDettagliPreventivoUI(forza) {
+  const attivo = sincronizzaPreventivoAttivo();
+  const chiave = String(attivo.id || "locale") + "|" + attivo.nome;
+  const nomeEl = document.getElementById("preventivo-nome");
+  const clienteEl = document.getElementById("preventivo-cliente");
+  const noteEl = document.getElementById("preventivo-note");
+  if (!nomeEl || !clienteEl || !noteEl) { return; }
+  if (forza || ultimoPreventivoDettagliId !== chiave) {
+    if (document.activeElement !== nomeEl) { nomeEl.value = attivo.nome || ""; }
+    if (document.activeElement !== clienteEl) { clienteEl.value = attivo.cliente || ""; }
+    if (document.activeElement !== noteEl) { noteEl.value = attivo.note || ""; }
+    ultimoPreventivoDettagliId = chiave;
+  }
+}
+function mostraPreventivi() {
+  const lista = document.getElementById("lista-preventivi");
+  if (!lista) { return; }
+  const attivo = sincronizzaPreventivoAttivo();
+  const titolo = document.getElementById("titolo-preventivo-attivo");
+  if (titolo) { titolo.textContent = "Il tuo preventivo: " + attivo.nome; }
+  const notaLimite = document.getElementById("nota-limite-preventivi");
+  if (notaLimite) { notaLimite.textContent = messaggioLimitePreventivi(); }
+  const btnNuovo = document.getElementById("btn-nuovo-preventivo");
+  if (btnNuovo) {
+    const consentito = puoCrearePreventivo();
+    btnNuovo.disabled = !consentito;
+    btnNuovo.className = consentito ? "" : "btn-disattivo";
+    btnNuovo.title = consentito ? "" : messaggioLimitePreventivi();
+  }
+  aggiornaDettagliPreventivoUI(false);
+  lista.innerHTML = "";
+  preventivi.forEach(function (preventivo, indice) {
+    const configurazione = preventivo === attivo ? cantiere : preventivo.configurazione;
+    const scheda = document.createElement("div");
+    scheda.className = "scheda-preventivo" + (preventivo === attivo ? " attivo" : "");
+    if (preventivo === attivo) {
+      const badge = document.createElement("span");
+      badge.className = "badge-attivo";
+      badge.textContent = "Preventivo attivo";
+      scheda.appendChild(badge);
+    }
+    const nome = document.createElement("div");
+    nome.className = "nome";
+    nome.textContent = preventivo.nome;
+    scheda.appendChild(nome);
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const n = Array.isArray(configurazione) ? configurazione.length : 0;
+    meta.textContent = (preventivo.cliente ? "Cliente: " + preventivo.cliente + " · " : "") +
+      n + (n === 1 ? " serramento" : " serramenti") + " · " + dataPreventivoTesto(preventivo) +
+      (!utenteCorrente ? " · temporaneo, non salvato" : (!preventivo.id ? " · salvataggio da completare" : ""));
+    scheda.appendChild(meta);
+    const totale = document.createElement("div");
+    totale.className = "totale";
+    totale.textContent = formatoEuro(totaleConfigurazione(configurazione));
+    scheda.appendChild(totale);
+    const azioni = document.createElement("div");
+    azioni.className = "azioni";
+    function bottone(testo, classe, azione) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = testo;
+      if (classe) { b.className = classe; }
+      b.addEventListener("click", function () { azione(preventivo, indice); });
+      azioni.appendChild(b);
+      return b;
+    }
+    const apri = bottone(preventivo === attivo ? "Aperto" : "Apri", "btn-secondario-pagina", apriPreventivo);
+    if (preventivo === attivo) { apri.disabled = true; }
+    bottone("Rinomina", "btn-secondario-pagina", rinominaPreventivo);
+    bottone("Duplica preventivo", "btn-secondario-pagina", duplicaPreventivo);
+    bottone("Elimina preventivo", "btn-pericolo", eliminaPreventivo);
+    scheda.appendChild(azioni);
+    lista.appendChild(scheda);
+  });
+}
+async function attivaPreventivo(preventivo) {
+  uscitaDallaModificaSePresente();
+  preventivoAttivo = preventivo;
+  cantiere = Array.isArray(preventivo.configurazione) ? preventivo.configurazione : [];
+  preventivo.configurazione = cantiere;
+  cantiereId = preventivo.id || null;
+  ultimoPreventivoDettagliId = "__mai__";
+  mostraCantiere();
+  if (document.getElementById("pagina-riepilogo").style.display !== "none") { disegnaRiepilogo(); }
+}
+async function apriPreventivo(preventivo) {
+  if (!preventivo || preventivo === preventivoAttivo) { return; }
+  const salvato = await salvaCantiere();
+  if (utenteCorrente && !salvato) {
+    messaggioUtente("Non sono riuscito a salvare il preventivo attivo: non cambio preventivo per non perdere modifiche.", true);
+    return;
+  }
+  await attivaPreventivo(preventivo);
+  messaggioUtente("Preventivo aperto: " + preventivo.nome + ".");
+}
+async function nuovoPreventivo() {
+  if (!puoCrearePreventivo()) {
+    messaggioUtente(messaggioLimitePreventivi(), true);
+    mostraPreventivi();
+    return;
+  }
+  const salvato = await salvaCantiere();
+  if (utenteCorrente && !salvato) {
+    messaggioUtente("Non sono riuscito a salvare il preventivo attivo: riprova prima di crearne un altro.", true);
+    return;
+  }
+  uscitaDallaModificaSePresente();
+  const nuovo = normalizzaPreventivo({
+    nome: "Preventivo " + (preventivi.length + 1),
+    configurazione: []
+  }, preventivi.length);
+  preventivi.unshift(nuovo);
+  await attivaPreventivo(nuovo);
+  if (utenteCorrente) { await salvaCantiere(); }
+  mostraCantiere();
+  const nomeEl = document.getElementById("preventivo-nome");
+  if (nomeEl) { nomeEl.focus(); nomeEl.select(); }
+}
+async function rinominaPreventivo(preventivo) {
+  const nuovoNome = prompt("Nome del preventivo", preventivo.nome);
+  if (nuovoNome === null) { return; }
+  preventivo.nome = nomePreventivoValido(nuovoNome, preventivi.indexOf(preventivo));
+  if (preventivo === preventivoAttivo) { ultimoPreventivoDettagliId = "__mai__"; }
+  mostraCantiere();
+  if (utenteCorrente) { await salvaPreventivo(preventivo); mostraCantiere(); }
+}
+async function duplicaPreventivo(preventivo) {
+  if (!puoCrearePreventivo()) {
+    messaggioUtente(messaggioLimitePreventivi(), true);
+    mostraPreventivi();
+    return;
+  }
+  const salvato = await salvaCantiere();
+  if (utenteCorrente && !salvato) {
+    messaggioUtente("Non sono riuscito a salvare il preventivo attivo: riprova prima di duplicare.", true);
+    return;
+  }
+  sincronizzaPreventivoAttivo();
+  const copia = normalizzaPreventivo({
+    nome: nomePreventivoValido(preventivo.nome + " (copia)", preventivi.length),
+    cliente: preventivo.cliente,
+    note: preventivo.note,
+    stato: "bozza",
+    configurazione: copiaProfonda(preventivo === preventivoAttivo ? cantiere : preventivo.configurazione)
+  }, preventivi.length);
+  preventivi.unshift(copia);
+  await attivaPreventivo(copia);
+  if (utenteCorrente) { await salvaCantiere(); }
+  mostraCantiere();
+  messaggioUtente("Preventivo duplicato: " + copia.nome + ".");
+}
+async function eliminaPreventivo(preventivo) {
+  const configurazione = preventivo === preventivoAttivo ? cantiere : preventivo.configurazione;
+  const n = Array.isArray(configurazione) ? configurazione.length : 0;
+  const ultimo = preventivi.length <= 1;
+  const testo = ultimo
+    ? "Eliminare l'ultimo preventivo \"" + preventivo.nome + "\" con " + n + " serramenti? Dopo l'eliminazione resterà un nuovo preventivo vuoto."
+    : "Eliminare il preventivo \"" + preventivo.nome + "\" con " + n + " serramenti? L'operazione non si può annullare.";
+  if (!confirm(testo)) { return; }
+  uscitaDallaModificaSePresente();
+  if (utenteCorrente) {
+    await codaSalvataggiPreventivi;
+  }
+  if (utenteCorrente && preventivo.id) {
+    const { error } = await supabaseClient.from("cantieri").delete().eq("id", preventivo.id);
+    if (error) {
+      console.error(error);
+      messaggioUtente("Non sono riuscito a eliminare il preventivo. Riprova.", true);
+      return;
+    }
+  }
+  const eraAttivo = preventivo === preventivoAttivo;
+  preventivi = preventivi.filter(function (p) { return p !== preventivo; });
+  if (preventivi.length === 0) {
+    const vuoto = normalizzaPreventivo({ nome: "Preventivo 1", configurazione: [] }, 0);
+    preventivi = [vuoto];
+    await attivaPreventivo(vuoto);
+    if (utenteCorrente) { await salvaCantiere(); }
+  } else if (eraAttivo) {
+    const ordinati = preventivi.slice().sort(function (a, b) {
+      return String(b.updated_at || b.created_at || "").localeCompare(String(a.updated_at || a.created_at || ""));
+    });
+    await attivaPreventivo(ordinati[0]);
+  }
+  mostraCantiere();
+  messaggioUtente("Preventivo eliminato.");
+}
+async function salvaDettagliPreventivo() {
+  const attivo = sincronizzaPreventivoAttivo();
+  attivo.nome = nomePreventivoValido(document.getElementById("preventivo-nome").value, preventivi.indexOf(attivo));
+  attivo.cliente = document.getElementById("preventivo-cliente").value.trim().slice(0, 120);
+  attivo.note = document.getElementById("preventivo-note").value.slice(0, 2000);
+  ultimoPreventivoDettagliId = "__mai__";
+  mostraCantiere();
+  if (!utenteCorrente) {
+    messaggioUtente("Nome e dettagli restano in questa pagina: accedi o registrati per salvarli nel tuo account.");
+    return;
+  }
+  const salvato = await salvaCantiere();
+  mostraCantiere();
+  if (salvato) { messaggioUtente("Preventivo salvato: " + attivo.nome + "."); }
+}
 
 function uscitaDallaModificaSePresente() {
   if (typeof uscitaDallaModifica === "function") { uscitaDallaModifica(); }
@@ -3422,6 +3760,7 @@ function disegnoCorrente() {
 }
 
 function mostraCantiere() {
+  sincronizzaPreventivoAttivo();
   const contenitore = document.getElementById("lista-finestre");
   contenitore.innerHTML = "";
   const n = cantiere.length;
@@ -3588,8 +3927,9 @@ function mostraCantiere() {
   totalePreventivo = totaleCantiere();
 
   document.getElementById("nota-cantiere").textContent = utenteCorrente
-    ? (n ? "Salvato nel tuo account: lo ritrovi anche se chiudi la pagina." : "Il tuo preventivo \u00e8 vuoto: aggiungi il primo serramento.")
+    ? (n ? "Preventivo attivo salvato nel tuo account: lo ritrovi anche se chiudi la pagina." : "Questo preventivo è vuoto: aggiungi il primo serramento.")
     : (n ? "Accedi o registrati in alto per non perdere queste finestre se chiudi la pagina." : "");
+  mostraPreventivi();
 }
 
 // Modifica un serramento direttamente dal cantiere (stessa logica del riepilogo)
@@ -3607,45 +3947,133 @@ async function modificaDaCantiere(indice) {
   window.scrollTo(0, 0);
 }
 
+function payloadPreventivo(preventivo, configurazione, livello) {
+  const payload = { configurazione: copiaProfonda(configurazione) };
+  if (livello >= 1) { payload.nome = preventivo.nome; }
+  if (livello >= 2) {
+    payload.cliente = preventivo.cliente || null;
+    payload.note = preventivo.note || null;
+    payload.stato = preventivo.stato || "bozza";
+  }
+  if (livello >= 3) { payload.updated_at = new Date().toISOString(); }
+  return payload;
+}
+async function scriviPreventivo(preventivo, configurazione) {
+  // Fallback progressivo: prima dell'SQL v45 nome/cliente/note/stato o
+  // updated_at potrebbero non esistere. In quel caso salviamo almeno i
+  // serramenti, senza bloccare il configuratore.
+  let ultimoErrore = null;
+  for (let livello = 3; livello >= 0; livello--) {
+    const payload = payloadPreventivo(preventivo, configurazione, livello);
+    let risultato;
+    if (preventivo.id) {
+      risultato = await supabaseClient.from("cantieri").update(payload).eq("id", preventivo.id);
+    } else {
+      risultato = await supabaseClient.from("cantieri").insert(payload).select("id").single();
+    }
+    if (!risultato.error) {
+      if (!preventivo.id && risultato.data && risultato.data.id) {
+        preventivo.id = risultato.data.id;
+      }
+      preventivo.updated_at = new Date().toISOString();
+      if (preventivo === preventivoAttivo) { cantiereId = preventivo.id; }
+      return true;
+    }
+    ultimoErrore = risultato.error;
+    console.log("Salvataggio preventivo, tentativo livello " + livello + " non riuscito", risultato.error);
+  }
+  console.error(ultimoErrore);
+  messaggioUtente("Non sono riuscito a salvare il preventivo. Riprova.", true);
+  return false;
+}
+function salvaPreventivo(preventivo) {
+  if (!utenteCorrente || !preventivo) { return Promise.resolve(false); }
+  if (preventivo === preventivoAttivo) { sincronizzaPreventivoAttivo(); }
+  // Fotografia immediata: se l'utente cambia preventivo mentre una
+  // scrittura e' in corso, la coda salva comunque la riga giusta.
+  const configurazione = copiaProfonda(preventivo.configurazione);
+  const copiaMeta = {
+    nome: preventivo.nome, cliente: preventivo.cliente,
+    note: preventivo.note, stato: preventivo.stato
+  };
+  const operazione = codaSalvataggiPreventivi.then(function () {
+    Object.assign(preventivo, copiaMeta);
+    return scriviPreventivo(preventivo, configurazione);
+  });
+  codaSalvataggiPreventivi = operazione.catch(function () { return false; });
+  return operazione;
+}
 async function salvaCantiere() {
   if (!utenteCorrente) { return false; }
-  if (cantiereId) {
-    const { error } = await supabaseClient.from("cantieri")
-      .update({ configurazione: cantiere, updated_at: new Date().toISOString() })
-      .eq("id", cantiereId);
-    if (error) { console.error(error); messaggioUtente("Non sono riuscito a salvare il preventivo. Riprova.", true); return false; }
-  } else {
-    const { data, error } = await supabaseClient.from("cantieri")
-      .insert({ configurazione: cantiere })
-      .select("id").single();
-    if (error) { console.error(error); messaggioUtente("Non sono riuscito a salvare il preventivo. Riprova.", true); return false; }
-    cantiereId = data.id;
-  }
-  return true;
+  return salvaPreventivo(sincronizzaPreventivoAttivo());
 }
 
-// Dopo l'accesso: legge il cantiere salvato e ci aggiunge eventuali finestre fatte prima di accedere
+async function leggiPreventiviDatabase() {
+  const tentativi = [
+    { colonne: "id, configurazione, nome, cliente, note, stato, created_at, updated_at", ordine: "updated_at" },
+    { colonne: "id, configurazione, nome, cliente, note, stato, created_at", ordine: "created_at" },
+    { colonne: "id, configurazione, nome, created_at, updated_at", ordine: "updated_at" },
+    { colonne: "id, configurazione, nome, created_at", ordine: "created_at" },
+    { colonne: "id, configurazione, created_at, updated_at", ordine: "updated_at" },
+    { colonne: "id, configurazione, created_at", ordine: "created_at" },
+    { colonne: "id, configurazione", ordine: null }
+  ];
+  let ultimoErrore = null;
+  for (const tentativo of tentativi) {
+    let query = supabaseClient.from("cantieri").select(tentativo.colonne);
+    if (tentativo.ordine) { query = query.order(tentativo.ordine, { ascending: false }); }
+    const { data, error } = await query;
+    if (!error) { return data || []; }
+    ultimoErrore = error;
+    console.log("Lettura preventivi, fallback colonne", tentativo.colonne, error);
+  }
+  throw ultimoErrore || new Error("Lettura preventivi non riuscita");
+}
+
+// Dopo l'accesso: legge tutti i preventivi. Eventuali finestre fatte da
+// ospite entrano una sola volta nel preventivo attivo piu' recente, oppure
+// nel primo preventivo creato se l'account non ne aveva ancora.
 async function caricaCantiere() {
   if (!utenteCorrente) { return; }
-  const { data, error } = await supabaseClient.from("cantieri")
-    .select("id, configurazione")
-    .order("created_at", { ascending: true })
-    .limit(1);
-  if (error) { console.error(error); return; }
-
-  const daAggiungere = cantiere.slice();
-  if (data && data.length > 0) {
-    cantiereId = data[0].id;
-    cantiere = Array.isArray(data[0].configurazione) ? data[0].configurazione : [];
-  } else {
-    cantiereId = null;
-    cantiere = [];
+  if (preventiviCaricatiPerUtente === utenteCorrente.id) { return; }
+  const utenteId = utenteCorrente.id;
+  let righe;
+  try {
+    righe = await leggiPreventiviDatabase();
+  } catch (error) {
+    console.error(error);
+    messaggioUtente("Non sono riuscito a leggere i tuoi preventivi salvati. Riprova tra poco.", true);
+    return;
   }
-  cantiere = cantiere.concat(daAggiungere);
+  if (!utenteCorrente || utenteCorrente.id !== utenteId) { return; }
+  const daAggiungere = cantiere.slice();
+  if (righe.length > 0) {
+    preventivi = righe.map(function (riga, indice) { return normalizzaPreventivo(riga, indice); });
+    // La vecchia singola riga diventa semplicemente il primo preventivo.
+    preventivoAttivo = preventivi[0];
+    cantiere = preventivoAttivo.configurazione;
+    if (daAggiungere.length > 0) {
+      cantiere = cantiere.concat(daAggiungere);
+      preventivoAttivo.configurazione = cantiere;
+    }
+  } else {
+    preventivoAttivo = normalizzaPreventivo({
+      nome: "Preventivo 1",
+      configurazione: daAggiungere
+    }, 0);
+    preventivi = [preventivoAttivo];
+    cantiere = preventivoAttivo.configurazione;
+  }
+  cantiereId = preventivoAttivo.id || null;
+  preventiviCaricatiPerUtente = utenteId;
+  ultimoPreventivoDettagliId = "__mai__";
   mostraCantiere();
-  if (daAggiungere.length > 0 || !cantiereId) { await salvaCantiere(); }
+  if (daAggiungere.length > 0 || !cantiereId) { await salvaCantiere(); mostraCantiere(); }
   if (document.getElementById("pagina-riepilogo").style.display !== "none") { disegnaRiepilogo(); }
 }
+
+document.getElementById("btn-nuovo-preventivo").addEventListener("click", nuovoPreventivo);
+document.getElementById("btn-salva-dettagli-preventivo").addEventListener("click", salvaDettagliPreventivo);
 
 let indiceInModifica = null;   // posizione del serramento che si sta modificando (null = nuovo)
 
@@ -3928,6 +4356,10 @@ function intestazioneStampa(riferimento, titoloDoc) {
     "Riferimento: " + riferimento,
     "Data: " + new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })
   ];
+  if (typeof preventivoAttivo !== "undefined" && preventivoAttivo) {
+    righe.push("Preventivo: " + preventivoAttivo.nome);
+    if (preventivoAttivo.cliente) { righe.push("Cliente preventivo: " + preventivoAttivo.cliente); }
+  }
   if (cliente.nome) { righe.push("Cliente: " + cliente.nome); }
   righe.forEach(function (riga) {
     const div = document.createElement("div");
@@ -4314,6 +4746,8 @@ function creaDatiScheda(f) {
 }
 
 function disegnaRiepilogo() {
+  const titoloRiepilogo = document.getElementById("titolo-riepilogo-preventivo");
+  if (titoloRiepilogo && preventivoAttivo) { titoloRiepilogo.textContent = "Riepilogo del preventivo: " + preventivoAttivo.nome; }
   const contenitore = document.getElementById("riepilogo-voci");
   contenitore.innerHTML = "";
 
@@ -4438,7 +4872,11 @@ document.getElementById("btn-richiedi-preventivo").addEventListener("click", asy
   const { data, error } = await supabaseClient.functions.invoke("richiedi-preventivo", {
     body: {
       telefono: document.getElementById("richiesta-telefono").value,
-      note: document.getElementById("richiesta-note").value
+      note: document.getElementById("richiesta-note").value,
+      preventivo_id: preventivoAttivo ? preventivoAttivo.id : null,
+      preventivo_nome: preventivoAttivo ? preventivoAttivo.nome : "",
+      cliente: preventivoAttivo ? preventivoAttivo.cliente : "",
+      preventivo_note: preventivoAttivo ? preventivoAttivo.note : ""
     }
   });
 
