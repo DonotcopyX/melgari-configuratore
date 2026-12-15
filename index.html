@@ -56,6 +56,32 @@ a{color:var(--blu)}
 .aree-ingresso button.business .stato-scelta.verifica{border-color:#f2d492;background:#fff7e0;color:#7a5200}
 #nota-modalita{margin:12px 2px 0;font-size:13.5px;color:var(--grigio);line-height:1.45}
 @media(max-width:760px){.scelta-ingresso{padding:14px}.aree-ingresso{grid-template-columns:1fr}.aree-ingresso button{min-height:104px;padding:17px}.aree-ingresso .titolo-scelta{font-size:22px}}
+[hidden]{display:none!important}
+/* Menu categorie (v51): Serramenti / Accessori di montaggio / Altro Business */
+.menu-categorie{max-width:1240px;margin:0 auto 18px;background:#fff;border:1px solid var(--bordo);border-radius:var(--raggio);padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.menu-categorie h2{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+.menu-categorie .intro-categorie{margin:0 0 13px;color:var(--grigio);font-size:14px;line-height:1.45}
+.bottoni-categorie{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.bottoni-categorie.senza-altro{grid-template-columns:repeat(2,1fr)}
+.bottoni-categorie button{width:100%;min-height:76px;padding:15px 17px;text-align:left;border-radius:13px;border:2px solid var(--bordo);background:#fff;color:var(--inchiostro);cursor:pointer;font:inherit;transition:border-color .15s,background .15s,box-shadow .15s}
+.bottoni-categorie button:hover{border-color:#9fc4ec;background:#f7fbff}
+.bottoni-categorie button:focus-visible{outline:3px solid #9fc4ec;outline-offset:2px}
+.bottoni-categorie button.attiva{border-color:var(--blu);background:#eef5ff;box-shadow:0 0 0 3px #d7e9fb inset}
+.bottoni-categorie button[data-categoria="altro"].attiva{border-color:var(--verde);background:#eef8f0;box-shadow:0 0 0 3px #d3ecd9 inset}
+.bottoni-categorie .titolo-categoria{display:block;font-size:18px;font-weight:850;line-height:1.2;margin-bottom:5px}
+.bottoni-categorie .testo-categoria{display:block;font-size:13.5px;line-height:1.4;color:var(--grigio);font-weight:550}
+.sezione-categoria{max-width:1240px;margin:0 auto 22px;background:#fff;border:1px solid var(--bordo);border-radius:var(--raggio);padding:28px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.sezione-categoria .etichetta-categoria{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef5ff;color:var(--blu-scuro);font-size:12.5px;font-weight:850;margin-bottom:14px}
+.sezione-categoria.business .etichetta-categoria{background:#eef8f0;color:#145c2b}
+.sezione-categoria h2{font-size:25px;line-height:1.2;margin:0 0 10px;letter-spacing:-.02em}
+.sezione-categoria p{color:var(--grigio);font-size:15.5px;line-height:1.6;margin:0 0 14px;max-width:820px}
+.azioni-categoria{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.azioni-categoria a{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:10px;font-weight:750;text-decoration:none;border:1px solid var(--blu)}
+.azioni-categoria .cta-principale{background:var(--blu);color:#fff}
+.azioni-categoria .cta-principale:hover{background:var(--blu-scuro)}
+.azioni-categoria .cta-secondaria{background:#fff;color:var(--blu)}
+.azioni-categoria .cta-secondaria:hover{background:#eef5ff}
+@media(max-width:760px){.menu-categorie{padding:14px}.bottoni-categorie,.bottoni-categorie.senza-altro{grid-template-columns:1fr}.bottoni-categorie button{min-height:68px}.sezione-categoria{padding:21px}.azioni-categoria a{flex:1 1 100%}}
 #profilo-account{flex-basis:100%;border-top:1px solid var(--bordo);padding-top:14px}
 #profilo-account .profilo-campi{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 #profilo-account select{width:220px;margin:0;padding:10px 12px}
@@ -346,7 +372,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
 </header>
 
-<section class="scelta-ingresso" aria-labelledby="titolo-scelta-ingresso">
+<section class="scelta-ingresso" id="scelta-ingresso" aria-labelledby="titolo-scelta-ingresso">
   <h2 id="titolo-scelta-ingresso">Come vuoi iscriverti?</h2>
   <p class="intro-scelta">Scegli prima il percorso, poi inserisci i tuoi dati qui sotto.</p>
   <div class="aree-ingresso" role="group" aria-label="Scelta percorso configuratore">
@@ -414,7 +440,50 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div id="messaggio-utente"></div>
 </div>
 
-<nav class="stepper" aria-label="Passi del configuratore">
+<nav class="menu-categorie" id="menu-categorie" aria-labelledby="titolo-menu-categorie">
+  <h2 id="titolo-menu-categorie">Cosa vuoi configurare?</h2>
+  <p class="intro-categorie">Scegli la categoria: il preventivo dei serramenti resta salvato anche se dai un’occhiata alle altre sezioni.</p>
+  <div class="bottoni-categorie senza-altro" id="bottoni-categorie" role="group" aria-label="Categorie del configuratore">
+    <button type="button" class="attiva" data-categoria="serramenti" aria-pressed="true">
+      <span class="titolo-categoria">Serramenti</span>
+      <span class="testo-categoria">Finestre e porte finestra, in 5 passi.</span>
+    </button>
+    <button type="button" data-categoria="accessori" aria-pressed="false">
+      <span class="titolo-categoria">Accessori di montaggio</span>
+      <span class="testo-categoria">Sezione in preparazione.</span>
+    </button>
+    <button type="button" data-categoria="altro" aria-pressed="false" hidden>
+      <span class="titolo-categoria">Altro</span>
+      <span class="testo-categoria">Area Business in sviluppo.</span>
+    </button>
+  </div>
+</nav>
+
+<section class="sezione-categoria" id="sezione-accessori" aria-labelledby="titolo-accessori" hidden>
+  <span class="etichetta-categoria">Accessori di montaggio</span>
+  <h2 id="titolo-accessori">Sezione in preparazione</h2>
+  <p>Stiamo preparando questa parte del configuratore. Nel frattempo, se ti servono accessori per il montaggio o vuoi verificare la compatibilità con i tuoi serramenti, contatta Melgari: ti aiutiamo a scegliere quelli giusti senza inventare prodotti o prezzi online.</p>
+  <p>Il preventivo dei serramenti che stai preparando resta dov’è: torna alla categoria <b>Serramenti</b> quando vuoi continuare.</p>
+  <div class="azioni-categoria">
+    <a class="cta-principale" href="https://wa.me/390372835238?text=Buongiorno%2C%20vorrei%20informazioni%20sugli%20accessori%20di%20montaggio." target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+    <a class="cta-secondaria" href="mailto:info@melgari.com?subject=Accessori%20di%20montaggio">info@melgari.com</a>
+    <a class="cta-secondaria" href="tel:+390372835238">0372 835238</a>
+  </div>
+</section>
+
+<section class="sezione-categoria business" id="sezione-altro" aria-labelledby="titolo-altro" hidden>
+  <span class="etichetta-categoria">Area Business</span>
+  <h2 id="titolo-altro">Altro: area in sviluppo</h2>
+  <p>Questa è la futura area riservata ai clienti Business approvati. La stiamo sviluppando e la apriremo quando sarà pronta e utile davvero, senza mezze funzioni.</p>
+  <p>Se hai un’esigenza professionale particolare, raccontacela: ci aiuta anche a decidere cosa costruire qui dentro.</p>
+  <div class="azioni-categoria">
+    <a class="cta-principale" href="https://wa.me/390372835238?text=Buongiorno%2C%20sono%20un%20cliente%20Business%20e%20vorrei%20parlarvi%20di%20un%27esigenza%20professionale." target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+    <a class="cta-secondaria" href="mailto:info@melgari.com?subject=Area%20Business%20configuratore">info@melgari.com</a>
+    <a class="cta-secondaria" href="tel:+390372835238">0372 835238</a>
+  </div>
+</section>
+
+<nav class="stepper" id="stepper-configuratore" aria-label="Passi del configuratore">
   <ol id="lista-step">
     <li data-step="1" class="attivo"><span class="n">1</span><span><b>Modello</b><span>Finestra o porta finestra</span></span></li>
     <li data-step="2"><span class="n">2</span><span><b>Misure</b><span>Larghezza, altezza, apertura</span></span></li>
@@ -427,7 +496,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <div id="mini-anteprima" aria-hidden="true"><div id="mini-anteprima-svg"></div><span id="mini-anteprima-testo"></span></div>
 
-<div class="container">
+<div class="container" id="configuratore-serramenti">
 
   <div class="box col-sx">
     <h2>Anteprima <span class="pill" id="pill-modello">—</span></h2>
@@ -598,7 +667,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <p class="nota" id="nota-conferma">Aggiungi almeno un serramento per vedere il riepilogo.</p>
 </section>
 
-<div class="barra-prezzo">
+<div class="barra-prezzo" id="barra-prezzo">
   <div class="interno">
     <div class="tot">Finestra in configurazione<b><span id="prezzo-barra">—</span></b></div>
     <button type="button" id="btn-avanti-barra">Avanti →</button>
@@ -914,6 +983,64 @@ function profiloB2bApprovato() {
 function modalitaProfilo() {
   return profiloB2bApprovato() ? "b2b" : "privato";
 }
+
+// ---------- MENU CATEGORIE (v51) ----------
+// Privato, ospite e Business non approvato: Serramenti + Accessori.
+// Solo Business approvato: anche Altro. Cambiare categoria nasconde o
+// mostra le sezioni, senza cancellare configurazione o preventivi.
+let categoriaCorrente = "serramenti";
+let riepilogoVisibilePrimaCategoria = false;
+function categoriaConsentita(categoria) {
+  return categoria === "serramenti" || categoria === "accessori" ||
+    (categoria === "altro" && profiloB2bApprovato());
+}
+function applicaCategoria(categoria, scorriAlMenu) {
+  if (!categoriaConsentita(categoria)) { categoria = "serramenti"; }
+  const riepilogo = document.getElementById("pagina-riepilogo");
+  if (categoriaCorrente === "serramenti" && categoria !== "serramenti" && riepilogo) {
+    riepilogoVisibilePrimaCategoria = riepilogo.style.display !== "none";
+  }
+  categoriaCorrente = categoria;
+  document.querySelectorAll("#bottoni-categorie button[data-categoria]").forEach(function (bottone) {
+    const attiva = bottone.dataset.categoria === categoria;
+    bottone.classList.toggle("attiva", attiva);
+    bottone.setAttribute("aria-pressed", attiva ? "true" : "false");
+  });
+  const serramenti = categoria === "serramenti";
+  ["stepper-configuratore", "mini-anteprima", "configuratore-serramenti",
+   "sezione-cantiere", "barra-prezzo"].forEach(function (id) {
+    const elemento = document.getElementById(id);
+    if (elemento) { elemento.hidden = !serramenti; }
+  });
+  if (riepilogo) {
+    riepilogo.hidden = !serramenti;
+    if (serramenti && riepilogoVisibilePrimaCategoria) {
+      riepilogo.style.display = "";
+      riepilogoVisibilePrimaCategoria = false;
+    }
+  }
+  const accessori = document.getElementById("sezione-accessori");
+  const altro = document.getElementById("sezione-altro");
+  if (accessori) { accessori.hidden = categoria !== "accessori"; }
+  if (altro) { altro.hidden = categoria !== "altro"; }
+  if (scorriAlMenu) {
+    const menu = document.getElementById("menu-categorie");
+    if (menu) { menu.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  }
+}
+function aggiornaMenuCategorie() {
+  const approvato = profiloB2bApprovato();
+  const contenitore = document.getElementById("bottoni-categorie");
+  const bottoneAltro = document.querySelector('#bottoni-categorie button[data-categoria="altro"]');
+  if (contenitore) { contenitore.classList.toggle("senza-altro", !approvato); }
+  if (bottoneAltro) { bottoneAltro.hidden = !approvato; }
+  applicaCategoria(categoriaConsentita(categoriaCorrente) ? categoriaCorrente : "serramenti", false);
+}
+document.querySelectorAll("#bottoni-categorie button[data-categoria]").forEach(function (bottone) {
+  bottone.addEventListener("click", function () {
+    applicaCategoria(bottone.dataset.categoria, true);
+  });
+});
 function normalizzaProfilo(riga) {
   const r = riga || {};
   const tipo = r.tipo_account === "professionale" ? "professionale" : "privato";
@@ -1071,6 +1198,7 @@ function aggiornaBadgeProfilo() {
     }
   }
   aggiornaBottoniModalita();
+  aggiornaMenuCategorie();
 }
 function aggiornaCampiProfilo() {
   const tipo = document.getElementById("profilo-tipo");
@@ -3433,6 +3561,8 @@ document.getElementById("btn-modalita-business").addEventListener("click", funct
 function mostraUtente(utente) {
   utenteCorrente = utente || null;
   if (utente) { accessoAperto = false; nascondiAvvisoAccount(); }
+  const sezioneSceltaIngresso = document.getElementById("scelta-ingresso");
+  if (sezioneSceltaIngresso) { sezioneSceltaIngresso.hidden = !!utente; }
   aggiornaBarraUtente();
   document.getElementById("utente-nome").textContent = utente ? utente.email : "";
 }
