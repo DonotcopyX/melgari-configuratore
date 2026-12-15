@@ -32,6 +32,14 @@ a{color:var(--blu)}
 .barra-utente .btn-link{background:none;border:none;color:var(--blu);text-decoration:underline;padding:10px 4px;font-size:13px}
 .barra-utente .btn-link:hover{background:none;color:var(--blu-scuro)}
 #messaggio-utente{font-size:13px;color:#555;flex-basis:100%;min-height:16px}
+.avviso-account{flex-basis:100%;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#fff8e6;border:1px solid #e3b341;border-radius:12px;padding:14px 16px;color:#4a3a08}
+.avviso-account[hidden]{display:none}
+.avviso-account-testo{flex:1 1 420px}
+.avviso-account-testo b{display:block;font-size:15px;margin-bottom:4px}
+.avviso-account-testo p{margin:0;font-size:13px;line-height:1.45}
+.avviso-account-azioni{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.avviso-account-azioni button{white-space:nowrap}
+@media(max-width:700px){.avviso-account-azioni{width:100%}.avviso-account-azioni button{flex:1 1 100%;white-space:normal}}
 .scelta-ingresso{max-width:1240px;margin:14px auto 0;background:#fff;border:1px solid var(--bordo);border-radius:var(--raggio);padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .scelta-ingresso h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
 .scelta-ingresso .intro-scelta{margin:0 0 14px;color:var(--grigio);font-size:14px;line-height:1.45}
@@ -367,6 +375,17 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <button id="btn-accedi">Accedi</button>
     <button id="btn-registrati" class="btn-secondario">Registrati</button>
     <button id="btn-password-dimenticata" class="btn-link">Password dimenticata?</button>
+  </div>
+  <div id="avviso-account" class="avviso-account" role="status" aria-live="polite" hidden>
+    <div class="avviso-account-testo">
+      <b id="avviso-account-titolo">Hai già un account con questa email?</b>
+      <p id="avviso-account-descrizione"></p>
+    </div>
+    <div class="avviso-account-azioni">
+      <button id="btn-avviso-accedi" type="button">Accedi con questa email</button>
+      <button id="btn-avviso-recupera" class="btn-secondario" type="button">Recupera password</button>
+      <button id="btn-avviso-reinvia" class="btn-secondario" type="button">Reinvia email di conferma</button>
+    </div>
   </div>
   <div id="utente-nuova-password" style="display:none;flex-wrap:wrap;gap:10px;align-items:center;">
     <b>Scegli la nuova password</b>
@@ -3252,6 +3271,53 @@ function messaggioUtente(testo, errore) {
   el.style.color = errore ? "#b00020" : "#555";
 }
 
+let emailAvvisoAccount = "";
+function nascondiAvvisoAccount() {
+  const avviso = document.getElementById("avviso-account");
+  if (avviso) { avviso.hidden = true; }
+  emailAvvisoAccount = "";
+}
+function mostraAvvisoAccount(tipo, email) {
+  const avviso = document.getElementById("avviso-account");
+  if (!avviso) { return; }
+  emailAvvisoAccount = email || "";
+  const titolo = document.getElementById("avviso-account-titolo");
+  const descrizione = document.getElementById("avviso-account-descrizione");
+  const btnAccedi = document.getElementById("btn-avviso-accedi");
+  const btnRecupera = document.getElementById("btn-avviso-recupera");
+  const btnReinvia = document.getElementById("btn-avviso-reinvia");
+  const business = intenzioneBusinessSalvata()
+    ? " La scelta BUSINESS resta salvata: dopo l’accesso ti riportiamo a ragione sociale e Partita IVA."
+    : "";
+
+  if (tipo === "non-confermato") {
+    titolo.textContent = "Email ancora da confermare";
+    descrizione.textContent = "Questo account esiste, ma l’indirizzo non è ancora stato confermato. Reinvia l’email di conferma, clicca il link e poi accedi." + business;
+    btnAccedi.style.display = "none";
+    btnRecupera.style.display = "none";
+    btnReinvia.style.display = "";
+  } else if (tipo === "esistente") {
+    titolo.textContent = "Questa email è già registrata";
+    descrizione.textContent = "Non arriverà una nuova email di conferma: usa Accedi con la password dell’account. Se non la ricordi, recuperala da qui." + business;
+    btnAccedi.style.display = "";
+    btnRecupera.style.display = "";
+    btnReinvia.style.display = "none";
+  } else {
+    titolo.textContent = "Controlla la posta — oppure accedi se avevi già un account";
+    descrizione.textContent = "Se è la prima registrazione, conferma l’email dal link ricevuto (controlla anche spam/promozioni). Se con questa email avevi già un account, per sicurezza non viene inviata una nuova conferma: usa Accedi oppure recupera la password." + business;
+    btnAccedi.style.display = "";
+    btnRecupera.style.display = "";
+    btnReinvia.style.display = "";
+  }
+  avviso.hidden = false;
+  avviso.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function preparaEmailAvvisoAccount() {
+  const campoEmail = document.getElementById("utente-email");
+  if (campoEmail && emailAvvisoAccount) { campoEmail.value = emailAvvisoAccount; }
+  return campoEmail ? campoEmail.value.trim() : emailAvvisoAccount;
+}
+
 let accessoAperto = false;
 function aggiornaBarraUtente() {
   const collegato = !!utenteCorrente;
@@ -3270,6 +3336,11 @@ function apriAccesso() {
   if (email) { email.focus(); }
 }
 document.getElementById("btn-mostra-accesso").addEventListener("click", apriAccesso);
+document.getElementById("utente-email").addEventListener("input", function () {
+  if (emailAvvisoAccount && this.value.trim().toLowerCase() !== emailAvvisoAccount.toLowerCase()) {
+    nascondiAvvisoAccount();
+  }
+});
 
 function mostraCampiProfessionali() {
   sceltaIngresso = "business";
@@ -3361,7 +3432,7 @@ document.getElementById("btn-modalita-business").addEventListener("click", funct
 });
 function mostraUtente(utente) {
   utenteCorrente = utente || null;
-  if (utente) { accessoAperto = false; }
+  if (utente) { accessoAperto = false; nascondiAvvisoAccount(); }
   aggiornaBarraUtente();
   document.getElementById("utente-nome").textContent = utente ? utente.email : "";
 }
@@ -3388,6 +3459,46 @@ function applicaProfilo(profilo, ricaricaSeCambiaModalita) {
     ricaricaOpzioniPerProfilo();
   }
   return modalitaPrima !== modalitaProfilo();
+}
+
+// Diagnosi errori profilo: distingue tabella assente, permessi/RLS e
+// altri errori. Il dettaglio tecnico e' ripulito e troncato: mai payload,
+// email, ragione sociale o Partita IVA nel messaggio.
+function dettaglioErroreProfilo(errore) {
+  const codice = String((errore && errore.code) || "").trim().slice(0, 40);
+  let messaggio = String((errore && errore.message) || "").trim();
+  messaggio = messaggio.replace(/\s+/g, " ")
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]")
+    .replace(/\b\d{11}\b/g, "[numero]")
+    .slice(0, 180);
+  if (codice && messaggio) { return "Dettaglio tecnico: " + codice + " — " + messaggio; }
+  if (codice) { return "Dettaglio tecnico: " + codice; }
+  if (messaggio) { return "Dettaglio tecnico: " + messaggio; }
+  return "";
+}
+function messaggioErroreProfilo(errore, azione) {
+  const codice = String((errore && errore.code) || "").toUpperCase();
+  const testo = String((errore && errore.message) || "").toLowerCase();
+  const dettaglio = dettaglioErroreProfilo(errore);
+  const suffisso = dettaglio ? " " + dettaglio : "";
+  const tabellaAssente =
+    codice === "42P01" || codice === "PGRST205" ||
+    testo.indexOf("could not find the table") !== -1 ||
+    testo.indexOf("relation \"public.profili\" does not exist") !== -1 ||
+    testo.indexOf("relation \"profili\" does not exist") !== -1;
+  if (tabellaAssente) {
+    return "Non sono riuscito a " + azione + " il profilo: la tabella profili non risulta ancora attiva sul database. Resti in Modalità Privato." + suffisso;
+  }
+  const permessi =
+    codice === "42501" || codice === "PGRST301" ||
+    testo.indexOf("permission denied") !== -1 ||
+    testo.indexOf("row-level security") !== -1 ||
+    testo.indexOf("violates row-level security") !== -1 ||
+    testo.indexOf("new row violates") !== -1;
+  if (permessi) {
+    return "Non sono riuscito a " + azione + " il profilo: il database ha rifiutato l'operazione per permessi o regole di sicurezza (RLS). Resti in Modalità Privato." + suffisso;
+  }
+  return "Non sono riuscito a " + azione + " il profilo per un errore del database. Resti in Modalità Privato." + suffisso;
 }
 
 // Legge il profilo dalla tabella "profili". Se la tabella non esiste ancora
@@ -3436,7 +3547,7 @@ async function caricaProfilo(utente) {
     applicaProfilo(null, true);
     const stato = document.getElementById("profilo-stato");
     if (stato) {
-      stato.textContent = "Salvataggio profilo non ancora attivo sul database.";
+      stato.textContent = messaggioErroreProfilo(errore, "leggere");
     }
     applicaIntenzioneBusinessDopoAccesso();
   }
@@ -3495,7 +3606,7 @@ document.getElementById("btn-salva-profilo").addEventListener("click", async fun
   if (error) {
     profiloTabellaDisponibile = false;
     console.log("Salvataggio profilo non riuscito", error);
-    messaggioUtente("Non sono riuscito a salvare il profilo: il salvataggio professionale non è ancora attivo sul database. Resti in Modalità Privato.", true);
+    messaggioUtente(messaggioErroreProfilo(error, "salvare"), true);
     aggiornaCampiProfilo();
     return;
   }
@@ -3524,7 +3635,14 @@ document.getElementById("btn-accedi").addEventListener("click", async function (
   if (!email || !password) { messaggioUtente("Scrivi email e password.", true); return; }
   messaggioUtente("Accesso in corso...");
   const { error } = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
-  if (error) { messaggioUtente(traduciErroreAccesso(error), true); return; }
+  if (error) {
+    messaggioUtente(traduciErroreAccesso(error), true);
+    const testoErrore = (error.message || "").toLowerCase();
+    if (testoErrore.indexOf("email not confirmed") !== -1) {
+      mostraAvvisoAccount("non-confermato", email);
+    }
+    return;
+  }
   document.getElementById("utente-password").value = "";
   messaggioUtente("");
 });
@@ -3534,13 +3652,63 @@ document.getElementById("btn-registrati").addEventListener("click", async functi
   const password = document.getElementById("utente-password").value;
   if (!email || !password) { messaggioUtente("Scrivi email e password.", true); return; }
   if (password.length < 6) { messaggioUtente("La password deve avere almeno 6 caratteri.", true); return; }
+  nascondiAvvisoAccount();
   messaggioUtente("Registrazione in corso...");
-  const { error } = await supabaseClient.auth.signUp({ email: email, password: password });
+  const credenziali = { email: email, password: password };
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    credenziali.options = { emailRedirectTo: location.origin + location.pathname };
+  }
+  const { data, error } = await supabaseClient.auth.signUp(credenziali);
+  if (error) {
+    messaggioUtente(traduciErroreAccesso(error), true);
+    const testoErrore = (error.message || "").toLowerCase();
+    if (testoErrore.indexOf("already registered") !== -1 ||
+        testoErrore.indexOf("already exists") !== -1) {
+      mostraAvvisoAccount("esistente", email);
+    }
+    return;
+  }
+  if (data && data.session) {
+    document.getElementById("utente-password").value = "";
+    nascondiAvvisoAccount();
+    messaggioUtente("Registrazione completata: sei già collegato.");
+    return;
+  }
+  // Supabase puo' rispondere senza errore anche per un account gia'
+  // confermato, senza inviare una nuova email. Il pannello spiega entrambe
+  // le strade invece di lasciare l'utente ad aspettare una conferma.
+  messaggioUtente("Registrazione ricevuta. Segui le indicazioni qui sotto per completare l’accesso.");
+  mostraAvvisoAccount("registrazione", email);
+});
+
+document.getElementById("btn-avviso-accedi").addEventListener("click", function () {
+  preparaEmailAvvisoAccount();
+  const campoPassword = document.getElementById("utente-password");
+  if (campoPassword && campoPassword.value) {
+    document.getElementById("btn-accedi").click();
+  } else {
+    messaggioUtente("Inserisci la password del tuo account, poi premi Accedi.");
+    if (campoPassword) { campoPassword.focus(); }
+  }
+});
+document.getElementById("btn-avviso-recupera").addEventListener("click", function () {
+  preparaEmailAvvisoAccount();
+  document.getElementById("btn-password-dimenticata").click();
+});
+document.getElementById("btn-avviso-reinvia").addEventListener("click", async function () {
+  const email = preparaEmailAvvisoAccount();
+  if (!email) { messaggioUtente("Scrivi la tua email nel campo qui sopra.", true); return; }
+  const bottone = this;
+  bottone.disabled = true;
+  messaggioUtente("Reinvio dell’email di conferma in corso...");
+  const richiesta = { type: "signup", email: email };
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    richiesta.options = { emailRedirectTo: location.origin + location.pathname };
+  }
+  const { error } = await supabaseClient.auth.resend(richiesta);
+  bottone.disabled = false;
   if (error) { messaggioUtente(traduciErroreAccesso(error), true); return; }
-  document.getElementById("utente-password").value = "";
-  messaggioUtente(intenzioneBusinessSalvata()
-    ? "Registrazione quasi completata: conferma l'email dal link che ti abbiamo mandato, poi accedi. Ti riporteremo alla Modalità Business per inserire ragione sociale e Partita IVA."
-    : "Registrazione quasi completata: ti abbiamo mandato un'email, clicca il link per confermare, poi usa Accedi.");
+  messaggioUtente("Se l’account è in attesa di conferma, ti abbiamo reinviato l’email: clicca il link, poi accedi. Controlla anche spam/promozioni.");
 });
 
 document.getElementById("btn-esci").addEventListener("click", async function () {
