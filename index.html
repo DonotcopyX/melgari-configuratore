@@ -32,6 +32,18 @@ a{color:var(--blu)}
 .barra-utente .btn-link{background:none;border:none;color:var(--blu);text-decoration:underline;padding:10px 4px;font-size:13px}
 .barra-utente .btn-link:hover{background:none;color:var(--blu-scuro)}
 #messaggio-utente{font-size:13px;color:#555;flex-basis:100%;min-height:16px}
+.badge-modalita{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:800;border:1px solid #bcd7f5;background:#eef5ff;color:var(--blu-scuro)}
+.badge-modalita.verifica{border-color:#f2d492;background:#fff7e0;color:#7a5200}
+.badge-modalita.b2b{border-color:#a9d8b4;background:#eaf7ee;color:#145c2b}
+#profilo-modalita{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex-basis:100%}
+#nota-modalita{font-size:13px;color:var(--grigio)}
+#profilo-account{flex-basis:100%;border-top:1px solid var(--bordo);padding-top:14px}
+#profilo-account .profilo-campi{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+#profilo-account select{width:220px;margin:0;padding:10px 12px}
+#profilo-account input{width:240px}
+#profilo-account .profilo-nota{font-size:13px;color:var(--grigio);line-height:1.45;margin:10px 0 0;max-width:860px}
+#profilo-stato{font-size:13px;font-weight:700}
+@media(max-width:760px){#profilo-account select,#profilo-account input{width:100%}}
 /* Stepper */
 .stepper{max-width:1240px;margin:0 auto 18px;background:#fff;border:1px solid var(--bordo);border-radius:var(--raggio);padding:16px 18px 14px;position:sticky;top:12px;z-index:20;box-shadow:0 4px 16px rgba(0,0,0,.06)}
 .stepper ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
@@ -318,6 +330,24 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <span>Accesso eseguito come <b id="utente-nome"></b></span>
     <button id="btn-esci" class="btn-secondario">Esci</button>
   </div>
+  <div id="profilo-modalita" aria-live="polite">
+    <span id="badge-modalita" class="badge-modalita">Modalità Privato</span>
+    <span id="nota-modalita">Percorso guidato: solo le scelte semplici e sicure.</span>
+  </div>
+  <div id="profilo-account" style="display:none;">
+    <b>Il tuo profilo</b>
+    <div class="profilo-campi">
+      <select id="profilo-tipo" aria-label="Tipo di account">
+        <option value="privato">Privato</option>
+        <option value="professionale">Professionale / B2B</option>
+      </select>
+      <input type="text" id="profilo-ragione-sociale" placeholder="Ragione sociale" autocomplete="organization" maxlength="160" style="display:none;">
+      <input type="text" id="profilo-partita-iva" placeholder="Partita IVA (11 cifre)" inputmode="numeric" autocomplete="off" maxlength="13" style="display:none;">
+      <button id="btn-salva-profilo" class="btn-secondario" type="button">Salva profilo</button>
+      <span id="profilo-stato"></span>
+    </div>
+    <p class="profilo-nota">Sei un professionista? Scegli “Professionale / B2B”, inserisci ragione sociale e Partita IVA e salva. La sola Partita IVA non sblocca il configuratore completo: Melgari deve prima verificare e approvare l’account. Fino all’approvazione resti in Modalità Privato.</p>
+  </div>
   <div id="messaggio-utente"></div>
 </div>
 
@@ -418,7 +448,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <!-- STEP 4 -->
     <section class="step" data-step="4">
       <h2>4 · Opzioni</h2>
-      <p class="sottotitolo">Solo le scelte con supplemento compaiono nel prezzo. Le altre restano nel riepilogo della finestra.</p>
+      <p class="sottotitolo" id="sottotitolo-opzioni">Solo le scelte con supplemento compaiono nel prezzo. Le altre restano nel riepilogo della finestra.</p>
       <div id="opzioni">Caricamento opzioni...</div>
       <div class="nav-step">
         <button type="button" class="btn-secondario-pagina indietro" data-indietro="3">← Indietro</button>
@@ -718,6 +748,203 @@ RIVESTIMENTI.forEach(function (t) { SCHUCO_TINTE[t.nome] = t; });
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 console.log("Supabase collegato");
+
+// ---------- PROFILO PRIVATO / B2B (v44) ----------
+// Regola: ospite, privato e B2B non approvato vedono il percorso guidato.
+// Solo un profilo professionale con stato_b2b = "approvato" (deciso da
+// Melgari lato database) sblocca tutte le opzioni. La sola P.IVA inserita
+// dall'utente non approva mai l'account e non esiste un interruttore demo.
+let profiloCorrente = {
+  tipo_account: "privato",
+  ragione_sociale: "",
+  partita_iva: "",
+  stato_b2b: "non_richiesto"
+};
+let profiloTabellaDisponibile = null; // null = non ancora verificata
+let modalitaOpzioniCaricate = "privato";
+
+function profiloB2bApprovato() {
+  return profiloCorrente.tipo_account === "professionale" &&
+    profiloCorrente.stato_b2b === "approvato";
+}
+function modalitaProfilo() {
+  return profiloB2bApprovato() ? "b2b" : "privato";
+}
+function normalizzaProfilo(riga) {
+  const r = riga || {};
+  const tipo = r.tipo_account === "professionale" ? "professionale" : "privato";
+  const stati = ["non_richiesto", "in_verifica", "approvato", "rifiutato"];
+  return {
+    tipo_account: tipo,
+    ragione_sociale: String(r.ragione_sociale || ""),
+    partita_iva: String(r.partita_iva || "").replace(/\D/g, ""),
+    stato_b2b: stati.indexOf(r.stato_b2b) !== -1 ? r.stato_b2b : "non_richiesto"
+  };
+}
+
+// Controllo formale Partita IVA italiana: 11 cifre + cifra di controllo.
+function partitaIvaValida(valore) {
+  const piva = String(valore || "").replace(/[\s.]/g, "").replace(/^IT/i, "");
+  if (!/^\d{11}$/.test(piva)) { return false; }
+  let somma = 0;
+  for (let i = 0; i < 10; i++) {
+    let cifra = Number(piva[i]);
+    if (i % 2 === 1) {
+      cifra *= 2;
+      if (cifra > 9) { cifra -= 9; }
+    }
+    somma += cifra;
+  }
+  const controllo = (10 - (somma % 10)) % 10;
+  return controllo === Number(piva[10]);
+}
+
+// --- Classificazione visibilita' opzioni ---
+// Se il database dichiara visibilita (privato / b2b / entrambi) vince quella.
+// In assenza si applica una classificazione prudente da capitolo, codice e
+// descrizione: al privato restano apertura, maniglia base, sicurezza
+// comprensibile e i menu telaio/anta ridotti al valore consigliato.
+function visibilitaDichiarata(record) {
+  if (!record) { return ""; }
+  const v = String(record.visibilita || record.visibilità || "").trim().toLowerCase();
+  if (v === "privato" || v === "b2b" || v === "entrambi") { return v; }
+  if (v === "tutti" || v === "pubblico") { return "entrambi"; }
+  if (v === "professionale" || v === "professionisti") { return "b2b"; }
+  return "";
+}
+function testoOpzione(opzione) {
+  return String((opzione && opzione.codice) || "") + " " +
+    String((opzione && opzione.capitolo) || "") + " " +
+    String((opzione && opzione.descrizione) || "");
+}
+function opzioneVisibileAlProfilo(opzione) {
+  if (profiloB2bApprovato()) { return true; }
+  const dichiarata = visibilitaDichiarata(opzione);
+  if (dichiarata) { return dichiarata !== "b2b"; }
+  const capitolo = String((opzione && opzione.capitolo) || "").toUpperCase();
+  const testo = testoOpzione(opzione);
+  if (opzione && opzione.codice === "SCH-AP") { return true; }
+  // Tecnico / da rilievo professionale: mai al privato.
+  if (capitolo === "RIF" || capitolo === "SNAPPER") { return false; }
+  if (/battuta|rifil|snapper/i.test(testo)) { return false; }
+  // Profili: restano solo i menu telaio e anta, con valori ridotti sotto.
+  if (capitolo === "PROF") {
+    return /telaio|tipo\s*anta/i.test(String((opzione && opzione.descrizione) || ""));
+  }
+  if (/tipo\s*telaio|profili?\s*telaio|tipo\s*anta/i.test(String((opzione && opzione.descrizione) || ""))) {
+    return true;
+  }
+  // Sicurezza comprensibile: si'.
+  if (capitolo === "SICUREZZA" || /sicurezza|allarme|sensore|antifurto/i.test(testo)) {
+    return true;
+  }
+  // Ferramenta: al privato solo la maniglia base.
+  if (/maniglia/i.test(testo)) { return true; }
+  if (capitolo === "CREM" || /cremonese|ferramenta|cerniera|riscontro|incontro|asta|compasso|limitator/i.test(testo)) {
+    return false;
+  }
+  // Scelte semplici riconoscibili; il resto, prudenzialmente, al B2B finche'
+  // il gestionale non lo classifica esplicitamente come privato/entrambi.
+  if (/apertura|colore|vetro|finitura/i.test(testo)) { return true; }
+  return false;
+}
+function valoreVisibileAlProfilo(opzione, valore) {
+  if (profiloB2bApprovato()) { return true; }
+  const dichiarata = visibilitaDichiarata(valore);
+  if (dichiarata) { return dichiarata !== "b2b"; }
+  const descrizioneOpzione = String((opzione && opzione.descrizione) || "");
+  const testoValore = String((valore && valore.codice) || "") + " " +
+    String((valore && valore.descrizione) || "");
+  // Menu telaio: al privato solo il Telaio a L standard consigliato.
+  if (/telaio/i.test(descrizioneOpzione)) {
+    return /telaio\s*a\s*l\s*$/i.test(String((valore && valore.descrizione) || "").trim());
+  }
+  // Menu anta: al privato solo l'anta standard, senza sigle R2/R3.
+  if (/tipo\s*anta/i.test(descrizioneOpzione)) {
+    return /anta\s*standard\s*$/i.test(String((valore && valore.descrizione) || "").trim());
+  }
+  // Maniglia base: niente altezza variabile, esclusa o varianti tecniche.
+  if (/maniglia/i.test(descrizioneOpzione + " " + testoValore)) {
+    return !/variabil|esclus|altezza|con\s*chiave|chiave|sicurezza|tecnica/i.test(testoValore);
+  }
+  // Apertura battente/ribalta: entrambe comprensibili.
+  if (opzione && opzione.codice === "SCH-AP") { return true; }
+  // Sicurezza comprensibile: restano le scelte dichiarate in chiaro.
+  if (/sicurezza|allarme|sensore|antifurto/i.test(descrizioneOpzione)) {
+    return !/\bAS\b|\bR2\b|\bR3\b|snapper/i.test(testoValore);
+  }
+  // Negli altri menu rimasti si nascondono i valori tecnici/error-prone.
+  return !/maggiorat|slim|variabil|esclus|\bAS\b|\bR2\b|\bR3\b|snapper|battuta|rifil|telaio\s*z|\bZ\s?(20|35|50)\b/i.test(testoValore);
+}
+function filtraValoriPerProfilo(opzione, valori) {
+  const tutti = valori || [];
+  if (profiloB2bApprovato()) { return tutti; }
+  const filtrati = tutti.filter(function (v) { return valoreVisibileAlProfilo(opzione, v); });
+  if (filtrati.length > 0) { return filtrati; }
+  // Mai un menu vuoto per le scelte indispensabili: se la classificazione
+  // nasconderebbe tutto, resta il valore standard (o il primo) consigliato.
+  const indispensabile = (opzione && opzione.codice === "SCH-AP") ||
+    /telaio|tipo\s*anta|maniglia|sicurezza|allarme|sensore/i.test(String((opzione && opzione.descrizione) || ""));
+  if (indispensabile && tutti.length > 0) {
+    const standard = tutti.find(function (v) { return v.standard; });
+    return [standard || tutti[0]];
+  }
+  return [];
+}
+
+function aggiornaBadgeProfilo() {
+  const badge = document.getElementById("badge-modalita");
+  const nota = document.getElementById("nota-modalita");
+  const stato = document.getElementById("profilo-stato");
+  const sottotitolo = document.getElementById("sottotitolo-opzioni");
+  if (!badge || !nota) { return; }
+  badge.className = "badge-modalita";
+  if (profiloB2bApprovato()) {
+    badge.textContent = "B2B professionale";
+    badge.classList.add("b2b");
+    nota.textContent = "Configuratore completo: tutte le modifiche, gli accessori e le informazioni tecniche.";
+    if (stato) { stato.textContent = "Account professionale approvato."; }
+    if (sottotitolo) {
+      sottotitolo.textContent = "Modalità professionale: sono disponibili tutte le opzioni. Solo le scelte con supplemento compaiono nel prezzo.";
+    }
+  } else if (profiloCorrente.tipo_account === "professionale" && profiloCorrente.stato_b2b === "in_verifica") {
+    badge.textContent = "B2B in verifica";
+    badge.classList.add("verifica");
+    nota.textContent = "Richiesta professionale ricevuta: fino all’approvazione Melgari resti in Modalità Privato.";
+    if (stato) { stato.textContent = "In verifica presso Melgari."; }
+    if (sottotitolo) {
+      sottotitolo.textContent = "Percorso guidato: vedi solo le scelte semplici e sicure. Le opzioni professionali si sbloccano dopo l’approvazione Melgari.";
+    }
+  } else if (profiloCorrente.tipo_account === "professionale" && profiloCorrente.stato_b2b === "rifiutato") {
+    badge.textContent = "Modalità Privato";
+    nota.textContent = "La richiesta professionale non è stata approvata: puoi correggere i dati e riprovare, o contattare Melgari.";
+    if (stato) { stato.textContent = "Richiesta non approvata."; }
+    if (sottotitolo) {
+      sottotitolo.textContent = "Percorso guidato: vedi solo le scelte semplici e sicure, così riduci le possibilità di errore.";
+    }
+  } else {
+    badge.textContent = "Modalità Privato";
+    nota.textContent = "Percorso guidato: solo le scelte semplici e sicure.";
+    if (stato) { stato.textContent = profiloCorrente.tipo_account === "professionale" ? "" : "Account privato."; }
+    if (sottotitolo) {
+      sottotitolo.textContent = "Percorso guidato: vedi solo le scelte semplici e sicure, così riduci le possibilità di errore.";
+    }
+  }
+}
+function aggiornaCampiProfilo() {
+  const tipo = document.getElementById("profilo-tipo");
+  const ragione = document.getElementById("profilo-ragione-sociale");
+  const piva = document.getElementById("profilo-partita-iva");
+  if (!tipo || !ragione || !piva) { return; }
+  tipo.value = profiloCorrente.tipo_account;
+  ragione.value = profiloCorrente.ragione_sociale || "";
+  piva.value = profiloCorrente.partita_iva || "";
+  const professionale = tipo.value === "professionale";
+  ragione.style.display = professionale ? "" : "none";
+  piva.style.display = professionale ? "" : "none";
+  aggiornaBadgeProfilo();
+}
+
 
 // Stato della pagina
 let listinoId = null;
@@ -1322,25 +1549,42 @@ function aggiornaAnteprimaRifilatura() {
   }
 }
 
+let caricamentoOpzioniToken = 0;
 async function caricaOpzioni() {
 
   const id = listinoId;
+  const token = ++caricamentoOpzioniToken;
+  modalitaOpzioniCaricate = modalitaProfilo();
   const contenitore = document.getElementById("opzioni");
 
   // Scelta iniziale battente/ribalta: parte nascosta e con la ribalta (come prima)
   document.getElementById("blocco-tipo-apertura").style.display = "none";
   ribaltaAttiva = true;
 
-  const { data: opzioni, error: erroreOpzioni } = await supabaseClient
+  let rispostaOpzioni = await supabaseClient
     .from("opzioni")
-    .select("id, codice, capitolo, descrizione")
+    .select("id, codice, capitolo, descrizione, visibilita")
     .eq("listino_id", id)
     .eq("visibile", true)
     .order("id", { ascending: true });
+  if (rispostaOpzioni.error && /visibilita|column|schema cache/i.test(String(rispostaOpzioni.error.message || ""))) {
+    // Database non ancora aggiornato: si ripiega sulla classificazione prudente.
+    rispostaOpzioni = await supabaseClient
+      .from("opzioni")
+      .select("id, codice, capitolo, descrizione")
+      .eq("listino_id", id)
+      .eq("visibile", true)
+      .order("id", { ascending: true });
+  }
+  const opzioniTutte = rispostaOpzioni.data;
+  const erroreOpzioni = rispostaOpzioni.error;
 
-  if (id !== listinoId) {
+  if (id !== listinoId || token !== caricamentoOpzioniToken) {
     return;
   }
+  // Filtro Privato/B2B: le opzioni nascoste non vengono costruite, quindi
+  // non contribuiscono a sovrapprezzi, riepilogo o stampa.
+  const opzioni = (opzioniTutte || []).filter(opzioneVisibileAlProfilo);
 
   if (erroreOpzioni) {
     console.log("ERRORE OPZIONI", erroreOpzioni);
@@ -1348,20 +1592,43 @@ async function caricaOpzioni() {
     return;
   }
 
-  if (!opzioni || opzioni.length === 0) {
+  if (!opzioniTutte || opzioniTutte.length === 0) {
     contenitore.innerText = "Nessuna opzione trovata per questo modello.";
+    return;
+  }
+  if (opzioni.length === 0) {
+    contenitore.innerHTML = "";
+    sovrapprezzi = {};
+    scelteAttive = {};
+    menuTelaioCorrente = null;
+    menuRifilatureCorrenti.length = 0;
+    const nota = document.createElement("p");
+    nota.className = "nota";
+    nota.textContent = "Per questo modello non ci sono scelte aggiuntive in Modalità Privato: le impostazioni consigliate sono già applicate. Se ti serve una configurazione particolare, chiedi a un consulente Melgari.";
+    contenitore.appendChild(nota);
+    aggiornaTotale();
+    aggiornaDisegno();
     return;
   }
 
   const ids = opzioni.map(function (o) { return o.id; });
 
-  const { data: valori, error: erroreValori } = await supabaseClient
+  let rispostaValori = await supabaseClient
     .from("opzioni_valori")
-    .select("id, opzione_id, codice, descrizione, standard, sovrapprezzo")
+    .select("id, opzione_id, codice, descrizione, standard, sovrapprezzo, visibilita")
     .in("opzione_id", ids)
     .order("id", { ascending: true });
+  if (rispostaValori.error && /visibilita|column|schema cache/i.test(String(rispostaValori.error.message || ""))) {
+    rispostaValori = await supabaseClient
+      .from("opzioni_valori")
+      .select("id, opzione_id, codice, descrizione, standard, sovrapprezzo")
+      .in("opzione_id", ids)
+      .order("id", { ascending: true });
+  }
+  const valori = rispostaValori.data;
+  const erroreValori = rispostaValori.error;
 
-  if (id !== listinoId) {
+  if (id !== listinoId || token !== caricamentoOpzioniToken) {
     return;
   }
 
@@ -1409,7 +1676,8 @@ async function caricaOpzioni() {
 
   // ---- Scelta iniziale: anta a battente o anta a ribalta ----
   if (opzioneApertura) {
-    const scelteAp = valori.filter(function (v) { return v.opzione_id === opzioneApertura.id; });
+    const scelteAp = filtraValoriPerProfilo(opzioneApertura,
+      valori.filter(function (v) { return v.opzione_id === opzioneApertura.id; }));
     const menuAp = document.getElementById("tipo-apertura");
     menuAp.innerHTML = "";
 
@@ -1550,9 +1818,9 @@ function antaAnteprima(testo) {
 
     gruppi[chiave].forEach(function (opzione) {
 
-      const scelte = valori.filter(function (v) {
+      const scelte = filtraValoriPerProfilo(opzione, valori.filter(function (v) {
         return v.opzione_id === opzione.id;
-      });
+      }));
 
       if (scelte.length === 0) {
         return;
@@ -1814,9 +2082,18 @@ function antaAnteprima(testo) {
       dettagli.appendChild(boxAltezza);
     });
 
-    contenitore.appendChild(dettagli);
+    // Capitoli rimasti senza scelte visibili non vengono mostrati.
+    if (dettagli.querySelector("select")) {
+      contenitore.appendChild(dettagli);
+    }
   });
 
+  if (!contenitore.querySelector("select") && !document.getElementById("blocco-tipo-apertura").querySelector("option")) {
+    const notaVuota = document.createElement("p");
+    notaVuota.className = "nota";
+    notaVuota.textContent = "Nessuna scelta aggiuntiva in questa modalità: le impostazioni consigliate sono già applicate.";
+    contenitore.appendChild(notaVuota);
+  }
   aggiornaTotale();
   aggiornaRifilaturePerTelaio();
   aggiornaAnteprimaRifilatura();
@@ -2861,6 +3138,8 @@ function aggiornaBarraUtente() {
   document.getElementById("utente-ospite").style.display =
     (!collegato && accessoAperto) ? "flex" : "none";
   document.getElementById("utente-collegato").style.display = collegato ? "flex" : "none";
+  const profiloAccount = document.getElementById("profilo-account");
+  if (profiloAccount) { profiloAccount.style.display = collegato ? "block" : "none"; }
 }
 function apriAccesso() {
   accessoAperto = true;
@@ -2876,6 +3155,132 @@ function mostraUtente(utente) {
   aggiornaBarraUtente();
   document.getElementById("utente-nome").textContent = utente ? utente.email : "";
 }
+
+
+// Ricarica le opzioni quando cambia la modalita', conservando le scelte
+// ancora consentite (le rifilature ripartono da "non rifilata", come nel
+// cambio modello).
+async function ricaricaOpzioniPerProfilo() {
+  if (!listinoId) { return; }
+  if (typeof fotografaScelteDaRiportare === "function") { fotografaScelteDaRiportare(); }
+  await caricaOpzioni();
+  if (typeof riapplicaScelteRiportate === "function") { riapplicaScelteRiportate(); }
+  aggiornaTotale();
+  aggiornaDisegno();
+}
+
+function applicaProfilo(profilo, ricaricaSeCambiaModalita) {
+  const modalitaPrima = modalitaProfilo();
+  profiloCorrente = normalizzaProfilo(profilo);
+  aggiornaCampiProfilo();
+  if (ricaricaSeCambiaModalita && modalitaProfilo() !== modalitaOpzioniCaricate) {
+    ricaricaOpzioniPerProfilo();
+  }
+  return modalitaPrima !== modalitaProfilo();
+}
+
+// Legge il profilo dalla tabella "profili". Se la tabella non esiste ancora
+// (SQL non applicata) il configuratore resta in Modalita' Privato senza
+// bloccarsi: e' il comportamento sicuro di default.
+async function caricaProfilo(utente) {
+  if (!utente) {
+    applicaProfilo(null, true);
+    return;
+  }
+  try {
+    const { data, error } = await supabaseClient
+      .from("profili")
+      .select("id, tipo_account, ragione_sociale, partita_iva, stato_b2b")
+      .eq("id", utente.id)
+      .maybeSingle();
+    if (error) { throw error; }
+    profiloTabellaDisponibile = true;
+    if (data) {
+      applicaProfilo(data, true);
+      return;
+    }
+    // Primo accesso: crea il profilo privato di default.
+    const nuovo = {
+      id: utente.id,
+      tipo_account: "privato",
+      ragione_sociale: null,
+      partita_iva: null,
+      stato_b2b: "non_richiesto"
+    };
+    const inserimento = await supabaseClient.from("profili").insert(nuovo);
+    if (inserimento.error) { throw inserimento.error; }
+    applicaProfilo(nuovo, true);
+  } catch (errore) {
+    profiloTabellaDisponibile = false;
+    console.log("Profilo non disponibile, resto in Modalità Privato", errore);
+    applicaProfilo(null, true);
+    const stato = document.getElementById("profilo-stato");
+    if (stato) {
+      stato.textContent = "Salvataggio profilo non ancora attivo sul database.";
+    }
+  }
+}
+
+document.getElementById("profilo-tipo").addEventListener("change", function () {
+  const professionale = this.value === "professionale";
+  document.getElementById("profilo-ragione-sociale").style.display = professionale ? "" : "none";
+  document.getElementById("profilo-partita-iva").style.display = professionale ? "" : "none";
+});
+
+document.getElementById("btn-salva-profilo").addEventListener("click", async function () {
+  if (!utenteCorrente) {
+    messaggioUtente("Accedi o registrati per salvare il profilo.", true);
+    return;
+  }
+  const tipo = document.getElementById("profilo-tipo").value === "professionale"
+    ? "professionale" : "privato";
+  const ragione = document.getElementById("profilo-ragione-sociale").value.trim();
+  const piva = document.getElementById("profilo-partita-iva").value.replace(/[\s.]/g, "").replace(/^IT/i, "");
+
+  if (tipo === "professionale") {
+    if (ragione.length < 2) {
+      messaggioUtente("Scrivi la ragione sociale dell’attività.", true);
+      return;
+    }
+    if (!partitaIvaValida(piva)) {
+      messaggioUtente("La Partita IVA non è valida: controlla le 11 cifre.", true);
+      return;
+    }
+    if (profiloB2bApprovato() &&
+        ragione === profiloCorrente.ragione_sociale &&
+        piva === profiloCorrente.partita_iva) {
+      messaggioUtente("Account professionale già approvato: nessuna modifica da salvare.");
+      return;
+    }
+  }
+
+  // L'utente puo' solo chiedere la verifica o tornare privato: non puo'
+  // mai impostare da solo "approvato" (lo impediscono anche RLS e trigger).
+  const stato = tipo === "professionale" ? "in_verifica" : "non_richiesto";
+  const payload = {
+    id: utenteCorrente.id,
+    tipo_account: tipo,
+    ragione_sociale: tipo === "professionale" ? ragione : null,
+    partita_iva: tipo === "professionale" ? piva : null,
+    stato_b2b: stato
+  };
+  messaggioUtente("Salvataggio profilo in corso...");
+  const { error } = await supabaseClient
+    .from("profili")
+    .upsert(payload, { onConflict: "id" });
+  if (error) {
+    profiloTabellaDisponibile = false;
+    console.log("Salvataggio profilo non riuscito", error);
+    messaggioUtente("Non sono riuscito a salvare il profilo: il salvataggio professionale non è ancora attivo sul database. Resti in Modalità Privato.", true);
+    aggiornaCampiProfilo();
+    return;
+  }
+  profiloTabellaDisponibile = true;
+  applicaProfilo(payload, true);
+  messaggioUtente(tipo === "professionale"
+    ? "Richiesta professionale salvata. Melgari verificherà ragione sociale e Partita IVA: fino all’approvazione resti in Modalità Privato."
+    : "Profilo privato salvato.");
+});
 
 function traduciErroreAccesso(errore) {
   const t = (errore && errore.message ? errore.message : "").toLowerCase();
@@ -2962,8 +3367,12 @@ function utenteCambiato(utente) {
   if (document.getElementById("pagina-riepilogo").style.display !== "none") { disegnaRiepilogo(); }
   if (utente) {
     // setTimeout: Supabase non vuole richieste dentro la funzione di ascolto
-    setTimeout(caricaCantiere, 0);
+    setTimeout(function () {
+      caricaProfilo(utente);
+      caricaCantiere();
+    }, 0);
   } else {
+    applicaProfilo(null, true);
     cantiere = [];
     cantiereId = null;
     mostraCantiere();
@@ -2981,6 +3390,7 @@ supabaseClient.auth.onAuthStateChange(function (evento, sessione) {
 supabaseClient.auth.getSession().then(function (r) {
   utenteCambiato(r.data && r.data.session ? r.data.session.user : null);
 });
+aggiornaCampiProfilo();
 
 
 // ---------- IL MIO CANTIERE (finestre salvate nel database) ----------
