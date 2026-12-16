@@ -545,6 +545,18 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
 .posa-si-no-v84 button:hover{background:#eff6ff;color:var(--blu)}
 .posa-si-no-v84 button.attivo{background:var(--blu);color:#fff}
 @media(max-width:700px){#sezione-cantiere,#lista-finestre .scheda-accessori-v80{scroll-margin-top:104px}}
+
+/* v89 Maniglie */
+.sezione-maniglie{margin:18px 0 22px;padding:18px;border:1px solid #d7e5f2;border-radius:16px;background:linear-gradient(145deg,#fbfdff,#f1f7fc)}
+.sezione-maniglie h3{margin:0 0 6px;font-size:21px;color:#16324a}.sezione-maniglie .nota{margin:0 0 14px}
+.griglia-maniglie{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.card-maniglia{display:flex;flex-direction:column;gap:8px;padding:14px;border:2px solid #dbe7f1;border-radius:14px;background:#fff;cursor:pointer;box-sizing:border-box}
+.card-maniglia.selezionata{border-color:#0066cc;box-shadow:0 0 0 3px rgba(0,102,204,.14)}
+.card-maniglia input{width:auto;margin:0}.card-maniglia-foto{height:130px;display:flex;align-items:center;justify-content:center;border:1px solid #e3edf5;border-radius:10px;background:#f8fbfd;color:#8aa0b4;font-size:34px;overflow:hidden}
+.card-maniglia-foto img{width:100%;height:100%;object-fit:contain}.card-maniglia b{font-size:15px;line-height:1.3;color:#16324a}
+.card-maniglia small{color:#667180;line-height:1.4}.card-maniglia .prezzo-maniglia{margin-top:auto;font-weight:800;color:#0066cc}
+.card-maniglia .badge-maniglia{align-self:flex-start;padding:3px 8px;border-radius:999px;background:#e8f3ff;color:#0056ad;font-size:12px;font-weight:700}
+@media(max-width:560px){.griglia-maniglie{grid-template-columns:1fr 1fr}.sezione-maniglie{padding:14px}.card-maniglia{padding:11px}.card-maniglia-foto{height:96px}}
 </style>
 </head>
 
@@ -559,7 +571,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=88" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=89" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -796,6 +808,12 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <section class="step" data-step="4">
       <h2 id="titolo-opzioni">4 · Opzioni facoltative</h2>
       <p class="sottotitolo" id="sottotitolo-opzioni">Puoi lasciare le scelte consigliate già impostate e andare avanti: non devi cambiare nulla.</p>
+            <section class="sezione-maniglie" id="sezione-maniglie" aria-label="Scelta maniglia">
+        <h3>Maniglia</h3>
+        <p class="nota">Scegli il modello di maniglia per questo serramento. Foto e prezzo sono quelli caricati da Melgari in Admin.</p>
+        <div class="griglia-maniglie" id="griglia-maniglie">Caricamento maniglie…</div>
+        <p class="nota" id="nota-maniglia" aria-live="polite"></p>
+      </section>
       <div id="opzioni">Caricamento opzioni...</div>
       <div class="nav-step">
         <button type="button" class="btn-secondario-pagina indietro" data-indietro="3">← Indietro</button>
@@ -944,7 +962,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=88" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=89" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -2162,6 +2180,93 @@ function supplementoVetro() {
   return Math.round(differenza * areaVetroMq() * 100) / 100;
 }
 
+
+// --- v89: catalogo maniglie (Admin > Maniglie, tabella public.maniglie) ---
+const MANIGLIE_RISERVA = [
+  { id:null, codice:"SCHUCO-EURO-STANDARD-INOX-F9-23463400", nome:"SCHÜCO Euro Standard Inox F9", marca:"SCHÜCO", modello:"Euro Standard Inox F9", codice_articolo:"23463400", descrizione:"Maniglia standard da Opera Commesse.", immagine_url:null, prezzo:0, predefinita:true, attivo:true, ordine:10 },
+  { id:null, codice:"MANIGLIA-CON-CHIAVE", nome:"Maniglia con chiave", marca:"", modello:"Con chiave", codice_articolo:"", descrizione:"Maniglia con serratura a chiave.", immagine_url:null, prezzo:null, predefinita:false, attivo:true, ordine:20 },
+  { id:null, codice:"MANIGLIA-ESTRAIBILE-ROSETTA", nome:"Maniglia estraibile con rosetta copriforo", marca:"", modello:"Estraibile con rosetta copriforo", codice_articolo:"", descrizione:"Maniglia estraibile con rosetta copriforo.", immagine_url:null, prezzo:null, predefinita:false, attivo:true, ordine:30 },
+  { id:null, codice:"NESSUNA-MANIGLIA", nome:"Nessuna (maniglia esclusa)", marca:"", modello:"Nessuna", codice_articolo:"", descrizione:"Serramento senza maniglia.", immagine_url:null, prezzo:0, predefinita:false, attivo:true, ordine:40 }
+];
+let catalogoManiglie = MANIGLIE_RISERVA.slice();
+let manigliaSceltaCodice = "SCHUCO-EURO-STANDARD-INOX-F9-23463400";
+function prezzoManiglia(m) {
+  if (!m || m.prezzo === null || m.prezzo === undefined || m.prezzo === "") return null;
+  const n = Number(m.prezzo); return isFinite(n) && n >= 0 ? n : null;
+}
+function manigliaScelta() {
+  return catalogoManiglie.find(function(m){ return m.codice === manigliaSceltaCodice; }) ||
+    catalogoManiglie.find(function(m){ return m.predefinita; }) || catalogoManiglie[0] || null;
+}
+function supplementoManiglia() {
+  const p = prezzoManiglia(manigliaScelta()); return p === null ? 0 : p;
+}
+function manigliaPrezzoMancante() { return prezzoManiglia(manigliaScelta()) === null; }
+function testoPrezzoManiglia(m) {
+  const p = prezzoManiglia(m);
+  if (p === null) return "Prezzo da confermare";
+  return p === 0 ? "Inclusa" : "+ " + formatoEuro(p);
+}
+function disegnaManiglie() {
+  const griglia = document.getElementById("griglia-maniglie");
+  if (!griglia) return;
+  griglia.innerHTML = "";
+  catalogoManiglie.filter(function(m){ return m.attivo !== false; }).forEach(function(m) {
+    const label = document.createElement("label");
+    label.className = "card-maniglia" + (m.codice === manigliaSceltaCodice ? " selezionata" : "");
+    const radio = document.createElement("input");
+    radio.type = "radio"; radio.name = "maniglia-scelta"; radio.value = m.codice;
+    radio.checked = m.codice === manigliaSceltaCodice;
+    radio.addEventListener("change", function() {
+      manigliaSceltaCodice = m.codice;
+      if (window.mostraBarraPrezzo) window.mostraBarraPrezzo();
+      disegnaManiglie(); aggiornaTotale();
+    });
+    label.appendChild(radio);
+    if (m.predefinita) {
+      const badge = document.createElement("span"); badge.className = "badge-maniglia";
+      badge.textContent = "Consigliata"; label.appendChild(badge);
+    }
+    const foto = document.createElement("div"); foto.className = "card-maniglia-foto";
+    if (m.immagine_url) {
+      const img = document.createElement("img"); img.src = m.immagine_url; img.alt = m.nome || "Maniglia";
+      img.loading = "lazy"; foto.appendChild(img);
+    } else { foto.textContent = "▦"; foto.title = "Foto da caricare in Admin"; }
+    label.appendChild(foto);
+    const nome = document.createElement("b"); nome.textContent = m.nome || "Maniglia"; label.appendChild(nome);
+    const meta = [m.marca, m.modello, m.codice_articolo ? "Art. " + m.codice_articolo : ""].filter(Boolean).join(" · ");
+    if (meta) { const small = document.createElement("small"); small.textContent = meta; label.appendChild(small); }
+    if (m.descrizione) { const d = document.createElement("small"); d.textContent = m.descrizione; label.appendChild(d); }
+    const prezzo = document.createElement("span"); prezzo.className = "prezzo-maniglia";
+    prezzo.textContent = testoPrezzoManiglia(m); label.appendChild(prezzo);
+    griglia.appendChild(label);
+  });
+  const nota = document.getElementById("nota-maniglia");
+  if (nota) nota.textContent = manigliaPrezzoMancante()
+    ? "Il prezzo di questa maniglia è da confermare: il totale è parziale finché Melgari non lo inserisce in Admin."
+    : "";
+}
+async function caricaManiglieDb() {
+  try {
+    const { data, error } = await supabaseClient.from("maniglie").select("*")
+      .eq("attivo", true).order("ordine", { ascending:true }).order("id", { ascending:true });
+    if (!error && data && data.length) {
+      catalogoManiglie = data;
+      if (!catalogoManiglie.some(function(m){ return m.codice === manigliaSceltaCodice; })) {
+        const pre = catalogoManiglie.find(function(m){ return m.predefinita; }) || catalogoManiglie[0];
+        manigliaSceltaCodice = pre.codice;
+      }
+    }
+  } catch (e) { /* tabella non ancora creata: restano i modelli Opera di riserva */ }
+  disegnaManiglie(); aggiornaTotale();
+}
+function fotografiaManiglia() {
+  const m = manigliaScelta(); if (!m) return null;
+  return { id:m.id || null, codice:m.codice, nome:m.nome, marca:m.marca || "", modello:m.modello || "",
+    codice_articolo:m.codice_articolo || "", immagine_url:m.immagine_url || null,
+    prezzo:prezzoManiglia(m), descrizione:m.descrizione || "" };
+}
+
 // Opzioni a pagamento scelte
 function elencoPagamento() {
   const r = [];
@@ -2175,6 +2280,10 @@ function elencoPagamento() {
       extra: vetro,
       vetro: true
     });
+  }
+  const maniglia = manigliaScelta();
+  if (maniglia && supplementoManiglia() > 0) {
+    r.push({ nome:"Maniglia", scelta:maniglia.nome, extra:supplementoManiglia(), maniglia:true });
   }
   for (const id in scelteAttive) {
     if (scelteAttive[id].extra > 0) {
@@ -2220,13 +2329,13 @@ function aggiornaTotale() {
     return;
   }
 
-  let extra = supplementoVetro();
+  let extra = supplementoVetro() + supplementoManiglia();
   for (const id in sovrapprezzi) {
     extra += sovrapprezzi[id];
   }
 
   prezzoEl.innerText = formatoEuro(prezzoBase + extra);
-  dettaglioEl.innerText = "Serramento " + formatoEuro(prezzoBase) + " + opzioni " + formatoEuro(extra);
+  dettaglioEl.innerText = "Serramento " + formatoEuro(prezzoBase) + " + opzioni " + formatoEuro(extra) + (manigliaPrezzoMancante() ? " · totale parziale: prezzo maniglia da confermare" : "");
   const barra = document.getElementById("prezzo-barra");
   if (barra) { barra.textContent = prezzoEl.innerText; }
 }
@@ -3236,6 +3345,13 @@ function antaAnteprima(testo) {
     contenitore.appendChild(notaVuota);
   }
   aggiornaTotale();
+  if (f.maniglia && f.maniglia.codice) {
+    if (!catalogoManiglie.some(function(m){ return m.codice === f.maniglia.codice; })) {
+      catalogoManiglie.push(Object.assign({ attivo:true, predefinita:false, ordine:999 }, f.maniglia));
+    }
+    manigliaSceltaCodice = f.maniglia.codice;
+    disegnaManiglie();
+  }
   aggiornaRifilaturePerTelaio();
   aggiornaAnteprimaRifilatura();
 }
@@ -5277,6 +5393,13 @@ function mostraCantiere() {
     chipVetro.className = "chip blu";
     chipVetro.textContent = "Vetro: " + (dicituraVetroSalvato(f) || "—");
     chips.appendChild(chipVetro);
+    if (f.maniglia && f.maniglia.nome) {
+      const chipManiglia = document.createElement("span");
+      chipManiglia.className = "chip blu";
+      chipManiglia.textContent = "Maniglia: " + String(f.maniglia.nome) +
+        (f.maniglia.prezzo === null || f.maniglia.prezzo === undefined ? " · prezzo da confermare" : "");
+      chips.appendChild(chipManiglia);
+    }
     if (f.aperturaTesto) {
       const chipAp = document.createElement("span");
       chipAp.className = "chip";
@@ -5582,11 +5705,13 @@ function fotografiaFinestra(nome) {
         vetro: r.vetro === true
       };
     }),
-    opzioni: Object.values(scelteAttive).map(function (o) {
-      return { nome: o.nome, scelta: o.scelta, extra: Number(o.extra) || 0 };
-    }),
+    opzioni: [{ nome:"Maniglia", scelta:(fotografiaManiglia() || {}).nome || "—", extra:supplementoManiglia() }]
+      .concat(Object.values(scelteAttive).map(function (o) {
+        return { nome: o.nome, scelta: o.scelta, extra: Number(o.extra) || 0 };
+      })),
     scelte: scelte,
     manigliaMm: manigliaMm,
+    maniglia: fotografiaManiglia(),
     disegno: disegnoCorrente()
   };
 }
@@ -6216,7 +6341,13 @@ function creaDatiScheda(f) {
     if (f.aperturaTesto) {
       tabella.appendChild(rigaTabella("Lato di apertura", String(f.aperturaTesto), null));
     }
-    (Array.isArray(f.opzioni) ? f.opzioni : []).forEach(function (o) {
+    if (f.maniglia && f.maniglia.nome) {
+      tabella.appendChild(rigaTabella("Maniglia", String(f.maniglia.nome) +
+        (f.maniglia.codice_articolo ? " · Art. " + f.maniglia.codice_articolo : "") +
+        (f.maniglia.prezzo === null || f.maniglia.prezzo === undefined ? " · prezzo da confermare" : ""),
+        Number(f.maniglia.prezzo) || 0));
+    }
+    (Array.isArray(f.opzioni) ? f.opzioni : []).filter(function(o){ return !(f.maniglia && o.nome === "Maniglia"); }).forEach(function (o) {
       let valore = String(o.scelta);
       if (f.manigliaMm && /maniglia/i.test(String(o.nome)) && /variabil/i.test(String(o.scelta))) {
         valore += " (" + f.manigliaMm + " mm)";
@@ -6412,6 +6543,8 @@ document.getElementById("btn-torna-configuratore").addEventListener("click", chi
 mostraCantiere();
 
 caricaVetriDb().then(caricaModelli);
+disegnaManiglie();
+caricaManiglieDb();
 
 // Misure e telaio trasferiti dalla guida al rilievo
 // (rilievo-misure.html -> index.html?larghezza=..&altezza=..&telaio=Z35)
@@ -6490,7 +6623,7 @@ function totalePosa(){ const e=extra(); if(e.posaScelta!=="melgari")return 0;
 function totaleExtra(){const e=extra();return totaleVoci(e.altro)+totaleVoci(e.accessori)+totaleKit()+totalePosa();}
 function vociPrezzoMancante(voci){return (voci||[]).some(function(v){return Number(v.quantita)>0&&prezzoAccessorio(v)===null;});}
 function totaleParziale(){const e=extra();return vociPrezzoMancante(e.altro)||vociPrezzoMancante(e.accessori)||
-  cantiere.some(function(f){return f.misuraNonStandard||vociPrezzoMancante(f.kitAccessoriAccettato||[]);})||
+  cantiere.some(function(f){return f.misuraNonStandard||(f.maniglia&&(f.maniglia.prezzo===null||f.maniglia.prezzo===undefined))||vociPrezzoMancante(f.kitAccessoriAccettato||[]);})||
   (e.posaScelta==="melgari"&&posaMancanti()>0);}
 window.totaleExtraV64=totaleExtra;
 function prezzoAccessorio(p){ if(!p||p.prezzo===null||p.prezzo===undefined||p.prezzo==="")return null; const n=Number(p.prezzo); return isFinite(n)&&n>=0?n:null; }
