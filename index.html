@@ -6085,7 +6085,9 @@ function vitiSuLato(lunghezza){ const L=Number(lunghezza)||0; if(L<=240)return 2
 function quantitaViti(larghezza,altezza,ante){ const montanti=Math.max(0,(Number(ante)||1)-1);
   return 2*vitiSuLato(larghezza)+2*vitiSuLato(altezza)+montanti*vitiSuLato(altezza); }
 window.calcoliKitV64={quantitaSchiuma:quantitaSchiuma,vitiSuLato:vitiSuLato,quantitaViti:quantitaViti};
-function anteFinestra(f){ const m=String(f.modello||"").match(/(\d)\s*ant/i); return m?Number(m[1]):1; }
+function anteFinestra(f){ if(ANTE_DISEGNATE[f.modelloId])return ANTE_DISEGNATE[f.modelloId];
+  const nome=String(f.modello||""); const m=nome.match(/(\d)\s*ant/i)||nome.match(/\b(?:FI|PF)([123])\b/i);
+  return m?Number(m[1]):1; }
 function kitSuggerito(f){ return catalogoAccessori.filter(function(a){return a.regola_tipo&&a.regola_tipo!=="manuale";}).map(function(a){
   const q=a.regola_tipo==="schiuma_perimetro"?quantitaSchiuma(f.larghezza,f.altezza)
     :quantitaViti(f.larghezza,f.altezza,anteFinestra(f));
