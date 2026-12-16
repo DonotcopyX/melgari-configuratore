@@ -61,18 +61,36 @@ th.col-nome{z-index:3;font-size:15px;}
 
 /* v72: elenco compatto per voce, click apre scheda */
 .elenco-voci{display:grid;gap:8px;margin:14px 0}.voce{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;color:#111;border:1px solid #cfdce8;border-radius:12px;padding:13px 15px;cursor:pointer}.voce:hover{background:#eef6ff;border-color:#0066cc}.voce-nome{font-size:17px;font-weight:800;overflow-wrap:anywhere}.voce-meta{font-size:13px;color:#5b6b7a;margin-top:3px;overflow-wrap:anywhere}.voce-stato{font-size:13px;font-weight:800;white-space:nowrap}.voce-prezzo{font-size:15px;font-weight:800;white-space:nowrap;color:#005a9c}.voce-apri{font-weight:800;color:#0066cc;white-space:nowrap}.schede.dettaglio{display:block}.schede.dettaglio .scheda{max-width:980px;margin:0 auto}.barra-dettaglio{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.barra-dettaglio button{min-height:44px;font-weight:800}details.aggiungi{border:1px solid #cfdce8;border-radius:12px;padding:14px;margin:18px 0;background:#fbfdff}details.aggiungi summary{font-size:18px;font-weight:800;cursor:pointer}@media(max-width:700px){.voce{grid-template-columns:minmax(0,1fr) auto}.voce-meta{grid-column:1}.voce-prezzo{grid-column:1}.voce-apri{grid-row:1;grid-column:2}}
+/* v74 elenco Admin: gerarchia e respiro, nome/codice/stato/prezzo mai appiccicati */
+.elenco-voci{gap:10px}
+.elenco-voci .voce{grid-template-columns:minmax(0,1fr) 170px 64px;gap:22px;padding:16px 18px;min-height:78px}
+.voce-sinistra{display:flex;flex-direction:column;gap:5px;min-width:0}
+.voce-nome{display:block;font-size:17px;line-height:1.3}
+.voce-meta{display:block;margin:0;font-size:13px;line-height:1.45}
+.voce-destra{display:flex;flex-direction:column;align-items:flex-end;gap:7px;min-width:0;text-align:right}
+.voce-stato{display:inline-block;padding:4px 9px;border-radius:999px;background:#eef2f6;color:#526273;line-height:1.25}
+.voce-stato.attivo{background:#e7f6ec;color:#176b35}
+.voce-stato.non-attivo{background:#f3f4f6;color:#6b7280}
+.voce-prezzo{display:block;font-size:16px;line-height:1.25}
+.voce-apri{display:block;text-align:right}
+@media(max-width:700px){
+ .elenco-voci .voce{grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;padding:15px}
+ .voce-sinistra{grid-column:1/-1}
+ .voce-destra{grid-column:1;align-items:flex-start;text-align:left;flex-direction:row;flex-wrap:wrap}
+ .voce-apri{grid-column:2;grid-row:2;align-self:center}
+}
 </style>
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=72" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=75" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
   <div class="riga">
-    <input type="text" id="email" placeholder="Email">
+    <input type="email" id="email" placeholder="Email" autocomplete="username">
     <input type="password" id="password" placeholder="Password" style="flex:1;min-width:150px">
-    <button id="btn-entra">Entra</button>
+    <button id="btn-entra">Entra</button><button id="btn-recupera" class="grigio" type="button">Password dimenticata?</button>
   </div>
   <div class="messaggio errore" id="msg-login"></div>
 </div>
@@ -248,13 +266,30 @@ async function mostraSeAccesso() {
   if (dentro) { avvia(); }
 }
 
+function emailAdmin(){return document.getElementById("email").value.trim().toLowerCase();}
+function erroreAccessoAdmin(error){
+  const t=String((error&&error.message)||"").toLowerCase();
+  if(t.includes("invalid login")||t.includes("invalid credentials"))return "Email o password non corrette. Controlla l’email (senza spazi) oppure recupera la password.";
+  if(t.includes("email not confirmed"))return "Email non ancora confermata: apri il link di conferma ricevuto via email, poi riprova.";
+  if(t.includes("rate limit")||t.includes("too many"))return "Troppi tentativi: attendi qualche minuto e riprova.";
+  if(t.includes("network")||t.includes("fetch"))return "Connessione non riuscita: controlla la rete e riprova.";
+  return "Accesso non riuscito: "+((error&&error.message)||"errore sconosciuto");
+}
 document.getElementById("btn-entra").addEventListener("click", async function () {
-  const { error } = await db.auth.signInWithPassword({
-    email: document.getElementById("email").value.trim(),
-    password: document.getElementById("password").value
-  });
-  document.getElementById("msg-login").textContent = error ? "Accesso non riuscito: controlla email e password." : "";
+  const email=emailAdmin();
+  const password=document.getElementById("password").value;
+  const msg=document.getElementById("msg-login");
+  if(!email||!password){msg.textContent="Inserisci email e password.";return;}
+  msg.textContent="Accesso in corso…";
+  const { error } = await db.auth.signInWithPassword({ email: email, password: password });
+  msg.textContent = error ? erroreAccessoAdmin(error) : "";
   if (!error) { mostraSeAccesso(); }
+});
+document.getElementById("btn-recupera").addEventListener("click", async function () {
+  const email=emailAdmin(); const msg=document.getElementById("msg-login");
+  if(!email){msg.textContent="Scrivi prima l’email Admin, poi premi Password dimenticata.";return;}
+  const { error } = await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.href.split("#")[0]});
+  msg.textContent=error?erroreAccessoAdmin(error):"Se l’email è registrata, riceverai un link per scegliere una nuova password.";
 });
 
 document.getElementById("btn-esci").addEventListener("click", async function () {
@@ -619,8 +654,9 @@ async function mostra(s) {
       if(!filtrate.length) corpo.appendChild(h("p",{textContent:"Nessuna voce trovata."}));
       filtrate.forEach(function(r){
         const voce=h("button",{className:"voce",type:"button",title:"Apri scheda"});
-        const sinistra=h("span",{},[h("span",{className:"voce-nome",textContent:titoloRiga(r)}),h("span",{className:"voce-meta",textContent:metaRiga(r)})]);
-        const destra=h("span",{},[h("span",{className:"voce-stato",textContent:statoRiga(r)}),h("span",{className:"voce-prezzo",textContent:prezzoRiga(r)})]);
+        const sinistra=h("span",{className:"voce-sinistra"},[h("span",{className:"voce-nome",textContent:titoloRiga(r)}),h("span",{className:"voce-meta",textContent:metaRiga(r)})]);
+        const stato=statoRiga(r);
+        const destra=h("span",{className:"voce-destra"},[h("span",{className:"voce-stato"+(stato.indexOf("●")===0?" attivo":stato?" non-attivo":""),textContent:stato}),h("span",{className:"voce-prezzo",textContent:prezzoRiga(r)})]);
         voce.appendChild(sinistra);voce.appendChild(destra);voce.appendChild(h("span",{className:"voce-apri",textContent:"Apri ›"}));
         voce.addEventListener("click",function(){selezionata=r.id;disegna();window.scrollTo({top:0,behavior:"smooth"});});
         corpo.appendChild(voce);
