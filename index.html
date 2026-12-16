@@ -438,6 +438,30 @@ button:disabled{opacity:.55;cursor:not-allowed}
  #lista-finestre .scheda-preventivo-v74__testata>.riquadro{grid-column:2;grid-row:1;justify-self:start}
  #lista-finestre .scheda-preventivo-v74__testata>.testo{grid-column:1/-1;grid-row:2}
 }
+
+/* v75 UI tester */
+.tab-accesso{display:flex;gap:0;border:1px solid var(--bordo);border-radius:10px;overflow:hidden}
+.tab-accesso button{border-radius:0;background:#fff;color:var(--grigio);padding:10px 18px}
+.tab-accesso button.attivo{background:var(--blu);color:#fff}
+#nota-modalita{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.footer-discreto{max-width:1240px;margin:28px auto 0;text-align:center;color:var(--grigio);font-size:12px}
+.footer-discreto a{color:var(--grigio);text-decoration:none}.footer-discreto a:hover{text-decoration:underline}
+.stepper{z-index:40}.barra-prezzo{z-index:35}
+.barra-prezzo .tot small{display:block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#8a5a00}
+.scheda-prodotto{display:flex;flex-direction:column;min-height:100%}
+.scheda-prodotto .img-prodotto{height:150px;display:flex;align-items:center;justify-content:center;background:#f8fafc;border-radius:8px;overflow:hidden}
+.scheda-prodotto .img-prodotto img{width:100%;height:100%;object-fit:contain}
+.scheda-prodotto .img-placeholder{font-size:42px;color:#9aa7b4}
+.scheda-prodotto .prezzo-prodotto{margin-top:auto;padding-top:10px;font-weight:800}
+.scheda-prodotto .nota-prezzo{font-size:12px;color:#7a5200;line-height:1.4;margin-top:4px}
+.riga-qta label{margin:0;font-size:13px}.riga-qta button{flex:1}
+.mini-riepilogo-accessori{background:#f8fafc;border:1px solid var(--bordo);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:13px;line-height:1.5}
+body.modalita-privato .scheda-vetro{grid-template-columns:92px minmax(0,1fr)}
+body.modalita-privato .scheda-vetro-icona{min-height:110px}body.modalita-privato .scheda-vetro-icona img,body.modalita-privato .scheda-vetro-icona svg{height:110px}
+body.modalita-privato .scheda-vetro-composizione,body.modalita-privato .scheda-vetro-nota{display:none}
+body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
+.etichetta-specs{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--grigio);margin-top:10px}
+@media(max-width:700px){#nota-modalita{white-space:normal}.tab-accesso{width:100%}.tab-accesso button{flex:1}}
 </style>
 </head>
 
@@ -452,7 +476,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=74" class="btn-admin" target="_blank" rel="noopener noreferrer" onclick="var w=window.open(this.href,'_blank','noopener,noreferrer');return !w;">⚙️ Admin</a>
     </div>
   </div>
 </header>
@@ -481,8 +504,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <button id="btn-mostra-accesso" class="btn-secondario">Accedi o registrati</button>
   </div>
   <div id="utente-ospite" style="display:none;flex-wrap:wrap;gap:10px;align-items:center;">
+    <div class="tab-accesso" role="tablist" aria-label="Accesso o registrazione">
+      <button type="button" id="tab-accedi" class="attivo" role="tab" aria-selected="true">Accedi</button>
+      <button type="button" id="tab-registrati" role="tab" aria-selected="false">Registrati</button>
+    </div>
     <input type="email" id="utente-email" placeholder="Email" autocomplete="email">
-    <input type="password" id="utente-password" placeholder="Password (almeno 6 caratteri)" autocomplete="current-password">
+    <input type="password" id="utente-password" placeholder="Password" autocomplete="current-password">
     <button id="btn-accedi">Accedi</button>
     <button id="btn-registrati" class="btn-secondario">Registrati</button>
     <button id="btn-password-dimenticata" class="btn-link">Password dimenticata?</button>
@@ -500,7 +527,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
   <div id="utente-nuova-password" style="display:none;flex-wrap:wrap;gap:10px;align-items:center;">
     <b>Scegli la nuova password</b>
-    <input type="password" id="nuova-password" placeholder="Nuova password (almeno 6 caratteri)" autocomplete="new-password">
+    <input type="password" id="nuova-password" placeholder="Nuova password" autocomplete="new-password">
     <input type="password" id="nuova-password-2" placeholder="Ripeti la nuova password" autocomplete="new-password">
     <button id="btn-salva-password">Salva password</button>
   </div>
@@ -697,6 +724,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 </div>
 
+<div style="max-width:1240px;margin:14px auto 0;text-align:right"><button type="button" id="btn-scheda-living" class="btn-secondario-pagina" style="width:auto;padding:9px 14px;font-size:13px">Scheda informativa sistema Schüco LivIng MD</button></div>
 <section class="sezione-cantiere" id="sezione-cantiere" aria-label="Il tuo preventivo">
   <div class="cantiere-testa">
     <div>
@@ -730,7 +758,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
   <div id="nota-cantiere" class="nota" style="margin-top:12px;"></div>
   <button type="button" id="btn-altro-serramento" class="btn-secondario-pagina" style="display:none;margin-top:12px;width:auto;padding:11px 18px;">＋ Aggiungi un altro serramento</button>
-  <button type="button" id="btn-scheda-living" class="btn-secondario-pagina" style="margin-top:12px;margin-left:8px;width:auto;padding:11px 18px;">Scheda informativa sistema Schüco LivIng MD</button>
   <div class="cantiere-vuoto" id="cantiere-vuoto">
     <b>Ancora nessun serramento</b>
     <p>Configura la prima finestra nei 5 passi qui sopra, poi premi “Aggiungi al preventivo” nello step 5.</p>
@@ -748,7 +775,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <div class="barra-prezzo" id="barra-prezzo">
   <div class="interno">
-    <div class="tot">Finestra in configurazione<b><span id="prezzo-barra">—</span></b></div>
+    <div class="tot"><small>Non ancora nel preventivo</small>Finestra in configurazione<b><span id="prezzo-barra">—</span></b></div>
     <button type="button" id="btn-avanti-barra">Avanti →</button>
   </div>
 </div>
@@ -805,6 +832,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
 </div>
 
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=75" target="_blank" rel="noopener noreferrer">Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -1396,34 +1424,35 @@ function aggiornaBadgeProfilo() {
   const sottotitolo = document.getElementById("sottotitolo-opzioni");
   if (!nota) { return; }
   if (profiloB2bApprovato()) {
-    nota.textContent = "BUSINESS attiva: configuratore completo, con tutte le modifiche, gli accessori e le informazioni tecniche.";
+    nota.textContent = "BUSINESS attiva: configuratore completo.";
     if (stato) { stato.textContent = "Account professionale approvato."; }
     if (sottotitolo) {
       sottotitolo.textContent = "Modalità professionale: sono disponibili tutte le opzioni. Solo le scelte con supplemento compaiono nel prezzo.";
     }
   } else if (profiloCorrente.tipo_account === "professionale" && profiloCorrente.stato_b2b === "in_verifica") {
     nota.textContent = modalitaSelezionata() === "privato"
-      ? "Hai selezionato PRIVATO, ma la richiesta Business è ancora in verifica: per cambiare davvero tipo account premi “Salva profilo” qui sotto."
-      : "BUSINESS in verifica: Melgari sta controllando ragione sociale e Partita IVA. Fino all’approvazione usi il percorso guidato Privato.";
+      ? "PRIVATO selezionato · richiesta Business ancora in verifica."
+      : "BUSINESS in verifica · intanto usi il percorso Privato.";
     if (stato) { stato.textContent = "In verifica presso Melgari."; }
     if (sottotitolo) {
       sottotitolo.textContent = "Percorso guidato: vedi solo le scelte semplici e sicure. Le opzioni professionali si sbloccano dopo l’approvazione Melgari.";
     }
   } else if (profiloCorrente.tipo_account === "professionale" && profiloCorrente.stato_b2b === "rifiutato") {
-    nota.textContent = "La richiesta Business non è stata approvata: correggi ragione sociale e Partita IVA e riprova, oppure continua con il percorso Privato.";
+    nota.textContent = "Business non approvato · correggi i dati o continua Privato.";
     if (stato) { stato.textContent = "Richiesta non approvata."; }
     if (sottotitolo) {
       sottotitolo.textContent = "Percorso guidato: vedi solo le scelte semplici e sicure, così riduci le possibilità di errore.";
     }
   } else {
     nota.textContent = modalitaSelezionata() === "business"
-      ? "BUSINESS selezionato: accedi o registrati qui sotto, poi inserisci ragione sociale e Partita IVA. Dopo la verifica Melgari sblocchiamo tutto."
-      : "PRIVATO selezionato: percorso guidato con scelte semplici e sicure. Accedi o registrati qui sotto per salvare i preventivi.";
+      ? "BUSINESS selezionato · accedi e inserisci ragione sociale e P. IVA."
+      : "PRIVATO selezionato · percorso guidato, scelte semplici.";
     if (stato) { stato.textContent = profiloCorrente.tipo_account === "professionale" ? "" : "Account privato."; }
     if (sottotitolo) {
       sottotitolo.textContent = "Percorso guidato: vedi solo le scelte semplici e sicure, così riduci le possibilità di errore.";
     }
   }
+  document.body.classList.toggle("modalita-privato", !profiloB2bApprovato());
   aggiornaVisibilitaProfilo();
   aggiornaBottoniModalita();
   aggiornaMenuCategorie();
@@ -1869,7 +1898,7 @@ function aggiornaSchedaVetro() {
     (scheda.composizione
       ? '<p class="scheda-vetro-composizione"><b>Composizione:</b> ' +
         scheda.composizione + '</p>' : "") +
-    (dati ? '<div class="scheda-vetro-dati">' + dati + '</div>' : "") +
+    (dati ? '<div class="etichetta-specs">Specifiche tecniche</div><div class="scheda-vetro-dati">' + dati + '</div>' : "") +
     (scheda.nota ? '<p class="scheda-vetro-nota">' + scheda.nota + '</p>' : "") +
     '</div>';
 }
@@ -4081,7 +4110,6 @@ function mostraAvvisoAccount(tipo, email) {
     btnReinvia.style.display = "";
   }
   avviso.hidden = false;
-  avviso.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 function preparaEmailAvvisoAccount() {
   const campoEmail = document.getElementById("utente-email");
@@ -4102,10 +4130,21 @@ function aggiornaBarraUtente() {
 function apriAccesso() {
   accessoAperto = true;
   aggiornaBarraUtente();
-  const email = document.getElementById("utente-email");
-  if (email) { email.focus(); }
 }
 document.getElementById("btn-mostra-accesso").addEventListener("click", apriAccesso);
+function impostaTabAccesso(registrazione){
+  const ta=document.getElementById("tab-accedi"),tr=document.getElementById("tab-registrati");
+  const ba=document.getElementById("btn-accedi"),br=document.getElementById("btn-registrati");
+  ta.classList.toggle("attivo",!registrazione);tr.classList.toggle("attivo",registrazione);
+  ta.setAttribute("aria-selected",String(!registrazione));tr.setAttribute("aria-selected",String(registrazione));
+  ba.style.display=registrazione?"none":"";br.style.display=registrazione?"":"none";
+  br.classList.toggle("btn-secondario",false);
+  document.getElementById("utente-password").autocomplete=registrazione?"new-password":"current-password";
+  messaggioUtente(registrazione?"Crea l’account con email e password (almeno 6 caratteri).":"Accedi con email e password del tuo account.");
+}
+document.getElementById("tab-accedi").addEventListener("click",function(){impostaTabAccesso(false);});
+document.getElementById("tab-registrati").addEventListener("click",function(){impostaTabAccesso(true);});
+impostaTabAccesso(false);
 document.getElementById("btn-modifica-profilo").addEventListener("click", function () {
   modificaProfiloAperta = true;
   aggiornaVisibilitaProfilo();
@@ -4140,12 +4179,6 @@ function mostraCampiPrivati() {
 }
 function vaiAlProfiloBusiness(messaggio) {
   mostraCampiProfessionali();
-  const profilo = document.getElementById("profilo-account");
-  if (profilo) { profilo.scrollIntoView({ behavior: "smooth", block: "center" }); }
-  const ragione = document.getElementById("profilo-ragione-sociale");
-  const piva = document.getElementById("profilo-partita-iva");
-  const daCompilare = ragione && !ragione.value.trim() ? ragione : piva;
-  if (daCompilare) { setTimeout(function () { daCompilare.focus(); }, 350); }
   if (messaggio) { messaggioUtente(messaggio); }
 }
 function applicaIntenzioneBusinessDopoAccesso() {
@@ -4170,22 +4203,17 @@ document.getElementById("btn-modalita-privato").addEventListener("click", functi
     messaggioUtente("BUSINESS è attiva sul tuo account. Per tornare Privato modifica il tipo account nel profilo e premi “Salva profilo”: non lo cambiamo con un click accidentale.");
     modificaProfiloAperta = true;
     aggiornaVisibilitaProfilo();
-    const profilo = document.getElementById("profilo-account");
-    if (profilo) { profilo.scrollIntoView({ behavior: "smooth", block: "center" }); }
     return;
   }
   rimuoviIntenzioneBusiness();
   mostraCampiPrivati();
   if (!utenteCorrente) {
     apriAccesso();
-    document.getElementById("barra-utente").scrollIntoView({ behavior: "smooth", block: "start" });
     messaggioUtente("PRIVATO selezionato: accedi o registrati con email e password. Potrai salvare fino a 3 preventivi.");
     return;
   }
   if (profiloCorrente.tipo_account === "professionale") {
     messaggioUtente("PRIVATO selezionato nel profilo, ma non ancora salvato: premi “Salva profilo” per confermare il cambio. Fino ad allora vale lo stato Business attuale.");
-    const profilo = document.getElementById("profilo-account");
-    if (profilo) { profilo.scrollIntoView({ behavior: "smooth", block: "center" }); }
   } else {
     messaggioUtente("PRIVATO selezionato: percorso guidato attivo.");
   }
@@ -4202,7 +4230,6 @@ document.getElementById("btn-modalita-business").addEventListener("click", funct
   }
   if (!utenteCorrente) {
     apriAccesso();
-    document.getElementById("barra-utente").scrollIntoView({ behavior: "smooth", block: "start" });
     messaggioUtente("Modalità Business: accedi o registrati. Poi ti chiederemo ragione sociale e Partita IVA; dopo la verifica Melgari sblocchiamo tutto.");
     return;
   }
@@ -4694,6 +4721,10 @@ function mostraPreventivi() {
     btnNuovo.className = consentito ? "" : "btn-disattivo";
     btnNuovo.title = consentito ? "" : messaggioLimitePreventivi();
   }
+  const dettagli=document.querySelector(".dettagli-preventivo");
+  const ospiteVuoto=!utenteCorrente && cantiere.length===0;
+  if(dettagli)dettagli.style.display=ospiteVuoto?"none":"";
+  if(btnNuovo)btnNuovo.style.display=!utenteCorrente?"none":"";
   aggiornaDettagliPreventivoUI(false);
   lista.innerHTML = "";
   preventivi.forEach(function (preventivo, indice) {
@@ -4734,9 +4765,11 @@ function mostraPreventivi() {
     }
     const apri = bottone(preventivo === attivo ? "Aperto" : "Apri", "btn-secondario-pagina", apriPreventivo);
     if (preventivo === attivo) { apri.disabled = true; }
-    bottone("Rinomina", "btn-secondario-pagina", rinominaPreventivo);
-    bottone("Duplica preventivo", "btn-secondario-pagina", duplicaPreventivo);
-    bottone("Elimina preventivo", "btn-pericolo", eliminaPreventivo);
+    if (utenteCorrente) {
+      bottone("Rinomina", "btn-secondario-pagina", rinominaPreventivo);
+      bottone("Duplica preventivo", "btn-secondario-pagina", duplicaPreventivo);
+      bottone("Elimina preventivo", "btn-pericolo", eliminaPreventivo);
+    }
     scheda.appendChild(azioni);
     lista.appendChild(scheda);
   });
@@ -6211,17 +6244,20 @@ async function caricaCataloghi(){
 function schedaCatalogo(p,tipo){
   const d=document.createElement("div");d.className="scheda-prodotto";
   const prezzo=prezzoAccessorio(p);
-  d.innerHTML=(p.immagine_url?'<img alt="'+esc(p.nome)+'"'+(p.regola_tipo==="schiuma_perimetro"?" class='img-schiuma'":"")+' src="'+esc(p.immagine_url)+'">':
-      (p.regola_tipo==="viti_perimetro"?"<div aria-hidden='true' style='font-size:44px;line-height:1.2'>🔩</div>":""))+
+  d.innerHTML="<div class='img-prodotto'>"+(p.immagine_url?'<img alt="'+esc(p.nome)+'" src="'+esc(p.immagine_url)+'">':"<span class='img-placeholder' aria-hidden='true'>▦</span>")+"</div>"+
     "<h3>"+esc(p.nome)+"</h3><div class='meta'>"+esc(tipo==="accessori"?(categoriaAccessorio(p)==="fissaggio"?"Fissaggio":"Sigillatura"):(p.tipologia||""))+"<br>"+esc(p.regola_descrizione||"")+
     (p.codice?" · Art. "+esc(p.codice):"")+(p.unita?" · "+esc(p.unita):"")+"</div>"+
     (p.link_prodotto?"<div class='meta'><a href='"+esc(p.link_prodotto)+"' target='_blank' rel='noopener noreferrer'>Scheda prodotto ↗</a></div>":"")+
-    "<div style='font-weight:800;margin-top:8px'>"+testoPrezzoAccessorio(p)+(prezzo!==null&&p.unita?" / "+esc(p.unita):"")+"</div>";
+    "<div class='prezzo-prodotto'>"+testoPrezzoAccessorio(p)+(prezzo!==null&&p.unita?" / "+esc(p.unita):"")+"</div>"+
+    (prezzo===null?"<div class='nota-prezzo'>Prezzo da definire: Melgari lo inserirà in Admin. Puoi già segnare la quantità nel serramento; non entra nel totale finché manca il prezzo.</div>":"");
   const riga=document.createElement("div");riga.className="riga-qta";
-  const q=document.createElement("input");q.type="number";q.min="0";q.step="1";q.value=p.quantita_predefinita||1;q.setAttribute("aria-label","Quantità");
+  const lab=document.createElement("label");lab.textContent="Quantità";
+  const q=document.createElement("input");q.type="number";q.min="1";q.step="1";q.value=Math.max(1,Number(p.quantita_predefinita)||1);q.setAttribute("aria-label","Quantità "+p.nome);
+  lab.appendChild(q);
   const b=document.createElement("button");b.type="button";b.textContent=prezzo===null?"Prezzo da definire":"Aggiungi al preventivo";b.disabled=prezzo===null;
-  b.addEventListener("click",function(){ aggiungiVoce(tipo,p,Number(q.value)||0); });
-  riga.appendChild(q);riga.appendChild(b);d.appendChild(riga);return d;
+  b.title=prezzo===null?"Disponibile quando Melgari inserisce il prezzo in Admin":"";
+  b.addEventListener("click",function(){ aggiungiVoce(tipo,p,Math.max(1,Number(q.value)||1)); });
+  riga.appendChild(lab);riga.appendChild(b);d.appendChild(riga);return d;
 }
 function disegnaCataloghi(){
   const ca=document.getElementById("catalogo-accessori"),cb=document.getElementById("catalogo-altro");
@@ -6313,11 +6349,13 @@ function kitHtml(f,i){
         (isViti&&vitiCatalogo.length>1?"<br><label>Lunghezza vite <select data-kit-vite-lunghezza='"+i+"'>"+
           vitiCatalogo.map(function(a){return "<option value='"+esc(a.lunghezza_mm)+"'"+(Number(a.lunghezza_mm)===Number(v.lunghezza_mm)?" selected":"")+">7,5 × "+esc(a.lunghezza_mm)+" mm</option>";}).join("")+
           "</select></label>":"")+"</span>"+
-      "<span>Qtà <input type='number' min='0' step='1' value='"+esc(qta)+"' data-kit-i='"+i+"' data-kit-j='"+j+"'"+gruppo+"> <b>"+
+      "<span>Quantità <input type='number' min='0' step='1' value='"+esc(qta)+"' data-kit-i='"+i+"' data-kit-j='"+j+"'"+gruppo+"> <b>"+
       (prezzoAccessorio(v)===null?"da definire":formatoEuro(qta*prezzoAccessorio(v)))+"</b></span></div>"; });
     h+="</div></details>"; });
   const prezzoMancante=suggerito.some(function(v){return prezzoAccessorio(v)===null;});
   if(prezzoMancante)h+="<div class='nota'>Alcuni prezzi sono da definire in Admin: puoi comunque compilare le quantità, il totale li escluderà finché Melgari non inserisce il prezzo.</div>";
+  const scelte=(accettato||[]).filter(function(v){return Number(v.quantita)>0;});
+  h+="<div class='mini-riepilogo-accessori'><b>Mini riepilogo accessori:</b> "+(scelte.length?scelte.map(function(v){return esc(v.nome)+" × "+esc(v.quantita);}).join(" · "):"nessuna quantità ancora aggiunta al preventivo.")+"</div>";
   h+="<button type='button' class='btn-secondario-pagina' data-kit-accetta='"+i+"' style='width:auto;padding:9px 14px;margin-top:8px'>"+
      (accettato?"Aggiorna accessori nel preventivo ✓":"Aggiungi accessori al preventivo")+"</button></div>";
   return h;
@@ -6390,7 +6428,7 @@ foglioRiepilogoStampa=function(riferimento){
   if(righe.length){
     const tab=document.createElement("table");tab.className="tabella-riepilogo";
     righe.forEach(function(r){const tr=document.createElement("tr");
-      [r[0],r[1],"Qtà "+r[2],r[3]===null||r[3]===undefined?"Prezzo da definire":formatoEuro(r[2]*r[3])].forEach(function(t){const td=document.createElement("td");td.textContent=t;tr.appendChild(td);});
+      [r[0],r[1],"Quantità "+r[2],r[3]===null||r[3]===undefined?"Prezzo da definire":formatoEuro(r[2]*r[3])].forEach(function(t){const td=document.createElement("td");td.textContent=t;tr.appendChild(td);});
       tab.appendChild(tr);});
     const pie=foglio.querySelector(".pie-stampa");foglio.insertBefore(tab,pie);
   }
