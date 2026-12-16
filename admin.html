@@ -32,7 +32,7 @@ td select{width:100%;min-width:170px;}
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1100px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=58" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1100px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=59" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -46,7 +46,7 @@ td select{width:100%;min-width:170px;}
 
 <div id="area" style="display:none">
   <div class="box">
-    <div class="in-alto" style="gap:10px;flex-wrap:wrap"><div id="tabs"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="index.html?v=58" style="display:inline-block;padding:9px 14px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:14px;font-weight:700">← Torna al configuratore</a><button class="grigio" id="btn-esci">Esci</button></div></div>
+    <div class="in-alto" style="gap:10px;flex-wrap:wrap"><div id="tabs"></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span id="account-admin" style="font-size:13px;color:#555"></span><button class="grigio" id="btn-esci">Esci</button></div></div>
     <div id="contenuto"></div>
   </div>
 </div>
@@ -172,6 +172,8 @@ async function mostraSeAccesso() {
   const dentro = !!(data && data.session);
   document.getElementById("box-login").style.display = dentro ? "none" : "block";
   document.getElementById("area").style.display = dentro ? "block" : "none";
+  const account = document.getElementById("account-admin");
+  if (account) { account.textContent = dentro && data.session.user && data.session.user.email ? data.session.user.email : ""; }
   if (dentro) { avvia(); }
 }
 
@@ -277,7 +279,9 @@ async function completaPrezziDaXml(testoXml, listinoId) {
       if (/PGRST202|42883|completa_prezzi_import/i.test(dettaglio)) {
         throw new Error("completamento prezzi non ancora attivo: esegui in Supabase il file supabase-completa-prezzi-import.sql, poi ripeti l'import dello stesso XML");
       }
-      throw new Error("inserimento varianti mancanti non autorizzato: accedi in Admin con l'account Melgari amministratore e riprova (" + dettaglio + ")");
+      const { data: utente } = await db.auth.getUser();
+      const emailAdmin = utente && utente.user && utente.user.email ? utente.user.email : "account senza email";
+      throw new Error("inserimento varianti mancanti non autorizzato per " + emailAdmin + ": esegui il nuovo supabase-completa-prezzi-import.sql (v59) in Supabase, poi ripeti l'import (" + dettaglio + ")");
     }
     inserite += Number(data || 0);
   }
