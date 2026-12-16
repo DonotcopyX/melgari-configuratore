@@ -409,6 +409,35 @@ button:disabled{opacity:.55;cursor:not-allowed}
  .scheda-cantiere .testo{grid-column:1/-1;grid-row:2}
  .scheda-cantiere>.kit-accessori{grid-column:1/-1;grid-row:3}
 }
+/* v73 card preventivo robusta: specificita alta, dati mai schiacciati */
+#lista-finestre .scheda-cantiere{display:grid;grid-template-columns:30px 120px minmax(280px,1fr);gap:16px;align-items:start;width:100%;box-sizing:border-box}
+#lista-finestre .scheda-cantiere .numero{grid-column:1;grid-row:1}
+#lista-finestre .scheda-cantiere .riquadro{grid-column:2;grid-row:1;width:120px;height:120px}
+#lista-finestre .scheda-cantiere .testo{grid-column:3;grid-row:1;min-width:280px;width:100%}
+#lista-finestre .scheda-cantiere>.kit-accessori{grid-column:1/-1;grid-row:2;width:100%;min-width:0;box-sizing:border-box}
+#lista-finestre .scheda-cantiere .titolo,#lista-finestre .scheda-cantiere .misure{overflow-wrap:normal;word-break:normal}
+@media(max-width:820px){
+ #lista-finestre .scheda-cantiere{grid-template-columns:30px minmax(0,1fr);gap:12px;padding:14px}
+ #lista-finestre .scheda-cantiere .numero{grid-column:1;grid-row:1}
+ #lista-finestre .scheda-cantiere .riquadro{grid-column:2;grid-row:1;width:120px;height:120px;justify-self:start}
+ #lista-finestre .scheda-cantiere .testo{grid-column:1/-1;grid-row:2;min-width:0}
+ #lista-finestre .scheda-cantiere>.kit-accessori{grid-column:1/-1;grid-row:3}
+}
+/* v74 card preventivo ristrutturata: testata e accessori sono blocchi fratelli, mai colonne concorrenti */
+#lista-finestre .scheda-preventivo-v74{display:block;width:100%;box-sizing:border-box}
+#lista-finestre .scheda-preventivo-v74__testata{display:grid;grid-template-columns:30px 120px minmax(0,1fr);gap:16px;align-items:start;width:100%;box-sizing:border-box}
+#lista-finestre .scheda-preventivo-v74__testata>.numero{grid-column:1;grid-row:1}
+#lista-finestre .scheda-preventivo-v74__testata>.riquadro{grid-column:2;grid-row:1;width:120px;height:120px}
+#lista-finestre .scheda-preventivo-v74__testata>.testo{grid-column:3;grid-row:1;min-width:0;width:auto;overflow-wrap:break-word}
+#lista-finestre .scheda-preventivo-v74__testata .titolo,#lista-finestre .scheda-preventivo-v74__testata .misure{overflow-wrap:break-word;word-break:normal}
+#lista-finestre .scheda-preventivo-v74__accessori{display:block;width:100%;box-sizing:border-box;min-width:0;margin-top:14px}
+#lista-finestre .scheda-preventivo-v74__accessori>.kit-accessori{display:block;width:100%;box-sizing:border-box;min-width:0}
+@media(max-width:700px){
+ #lista-finestre .scheda-preventivo-v74__testata{grid-template-columns:30px minmax(0,1fr);gap:12px}
+ #lista-finestre .scheda-preventivo-v74__testata>.numero{grid-column:1;grid-row:1}
+ #lista-finestre .scheda-preventivo-v74__testata>.riquadro{grid-column:2;grid-row:1;justify-self:start}
+ #lista-finestre .scheda-preventivo-v74__testata>.testo{grid-column:1/-1;grid-row:2}
+}
 </style>
 </head>
 
@@ -423,7 +452,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=72" class="btn-admin" target="_blank" rel="noopener noreferrer" onclick="var w=window.open(this.href,'_blank','noopener,noreferrer');return !w;">⚙️ Admin</a>
+      <a href="admin.html?v=74" class="btn-admin" target="_blank" rel="noopener noreferrer" onclick="var w=window.open(this.href,'_blank','noopener,noreferrer');return !w;">⚙️ Admin</a>
     </div>
   </div>
 </header>
@@ -4884,12 +4913,16 @@ function mostraCantiere() {
 
   cantiere.forEach(function (f, indice) {
     const scheda = document.createElement("div");
-    scheda.className = "scheda-cantiere";
+    scheda.className = "scheda-cantiere scheda-preventivo-v74";
+    scheda.dataset.versioneCard = "74";
+    const testata = document.createElement("div");
+    testata.className = "scheda-preventivo-v74__testata";
+    scheda.appendChild(testata);
 
     const numero = document.createElement("div");
     numero.className = "numero";
     numero.textContent = String(indice + 1);
-    scheda.appendChild(numero);
+    testata.appendChild(numero);
 
     const riquadro = document.createElement("div");
     riquadro.className = "riquadro";
@@ -4901,7 +4934,7 @@ function mostraCantiere() {
       if (f.apertura === "SX") { img.style.transform = "scaleX(-1)"; }
       riquadro.appendChild(img);
     }
-    scheda.appendChild(riquadro);
+    testata.appendChild(riquadro);
 
     const testo = document.createElement("div");
     testo.className = "testo";
@@ -5018,7 +5051,7 @@ function mostraCantiere() {
     azioni.appendChild(rimuovi);
     testo.appendChild(azioni);
 
-    scheda.appendChild(testo);
+    testata.appendChild(testo);
     contenitore.appendChild(scheda);
   });
 
@@ -6316,8 +6349,8 @@ function aggiornaExtraUI(){
   // kit sotto ogni scheda serramento
   document.querySelectorAll("#lista-finestre .scheda-cantiere").forEach(function(scheda,i){
     if(!cantiere[i]||scheda.querySelector(".kit-accessori"))return;
-    const div=document.createElement("div");div.innerHTML=kitHtml(cantiere[i],i);
-    scheda.appendChild(div.firstChild); });
+    const div=document.createElement("div");div.className="scheda-preventivo-v74__accessori";div.innerHTML=kitHtml(cantiere[i],i);
+    scheda.appendChild(div); });
   collegaKit();
   const tot=document.getElementById("totale-importo");
   if(tot)tot.textContent=formatoEuro(totaleCantiere());
