@@ -546,17 +546,27 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
 .posa-si-no-v84 button.attivo{background:var(--blu);color:#fff}
 @media(max-width:700px){#sezione-cantiere,#lista-finestre .scheda-accessori-v80{scroll-margin-top:104px}}
 
-/* v89 Maniglie */
-.sezione-maniglie{margin:18px 0 22px;padding:18px;border:1px solid #d7e5f2;border-radius:16px;background:linear-gradient(145deg,#fbfdff,#f1f7fc)}
-.sezione-maniglie h3{margin:0 0 6px;font-size:21px;color:#16324a}.sezione-maniglie .nota{margin:0 0 14px}
-.griglia-maniglie{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.card-maniglia{display:flex;flex-direction:column;gap:8px;padding:14px;border:2px solid #dbe7f1;border-radius:14px;background:#fff;cursor:pointer;box-sizing:border-box}
-.card-maniglia.selezionata{border-color:#0066cc;box-shadow:0 0 0 3px rgba(0,102,204,.14)}
-.card-maniglia input{width:auto;margin:0}.card-maniglia-foto{height:130px;display:flex;align-items:center;justify-content:center;border:1px solid #e3edf5;border-radius:10px;background:#f8fbfd;color:#8aa0b4;font-size:34px;overflow:hidden}
-.card-maniglia-foto img{width:100%;height:100%;object-fit:contain}.card-maniglia b{font-size:15px;line-height:1.3;color:#16324a}
-.card-maniglia small{color:#667180;line-height:1.4}.card-maniglia .prezzo-maniglia{margin-top:auto;font-weight:800;color:#0066cc}
-.card-maniglia .badge-maniglia{align-self:flex-start;padding:3px 8px;border-radius:999px;background:#e8f3ff;color:#0056ad;font-size:12px;font-weight:700}
-@media(max-width:560px){.griglia-maniglie{grid-template-columns:1fr 1fr}.sezione-maniglie{padding:14px}.card-maniglia{padding:11px}.card-maniglia-foto{height:96px}}
+/* v91 Maniglia: una sola scelta, tendina Ferramenta + foto + scheda al clic */
+.controllo-maniglia-v91{margin:0 0 6px}
+.riga-maniglia-v91{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:10px;align-items:stretch}
+.riga-maniglia-v91 select{width:100%;min-width:0}
+.miniatura-maniglia-v91{width:84px;min-height:58px;padding:4px;border:1px solid #cfe0ee;border-radius:10px;background:#f8fbfd;color:#8aa0b4;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.miniatura-maniglia-v91:hover,.miniatura-maniglia-v91:focus-visible{border-color:#0066cc;box-shadow:0 0 0 3px rgba(0,102,204,.14);outline:none}
+.miniatura-maniglia-v91 img{width:100%;height:52px;object-fit:contain;display:block}
+.scheda-maniglia-v91{margin-top:10px;border:1px solid #d7e5f2;border-radius:12px;background:#fbfdff;padding:0 14px}
+.scheda-maniglia-v91 summary{cursor:pointer;padding:12px 2px;font-weight:800;color:#0056ad}
+.scheda-maniglia-v91[open]{padding-bottom:14px}
+.filtri-maniglie{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin:4px 0 14px}
+.filtri-maniglie label{font-weight:700;color:#16324a}.filtri-maniglie select{width:100%;margin-top:5px}
+.filtri-maniglie .conteggio-maniglie{font-size:14px;color:#667180;padding-bottom:10px;white-space:nowrap}
+.dettaglio-maniglia-v91{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:start}
+.dettaglio-maniglia-v91 .foto-grande{height:170px;display:flex;align-items:center;justify-content:center;border:1px solid #e3edf5;border-radius:12px;background:#fff;color:#8aa0b4;font-size:38px;overflow:hidden}
+.dettaglio-maniglia-v91 .foto-grande img{width:100%;height:100%;object-fit:contain}
+.dettaglio-maniglia-v91 h4{margin:2px 0 6px;font-size:18px;color:#16324a}
+.dettaglio-maniglia-v91 p{margin:5px 0;color:#435468;line-height:1.45}
+.dettaglio-maniglia-v91 .prezzo-maniglia{font-weight:850;color:#0066cc;font-size:17px}
+.dettaglio-maniglia-v91 .badge-maniglia{display:inline-block;padding:3px 9px;border-radius:999px;background:#e8f3ff;color:#0056ad;font-size:12px;font-weight:800;margin-bottom:6px}
+@media(max-width:560px){.riga-maniglia-v91{grid-template-columns:minmax(0,1fr) 68px}.miniatura-maniglia-v91{width:68px}.filtri-maniglie{grid-template-columns:1fr 1fr}.filtri-maniglie .conteggio-maniglie{grid-column:1/-1;padding:0}.dettaglio-maniglia-v91{grid-template-columns:118px minmax(0,1fr);gap:12px}.dettaglio-maniglia-v91 .foto-grande{height:128px}}
 </style>
 </head>
 
@@ -571,7 +581,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=89" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=91" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -808,12 +818,6 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <section class="step" data-step="4">
       <h2 id="titolo-opzioni">4 · Opzioni facoltative</h2>
       <p class="sottotitolo" id="sottotitolo-opzioni">Puoi lasciare le scelte consigliate già impostate e andare avanti: non devi cambiare nulla.</p>
-            <section class="sezione-maniglie" id="sezione-maniglie" aria-label="Scelta maniglia">
-        <h3>Maniglia</h3>
-        <p class="nota">Scegli il modello di maniglia per questo serramento. Foto e prezzo sono quelli caricati da Melgari in Admin.</p>
-        <div class="griglia-maniglie" id="griglia-maniglie">Caricamento maniglie…</div>
-        <p class="nota" id="nota-maniglia" aria-live="polite"></p>
-      </section>
       <div id="opzioni">Caricamento opzioni...</div>
       <div class="nav-step">
         <button type="button" class="btn-secondario-pagina indietro" data-indietro="3">← Indietro</button>
@@ -962,7 +966,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=89" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=91" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -2181,15 +2185,1002 @@ function supplementoVetro() {
 }
 
 
-// --- v89: catalogo maniglie (Admin > Maniglie, tabella public.maniglie) ---
+// --- v90: catalogo maniglie espanso (Admin > Maniglie, tabella public.maniglie) ---
 const MANIGLIE_RISERVA = [
-  { id:null, codice:"SCHUCO-EURO-STANDARD-INOX-F9-23463400", nome:"SCHÜCO Euro Standard Inox F9", marca:"SCHÜCO", modello:"Euro Standard Inox F9", codice_articolo:"23463400", descrizione:"Maniglia standard da Opera Commesse.", immagine_url:null, prezzo:0, predefinita:true, attivo:true, ordine:10 },
-  { id:null, codice:"MANIGLIA-CON-CHIAVE", nome:"Maniglia con chiave", marca:"", modello:"Con chiave", codice_articolo:"", descrizione:"Maniglia con serratura a chiave.", immagine_url:null, prezzo:null, predefinita:false, attivo:true, ordine:20 },
-  { id:null, codice:"MANIGLIA-ESTRAIBILE-ROSETTA", nome:"Maniglia estraibile con rosetta copriforo", marca:"", modello:"Estraibile con rosetta copriforo", codice_articolo:"", descrizione:"Maniglia estraibile con rosetta copriforo.", immagine_url:null, prezzo:null, predefinita:false, attivo:true, ordine:30 },
-  { id:null, codice:"NESSUNA-MANIGLIA", nome:"Nessuna (maniglia esclusa)", marca:"", modello:"Nessuna", codice_articolo:"", descrizione:"Serramento senza maniglia.", immagine_url:null, prezzo:0, predefinita:false, attivo:true, ordine:40 }
+  {
+    "codice": "SCHUCO-EURO-STANDARD-BIANCA",
+    "nome": "SCHÜCO Euro Standard Bianca",
+    "marca": "SCHÜCO",
+    "modello": "Euro Standard",
+    "finitura": "Bianca",
+    "codice_articolo": "",
+    "descrizione": "Maniglia Euro per serramenti PVC Schüco LivIng.",
+    "immagine_url": "https://i0.wp.com/www.troianoporte.com/wp-content/uploads/2023/10/t-pvc-017-maniglia-schuco-standard.jpg.webp?fit=800%2C800&ssl=1",
+    "link_prodotto": "https://www.schueco.com/it/privati/gli-accessori-schueco",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 10,
+    "id": null
+  },
+  {
+    "codice": "SCHUCO-EURO-STANDARD-AVORIO",
+    "nome": "SCHÜCO Euro Standard Avorio",
+    "marca": "SCHÜCO",
+    "modello": "Euro Standard",
+    "finitura": "Avorio",
+    "codice_articolo": "",
+    "descrizione": "Maniglia Euro per serramenti PVC Schüco LivIng.",
+    "immagine_url": "https://i0.wp.com/www.troianoporte.com/wp-content/uploads/2023/10/t-pvc-017-maniglia-schuco-standard.jpg.webp?fit=800%2C800&ssl=1",
+    "link_prodotto": "https://www.schueco.com/it/privati/gli-accessori-schueco",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 11,
+    "id": null
+  },
+  {
+    "codice": "SCHUCO-EURO-STANDARD-NERA",
+    "nome": "SCHÜCO Euro Standard Nera",
+    "marca": "SCHÜCO",
+    "modello": "Euro Standard",
+    "finitura": "Nera",
+    "codice_articolo": "",
+    "descrizione": "Maniglia Euro per serramenti PVC Schüco LivIng.",
+    "immagine_url": "https://i0.wp.com/www.troianoporte.com/wp-content/uploads/2023/10/t-pvc-017-maniglia-schuco-standard.jpg.webp?fit=800%2C800&ssl=1",
+    "link_prodotto": "https://www.schueco.com/it/privati/gli-accessori-schueco",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 12,
+    "id": null
+  },
+  {
+    "codice": "SCHUCO-EURO-STANDARD-INOX-F9-23463400",
+    "nome": "SCHÜCO Euro Standard Inox F9",
+    "marca": "SCHÜCO",
+    "modello": "Euro Standard",
+    "finitura": "Inox F9",
+    "codice_articolo": "23463400",
+    "descrizione": "Maniglia Euro per serramenti PVC Schüco LivIng.",
+    "immagine_url": "https://i0.wp.com/www.troianoporte.com/wp-content/uploads/2023/10/t-pvc-017-maniglia-schuco-standard.jpg.webp?fit=800%2C800&ssl=1",
+    "link_prodotto": "https://www.schueco.com/it/privati/gli-accessori-schueco",
+    "prezzo": 0,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "Inclusa da Opera",
+    "predefinita": true,
+    "attivo": true,
+    "ordine": 13,
+    "id": null
+  },
+  {
+    "codice": "SCHUCO-EURO-STANDARD-OTTONE",
+    "nome": "SCHÜCO Euro Standard Ottone",
+    "marca": "SCHÜCO",
+    "modello": "Euro Standard",
+    "finitura": "Ottone",
+    "codice_articolo": "",
+    "descrizione": "Maniglia Euro per serramenti PVC Schüco LivIng.",
+    "immagine_url": "https://i0.wp.com/www.troianoporte.com/wp-content/uploads/2023/10/t-pvc-017-maniglia-schuco-standard.jpg.webp?fit=800%2C800&ssl=1",
+    "link_prodotto": "https://www.schueco.com/it/privati/gli-accessori-schueco",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 14,
+    "id": null
+  },
+  {
+    "codice": "SCHUCO-EURO-PULSANTE-BIANCA",
+    "nome": "SCHÜCO Euro con pulsante Bianca",
+    "marca": "SCHÜCO",
+    "modello": "Euro con pulsante",
+    "finitura": "Bianca",
+    "codice_articolo": "",
+    "descrizione": "Pulsante di blocco: più sicurezza, apertura con pressione del pulsante.",
+    "immagine_url": "https://i0.wp.com/www.troianoporte.com/wp-content/uploads/2023/10/t-pvc-021-maniglia-schuco-design-4.jpg-1.webp?fit=800%2C800&ssl=1",
+    "link_prodotto": null,
+    "prezzo": 26.63,
+    "prezzo_indicativo": true,
+    "fonte_prezzo": "fenster-griffe.de set 3 pz 79,90 EUR IVA inclusa = 26,63/pz, verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 20,
+    "id": null
+  },
+  {
+    "codice": "SCHUCO-EURO-PULSANTE-NERA",
+    "nome": "SCHÜCO Euro con pulsante Nera",
+    "marca": "SCHÜCO",
+    "modello": "Euro con pulsante",
+    "finitura": "Nera",
+    "codice_articolo": "",
+    "descrizione": "Pulsante di blocco: più sicurezza, apertura con pressione del pulsante.",
+    "immagine_url": "https://i0.wp.com/www.troianoporte.com/wp-content/uploads/2023/10/t-pvc-021-maniglia-schuco-design-4.jpg-1.webp?fit=800%2C800&ssl=1",
+    "link_prodotto": null,
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 21,
+    "id": null
+  },
+  {
+    "codice": "SCHUCO-EURO-PULSANTE-INOX",
+    "nome": "SCHÜCO Euro con pulsante Inox",
+    "marca": "SCHÜCO",
+    "modello": "Euro con pulsante",
+    "finitura": "Inox",
+    "codice_articolo": "",
+    "descrizione": "Pulsante di blocco: più sicurezza, apertura con pressione del pulsante.",
+    "immagine_url": "https://i0.wp.com/www.troianoporte.com/wp-content/uploads/2023/10/t-pvc-021-maniglia-schuco-design-4.jpg-1.webp?fit=800%2C800&ssl=1",
+    "link_prodotto": null,
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 22,
+    "id": null
+  },
+  {
+    "codice": "SCHUCO-EURO-CHIAVE-BIANCA",
+    "nome": "SCHÜCO Euro con chiave Bianca",
+    "marca": "SCHÜCO",
+    "modello": "Euro con chiave",
+    "finitura": "Bianca",
+    "codice_articolo": "",
+    "descrizione": "Maniglia chiudibile a chiave, utile per bambini e sicurezza.",
+    "immagine_url": "https://i0.wp.com/www.troianoporte.com/wp-content/uploads/2023/10/t-pvc-022-maniglia-schuco-design-5.jpg.webp?fit=800%2C800&ssl=1",
+    "link_prodotto": "https://onlineschucoshop.nl/it/products/schuco-raamkruk-afsluitbaar-div-kleuren-o-a-rvs-look-23463501",
+    "prezzo": 55.45,
+    "prezzo_indicativo": true,
+    "fonte_prezzo": "Online Schüco Shop 55,45 EUR IVA inclusa, verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 30,
+    "id": null
+  },
+  {
+    "codice": "SCHUCO-EURO-CHIAVE-NERA",
+    "nome": "SCHÜCO Euro con chiave Nera",
+    "marca": "SCHÜCO",
+    "modello": "Euro con chiave",
+    "finitura": "Nera",
+    "codice_articolo": "",
+    "descrizione": "Maniglia chiudibile a chiave, utile per bambini e sicurezza.",
+    "immagine_url": "https://i0.wp.com/www.troianoporte.com/wp-content/uploads/2023/10/t-pvc-022-maniglia-schuco-design-5.jpg.webp?fit=800%2C800&ssl=1",
+    "link_prodotto": "https://onlineschucoshop.nl/it/products/schuco-raamkruk-afsluitbaar-div-kleuren-o-a-rvs-look-23463501",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 31,
+    "id": null
+  },
+  {
+    "codice": "SCHUCO-EURO-CHIAVE-INOX",
+    "nome": "SCHÜCO Euro con chiave Inox",
+    "marca": "SCHÜCO",
+    "modello": "Euro con chiave",
+    "finitura": "Inox",
+    "codice_articolo": "",
+    "descrizione": "Maniglia chiudibile a chiave, utile per bambini e sicurezza.",
+    "immagine_url": "https://i0.wp.com/www.troianoporte.com/wp-content/uploads/2023/10/t-pvc-022-maniglia-schuco-design-5.jpg.webp?fit=800%2C800&ssl=1",
+    "link_prodotto": "https://onlineschucoshop.nl/it/products/schuco-raamkruk-afsluitbaar-div-kleuren-o-a-rvs-look-23463501",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 32,
+    "id": null
+  },
+  {
+    "codice": "SCHUCO-EURO-CHIAVE-OTTONE",
+    "nome": "SCHÜCO Euro con chiave Ottone",
+    "marca": "SCHÜCO",
+    "modello": "Euro con chiave",
+    "finitura": "Ottone",
+    "codice_articolo": "",
+    "descrizione": "Maniglia chiudibile a chiave, utile per bambini e sicurezza.",
+    "immagine_url": "https://i0.wp.com/www.troianoporte.com/wp-content/uploads/2023/10/t-pvc-022-maniglia-schuco-design-5.jpg.webp?fit=800%2C800&ssl=1",
+    "link_prodotto": "https://onlineschucoshop.nl/it/products/schuco-raamkruk-afsluitbaar-div-kleuren-o-a-rvs-look-23463501",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 33,
+    "id": null
+  },
+  {
+    "codice": "SCHUCO-DESIGN",
+    "nome": "SCHÜCO Design",
+    "marca": "SCHÜCO",
+    "modello": "Design",
+    "finitura": "Da confermare",
+    "codice_articolo": "",
+    "descrizione": "Linea Design Schüco: finitura e prezzo da confermare con Melgari.",
+    "immagine_url": "https://i0.wp.com/www.troianoporte.com/wp-content/uploads/2023/10/t-pvc-018-maniglia-schuco-design-1.jpg-1.webp?fit=800%2C800&ssl=1",
+    "link_prodotto": null,
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 40,
+    "id": null
+  },
+  {
+    "codice": "SCHUCO-DESIGNCONPULSANTE",
+    "nome": "SCHÜCO Design con pulsante",
+    "marca": "SCHÜCO",
+    "modello": "Design con pulsante",
+    "finitura": "Da confermare",
+    "codice_articolo": "",
+    "descrizione": "Linea Design Schüco: finitura e prezzo da confermare con Melgari.",
+    "immagine_url": "https://i0.wp.com/www.troianoporte.com/wp-content/uploads/2023/10/t-pvc-019-maniglia-schuco-design-2.jpg.webp?fit=800%2C800&ssl=1",
+    "link_prodotto": null,
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 41,
+    "id": null
+  },
+  {
+    "codice": "SCHUCO-DESIGNCONCHIAVE",
+    "nome": "SCHÜCO Design con chiave",
+    "marca": "SCHÜCO",
+    "modello": "Design con chiave",
+    "finitura": "Da confermare",
+    "codice_articolo": "",
+    "descrizione": "Linea Design Schüco: finitura e prezzo da confermare con Melgari.",
+    "immagine_url": "https://i0.wp.com/www.troianoporte.com/wp-content/uploads/2023/10/t-pvc-020-maniglia-schuco-design-3.jpg.webp?fit=800%2C800&ssl=1",
+    "link_prodotto": null,
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 42,
+    "id": null
+  },
+  {
+    "codice": "MANIGLIA-ESTRAIBILE-ROSETTA",
+    "nome": "Maniglia estraibile con rosetta copriforo",
+    "marca": "",
+    "modello": "Estraibile con rosetta copriforo",
+    "finitura": "Da confermare",
+    "codice_articolo": "",
+    "descrizione": "Maniglia estraibile con rosetta copriforo.",
+    "immagine_url": null,
+    "link_prodotto": null,
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 50,
+    "id": null
+  },
+  {
+    "codice": "NESSUNA-MANIGLIA",
+    "nome": "Nessuna (maniglia esclusa)",
+    "marca": "",
+    "modello": "Nessuna",
+    "finitura": "—",
+    "codice_articolo": "",
+    "descrizione": "Serramento senza maniglia.",
+    "immagine_url": null,
+    "link_prodotto": null,
+    "prezzo": 0,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 900,
+    "id": null
+  },
+  {
+    "codice": "COLOMBO-ROBOT-CR",
+    "nome": "Colombo Robot Cromo lucido",
+    "marca": "Colombo Design",
+    "modello": "Robot",
+    "finitura": "Cromo lucido",
+    "codice_articolo": "CD41 R/RY",
+    "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
+    "immagine_url": "https://matteoda.it/52358-large_default/door-handle-robot-colombo-design-cd41.webp",
+    "link_prodotto": "https://www.colombodesign.com/maniglia/?_tipologia=maniglie",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "Prezzi pubblici coppia porta non applicabili alla versione finestra; verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 100,
+    "id": null
+  },
+  {
+    "codice": "COLOMBO-ROBOT-CM",
+    "nome": "Colombo Robot Cromat satinato",
+    "marca": "Colombo Design",
+    "modello": "Robot",
+    "finitura": "Cromat satinato",
+    "codice_articolo": "CD41 R/RY",
+    "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
+    "immagine_url": "https://matteoda.it/52358-large_default/door-handle-robot-colombo-design-cd41.webp",
+    "link_prodotto": "https://www.colombodesign.com/maniglia/?_tipologia=maniglie",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "Prezzi pubblici coppia porta non applicabili alla versione finestra; verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 101,
+    "id": null
+  },
+  {
+    "codice": "COLOMBO-ROBOT-OL",
+    "nome": "Colombo Robot Oroplus ottone lucido",
+    "marca": "Colombo Design",
+    "modello": "Robot",
+    "finitura": "Oroplus ottone lucido",
+    "codice_articolo": "CD41 R/RY",
+    "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
+    "immagine_url": "https://matteoda.it/52358-large_default/door-handle-robot-colombo-design-cd41.webp",
+    "link_prodotto": "https://www.colombodesign.com/maniglia/?_tipologia=maniglie",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "Prezzi pubblici coppia porta non applicabili alla versione finestra; verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 102,
+    "id": null
+  },
+  {
+    "codice": "COLOMBO-ROBODUE-CR",
+    "nome": "Colombo Robodue Cromo lucido",
+    "marca": "Colombo Design",
+    "modello": "Robodue",
+    "finitura": "Cromo lucido",
+    "codice_articolo": "CD51 R/RY",
+    "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
+    "immagine_url": "https://matteoda.it/52376-large_default/door-handle-robodue-colombo-design-cd51.webp",
+    "link_prodotto": "https://www.colombodesign.com/maniglia/?_tipologia=maniglie",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "Prezzi pubblici coppia porta non applicabili alla versione finestra; verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 103,
+    "id": null
+  },
+  {
+    "codice": "COLOMBO-ROBODUE-CM",
+    "nome": "Colombo Robodue Cromat satinato",
+    "marca": "Colombo Design",
+    "modello": "Robodue",
+    "finitura": "Cromat satinato",
+    "codice_articolo": "CD51 R/RY",
+    "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
+    "immagine_url": "https://matteoda.it/52376-large_default/door-handle-robodue-colombo-design-cd51.webp",
+    "link_prodotto": "https://www.colombodesign.com/maniglia/?_tipologia=maniglie",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "Prezzi pubblici coppia porta non applicabili alla versione finestra; verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 104,
+    "id": null
+  },
+  {
+    "codice": "COLOMBO-ROBODUE-OL",
+    "nome": "Colombo Robodue Oroplus ottone lucido",
+    "marca": "Colombo Design",
+    "modello": "Robodue",
+    "finitura": "Oroplus ottone lucido",
+    "codice_articolo": "CD51 R/RY",
+    "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
+    "immagine_url": "https://matteoda.it/52376-large_default/door-handle-robodue-colombo-design-cd51.webp",
+    "link_prodotto": "https://www.colombodesign.com/maniglia/?_tipologia=maniglie",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "Prezzi pubblici coppia porta non applicabili alla versione finestra; verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 105,
+    "id": null
+  },
+  {
+    "codice": "COLOMBO-ROBOTRE-CR",
+    "nome": "Colombo Robotre Cromo lucido",
+    "marca": "Colombo Design",
+    "modello": "Robotre",
+    "finitura": "Cromo lucido",
+    "codice_articolo": "CD91 R/RY",
+    "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
+    "immagine_url": "https://matteoda.it/53084-large_default/door-handle-robotre-colombo-design-cd91r.webp",
+    "link_prodotto": "https://www.colombodesign.com/maniglia/?_tipologia=maniglie",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "Prezzi pubblici coppia porta non applicabili alla versione finestra; verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 106,
+    "id": null
+  },
+  {
+    "codice": "COLOMBO-ROBOTRE-CM",
+    "nome": "Colombo Robotre Cromat satinato",
+    "marca": "Colombo Design",
+    "modello": "Robotre",
+    "finitura": "Cromat satinato",
+    "codice_articolo": "CD91 R/RY",
+    "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
+    "immagine_url": "https://matteoda.it/53084-large_default/door-handle-robotre-colombo-design-cd91r.webp",
+    "link_prodotto": "https://www.colombodesign.com/maniglia/?_tipologia=maniglie",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "Prezzi pubblici coppia porta non applicabili alla versione finestra; verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 107,
+    "id": null
+  },
+  {
+    "codice": "COLOMBO-ROBOTRE-OL",
+    "nome": "Colombo Robotre Oroplus ottone lucido",
+    "marca": "Colombo Design",
+    "modello": "Robotre",
+    "finitura": "Oroplus ottone lucido",
+    "codice_articolo": "CD91 R/RY",
+    "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
+    "immagine_url": "https://matteoda.it/53084-large_default/door-handle-robotre-colombo-design-cd91r.webp",
+    "link_prodotto": "https://www.colombodesign.com/maniglia/?_tipologia=maniglie",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "Prezzi pubblici coppia porta non applicabili alla versione finestra; verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 108,
+    "id": null
+  },
+  {
+    "codice": "COLOMBO-ROBOTRE-OM",
+    "nome": "Colombo Robotre Oromat ottone satinato",
+    "marca": "Colombo Design",
+    "modello": "Robotre",
+    "finitura": "Oromat ottone satinato",
+    "codice_articolo": "CD91 R/RY",
+    "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
+    "immagine_url": "https://matteoda.it/53084-large_default/door-handle-robotre-colombo-design-cd91r.webp",
+    "link_prodotto": "https://www.colombodesign.com/maniglia/?_tipologia=maniglie",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "Prezzi pubblici coppia porta non applicabili alla versione finestra; verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 109,
+    "id": null
+  },
+  {
+    "codice": "COLOMBO-ROBOQUATTRO-CR",
+    "nome": "Colombo Roboquattro Cromo lucido",
+    "marca": "Colombo Design",
+    "modello": "Roboquattro",
+    "finitura": "Cromo lucido",
+    "codice_articolo": "ID41 R/RY",
+    "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
+    "immagine_url": "https://matteoda.it/53103-large_default/door-handle-roboquattro-colombo-design-id41r.webp",
+    "link_prodotto": "https://www.colombodesign.com/maniglia/?_tipologia=maniglie",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "Prezzi pubblici coppia porta non applicabili alla versione finestra; verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 110,
+    "id": null
+  },
+  {
+    "codice": "COLOMBO-ROBOQUATTRO-CM",
+    "nome": "Colombo Roboquattro Cromat satinato",
+    "marca": "Colombo Design",
+    "modello": "Roboquattro",
+    "finitura": "Cromat satinato",
+    "codice_articolo": "ID41 R/RY",
+    "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
+    "immagine_url": "https://matteoda.it/53103-large_default/door-handle-roboquattro-colombo-design-id41r.webp",
+    "link_prodotto": "https://www.colombodesign.com/maniglia/?_tipologia=maniglie",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "Prezzi pubblici coppia porta non applicabili alla versione finestra; verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 111,
+    "id": null
+  },
+  {
+    "codice": "COLOMBO-ROBOQUATTRO-OL",
+    "nome": "Colombo Roboquattro Oroplus ottone lucido",
+    "marca": "Colombo Design",
+    "modello": "Roboquattro",
+    "finitura": "Oroplus ottone lucido",
+    "codice_articolo": "ID41 R/RY",
+    "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
+    "immagine_url": "https://matteoda.it/53103-large_default/door-handle-roboquattro-colombo-design-id41r.webp",
+    "link_prodotto": "https://www.colombodesign.com/maniglia/?_tipologia=maniglie",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "Prezzi pubblici coppia porta non applicabili alla versione finestra; verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 112,
+    "id": null
+  },
+  {
+    "codice": "COLOMBO-ROBOQUATTRO-OM",
+    "nome": "Colombo Roboquattro Oromat ottone satinato",
+    "marca": "Colombo Design",
+    "modello": "Roboquattro",
+    "finitura": "Oromat ottone satinato",
+    "codice_articolo": "ID41 R/RY",
+    "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
+    "immagine_url": "https://matteoda.it/53103-large_default/door-handle-roboquattro-colombo-design-id41r.webp",
+    "link_prodotto": "https://www.colombodesign.com/maniglia/?_tipologia=maniglie",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "Prezzi pubblici coppia porta non applicabili alla versione finestra; verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 113,
+    "id": null
+  },
+  {
+    "codice": "HOPPE-ATLANTA-F1-ARGENTO",
+    "nome": "HOPPE Atlanta F1 Argento",
+    "marca": "HOPPE",
+    "modello": "Atlanta",
+    "finitura": "F1 Argento",
+    "codice_articolo": "0530/US952",
+    "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
+    "immagine_url": "https://www.hoppe.com/_hoppe_import/_mediafiles/IMG_PRO_0530-US952-F9_SALL_APK_V1.png",
+    "link_prodotto": "https://www.hoppe.com/it-it/",
+    "prezzo": 4.88,
+    "prezzo_indicativo": true,
+    "fonte_prezzo": "Leroy Merlin Italia / Tuttoferramenta prezzo pubblico pezzo, verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 200,
+    "id": null
+  },
+  {
+    "codice": "HOPPE-ATLANTA-F4-BRONZO",
+    "nome": "HOPPE Atlanta F4 Bronzo",
+    "marca": "HOPPE",
+    "modello": "Atlanta",
+    "finitura": "F4 Bronzo",
+    "codice_articolo": "0530/US952",
+    "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
+    "immagine_url": "https://www.hoppe.com/_hoppe_import/_mediafiles/IMG_PRO_0530-US952-F9_SALL_APK_V1.png",
+    "link_prodotto": "https://www.hoppe.com/it-it/",
+    "prezzo": 6.04,
+    "prezzo_indicativo": true,
+    "fonte_prezzo": "Leroy Merlin Italia / Tuttoferramenta prezzo pubblico pezzo, verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 201,
+    "id": null
+  },
+  {
+    "codice": "HOPPE-ATLANTA-F9016-BIANCO",
+    "nome": "HOPPE Atlanta F9016 Bianco",
+    "marca": "HOPPE",
+    "modello": "Atlanta",
+    "finitura": "F9016 Bianco",
+    "codice_articolo": "0530/US952",
+    "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
+    "immagine_url": "https://www.hoppe.com/_hoppe_import/_mediafiles/IMG_PRO_0530-US952-F9_SALL_APK_V1.png",
+    "link_prodotto": "https://www.hoppe.com/it-it/",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 202,
+    "id": null
+  },
+  {
+    "codice": "HOPPE-ATLANTA-F9-EFFETTO-INOX",
+    "nome": "HOPPE Atlanta F9 Effetto inox",
+    "marca": "HOPPE",
+    "modello": "Atlanta",
+    "finitura": "F9 Effetto inox",
+    "codice_articolo": "0530/US952",
+    "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
+    "immagine_url": "https://www.hoppe.com/_hoppe_import/_mediafiles/IMG_PRO_0530-US952-F9_SALL_APK_V1.png",
+    "link_prodotto": "https://www.hoppe.com/it-it/",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 203,
+    "id": null
+  },
+  {
+    "codice": "HOPPE-ATLANTA-NERO-OPACO",
+    "nome": "HOPPE Atlanta Nero opaco",
+    "marca": "HOPPE",
+    "modello": "Atlanta",
+    "finitura": "Nero opaco",
+    "codice_articolo": "0530/US952",
+    "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
+    "immagine_url": "https://www.hoppe.com/_hoppe_import/_mediafiles/IMG_PRO_0530-US952-F9_SALL_APK_V1.png",
+    "link_prodotto": "https://www.hoppe.com/it-it/",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 204,
+    "id": null
+  },
+  {
+    "codice": "HOPPE-NEWYORK-F1-ARGENTO",
+    "nome": "HOPPE New York F1 Argento",
+    "marca": "HOPPE",
+    "modello": "New York",
+    "finitura": "F1 Argento",
+    "codice_articolo": "0810/US10",
+    "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
+    "immagine_url": "https://www.hoppe.com/_hoppe_import/_mediafiles/IMG_PRO_0810-US10-F1_SALL_APK_V1.png",
+    "link_prodotto": "https://www.hoppe.com/it-it/",
+    "prezzo": 4.24,
+    "prezzo_indicativo": true,
+    "fonte_prezzo": "Leroy Merlin Italia / Tuttoferramenta prezzo pubblico pezzo, verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 205,
+    "id": null
+  },
+  {
+    "codice": "HOPPE-NEWYORK-F4-BRONZO",
+    "nome": "HOPPE New York F4 Bronzo",
+    "marca": "HOPPE",
+    "modello": "New York",
+    "finitura": "F4 Bronzo",
+    "codice_articolo": "0810/US10",
+    "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
+    "immagine_url": "https://www.hoppe.com/_hoppe_import/_mediafiles/IMG_PRO_0810-US10-F1_SALL_APK_V1.png",
+    "link_prodotto": "https://www.hoppe.com/it-it/",
+    "prezzo": 4.37,
+    "prezzo_indicativo": true,
+    "fonte_prezzo": "Leroy Merlin Italia / Tuttoferramenta prezzo pubblico pezzo, verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 206,
+    "id": null
+  },
+  {
+    "codice": "HOPPE-TOKYO-F1-ARGENTO",
+    "nome": "HOPPE Tokyo F1 Argento",
+    "marca": "HOPPE",
+    "modello": "Tokyo",
+    "finitura": "F1 Argento",
+    "codice_articolo": "0710/U26",
+    "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
+    "immagine_url": "https://www.hoppe.com/_hoppe_import/_mediafiles/IMG_PRO_0710-U26-F1_SALL_APK_V1.png",
+    "link_prodotto": "https://www.hoppe.com/it-it/",
+    "prezzo": 4.68,
+    "prezzo_indicativo": true,
+    "fonte_prezzo": "Leroy Merlin Italia / Tuttoferramenta prezzo pubblico pezzo, verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 207,
+    "id": null
+  },
+  {
+    "codice": "HOPPE-TOKYO-F4-BRONZO",
+    "nome": "HOPPE Tokyo F4 Bronzo",
+    "marca": "HOPPE",
+    "modello": "Tokyo",
+    "finitura": "F4 Bronzo",
+    "codice_articolo": "0710/U26",
+    "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
+    "immagine_url": "https://www.hoppe.com/_hoppe_import/_mediafiles/IMG_PRO_0710-U26-F1_SALL_APK_V1.png",
+    "link_prodotto": "https://www.hoppe.com/it-it/",
+    "prezzo": 4.68,
+    "prezzo_indicativo": true,
+    "fonte_prezzo": "Leroy Merlin Italia / Tuttoferramenta prezzo pubblico pezzo, verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 208,
+    "id": null
+  },
+  {
+    "codice": "HOPPE-TOKYO-F9010-BIANCO",
+    "nome": "HOPPE Tokyo F9010 Bianco",
+    "marca": "HOPPE",
+    "modello": "Tokyo",
+    "finitura": "F9010 Bianco",
+    "codice_articolo": "0710/U26",
+    "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
+    "immagine_url": "https://www.hoppe.com/_hoppe_import/_mediafiles/IMG_PRO_0710-U26-F1_SALL_APK_V1.png",
+    "link_prodotto": "https://www.hoppe.com/it-it/",
+    "prezzo": 7.17,
+    "prezzo_indicativo": true,
+    "fonte_prezzo": "Leroy Merlin Italia / Tuttoferramenta prezzo pubblico pezzo, verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 209,
+    "id": null
+  },
+  {
+    "codice": "HOPPE-TOULON-F1-ARGENTO",
+    "nome": "HOPPE Toulon F1 Argento",
+    "marca": "HOPPE",
+    "modello": "Toulon",
+    "finitura": "F1 Argento",
+    "codice_articolo": "0737/US947",
+    "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
+    "immagine_url": "https://www.hoppe.com/_hoppe_import/_mediafiles/IMG_PRO_0737-US947-F1-2-S_SALL_APK_V1.png",
+    "link_prodotto": "https://www.hoppe.com/it-it/",
+    "prezzo": 9.42,
+    "prezzo_indicativo": true,
+    "fonte_prezzo": "Leroy Merlin Italia / Tuttoferramenta prezzo pubblico pezzo, verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 210,
+    "id": null
+  },
+  {
+    "codice": "HOPPE-TOULON-NERO-OPACO",
+    "nome": "HOPPE Toulon Nero opaco",
+    "marca": "HOPPE",
+    "modello": "Toulon",
+    "finitura": "Nero opaco",
+    "codice_articolo": "0737/US947",
+    "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
+    "immagine_url": "https://www.hoppe.com/_hoppe_import/_mediafiles/IMG_PRO_0737-US947-F1-2-S_SALL_APK_V1.png",
+    "link_prodotto": "https://www.hoppe.com/it-it/",
+    "prezzo": 6.66,
+    "prezzo_indicativo": true,
+    "fonte_prezzo": "Leroy Merlin Italia / Tuttoferramenta prezzo pubblico pezzo, verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 211,
+    "id": null
+  },
+  {
+    "codice": "FORME-ELEMENT-LUCIDO",
+    "nome": "Forme Element Lucido",
+    "marca": "Forme",
+    "modello": "Element",
+    "finitura": "Lucido",
+    "codice_articolo": "",
+    "descrizione": "Maniglia finestra DK, linea essenziale economica.",
+    "immagine_url": null,
+    "link_prodotto": "https://www.formehandles.com/product/element/",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 300,
+    "id": null
+  },
+  {
+    "codice": "FORME-ELEMENT-CROMO-SATINATO",
+    "nome": "Forme Element Cromo satinato",
+    "marca": "Forme",
+    "modello": "Element",
+    "finitura": "Cromo satinato",
+    "codice_articolo": "",
+    "descrizione": "Maniglia finestra DK, linea essenziale economica.",
+    "immagine_url": null,
+    "link_prodotto": "https://www.formehandles.com/product/element/",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 301,
+    "id": null
+  },
+  {
+    "codice": "FORME-GOCCIA-OTTONE-LUCIDO",
+    "nome": "Forme Goccia Ottone lucido",
+    "marca": "Forme",
+    "modello": "Goccia",
+    "finitura": "Ottone lucido",
+    "codice_articolo": "",
+    "descrizione": "Maniglia finestra DK, linea essenziale economica.",
+    "immagine_url": "https://cdn.manomano.com/cremonese-goccia-dk-3-scatti-olv-L-6084643-56129887_1.jpg",
+    "link_prodotto": "https://www.formehandles.com/product/goccia/",
+    "prezzo": 12.5,
+    "prezzo_indicativo": true,
+    "fonte_prezzo": "ManoMano/BricoBravo prezzo pubblico DK, verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 302,
+    "id": null
+  },
+  {
+    "codice": "FORME-GOCCIA-CROMO-SATINATO",
+    "nome": "Forme Goccia Cromo satinato",
+    "marca": "Forme",
+    "modello": "Goccia",
+    "finitura": "Cromo satinato",
+    "codice_articolo": "",
+    "descrizione": "Maniglia finestra DK, linea essenziale economica.",
+    "immagine_url": "https://cdn.manomano.com/cremonese-goccia-dk-3-scatti-olv-L-6084643-56129887_1.jpg",
+    "link_prodotto": "https://www.formehandles.com/product/goccia/",
+    "prezzo": 11.9,
+    "prezzo_indicativo": true,
+    "fonte_prezzo": "ManoMano/BricoBravo prezzo pubblico DK, verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 303,
+    "id": null
+  },
+  {
+    "codice": "FORME-ROUND-ARGENTO-SATINATO",
+    "nome": "Forme Round Argento satinato",
+    "marca": "Forme",
+    "modello": "Round",
+    "finitura": "Argento satinato",
+    "codice_articolo": "",
+    "descrizione": "Maniglia finestra DK in zama con rosetta ovale.",
+    "immagine_url": "https://img.edilportale.com/products/Forme_ROUND_NzNfR6Z4UT.jpeg",
+    "link_prodotto": "https://www.formehandles.com/it/product/round/",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 304,
+    "id": null
+  },
+  {
+    "codice": "FORME-ROUND-GRAFITE",
+    "nome": "Forme Round Grafite",
+    "marca": "Forme",
+    "modello": "Round",
+    "finitura": "Grafite",
+    "codice_articolo": "",
+    "descrizione": "Maniglia finestra DK in zama con rosetta ovale.",
+    "immagine_url": "https://img.edilportale.com/products/Forme_ROUND_NzNfR6Z4UT.jpeg",
+    "link_prodotto": "https://www.formehandles.com/it/product/round/",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 305,
+    "id": null
+  },
+  {
+    "codice": "FORME-ROUND-NICHEL-PERLA",
+    "nome": "Forme Round Nichel perla",
+    "marca": "Forme",
+    "modello": "Round",
+    "finitura": "Nichel perla",
+    "codice_articolo": "",
+    "descrizione": "Maniglia finestra DK in zama con rosetta ovale.",
+    "immagine_url": "https://img.edilportale.com/products/Forme_ROUND_NzNfR6Z4UT.jpeg",
+    "link_prodotto": "https://www.formehandles.com/it/product/round/",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 306,
+    "id": null
+  },
+  {
+    "codice": "FORME-ROUND-NERO-OPACO",
+    "nome": "Forme Round Nero opaco",
+    "marca": "Forme",
+    "modello": "Round",
+    "finitura": "Nero opaco",
+    "codice_articolo": "",
+    "descrizione": "Maniglia finestra DK in zama con rosetta ovale.",
+    "immagine_url": "https://img.edilportale.com/products/Forme_ROUND_NzNfR6Z4UT.jpeg",
+    "link_prodotto": "https://www.formehandles.com/it/product/round/",
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 307,
+    "id": null
+  },
+  {
+    "codice": "GHIDINI-7900-F1-ARGENTO",
+    "nome": "Ghidini Serie 7900 F1 Argento",
+    "marca": "Ghidini",
+    "modello": "Serie 7900",
+    "finitura": "F1 Argento",
+    "codice_articolo": "7900 DK",
+    "descrizione": "Maniglia finestra DK Serie 7900.",
+    "immagine_url": "https://cdn.manomano.com/images/images_products/6548799/P/86627642_1.jpg",
+    "link_prodotto": null,
+    "prezzo": 15.9,
+    "prezzo_indicativo": true,
+    "fonte_prezzo": "Ferramenta Formenti da 15,90 EUR DK, verifica 2026-12-16",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 400,
+    "id": null
+  },
+  {
+    "codice": "GHIDINI-7900-BIANCA",
+    "nome": "Ghidini Serie 7900 Bianca",
+    "marca": "Ghidini",
+    "modello": "Serie 7900",
+    "finitura": "Bianca",
+    "codice_articolo": "7900 DK",
+    "descrizione": "Maniglia finestra DK Serie 7900.",
+    "immagine_url": "https://cdn.manomano.com/images/images_products/6548799/P/86627642_1.jpg",
+    "link_prodotto": null,
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 401,
+    "id": null
+  },
+  {
+    "codice": "GHIDINI-7900-NERA",
+    "nome": "Ghidini Serie 7900 Nera",
+    "marca": "Ghidini",
+    "modello": "Serie 7900",
+    "finitura": "Nera",
+    "codice_articolo": "7900 DK",
+    "descrizione": "Maniglia finestra DK Serie 7900.",
+    "immagine_url": "https://cdn.manomano.com/images/images_products/6548799/P/86627642_1.jpg",
+    "link_prodotto": null,
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 402,
+    "id": null
+  },
+  {
+    "codice": "GHIDINI-7900-MERCURY-CROMO-OPACO",
+    "nome": "Ghidini Serie 7900 Mercury cromo opaco",
+    "marca": "Ghidini",
+    "modello": "Serie 7900",
+    "finitura": "Mercury cromo opaco",
+    "codice_articolo": "7900 DK",
+    "descrizione": "Maniglia finestra DK Serie 7900.",
+    "immagine_url": "https://cdn.manomano.com/images/images_products/6548799/P/86627642_1.jpg",
+    "link_prodotto": null,
+    "prezzo": null,
+    "prezzo_indicativo": false,
+    "fonte_prezzo": "",
+    "predefinita": false,
+    "attivo": true,
+    "ordine": 403,
+    "id": null
+  }
 ];
 let catalogoManiglie = MANIGLIE_RISERVA.slice();
 let manigliaSceltaCodice = "SCHUCO-EURO-STANDARD-INOX-F9-23463400";
+let filtroManigliaMarca = "", filtroManigliaFinitura = "";
 function prezzoManiglia(m) {
   if (!m || m.prezzo === null || m.prezzo === undefined || m.prezzo === "") return null;
   const n = Number(m.prezzo); return isFinite(n) && n >= 0 ? n : null;
@@ -2205,53 +3196,184 @@ function manigliaPrezzoMancante() { return prezzoManiglia(manigliaScelta()) === 
 function testoPrezzoManiglia(m) {
   const p = prezzoManiglia(m);
   if (p === null) return "Prezzo da confermare";
-  return p === 0 ? "Inclusa" : "+ " + formatoEuro(p);
+  return p === 0 ? "Inclusa" : "+ " + formatoEuro(p) + (m.prezzo_indicativo ? " indicativo" : "");
+}
+let menuManigliaCorrente = null;
+let schedaManigliaCorrente = null;
+function popolaFiltriManiglie() {
+  [["filtro-maniglia-marca","marca",filtroManigliaMarca],["filtro-maniglia-finitura","finitura",filtroManigliaFinitura]].forEach(function(cfg){
+    const sel=document.getElementById(cfg[0]); if(!sel) return;
+    const valori=[...new Set(catalogoManiglie.filter(function(m){return m.attivo!==false && m[cfg[1]];}).map(function(m){return m[cfg[1]];}))].sort(function(a,b){return a.localeCompare(b,"it");});
+    const firma=valori.join("|");
+    if(sel.dataset.firma!==firma){
+      sel.dataset.firma=firma;
+      sel.innerHTML="";
+      const tutte=document.createElement("option"); tutte.value="";
+      tutte.textContent=cfg[1]==="marca"?"Tutte le marche":"Tutte le finiture";
+      sel.appendChild(tutte);
+      valori.forEach(function(v){const o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o);});
+    }
+    sel.value=cfg[2] || "";
+    if(!sel.dataset.pronto){sel.dataset.pronto="1";sel.addEventListener("change",function(){if(cfg[1]==="marca")filtroManigliaMarca=sel.value;else filtroManigliaFinitura=sel.value;disegnaManiglie();});}
+  });
+}
+function aggiornaDettaglioManiglia() {
+  const m=manigliaScelta(); if(!m) return;
+  const mini=document.getElementById("miniatura-maniglia");
+  if(mini){
+    mini.innerHTML="";
+    if(m.immagine_url){const img=document.createElement("img");img.src=m.immagine_url;img.alt=m.nome||"Maniglia";img.loading="lazy";mini.appendChild(img);}
+    else mini.textContent="▦";
+    mini.title="Apri la scheda: "+(m.nome||"Maniglia");
+    mini.setAttribute("aria-label","Apri la scheda della maniglia "+(m.nome||""));
+  }
+  const sommario=document.getElementById("sommario-scheda-maniglia");
+  if(sommario) sommario.textContent="Scheda maniglia: foto, dettagli e filtri — "+(m.nome||"")+" · "+testoPrezzoManiglia(m);
+  const box=document.getElementById("dettaglio-maniglia");
+  if(box){
+    box.innerHTML="";
+    const foto=document.createElement("div"); foto.className="foto-grande";
+    if(m.immagine_url){const img=document.createElement("img");img.src=m.immagine_url;img.alt=m.nome||"Maniglia";img.loading="lazy";foto.appendChild(img);}
+    else {foto.textContent="▦";foto.title="Foto da caricare in Admin";}
+    box.appendChild(foto);
+    const testi=document.createElement("div");
+    if(m.predefinita){const b=document.createElement("span");b.className="badge-maniglia";b.textContent="Consigliata";testi.appendChild(b);}
+    const h=document.createElement("h4");h.textContent=m.nome||"Maniglia";testi.appendChild(h);
+    const meta=[m.marca,m.modello,m.finitura,m.codice_articolo?"Art. "+m.codice_articolo:""].filter(Boolean).join(" · ");
+    if(meta){const p=document.createElement("p");p.textContent=meta;testi.appendChild(p);}
+    if(m.descrizione){const p=document.createElement("p");p.textContent=m.descrizione;testi.appendChild(p);}
+    const prezzo=document.createElement("p");prezzo.className="prezzo-maniglia";prezzo.textContent=testoPrezzoManiglia(m);testi.appendChild(prezzo);
+    if(m.link_prodotto && /^https?:\/\//i.test(m.link_prodotto)){
+      const p=document.createElement("p");const a=document.createElement("a");
+      a.href=m.link_prodotto;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Scheda prodotto ↗";
+      p.appendChild(a);testi.appendChild(p);
+    }
+    box.appendChild(testi);
+  }
+  const nota=document.getElementById("nota-maniglia");
+  if(nota) nota.textContent=manigliaPrezzoMancante()
+    ? "Il prezzo di questa maniglia è da confermare: il totale è parziale finché Melgari non lo inserisce in Admin."
+    : (m.prezzo_indicativo ? "Prezzo indicativo da riferimento pubblico, da confermare con Melgari." : "");
 }
 function disegnaManiglie() {
-  const griglia = document.getElementById("griglia-maniglie");
-  if (!griglia) return;
-  griglia.innerHTML = "";
-  catalogoManiglie.filter(function(m){ return m.attivo !== false; }).forEach(function(m) {
-    const label = document.createElement("label");
-    label.className = "card-maniglia" + (m.codice === manigliaSceltaCodice ? " selezionata" : "");
-    const radio = document.createElement("input");
-    radio.type = "radio"; radio.name = "maniglia-scelta"; radio.value = m.codice;
-    radio.checked = m.codice === manigliaSceltaCodice;
-    radio.addEventListener("change", function() {
-      manigliaSceltaCodice = m.codice;
-      if (window.mostraBarraPrezzo) window.mostraBarraPrezzo();
-      disegnaManiglie(); aggiornaTotale();
-    });
-    label.appendChild(radio);
-    if (m.predefinita) {
-      const badge = document.createElement("span"); badge.className = "badge-maniglia";
-      badge.textContent = "Consigliata"; label.appendChild(badge);
-    }
-    const foto = document.createElement("div"); foto.className = "card-maniglia-foto";
-    if (m.immagine_url) {
-      const img = document.createElement("img"); img.src = m.immagine_url; img.alt = m.nome || "Maniglia";
-      img.loading = "lazy"; foto.appendChild(img);
-    } else { foto.textContent = "▦"; foto.title = "Foto da caricare in Admin"; }
-    label.appendChild(foto);
-    const nome = document.createElement("b"); nome.textContent = m.nome || "Maniglia"; label.appendChild(nome);
-    const meta = [m.marca, m.modello, m.codice_articolo ? "Art. " + m.codice_articolo : ""].filter(Boolean).join(" · ");
-    if (meta) { const small = document.createElement("small"); small.textContent = meta; label.appendChild(small); }
-    if (m.descrizione) { const d = document.createElement("small"); d.textContent = m.descrizione; label.appendChild(d); }
-    const prezzo = document.createElement("span"); prezzo.className = "prezzo-maniglia";
-    prezzo.textContent = testoPrezzoManiglia(m); label.appendChild(prezzo);
-    griglia.appendChild(label);
+  const menu=menuManigliaCorrente;
+  if(!menu || !menu.isConnected) return;
+  popolaFiltriManiglie();
+  const attive=catalogoManiglie.filter(function(m){return m.attivo!==false;});
+  const visibili=attive.filter(function(m){return (!filtroManigliaMarca||m.marca===filtroManigliaMarca)&&(!filtroManigliaFinitura||m.finitura===filtroManigliaFinitura);});
+  const scelta=manigliaScelta();
+  menu.innerHTML="";
+  function aggiungiVoce(gruppo,m){
+    const o=document.createElement("option");
+    o.value=m.codice; o.dataset.nome=m.nome||"Maniglia"; o.dataset.codice=m.codice;
+    o.dataset.sovrapprezzo="0"; // prezzo catalogo aggiunto una sola volta da supplementoManiglia()
+    o.textContent=(m.nome||"Maniglia")+(m.finitura&&!(m.nome||"").includes(m.finitura)?" — "+m.finitura:"")+" · "+testoPrezzoManiglia(m);
+    o.selected=!!scelta && m.codice===scelta.codice;
+    gruppo.appendChild(o);
+  }
+  if(scelta && !visibili.some(function(m){return m.codice===scelta.codice;})){
+    const g=document.createElement("optgroup");g.label="Scelta attuale";aggiungiVoce(g,scelta);menu.appendChild(g);
+  }
+  if(!visibili.length){
+    const o=document.createElement("option");o.value=scelta?scelta.codice:"";
+    o.textContent="Nessun modello con questi filtri";o.disabled=true;menu.appendChild(o);
+  }
+  [...new Set(visibili.map(function(m){return m.marca||"Altre marche";}))].forEach(function(marca){
+    const g=document.createElement("optgroup");g.label=marca;
+    visibili.filter(function(m){return (m.marca||"Altre marche")===marca;}).forEach(function(m){aggiungiVoce(g,m);});
+    menu.appendChild(g);
   });
-  const nota = document.getElementById("nota-maniglia");
-  if (nota) nota.textContent = manigliaPrezzoMancante()
-    ? "Il prezzo di questa maniglia è da confermare: il totale è parziale finché Melgari non lo inserisce in Admin."
-    : "";
+  if(scelta) menu.value=scelta.codice;
+  const conteggio=document.getElementById("conteggio-maniglie");
+  if(conteggio) conteggio.textContent=(filtroManigliaMarca||filtroManigliaFinitura)
+    ? visibili.length+" di "+attive.length+" modelli" : attive.length+" modelli";
+  aggiornaDettaglioManiglia();
+}
+// v91: unico controllo maniglia, nella tendina Ferramenta > Tipo maniglia.
+// Foto accanto alla tendina; scheda collassata che si apre al clic su foto
+// o sommario; filtri marca/finitura dentro la scheda. Nessuna sezione card
+// duplicata e nessun secondo menu maniglia (es. "Tipo maniglia EURO").
+function creaControlloManiglia(onChange) {
+  const wrap=document.createElement("div"); wrap.className="controllo-maniglia-v91";
+  const riga=document.createElement("div"); riga.className="riga-maniglia-v91";
+  const menu=document.createElement("select");
+  menu.id="menu-maniglia-catalogo"; menu.setAttribute("aria-label","Tipo maniglia");
+  menu.dataset.manigliaCatalogo="1";
+  const mini=document.createElement("button");
+  mini.type="button"; mini.id="miniatura-maniglia"; mini.className="miniatura-maniglia-v91";
+  mini.setAttribute("aria-expanded","false"); mini.textContent="▦";
+  riga.appendChild(menu); riga.appendChild(mini); wrap.appendChild(riga);
+
+  const scheda=document.createElement("details");
+  scheda.className="scheda-maniglia-v91"; scheda.id="scheda-maniglia";
+  const sommario=document.createElement("summary");
+  sommario.id="sommario-scheda-maniglia";
+  sommario.textContent="Scheda maniglia: foto, dettagli e filtri";
+  scheda.appendChild(sommario);
+  const filtri=document.createElement("div"); filtri.className="filtri-maniglie";
+  filtri.innerHTML='<label>Marca<select id="filtro-maniglia-marca"><option value="">Tutte le marche</option></select></label>'+
+    '<label>Finitura<select id="filtro-maniglia-finitura"><option value="">Tutte le finiture</option></select></label>'+
+    '<span class="conteggio-maniglie" id="conteggio-maniglie" aria-live="polite"></span>';
+  scheda.appendChild(filtri);
+  const dettaglio=document.createElement("div");
+  dettaglio.className="dettaglio-maniglia-v91"; dettaglio.id="dettaglio-maniglia";
+  scheda.appendChild(dettaglio);
+  const nota=document.createElement("p");
+  nota.className="nota"; nota.id="nota-maniglia"; nota.setAttribute("aria-live","polite");
+  scheda.appendChild(nota);
+  wrap.appendChild(scheda);
+
+  menuManigliaCorrente=menu; schedaManigliaCorrente=scheda;
+  function sincronizza(){
+    if(catalogoManiglie.some(function(m){return m.codice===menu.value;})) manigliaSceltaCodice=menu.value;
+    aggiornaDettaglioManiglia();
+    if(onChange) onChange();
+    aggiornaTotale();
+  }
+  menu.addEventListener("change",function(){if(window.mostraBarraPrezzo)window.mostraBarraPrezzo();sincronizza();});
+  menu.addEventListener("input",sincronizza);
+  mini.addEventListener("click",function(){
+    scheda.open=!scheda.open;
+    mini.setAttribute("aria-expanded",scheda.open?"true":"false");
+    if(scheda.open) scheda.scrollIntoView({block:"nearest",behavior:"smooth"});
+  });
+  scheda.addEventListener("toggle",function(){mini.setAttribute("aria-expanded",scheda.open?"true":"false");});
+  let visto=menu.value;
+  const controllo=setInterval(function(){
+    if(!menu.isConnected){clearInterval(controllo);return;}
+    if(menu.value!==visto){visto=menu.value;sincronizza();}
+  },250);
+  disegnaManiglie();
+  return { wrap:wrap, menu:menu, scheda:scheda };
+}
+function aggiungiFerramentaManiglia(contenitore) {
+  const dettagli=document.createElement("details"); dettagli.open=true;
+  const titolo=document.createElement("summary"); titolo.textContent="Ferramenta";
+  dettagli.appendChild(titolo);
+  const etichetta=document.createElement("label");
+  etichetta.className="etichetta-opzione"; etichetta.textContent="Tipo maniglia";
+  dettagli.appendChild(etichetta);
+  const controllo=creaControlloManiglia(function(){
+    const m=manigliaScelta();
+    scelteAttive["maniglia-catalogo"]={nome:"Tipo maniglia",scelta:m?m.nome:"",extra:0,variabile:false};
+    sovrapprezzi["maniglia-catalogo"]=0;
+  });
+  dettagli.appendChild(controllo.wrap);
+  contenitore.insertBefore(dettagli, contenitore.firstChild);
+  const m=manigliaScelta();
+  scelteAttive["maniglia-catalogo"]={nome:"Tipo maniglia",scelta:m?m.nome:"",extra:0,variabile:false};
+  sovrapprezzi["maniglia-catalogo"]=0;
+  return controllo;
 }
 async function caricaManiglieDb() {
   try {
     const { data, error } = await supabaseClient.from("maniglie").select("*")
       .eq("attivo", true).order("ordine", { ascending:true }).order("id", { ascending:true });
     if (!error && data && data.length) {
-      catalogoManiglie = data;
+      const daDb = {}; data.forEach(function(m){ daDb[m.codice]=m; });
+      catalogoManiglie = MANIGLIE_RISERVA.map(function(m){ return Object.assign({}, m, daDb[m.codice] || {}); })
+        .concat(data.filter(function(m){ return !MANIGLIE_RISERVA.some(function(r){ return r.codice===m.codice; }); }))
+        .sort(function(a,b){ return (a.ordine||0)-(b.ordine||0); });
       if (!catalogoManiglie.some(function(m){ return m.codice === manigliaSceltaCodice; })) {
         const pre = catalogoManiglie.find(function(m){ return m.predefinita; }) || catalogoManiglie[0];
         manigliaSceltaCodice = pre.codice;
@@ -2263,7 +3385,7 @@ async function caricaManiglieDb() {
 function fotografiaManiglia() {
   const m = manigliaScelta(); if (!m) return null;
   return { id:m.id || null, codice:m.codice, nome:m.nome, marca:m.marca || "", modello:m.modello || "",
-    codice_articolo:m.codice_articolo || "", immagine_url:m.immagine_url || null,
+    codice_articolo:m.codice_articolo || "", finitura:m.finitura || "", immagine_url:m.immagine_url || null,
     prezzo:prezzoManiglia(m), descrizione:m.descrizione || "" };
 }
 
@@ -2856,6 +3978,7 @@ async function caricaOpzioni() {
     nota.className = "nota";
     nota.textContent = "Per questo modello non ci sono scelte aggiuntive in Modalità Privato: le impostazioni consigliate sono già applicate. Se ti serve una configurazione particolare, chiedi a un consulente Melgari.";
     contenitore.appendChild(nota);
+    aggiungiFerramentaManiglia(contenitore);
     aggiornaTotale();
     aggiornaDisegno();
     return;
@@ -3043,6 +4166,7 @@ function antaAnteprima(testo) {
   return null;
 }
 
+  let manigliaMenuGiaCreato = false;
   chiavi.forEach(function (chiave) {
 
     const dettagli = document.createElement("details");
@@ -3076,11 +4200,22 @@ function antaAnteprima(testo) {
         return;
       }
 
+      // v91: una sola scelta maniglia in tutto lo step. La prima
+      // "Tipo maniglia..." (Ferramenta) diventa la tendina catalogo con
+      // foto e scheda; le altre (es. "Tipo maniglia EURO" in Altre
+      // opzioni) non vengono costruite: niente duplicati, niente
+      // sovrapprezzi doppi in riepilogo.
+      const eManigliaTipo = /tipo\s+maniglia/i.test(opzione.descrizione || "");
+      if (eManigliaTipo && manigliaMenuGiaCreato) {
+        return;
+      }
+      if (eManigliaTipo) { manigliaMenuGiaCreato = true; }
+
       const etichetta = document.createElement("label");
       etichetta.className = "etichetta-opzione";
-      etichetta.textContent = dicituraVetroTesto(opzione.descrizione);
+      etichetta.textContent = eManigliaTipo ? "Tipo maniglia" : dicituraVetroTesto(opzione.descrizione);
 
-      const menu = document.createElement("select");
+      let menu = document.createElement("select");
       menu.dataset.opzioneId = opzione.id;
       menu.dataset.descrizione = opzione.descrizione || "";
 
@@ -3103,6 +4238,15 @@ function antaAnteprima(testo) {
 
         menu.appendChild(voce);
       });
+
+      let controlloManigliaWrap = null;
+      if (eManigliaTipo) {
+        const controlloManiglia = creaControlloManiglia(function () { registraScelta(); });
+        menu = controlloManiglia.menu;
+        menu.dataset.opzioneId = opzione.id;
+        menu.dataset.descrizione = "Tipo maniglia";
+        controlloManigliaWrap = controlloManiglia.wrap;
+      }
 
       // Icona del profilo telaio accanto al menu "Profili Telaio" (se presente nel database)
       const eProfiloTelaio = /telaio/i.test(opzione.descrizione || "");
@@ -3241,13 +4385,26 @@ function antaAnteprima(testo) {
 
       function registraScelta() {
         const scelta = menu.options[menu.selectedIndex];
-        const extra = Number(scelta.dataset.sovrapprezzo) || 0;
+        if (!scelta) { return; }
+        let extra = Number(scelta.dataset.sovrapprezzo) || 0;
+        let nomeScelta = scelta.dataset.nome;
         const variabile = scelta.dataset.variabile === "1";
+        if (eManigliaTipo) {
+          // Prezzo solo dal catalogo maniglie (supplementoManiglia):
+          // qui extra resta 0 per non contarlo due volte.
+          if (catalogoManiglie.some(function (m) { return m.codice === menu.value; })) {
+            manigliaSceltaCodice = menu.value;
+          }
+          const mScelta = manigliaScelta();
+          extra = 0;
+          nomeScelta = mScelta ? mScelta.nome : nomeScelta;
+          aggiornaDettaglioManiglia();
+        }
 
         sovrapprezzi[opzione.id] = extra;
         scelteAttive[opzione.id] = {
-          nome: opzione.descrizione,
-          scelta: scelta.dataset.nome,
+          nome: eManigliaTipo ? "Tipo maniglia" : opzione.descrizione,
+          scelta: nomeScelta,
           extra: extra,
           variabile: variabile
         };
@@ -3267,8 +4424,10 @@ function antaAnteprima(testo) {
         aggiornaDisegno();
       }
 
-      menu.addEventListener("change", registraScelta);
-      menu.addEventListener("input", registraScelta);
+      if (!eManigliaTipo) {
+        menu.addEventListener("change", registraScelta);
+        menu.addEventListener("input", registraScelta);
+      }
       registraScelta();
       if (eProfiloTelaio) {
         menu.addEventListener("change", aggiornaIconaProfilo);
@@ -3325,7 +4484,7 @@ function antaAnteprima(testo) {
       }
 
       dettagli.appendChild(etichetta);
-      dettagli.appendChild(rigaAnta || rigaProfilo || menu);
+      dettagli.appendChild(controlloManigliaWrap || rigaAnta || rigaProfilo || menu);
       if (stepperBattuta) { dettagli.appendChild(stepperBattuta); menu.style.display = "none"; }
       if (boxAnteprimaTelaio) { dettagli.appendChild(boxAnteprimaTelaio); }
       if (boxAnteprimaAnta) { dettagli.appendChild(boxAnteprimaAnta); }
@@ -3338,6 +4497,10 @@ function antaAnteprima(testo) {
     }
   });
 
+  if (!manigliaMenuGiaCreato) {
+    aggiungiFerramentaManiglia(contenitore);
+    manigliaMenuGiaCreato = true;
+  }
   if (!contenitore.querySelector("select") && !document.getElementById("blocco-tipo-apertura").querySelector("option")) {
     const notaVuota = document.createElement("p");
     notaVuota.className = "nota";
