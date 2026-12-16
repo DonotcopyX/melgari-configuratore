@@ -58,11 +58,14 @@ th.col-nome{z-index:3;font-size:15px;}
 .nuovo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end}
 .nuovo-grid .campo-nome{grid-column:1/-1}
 @media(max-width:700px){.campi{grid-template-columns:1fr}.barra-strumenti{top:118px}#tabs button{flex-basis:calc(50% - 8px)}}
+
+/* v72: elenco compatto per voce, click apre scheda */
+.elenco-voci{display:grid;gap:8px;margin:14px 0}.voce{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;color:#111;border:1px solid #cfdce8;border-radius:12px;padding:13px 15px;cursor:pointer}.voce:hover{background:#eef6ff;border-color:#0066cc}.voce-nome{font-size:17px;font-weight:800;overflow-wrap:anywhere}.voce-meta{font-size:13px;color:#5b6b7a;margin-top:3px;overflow-wrap:anywhere}.voce-stato{font-size:13px;font-weight:800;white-space:nowrap}.voce-prezzo{font-size:15px;font-weight:800;white-space:nowrap;color:#005a9c}.voce-apri{font-weight:800;color:#0066cc;white-space:nowrap}.schede.dettaglio{display:block}.schede.dettaglio .scheda{max-width:980px;margin:0 auto}.barra-dettaglio{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.barra-dettaglio button{min-height:44px;font-weight:800}details.aggiungi{border:1px solid #cfdce8;border-radius:12px;padding:14px;margin:18px 0;background:#fbfdff}details.aggiungi summary{font-size:18px;font-weight:800;cursor:pointer}@media(max-width:700px){.voce{grid-template-columns:minmax(0,1fr) auto}.voce-meta{grid-column:1}.voce-prezzo{grid-column:1}.voce-apri{grid-row:1;grid-column:2}}
 </style>
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=70" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=72" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -580,6 +583,7 @@ async function mostra(s) {
   }
 
   const corpo = h("div", { className: "schede" });
+  let selezionata = null;
   cont.appendChild(corpo);
   if (modificabile) { cont.appendChild(h("div", { className: "riga" }, [nuovoBottoneSalva()])); }
 
@@ -595,17 +599,40 @@ async function mostra(s) {
       " · Privato e Business " + conteggi.entrambi + ".";
   }
 
+  function titoloRiga(r){const col=s.colonne.find(function(x){return x.k==="nome"||x.k==="descrizione"||x.k==="nome_pubblico";});return (col&&r[col.k])||(s.id==="prezzi"?(r.larghezza+" × "+r.altezza+" mm"):("Riga "+r.id));}
+  function metaRiga(r){const parti=[];["tipologia","categoria","codice","_opzione","capitolo","unita"].forEach(function(k){if(r[k])parti.push(k==="categoria"?(r[k]==="fissaggio"?"Fissaggio":"Sigillatura"):r[k]);});if(r.lunghezza_mm)parti.push(r.lunghezza_mm+" mm");parti.push("ID "+r.id);return parti.join(" · ");}
+  function statoRiga(r){if("attivo" in r)return r.attivo?"● Attivo":"○ Non attivo";if("visibile" in r)return r.visibile?"● Visibile":"○ Nascosto";if("visibile_configuratore" in r)return r.visibile_configuratore?"● Visibile":"○ Nascosto";return "";}
+  function prezzoRiga(r){const k=["prezzo","prezzo_mq","sovrapprezzo","prezzo_posa_serramento"].find(function(x){return x in r;});if(!k)return "";return r[k]===null||r[k]===undefined?"Prezzo da definire":Number(r[k]).toLocaleString("it-IT",{style:"currency",currency:"EUR"})+(k==="prezzo_mq"?" / mq":"");}
   function disegna() {
     const q = cerca.value.trim().toLowerCase();
     corpo.innerHTML = "";
     aggiornaRiepilogoVisibilita();
-    dati.filter(function (r) {
+    const filtrate=dati.filter(function (r) {
       const testoOk = !q || JSON.stringify(Object.values(r)).toLowerCase().indexOf(q) !== -1;
       if (!testoOk) { return false; }
       if (!filtroVisibilita || filtroVisibilita.value === "tutte") { return true; }
       const v = ["privato", "b2b", "entrambi"].indexOf(r.visibilita) !== -1 ? r.visibilita : "automatico";
       return v === filtroVisibilita.value;
-    }).forEach(function (r) {
+    });
+    if (selezionata===null) {
+      corpo.className="elenco-voci";
+      if(!filtrate.length) corpo.appendChild(h("p",{textContent:"Nessuna voce trovata."}));
+      filtrate.forEach(function(r){
+        const voce=h("button",{className:"voce",type:"button",title:"Apri scheda"});
+        const sinistra=h("span",{},[h("span",{className:"voce-nome",textContent:titoloRiga(r)}),h("span",{className:"voce-meta",textContent:metaRiga(r)})]);
+        const destra=h("span",{},[h("span",{className:"voce-stato",textContent:statoRiga(r)}),h("span",{className:"voce-prezzo",textContent:prezzoRiga(r)})]);
+        voce.appendChild(sinistra);voce.appendChild(destra);voce.appendChild(h("span",{className:"voce-apri",textContent:"Apri ›"}));
+        voce.addEventListener("click",function(){selezionata=r.id;disegna();window.scrollTo({top:0,behavior:"smooth"});});
+        corpo.appendChild(voce);
+      });
+      return;
+    }
+    corpo.className="schede dettaglio";
+    const barraDettaglio=h("div",{className:"barra-dettaglio"});
+    const indietro=h("button",{className:"grigio",textContent:"← Torna all'elenco "+s.titolo});
+    indietro.addEventListener("click",function(){selezionata=null;disegna();});
+    barraDettaglio.appendChild(indietro);corpo.appendChild(barraDettaglio);
+    dati.filter(function(r){return r.id===selezionata;}).forEach(function (r) {
       const scheda = h("article", { className: "scheda" + (modificati.has(r.id) ? " modificata" : "") });
       const input = {};
       const titoloCol = s.colonne.find(function(col){return col.k==="nome"||col.k==="descrizione"||col.k==="nome_pubblico";});
@@ -690,14 +717,14 @@ bs.addEventListener("click", async function () {
             const { data: nuovi } = await db.from("listini").select("id, nome, nome_pubblico").order("id");
             ctx.listini = nuovi || [];
             if (ctx.listino === r.id) { ctx.listino = ctx.listini.length ? ctx.listini[0].id : null; }
-            await ricarica();
+            selezionata=null; await ricarica();
             scrivi("Eliminato: " + esito.nome + " (" + esito.prezzi + " prezzi, " + esito.opzioni + " opzioni, " + esito.scelte + " scelte, " + esito.colori + " colori). Copia di sicurezza salvata.", true);
             return;
           }
           if (!confirm("Eliminare questa riga?")) { return; }
           const { error } = await db.from(s.tabella).delete().eq("id", r.id);
           scrivi(error ? "Errore: " + error.message : "Eliminato.", !error);
-          if (!error) { ricarica(); }
+          if (!error) { selezionata=null; ricarica(); }
         });
         azioni.appendChild(be);
       }
@@ -710,6 +737,7 @@ bs.addEventListener("click", async function () {
     const { data, error } = await caricaDati(s);
     if (error) { scrivi("Errore nel caricamento: " + error.message, false); return; }
     dati = data || [];
+    if (selezionata!==null && !dati.some(function(r){return r.id===selezionata;})) selezionata=null;
     modificati.clear();
     aggiornaBottoni();
     scrivi(dati.length + " righe", true);
@@ -718,7 +746,7 @@ bs.addEventListener("click", async function () {
 
   // Aggiunta di una riga nuova
   if (s.nuovo) {
-    cont.appendChild(h("h3", { textContent: "Aggiungi" }));
+    const bloccoNuovo=h("details",{className:"aggiungi"}); bloccoNuovo.appendChild(h("summary",{textContent:"＋ Aggiungi una voce"})); cont.appendChild(bloccoNuovo);
     const riga = h("div", { className: "nuovo-grid" });
     const nuovi = {};
     s.nuovo.forEach(function (col) {
@@ -737,10 +765,10 @@ bs.addEventListener("click", async function () {
       if (vuoto) { scrivi("Compila tutti i campi.", false); return; }
       const { error } = await db.from(s.tabella).insert(riga2);
       scrivi(error ? "Errore: " + error.message : "Aggiunto.", !error);
-      if (!error) { ricarica(); }
+      if (!error) { selezionata=null; ricarica(); }
     });
     riga.appendChild(ba);
-    cont.appendChild(riga);
+    bloccoNuovo.appendChild(riga);
   }
   cont.appendChild(msg);
 
