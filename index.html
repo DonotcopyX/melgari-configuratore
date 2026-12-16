@@ -469,6 +469,15 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
 .posa-riga:last-child{border-bottom:0}.posa-riga input{width:130px;padding:9px;border:1px solid #b9c9d8;border-radius:8px;font-size:16px}
 .posa-calce{margin-top:10px;padding:11px 13px;border-radius:10px;background:#eef6ff;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
 .posa-calce input{width:120px;padding:8px;border:1px solid #b9c9d8;border-radius:8px}
+/* v77 accessori: scelta esplicita, nulla preselezionato */
+.scelta-prodotto{display:flex;gap:9px;align-items:flex-start;margin-top:12px;padding:11px 12px;border:1px solid var(--bordo);border-radius:10px;background:#fbfdff;font-size:14px;font-weight:750;cursor:pointer}
+.scelta-prodotto input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--blu)}
+.scelta-prodotto small{display:block;color:var(--grigio);font-weight:500;line-height:1.35;margin-top:2px}
+.scheda-prodotto.scelta-attiva{border-color:var(--blu);box-shadow:0 0 0 2px #dbeafe}
+.riga-qta input:disabled,.riga-extra input:disabled{background:#eef2f7;color:#8a97a5}
+.riga-accessorio-scelta{align-items:flex-start}
+.riga-accessorio-scelta .controlli-accessorio{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.riga-accessorio-scelta.scelta-attiva{background:#f7fbff;border-radius:10px;padding-left:10px;padding-right:10px}
 </style>
 </head>
 
@@ -483,6 +492,7 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
+      <a href="admin.html?v=78" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -583,7 +593,7 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
 <section class="sezione-categoria" id="sezione-accessori" aria-labelledby="titolo-accessori" hidden>
   <span class="etichetta-categoria">Accessori di montaggio</span>
   <h2 id="titolo-accessori">Accessori di montaggio</h2>
-  <p>Scegli Sigillatura o Fissaggio e aggiungi i materiali al preventivo. Per ogni serramento puoi compilare gli accessori di montaggio con quantità suggerite e modificabili.</p>
+  <p>Le schede Sigillatura e Fissaggio partono chiuse: aprine una e spunta solo i prodotti che vuoi. Nessun accessorio è preselezionato e le quantità partono da 0; la quantità suggerita è solo un’indicazione. Per la schiuma: 1 bombola ogni 3 metri lineari di perimetro — per una finestra 1000×1600 mm il perimetro è 5,2 m, quindi servono 2 bombole.</p>
   <div id="catalogo-accessori"><p class="nota">Caricamento accessori…</p></div>
 </section>
 
@@ -839,7 +849,7 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=76" target="_blank" rel="noopener noreferrer">Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=78" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -6179,9 +6189,9 @@ function costoPosaPredefinito(f){ if(!impostazioniPosa)return null;
   candidati.push(porta?impostazioniPosa.prezzo_posa_portafinestra:impostazioniPosa.prezzo_posa_finestra);
   candidati.push(impostazioniPosa.prezzo_posa_serramento);
   for(let i=0;i<candidati.length;i++){const n=numeroPosa(candidati[i]); if(n!==null)return n;} return null; }
-function costoPosaFinestra(f){ const manuale=numeroPosa(f&&f.posaCosto); return manuale!==null?manuale:costoPosaPredefinito(f); }
+function costoPosaFinestra(f){ return costoPosaPredefinito(f); } /* v78: costo impostato da Melgari in Admin, mai modificabile dal cliente */
 function posaMancanti(){ return cantiere.filter(function(f){return costoPosaFinestra(f)===null;}).length; }
-window.costiPosaV76={costoPosaPredefinito:costoPosaPredefinito,costoPosaFinestra:costoPosaFinestra};
+window.costiPosaV78={costoPosaPredefinito:costoPosaPredefinito,costoPosaFinestra:costoPosaFinestra};
 function totaleVoci(voci){return (voci||[]).reduce(function(a,v){return a+(Number(v.quantita)||0)*(Number(v.prezzo)||0);},0);}
 function totaleKit(){return cantiere.reduce(function(a,f){return a+totaleVoci(f.kitAccessoriAccettato||[]);},0);}
 function totalePosa(){ const e=extra(); if(e.posaScelta!=="melgari")return 0;
@@ -6271,11 +6281,26 @@ function schedaCatalogo(p,tipo){
     (prezzo===null?"<div class='nota-prezzo'>Prezzo da definire: Melgari lo inserirà in Admin. Puoi già segnare la quantità nel serramento; non entra nel totale finché manca il prezzo.</div>":"");
   const riga=document.createElement("div");riga.className="riga-qta";
   const lab=document.createElement("label");lab.textContent="Quantità";
-  const q=document.createElement("input");q.type="number";q.min="1";q.step="1";q.value=Math.max(1,Number(p.quantita_predefinita)||1);q.setAttribute("aria-label","Quantità "+p.nome);
+  const q=document.createElement("input");q.type="number";q.min="0";q.step="1";q.value=tipo==="accessori"?0:Math.max(1,Number(p.quantita_predefinita)||1);q.setAttribute("aria-label","Quantità "+p.nome);
   lab.appendChild(q);
-  const b=document.createElement("button");b.type="button";b.textContent=prezzo===null?"Prezzo da definire":"Aggiungi al preventivo";b.disabled=prezzo===null;
-  b.title=prezzo===null?"Disponibile quando Melgari inserisce il prezzo in Admin":"";
-  b.addEventListener("click",function(){ aggiungiVoce(tipo,p,Math.max(1,Number(q.value)||1)); });
+  const b=document.createElement("button");b.type="button";b.textContent="Aggiungi al preventivo";
+  if(tipo==="accessori"){
+    q.disabled=true;b.disabled=true;
+    const scelta=document.createElement("label");scelta.className="scelta-prodotto";
+    const check=document.createElement("input");check.type="checkbox";check.className="check-accessorio";check.setAttribute("aria-label","Voglio "+p.nome);
+    const testo=document.createElement("span");testo.innerHTML="Voglio questo prodotto<small>Spunta per scegliere quantità e aggiungerlo. Senza spunta non entra nel preventivo.</small>";
+    scelta.appendChild(check);scelta.appendChild(testo);d.appendChild(scelta);
+    check.addEventListener("change",function(){
+      d.classList.toggle("scelta-attiva",check.checked);
+      q.disabled=!check.checked;b.disabled=!check.checked;
+      q.value=check.checked?Math.max(1,Number(p.quantita_predefinita)||1):0;
+    });
+    b.addEventListener("click",function(){ if(check.checked)aggiungiVoce(tipo,p,Math.max(1,Number(q.value)||1)); });
+  }else{
+    b.disabled=prezzo===null;b.textContent=prezzo===null?"Prezzo da definire":"Aggiungi al preventivo";
+    b.title=prezzo===null?"Disponibile quando Melgari inserisce il prezzo in Admin":"";
+    b.addEventListener("click",function(){ aggiungiVoce(tipo,p,Math.max(1,Number(q.value)||1)); });
+  }
   riga.appendChild(lab);riga.appendChild(b);d.appendChild(riga);return d;
 }
 function disegnaCataloghi(){
@@ -6283,18 +6308,20 @@ function disegnaCataloghi(){
   if(ca){ca.innerHTML=""; if(!catalogoAccessori.length)ca.innerHTML="<p class='nota'>Catalogo accessori in preparazione: Melgari lo sta compilando in Admin.</p>";
     else{[["sigillatura","Sigillatura","Schiuma, nastri, siliconi e adesivi."],["fissaggio","Fissaggio","Viti turbo: scegli la lunghezza adatta all'installazione; in preventivo entra solo quella scelta."]].forEach(function(cat,idx){
       const prodotti=catalogoAccessori.filter(function(p){return categoriaAccessorio(p)===cat[0];}); if(!prodotti.length)return;
-      const det=document.createElement("details");det.className="gruppo-accessori";if(idx===0)det.open=true;
+      const det=document.createElement("details");det.className="gruppo-accessori";
       det.innerHTML="<summary>"+cat[1]+"</summary><div class='corpo-gruppo'><p class='nota-gruppo'>"+cat[2]+"</p></div>";
       const g=document.createElement("div");g.className="griglia-prodotti";
       const viti=prodotti.filter(function(p){return p.regola_tipo==="viti_perimetro";});
       prodotti.filter(function(p){return p.regola_tipo!=="viti_perimetro";}).forEach(function(p){g.appendChild(schedaCatalogo(p,"accessori"));});
-      if(viti.length){const creaSchedaViti=function(lunghezza){const scelta=selezionaViteCatalogo(viti,lunghezza);
+      if(viti.length){const creaSchedaViti=function(lunghezza,stato){const scelta=selezionaViteCatalogo(viti,lunghezza);
           const card=schedaCatalogo(scelta,"accessori");const sel=document.createElement("select");
           sel.setAttribute("aria-label","Lunghezza vite");
           viti.slice().sort(function(a,b){return (Number(a.lunghezza_mm)||0)-(Number(b.lunghezza_mm)||0);}).forEach(function(a){
             const o=document.createElement("option");o.value=a.lunghezza_mm;o.textContent="7,5 × "+a.lunghezza_mm+" mm";sel.appendChild(o);});
           sel.value=scelta.lunghezza_mm;
-          sel.addEventListener("change",function(){card.replaceWith(creaSchedaViti(Number(sel.value)));});
+          if(stato&&stato.scelta){const check=card.querySelector(".check-accessorio");if(check){check.checked=true;check.dispatchEvent(new Event("change"));const q=card.querySelector(".riga-qta input");if(q&&stato.quantita>0)q.value=stato.quantita;}}
+          sel.addEventListener("change",function(){const check=card.querySelector(".check-accessorio"),q=card.querySelector(".riga-qta input");
+            card.replaceWith(creaSchedaViti(Number(sel.value),{scelta:!!(check&&check.checked),quantita:q?Number(q.value)||0:0}));});
           card.insertBefore(sel,card.querySelector(".riga-qta"));return card;};
         g.appendChild(creaSchedaViti(null));}
       det.querySelector(".corpo-gruppo").appendChild(g);ca.appendChild(det);});}}
@@ -6327,10 +6354,10 @@ function bloccoPosaHtml(){
   h+="</div>";
   h+="<p class='nota'><button type='button' class='link-accessori' data-vai-accessori>Accessori di montaggio</button> — vai alla sezione di inserimento Sigillatura e Fissaggio.</p>";
   if(e.posaScelta==="melgari"){
-    h+="<div class='posa-dettaglio'><b>Inserisci costi di posa</b><p class='nota'>Un costo per ogni serramento, già proposto da Melgari se impostato in Admin e sempre modificabile. Compare in calce alla singola finestra e nel consuntivo totale.</p>";
+    h+="<div class='posa-dettaglio'><b>Costi di posa Melgari</b><p class='nota'>Un costo per ogni serramento, impostato da Melgari secondo la tipologia. Compare in calce alla singola finestra e nel consuntivo totale.</p>";
     cantiere.forEach(function(f,i){const c=costoPosaFinestra(f);
-      h+="<div class='posa-riga'><span>"+esc(nomeFinestraPosa(f,i))+"</span><label>Costo posa € <input type='number' min='0' step='0.01' inputmode='decimal' placeholder='da definire' value='"+(c===null?"":esc(c))+"' data-posa-costo-i='"+i+"'></label></div>";});
-    if(posaMancanti())h+="<p class='nota'>"+posaMancanti()+" costo/i posa ancora da definire: non sono inclusi nel totale finché non li inserisci.</p>";
+      h+="<div class='posa-riga'><span>"+esc(nomeFinestraPosa(f,i))+"</span><b>"+(c===null?"Costo posa da definire":formatoEuro(c))+"</b></div>";});
+    if(posaMancanti())h+="<p class='nota'>"+posaMancanti()+" costo/i posa ancora da definire: non sono inclusi nel totale finché Melgari non li definisce.</p>";
     h+="<div class='riga-extra'><span><b>Totale posa Melgari</b></span><b>"+formatoEuro(totalePosa())+"</b></div></div>";
   }
   h+=righeVoci("Altro",e.altro,"altro")+righeVoci("Accessori di montaggio",e.accessori,"accessori");
@@ -6342,11 +6369,6 @@ function collegaExtra(cont){
   cont.querySelectorAll("[data-vai-accessori]").forEach(function(b){b.addEventListener("click",function(){
     if(typeof applicaCategoria==="function")applicaCategoria("accessori",false);
     const sez=document.getElementById("sezione-accessori"); if(sez)sez.scrollIntoView({behavior:"smooth",block:"start"}); });});
-  cont.querySelectorAll("[data-posa-costo-i]").forEach(function(inp){inp.addEventListener("change",function(){
-    const f=cantiere[Number(inp.dataset.posaCostoI)]; if(!f)return;
-    f.posaCosto=inp.value===""?null:Math.max(0,Number(inp.value)||0);
-    salvaCantiere(); mostraCantiere();
-    if(document.getElementById("pagina-riepilogo").style.display!=="none")disegnaRiepilogo(); });});
   cont.querySelectorAll("[data-posa]").forEach(function(b){b.addEventListener("click",function(){
     extra().posaScelta=b.dataset.posa; salvaCantiere(); mostraCantiere();
     if(document.getElementById("pagina-riepilogo").style.display!=="none")disegnaRiepilogo(); });});
@@ -6358,9 +6380,10 @@ function collegaExtra(cont){
 }
 function kitHtml(f,i){
   const suggerito=kitSuggerito(f), accettato=f.kitAccessoriAccettato||null;
+  const perimetro=perimetroMetri(f),bombole=quantitaSchiuma(f.larghezza,f.altezza);
   let h="<div class='kit-accessori'><b><button type='button' class='link-accessori' data-vai-accessori>Accessori di montaggio</button></b>"+
-    "<div class='nota'>Compila tu le quantità: quelle suggerite sono già indicate e puoi modificarle o azzerarle. Schiuma: "+
-    quantitaSchiuma(f.larghezza,f.altezza)+" bombola/e (1 ogni 3 m lineari) · Viti: "+
+    "<div class='nota'><b>Nessun prodotto è preselezionato.</b> Apri Sigillatura o Fissaggio e spunta solo ciò che vuoi acquistare: le quantità partono da 0 e quella suggerita è solo un’indicazione. Schiuma: perimetro "+
+    perimetro.toFixed(1).replace(".",",")+" m ÷ 3 m/bombola = <b>"+bombole+" bombola/e suggerite</b> · Viti suggerite: "+
     quantitaViti(f.larghezza,f.altezza,anteFinestra(f))+" (150 mm dallo spigolo interno, poi una ogni 600 mm, montanti inclusi).</div>";
   if(!suggerito.length){ return h+"<div class='nota'>Materiali e prezzi saranno disponibili appena Melgari compila il catalogo accessori in Admin.</div></div>"; }
   const vitiCatalogo=catalogoAccessori.filter(function(a){return a.regola_tipo==="viti_perimetro";})
@@ -6368,40 +6391,38 @@ function kitHtml(f,i){
   [["sigillatura","Sigillatura","Soudal Soudafoam Windows B2, nastri BG1/WKP3, siliconi e adesivo MS bianco oppure nero."],
    ["fissaggio","Fissaggio","Viti turbo: scegli una sola lunghezza secondo il tipo di installazione."]].forEach(function(cat,idx){
     const voci=suggerito.filter(function(v){return v.categoria===cat[0];}); if(!voci.length)return;
-    const aperta=idx===0||voci.some(function(v){return accettato&&accettato.some(function(a){return String(a.id)===String(v.id)&&Number(a.quantita)>0;});});
-    h+="<details class='gruppo-accessori'"+(aperta?" open":"")+"><summary>"+cat[1]+"</summary><div class='corpo-gruppo'><p class='nota-gruppo'>"+cat[2]+"</p>";
+    h+="<details class='gruppo-accessori'><summary>"+cat[1]+"</summary><div class='corpo-gruppo'><p class='nota-gruppo'>"+cat[2]+" Spunta solo i prodotti che vuoi: senza spunta quantità 0 e nulla entra nel preventivo.</p>";
     voci.forEach(function(v){
       const j=suggerito.indexOf(v);
       const salvata=accettato?accettato.find(function(a){return String(a.id)===String(v.id);}):null;
-      const qta=salvata?salvata.quantita:v.quantita;
+      const scelto=!!(salvata&&Number(salvata.quantita)>0);
+      const qta=scelto?salvata.quantita:0;
       const isViti=v.tipoVoce==="viti";
       const gruppo=(v.codice==="MEL-MS-BIANCO"||v.codice==="MEL-MS-NERO")?" data-gruppo-alternativa='ms-polimero-"+i+"'":"";
-      h+="<div class='riga-extra'><span>"+(v.immagine_url&&v.tipoVoce==="schiuma_perimetro"?"<img class='miniatura-accessorio' alt='"+esc(v.nome)+"' src='"+esc(v.immagine_url)+"'>":"")+esc(v.nome)+(v.codice?" · Art. "+esc(v.codice):"")+" — "+testoPrezzoAccessorio(v)+
+      h+="<div class='riga-extra riga-accessorio-scelta"+(scelto?" scelta-attiva":"")+"'><span>"+(v.immagine_url&&v.tipoVoce==="schiuma_perimetro"?"<img class='miniatura-accessorio' alt='"+esc(v.nome)+"' src='"+esc(v.immagine_url)+"'>":"")+esc(v.nome)+(v.codice?" · Art. "+esc(v.codice):"")+" — "+testoPrezzoAccessorio(v)+
         (prezzoAccessorio(v)!==null?" / "+esc(v.unita):"")+
         (v.regola?"<br><span class='nota'>"+esc(v.regola)+"</span>":"")+
-        (v.quantita>0?"<br><span class='nota'>Quantità suggerita: "+esc(v.quantita)+" "+esc(v.unita)+"</span>":"")+
+        (v.quantita>0?"<br><span class='nota'>Quantità suggerita (solo indicazione): "+esc(v.quantita)+" "+esc(v.unita)+"</span>":"")+
         (v.link_prodotto?" · <a href='"+esc(v.link_prodotto)+"' target='_blank' rel='noopener noreferrer'>Scheda ↗</a>":"")+
         (isViti&&vitiCatalogo.length>1?"<br><label>Lunghezza vite <select data-kit-vite-lunghezza='"+i+"'>"+
           vitiCatalogo.map(function(a){return "<option value='"+esc(a.lunghezza_mm)+"'"+(Number(a.lunghezza_mm)===Number(v.lunghezza_mm)?" selected":"")+">7,5 × "+esc(a.lunghezza_mm)+" mm</option>";}).join("")+
           "</select></label>":"")+"</span>"+
-      "<span>Quantità <input type='number' min='0' step='1' value='"+esc(qta)+"' data-kit-i='"+i+"' data-kit-j='"+j+"'"+gruppo+"> <b>"+
-      (prezzoAccessorio(v)===null?"da definire":formatoEuro(qta*prezzoAccessorio(v)))+"</b></span></div>"; });
+      "<span class='controlli-accessorio'><label class='scelta-prodotto' style='margin:0'><input type='checkbox' data-kit-scelto-i='"+i+"' data-kit-scelto-j='"+j+"' data-kit-suggerita='"+esc(Math.max(1,Number(v.quantita)||1))+"'"+gruppo+(scelto?" checked":"")+"><span>Voglio questo prodotto</span></label>"+
+      "<label>Quantità <input type='number' min='0' step='1' value='"+esc(qta)+"' data-kit-i='"+i+"' data-kit-j='"+j+"'"+(scelto?"":" disabled")+"></label> <b data-kit-totale>"+
+      (prezzoAccessorio(v)===null?(scelto?"da definire":"—"):formatoEuro(qta*prezzoAccessorio(v)))+"</b></span></div>"; });
     h+="</div></details>"; });
   const prezzoMancante=suggerito.some(function(v){return prezzoAccessorio(v)===null;});
-  if(prezzoMancante)h+="<div class='nota'>Alcuni prezzi sono da definire in Admin: puoi comunque compilare le quantità, il totale li escluderà finché Melgari non inserisce il prezzo.</div>";
+  if(prezzoMancante)h+="<div class='nota'>Alcuni prezzi sono da definire in Admin: puoi comunque spuntare e segnare le quantità, il totale li escluderà finché Melgari non inserisce il prezzo.</div>";
   const scelte=(accettato||[]).filter(function(v){return Number(v.quantita)>0;});
   h+="<div class='mini-riepilogo-accessori'><b>Mini riepilogo accessori:</b> "+(scelte.length?scelte.map(function(v){return esc(v.nome)+" × "+esc(v.quantita);}).join(" · "):"nessuna quantità ancora aggiunta al preventivo.")+"</div>";
   h+="<button type='button' class='btn-secondario-pagina' data-kit-accetta='"+i+"' style='width:auto;padding:9px 14px;margin-top:8px'>"+
-     (accettato?"Aggiorna accessori nel preventivo ✓":"Aggiungi accessori al preventivo")+"</button></div>";
+     (accettato?"Aggiorna solo i prodotti scelti ✓":"Aggiungi solo i prodotti scelti")+"</button></div>";
   return h;
 }
 function collegaKit(){
   document.querySelectorAll("[data-vai-accessori]").forEach(function(b){if(b.dataset.collegato)return;b.dataset.collegato="1";b.addEventListener("click",function(){
     if(typeof applicaCategoria==="function")applicaCategoria("accessori",false);
     const sez=document.getElementById("sezione-accessori"); if(sez)sez.scrollIntoView({behavior:"smooth",block:"start"}); });});
-  document.querySelectorAll("[data-posa-costo-card]").forEach(function(inp){inp.addEventListener("change",function(){
-    const f=cantiere[Number(inp.dataset.posaCostoCard)]; if(!f)return;
-    f.posaCosto=inp.value===""?null:Math.max(0,Number(inp.value)||0); salvaCantiere(); mostraCantiere(); });});
   document.querySelectorAll("[data-kit-vite-lunghezza]").forEach(function(sel){sel.addEventListener("change",function(){
     const i=Number(sel.dataset.kitViteLunghezza),f=cantiere[i]; if(!f)return;
     f.kitViteLunghezzaMm=Number(sel.value)||null;
@@ -6411,14 +6432,25 @@ function collegaKit(){
       if(vite&&pos>=0){const q=f.kitAccessoriAccettato[pos].quantita;f.kitAccessoriAccettato[pos]=voceKit(vite,q,"viti");}
     }
     salvaCantiere(); mostraCantiere(); });});
-  document.querySelectorAll("[data-gruppo-alternativa]").forEach(function(inp){inp.addEventListener("change",function(){
-    if((Number(inp.value)||0)<=0)return;
-    document.querySelectorAll("[data-gruppo-alternativa='"+inp.dataset.gruppoAlternativa+"']").forEach(function(altro){if(altro!==inp)altro.value=0;}); });});
+  document.querySelectorAll("[data-kit-scelto-i]").forEach(function(check){check.addEventListener("change",function(){
+    const i=check.dataset.kitSceltoI,j=check.dataset.kitSceltoJ;
+    const inp=document.querySelector("[data-kit-i='"+i+"'][data-kit-j='"+j+"']");
+    const riga=check.closest(".riga-accessorio-scelta");
+    if(riga)riga.classList.toggle("scelta-attiva",check.checked);
+    if(inp){inp.disabled=!check.checked;inp.value=check.checked?Math.max(1,Number(check.dataset.kitSuggerita)||1):0;}
+    if(check.checked&&check.dataset.gruppoAlternativa){
+      document.querySelectorAll("[data-gruppo-alternativa='"+check.dataset.gruppoAlternativa+"']").forEach(function(altro){
+        if(altro!==check&&altro.checked){altro.checked=false;altro.dispatchEvent(new Event("change"));}
+      });
+    }
+  });});
   document.querySelectorAll("[data-kit-accetta]").forEach(function(b){b.addEventListener("click",function(){
     const i=Number(b.dataset.kitAccetta),f=cantiere[i]; if(!f)return;
     const base=kitSuggerito(f);
     document.querySelectorAll("[data-kit-i='"+i+"']").forEach(function(inp){
-      const v=base[Number(inp.dataset.kitJ)]; if(v)v.quantita=Math.max(0,Number(inp.value)||0); });
+      const check=document.querySelector("[data-kit-scelto-i='"+i+"'][data-kit-scelto-j='"+inp.dataset.kitJ+"']");
+      const v=base[Number(inp.dataset.kitJ)];
+      if(v)v.quantita=check&&check.checked?Math.max(0,Number(inp.value)||0):0; });
     f.kitAccessoriAccettato=base.filter(function(v){return v.quantita>0;});
     salvaCantiere(); mostraCantiere(); });});
 }
@@ -6433,7 +6465,7 @@ function aggiornaExtraUI(){
     const e=extra();
     if(e.posaScelta){const c=costoPosaFinestra(cantiere[i]);const pd=document.createElement("div");pd.className="posa-calce";
       pd.innerHTML=e.posaScelta==="melgari"
-        ? "<span><b>Posa Melgari</b> · "+esc(nomeFinestraPosa(cantiere[i],i))+"</span><label>Costo € <input type='number' min='0' step='0.01' placeholder='da definire' value='"+(c===null?"":esc(c))+"' data-posa-costo-card='"+i+"'></label>"
+        ? "<span><b>Posa Melgari</b> · "+esc(nomeFinestraPosa(cantiere[i],i))+"</span><b>"+(c===null?"Costo posa da definire":formatoEuro(c))+"</b>"
         : "<span><b>Posa a carico del cliente</b></span><span>nessun costo posa Melgari</span>";
       scheda.appendChild(pd);} });
   collegaKit();
