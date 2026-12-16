@@ -14,7 +14,7 @@ button{padding:9px 14px;background:#0066cc;color:white;border:none;border-radius
 button:hover{background:#004c99;}
 button.grigio{background:#6b7480;}
 button.rosso{background:#c62828;}
-table{width:100%;min-width:980px;border-collapse:separate;border-spacing:0;margin:10px 0;}
+table{width:100%;min-width:0;border-collapse:separate;border-spacing:0;margin:10px 0;}
 th,td{text-align:left;padding:6px;border-bottom:1px solid #eee;font-size:14px;vertical-align:middle;}
 td input[type=text],td input[type=number]{width:100%;}
 td select{width:100%;min-width:170px;}
@@ -27,17 +27,42 @@ td select{width:100%;min-width:170px;}
 .errore{color:#c62828;}
 #tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
 .in-alto{display:flex;justify-content:space-between;align-items:center;}
-.scorri{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+
 th.col-nome,td.col-nome{position:sticky;left:0;z-index:2;width:38%;min-width:360px;max-width:520px;background:#fff;box-shadow:8px 0 10px -10px rgba(0,0,0,.45);}
 th.col-nome{z-index:3;font-size:15px;}
 .campo-nome{display:block;width:100%;min-height:48px;box-sizing:border-box;resize:vertical;font:600 16px/1.35 Arial,sans-serif;color:#111;white-space:normal;overflow-wrap:anywhere;}
 .riga .campo-nome{flex:1 1 100%;order:-1;min-width:min(100%,520px);}
-@media (max-width:700px){body{padding:12px}.box{padding:14px}table{min-width:900px}th.col-nome,td.col-nome{min-width:300px;width:300px}.campo-nome{font-size:16px}}
+@media (max-width:700px){body{padding:12px}.box{padding:14px}table{min-width:0}th.col-nome,td.col-nome{min-width:300px;width:300px}.campo-nome{font-size:16px}}
+
+/* v70: schede responsive, niente scroll orizzontale */
+*{box-sizing:border-box} html,body{max-width:100%;overflow-x:hidden}
+#tabs{position:sticky;top:0;z-index:20;background:#fff;padding:10px 0;border-bottom:2px solid #dbe7f3}
+#tabs button{flex:1 1 150px;min-height:44px;font-weight:700}
+.barra-strumenti{position:sticky;top:64px;z-index:19;background:#fff;padding:10px 0;border-bottom:1px solid #e5edf5}
+.schede{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:16px;margin:14px 0}
+.scheda{border:1px solid #cfdce8;border-radius:14px;padding:16px;background:#fbfdff;box-shadow:0 2px 8px rgba(0,0,0,.06);min-width:0}
+.scheda.modificata{outline:3px solid #ffb74d}
+.scheda-testata{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:1px solid #e1eaf2;padding-bottom:12px;margin-bottom:12px}
+.scheda-titolo{font-size:19px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.scheda-id{font-size:12px;color:#667;margin-top:3px}
+.campi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.campo{min-width:0}.campo.largo{grid-column:1/-1}
+.campo label{display:block;font-size:13px;font-weight:700;color:#334;margin-bottom:5px}
+.campo input,.campo select,.campo textarea{width:100%;max-width:100%}
+.campo textarea{min-height:44px;resize:vertical}
+.interruttore{display:flex;align-items:center;gap:8px;background:#eaf4ff;border:1px solid #b9d6f2;padding:9px 11px;border-radius:10px;font-weight:800;white-space:nowrap}
+.interruttore input{width:22px;height:22px}
+.azioni-scheda{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #e1eaf2}
+.azioni-scheda button{flex:1;min-height:44px;font-weight:800}
+.gruppo-titolo{grid-column:1/-1;font-weight:800;color:#005a9c;margin-top:4px}
+.nuovo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end}
+.nuovo-grid .campo-nome{grid-column:1/-1}
+@media(max-width:700px){.campi{grid-template-columns:1fr}.barra-strumenti{top:118px}#tabs button{flex-basis:calc(50% - 8px)}}
 </style>
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=69" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=70" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -472,7 +497,7 @@ async function mostra(s) {
     return b;
   }
 
-  const barra = h("div", { className: "riga" });
+  const barra = h("div", { className: "riga barra-strumenti" });
   cont.appendChild(barra);
 
   let selV = null;
@@ -554,17 +579,8 @@ async function mostra(s) {
     cont.appendChild(riga);
   }
 
-  const scorri = h("div", { className: "scorri" });
-  const tab = h("table");
-  const tr0 = h("tr");
-  s.colonne.forEach(function (col) { tr0.appendChild(h("th", { textContent: col.n, className: col.k === "nome" ? "col-nome" : "" })); });
-  tr0.appendChild(h("th"));
-  if (s.elimina) { tr0.appendChild(h("th")); }
-  tab.appendChild(h("thead", {}, [tr0]));
-  const corpo = h("tbody");
-  tab.appendChild(corpo);
-  scorri.appendChild(tab);
-  cont.appendChild(scorri);
+  const corpo = h("div", { className: "schede" });
+  cont.appendChild(corpo);
   if (modificabile) { cont.appendChild(h("div", { className: "riga" }, [nuovoBottoneSalva()])); }
 
   function aggiornaRiepilogoVisibilita() {
@@ -590,26 +606,44 @@ async function mostra(s) {
       const v = ["privato", "b2b", "entrambi"].indexOf(r.visibilita) !== -1 ? r.visibilita : "automatico";
       return v === filtroVisibilita.value;
     }).forEach(function (r) {
-      const tr = h("tr");
+      const scheda = h("article", { className: "scheda" + (modificati.has(r.id) ? " modificata" : "") });
       const input = {};
+      const titoloCol = s.colonne.find(function(col){return col.k==="nome"||col.k==="descrizione"||col.k==="nome_pubblico";});
+      const testata = h("div",{className:"scheda-testata"});
+      const titoloBox=h("div",{},[h("div",{className:"scheda-titolo",textContent:(titoloCol&&r[titoloCol.k])||("Riga "+r.id)}),h("div",{className:"scheda-id",textContent:"ID "+r.id})]);
+      testata.appendChild(titoloBox);
+      scheda.appendChild(testata);
+      const campi=h("div",{className:"campi"});
+      let gruppoCorrente="";
       s.colonne.forEach(function (col) {
-        const td = h("td", { className: col.k === "nome" ? "col-nome" : "" });
+        const gruppo = col.k==="nome"||col.k==="tipologia"||col.k==="categoria" ? "Prodotto" : (col.k.indexOf("immagine")===0||col.k==="link_prodotto" ? "Immagine e link" : (col.k==="prezzo"||col.k==="quantita_predefinita"||col.k==="unita"||col.k==="lunghezza_mm"||col.k==="codice" ? "Prezzo e misure" : (col.k.indexOf("regola")===0 ? "Regola quantità" : "Dettagli")));
+        if ((s.id==="accessori"||s.id==="altro") && gruppo!==gruppoCorrente) { gruppoCorrente=gruppo; campi.appendChild(h("div",{className:"gruppo-titolo",textContent:gruppo})); }
+        const wrap=h("div",{className:"campo"+((col.t==="textarea"||col.t==="nome"||col.k.indexOf("immagine")===0||col.k==="link_prodotto")?" largo":"")});
+        wrap.appendChild(h("label",{textContent:col.n}));
         if (col.t === "ro") {
-          td.textContent = (r[col.k] === null || r[col.k] === undefined) ? "" : r[col.k];
+          wrap.appendChild(h("div",{textContent:(r[col.k]===null||r[col.k]===undefined)?"—":String(r[col.k])}));
+        } else if (col.t === "check") {
+          const inter=h("label",{className:"interruttore"});
+          input[col.k]=campo(col,r[col.k]); inter.appendChild(input[col.k]); inter.appendChild(document.createTextNode(col.n));
+          wrap.innerHTML=""; wrap.appendChild(inter);
+          input[col.k].addEventListener("change",function(){r[col.k]=leggi(col,input[col.k]);modificati.add(r.id);scheda.classList.add("modificata");aggiornaBottoni();});
+          if (col.k==="attivo"||col.k==="visibile") testata.appendChild(wrap); else campi.appendChild(wrap);
+          return;
         } else {
           input[col.k] = campo(col, r[col.k]);
-          input[col.k].addEventListener(col.t === "check" || col.t === "color" || col.t === "visibilita" ? "change" : "input", function () {
+          input[col.k].addEventListener(col.t === "color" || col.t === "visibilita" ? "change" : "input", function () {
             r[col.k] = leggi(col, input[col.k]);
-            modificati.add(r.id);
+            modificati.add(r.id); scheda.classList.add("modificata");
             aggiornaBottoni();
+            if (titoloCol && col.k===titoloCol.k) titoloBox.firstChild.textContent=r[col.k]||("Riga "+r.id);
             if (col.k === "visibilita") { aggiornaRiepilogoVisibilita(); }
           });
-          td.appendChild(input[col.k]);
+          wrap.appendChild(input[col.k]);
         }
-        tr.appendChild(td);
+        campi.appendChild(wrap);
       });
-
-   const tdS = h("td");
+      scheda.appendChild(campi);
+   const azioni = h("div",{className:"azioni-scheda"});
 
 const bs = h("button", { textContent: "Salva" });
 
@@ -630,7 +664,7 @@ bs.addEventListener("click", async function () {
 
   if (!error) {
 
-    Object.assign(r, upd);
+    Object.assign(r, upd); modificati.delete(r.id); scheda.classList.remove("modificata"); aggiornaBottoni();
 
     bs.textContent = "Salvato";
     bs.style.background = "#16a34a";
@@ -643,11 +677,9 @@ bs.addEventListener("click", async function () {
   }
 
 });
-     // tdS.appendChild(bs);
-      tr.appendChild(tdS);
+      azioni.appendChild(bs);
 
       if (s.elimina) {
-        const tdE = h("td");
         const be = h("button", { textContent: "Elimina", className: "rosso" });
         be.addEventListener("click", async function () {
           if (s.rpc) {
@@ -667,10 +699,10 @@ bs.addEventListener("click", async function () {
           scrivi(error ? "Errore: " + error.message : "Eliminato.", !error);
           if (!error) { ricarica(); }
         });
-        tdE.appendChild(be);
-        tr.appendChild(tdE);
+        azioni.appendChild(be);
       }
-      corpo.appendChild(tr);
+      scheda.appendChild(azioni);
+      corpo.appendChild(scheda);
     });
   }
 
@@ -687,12 +719,12 @@ bs.addEventListener("click", async function () {
   // Aggiunta di una riga nuova
   if (s.nuovo) {
     cont.appendChild(h("h3", { textContent: "Aggiungi" }));
-    const riga = h("div", { className: "riga" });
+    const riga = h("div", { className: "nuovo-grid" });
     const nuovi = {};
     s.nuovo.forEach(function (col) {
       nuovi[col.k] = campo(col, col.t === "color" ? "#b8864b" : "");
       nuovi[col.k].placeholder = col.n;
-      riga.appendChild(nuovi[col.k]);
+      const wrapNuovo=h("div",{className:"campo"+((col.t==="textarea"||col.t==="nome")?" largo":"")}); wrapNuovo.appendChild(h("label",{textContent:col.n})); wrapNuovo.appendChild(nuovi[col.k]); riga.appendChild(wrapNuovo);
     });
     const ba = h("button", { textContent: "Aggiungi" });
     ba.addEventListener("click", async function () {
