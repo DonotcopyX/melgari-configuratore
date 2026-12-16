@@ -546,8 +546,9 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
 .posa-si-no-v84 button.attivo{background:var(--blu);color:#fff}
 @media(max-width:700px){#sezione-cantiere,#lista-finestre .scheda-accessori-v80{scroll-margin-top:104px}}
 
-/* v91 Maniglia: una sola scelta, tendina Ferramenta + foto + scheda al clic */
+/* v93 Maniglia: filtri sopra Tipo maniglia, tendina ristretta, scheda foto/dettagli sotto */
 .controllo-maniglia-v91{margin:0 0 6px}
+.controllo-maniglia-v91 .etichetta-maniglia-v93{display:block;margin:2px 0 6px}
 .riga-maniglia-v91{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:10px;align-items:stretch}
 .riga-maniglia-v91 select{width:100%;min-width:0}
 .miniatura-maniglia-v91{width:84px;min-height:58px;padding:4px;border:1px solid #cfe0ee;border-radius:10px;background:#f8fbfd;color:#8aa0b4;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -556,7 +557,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
 .scheda-maniglia-v91{margin-top:10px;border:1px solid #d7e5f2;border-radius:12px;background:#fbfdff;padding:0 14px}
 .scheda-maniglia-v91 summary{cursor:pointer;padding:12px 2px;font-weight:800;color:#0056ad}
 .scheda-maniglia-v91[open]{padding-bottom:14px}
-.filtri-maniglie{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin:4px 0 14px}
+.filtri-maniglie{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin:2px 0 12px}
 .filtri-maniglie label{font-weight:700;color:#16324a}.filtri-maniglie select{width:100%;margin-top:5px}
 .filtri-maniglie .conteggio-maniglie{font-size:14px;color:#667180;padding-bottom:10px;white-space:nowrap}
 .dettaglio-maniglia-v91{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:start}
@@ -581,7 +582,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=92" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=93" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -966,7 +967,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=92" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=93" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -3200,26 +3201,67 @@ function testoPrezzoManiglia(m) {
 }
 let menuManigliaCorrente = null;
 let schedaManigliaCorrente = null;
+// v93: riferimenti diretti al controllo appena creato. Usare solo
+// getElementById lasciava i filtri vuoti finche' il controllo, nato
+// fuori dal DOM, non veniva inserito e ridisegnato una seconda volta.
+let filtroMarcaManigliaCorrente = null;
+let filtroFinituraManigliaCorrente = null;
+let conteggioManiglieCorrente = null;
+let miniaturaManigliaCorrente = null;
+let sommarioManigliaCorrente = null;
+let dettaglioManigliaCorrente = null;
+let notaManigliaCorrente = null;
+function valoriFiltroManiglie(campo) {
+  const altroCampo = campo === "marca" ? "finitura" : "marca";
+  const altroValore = campo === "marca" ? filtroManigliaFinitura : filtroManigliaMarca;
+  return [...new Set(catalogoManiglie.filter(function(m){
+    return m.attivo !== false && m[campo] && (!altroValore || m[altroCampo] === altroValore);
+  }).map(function(m){ return m[campo]; }))].sort(function(a,b){ return a.localeCompare(b,"it"); });
+}
 function popolaFiltriManiglie() {
-  [["filtro-maniglia-marca","marca",filtroManigliaMarca],["filtro-maniglia-finitura","finitura",filtroManigliaFinitura]].forEach(function(cfg){
-    const sel=document.getElementById(cfg[0]); if(!sel) return;
-    const valori=[...new Set(catalogoManiglie.filter(function(m){return m.attivo!==false && m[cfg[1]];}).map(function(m){return m[cfg[1]];}))].sort(function(a,b){return a.localeCompare(b,"it");});
-    const firma=valori.join("|");
-    if(sel.dataset.firma!==firma){
-      sel.dataset.firma=firma;
-      sel.innerHTML="";
-      const tutte=document.createElement("option"); tutte.value="";
-      tutte.textContent=cfg[1]==="marca"?"Tutte le marche":"Tutte le finiture";
+  // Se una combinazione non esiste, azzera il filtro incompatibile:
+  // niente vicoli ciechi con zero modelli.
+  if (filtroManigliaMarca && !valoriFiltroManiglie("marca").includes(filtroManigliaMarca)) filtroManigliaMarca = "";
+  if (filtroManigliaFinitura && !valoriFiltroManiglie("finitura").includes(filtroManigliaFinitura)) filtroManigliaFinitura = "";
+  [[filtroMarcaManigliaCorrente,"marca",filtroManigliaMarca],
+   [filtroFinituraManigliaCorrente,"finitura",filtroManigliaFinitura]].forEach(function(cfg){
+    const sel = cfg[0] || document.getElementById(cfg[1] === "marca" ? "filtro-maniglia-marca" : "filtro-maniglia-finitura");
+    if (!sel) return;
+    const valori = valoriFiltroManiglie(cfg[1]);
+    const firma = valori.join("|");
+    if (sel.dataset.firma !== firma) {
+      sel.dataset.firma = firma;
+      sel.innerHTML = "";
+      const tutte = document.createElement("option"); tutte.value = "";
+      tutte.textContent = cfg[1] === "marca" ? "Tutte le marche" : "Tutte le finiture";
       sel.appendChild(tutte);
-      valori.forEach(function(v){const o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o);});
+      valori.forEach(function(v){
+        const o = document.createElement("option"); o.value = v; o.textContent = v; sel.appendChild(o);
+      });
     }
-    sel.value=cfg[2] || "";
-    if(!sel.dataset.pronto){sel.dataset.pronto="1";sel.addEventListener("change",function(){if(cfg[1]==="marca")filtroManigliaMarca=sel.value;else filtroManigliaFinitura=sel.value;disegnaManiglie();});}
+    sel.value = cfg[2] || "";
   });
+}
+function maniglieVisibili() {
+  return catalogoManiglie.filter(function(m){
+    return m.attivo !== false &&
+      (!filtroManigliaMarca || m.marca === filtroManigliaMarca) &&
+      (!filtroManigliaFinitura || m.finitura === filtroManigliaFinitura);
+  });
+}
+function applicaFiltriManiglie() {
+  popolaFiltriManiglie();
+  const visibili = maniglieVisibili();
+  // Effetto visibile subito: se la maniglia attuale esce dai filtri,
+  // seleziona la consigliata tra quelle rimaste, altrimenti la prima.
+  if (visibili.length && !visibili.some(function(m){ return m.codice === manigliaSceltaCodice; })) {
+    const prossima = visibili.find(function(m){ return m.predefinita; }) || visibili[0];
+    manigliaSceltaCodice = prossima.codice;
+  }
 }
 function aggiornaDettaglioManiglia() {
   const m=manigliaScelta(); if(!m) return;
-  const mini=document.getElementById("miniatura-maniglia");
+  const mini=miniaturaManigliaCorrente || document.getElementById("miniatura-maniglia");
   if(mini){
     mini.innerHTML="";
     if(m.immagine_url){const img=document.createElement("img");img.src=m.immagine_url;img.alt=m.nome||"Maniglia";img.loading="lazy";mini.appendChild(img);}
@@ -3227,9 +3269,9 @@ function aggiornaDettaglioManiglia() {
     mini.title="Apri la scheda: "+(m.nome||"Maniglia");
     mini.setAttribute("aria-label","Apri la scheda della maniglia "+(m.nome||""));
   }
-  const sommario=document.getElementById("sommario-scheda-maniglia");
-  if(sommario) sommario.textContent="Scheda maniglia: foto, dettagli e filtri — "+(m.nome||"")+" · "+testoPrezzoManiglia(m);
-  const box=document.getElementById("dettaglio-maniglia");
+  const sommario=sommarioManigliaCorrente || document.getElementById("sommario-scheda-maniglia");
+  if(sommario) sommario.textContent="Scheda maniglia: foto e dettagli — "+(m.nome||"")+" · "+testoPrezzoManiglia(m);
+  const box=dettaglioManigliaCorrente || document.getElementById("dettaglio-maniglia");
   if(box){
     box.innerHTML="";
     const foto=document.createElement("div"); foto.className="foto-grande";
@@ -3250,7 +3292,7 @@ function aggiornaDettaglioManiglia() {
     }
     box.appendChild(testi);
   }
-  const nota=document.getElementById("nota-maniglia");
+  const nota=notaManigliaCorrente || document.getElementById("nota-maniglia");
   if(nota) nota.textContent=manigliaPrezzoMancante()
     ? "Il prezzo di questa maniglia è da confermare: il totale è parziale finché Melgari non lo inserisce in Admin."
     : (m.prezzo_indicativo ? "Prezzo indicativo da riferimento pubblico, da confermare con Melgari." : "");
@@ -3264,7 +3306,7 @@ function disegnaManiglie() {
   if(!catalogoManiglie.length) catalogoManiglie=MANIGLIE_RISERVA.slice();
   popolaFiltriManiglie();
   const attive=catalogoManiglie.filter(function(m){return m.attivo!==false;});
-  const visibili=attive.filter(function(m){return (!filtroManigliaMarca||m.marca===filtroManigliaMarca)&&(!filtroManigliaFinitura||m.finitura===filtroManigliaFinitura);});
+  const visibili=maniglieVisibili();
   const scelta=manigliaScelta();
   menu.innerHTML="";
   function aggiungiVoce(gruppo,m){
@@ -3274,9 +3316,6 @@ function disegnaManiglie() {
     o.textContent=(m.nome||"Maniglia")+(m.finitura&&!(m.nome||"").includes(m.finitura)?" — "+m.finitura:"")+" · "+testoPrezzoManiglia(m);
     o.selected=!!scelta && m.codice===scelta.codice;
     gruppo.appendChild(o);
-  }
-  if(scelta && !visibili.some(function(m){return m.codice===scelta.codice;})){
-    const g=document.createElement("optgroup");g.label="Scelta attuale";aggiungiVoce(g,scelta);menu.appendChild(g);
   }
   if(!visibili.length){
     const o=document.createElement("option");o.value=scelta?scelta.codice:"";
@@ -3288,17 +3327,29 @@ function disegnaManiglie() {
     menu.appendChild(g);
   });
   if(scelta){ menu.value=scelta.codice; if(menu.selectedIndex<0) menu.selectedIndex=0; }
-  const conteggio=document.getElementById("conteggio-maniglie");
+  const conteggio=conteggioManiglieCorrente || document.getElementById("conteggio-maniglie");
   if(conteggio) conteggio.textContent=(filtroManigliaMarca||filtroManigliaFinitura)
     ? visibili.length+" di "+attive.length+" modelli" : attive.length+" modelli";
   aggiornaDettaglioManiglia();
 }
-// v91: unico controllo maniglia, nella tendina Ferramenta > Tipo maniglia.
-// Foto accanto alla tendina; scheda collassata che si apre al clic su foto
-// o sommario; filtri marca/finitura dentro la scheda. Nessuna sezione card
-// duplicata e nessun secondo menu maniglia (es. "Tipo maniglia EURO").
+// v93: unico controllo maniglia in Ferramenta. Marca e Finitura stanno
+// SOPRA "Tipo maniglia" e restringono subito la tendina; sotto restano
+// tendina + foto e la scheda collassata con foto e dettagli.
 function creaControlloManiglia(onChange) {
   const wrap=document.createElement("div"); wrap.className="controllo-maniglia-v91";
+
+  const filtri=document.createElement("div"); filtri.className="filtri-maniglie";
+  filtri.innerHTML='<label>Marca<select id="filtro-maniglia-marca"><option value="">Tutte le marche</option></select></label>'+
+    '<label>Finitura<select id="filtro-maniglia-finitura"><option value="">Tutte le finiture</option></select></label>'+
+    '<span class="conteggio-maniglie" id="conteggio-maniglie" aria-live="polite"></span>';
+  wrap.appendChild(filtri);
+
+  const etichetta=document.createElement("label");
+  etichetta.className="etichetta-opzione etichetta-maniglia-v93";
+  etichetta.htmlFor="menu-maniglia-catalogo";
+  etichetta.textContent="Tipo maniglia";
+  wrap.appendChild(etichetta);
+
   const riga=document.createElement("div"); riga.className="riga-maniglia-v91";
   const menu=document.createElement("select");
   menu.id="menu-maniglia-catalogo"; menu.setAttribute("aria-label","Tipo maniglia");
@@ -3312,13 +3363,8 @@ function creaControlloManiglia(onChange) {
   scheda.className="scheda-maniglia-v91"; scheda.id="scheda-maniglia";
   const sommario=document.createElement("summary");
   sommario.id="sommario-scheda-maniglia";
-  sommario.textContent="Scheda maniglia: foto, dettagli e filtri";
+  sommario.textContent="Scheda maniglia: foto e dettagli";
   scheda.appendChild(sommario);
-  const filtri=document.createElement("div"); filtri.className="filtri-maniglie";
-  filtri.innerHTML='<label>Marca<select id="filtro-maniglia-marca"><option value="">Tutte le marche</option></select></label>'+
-    '<label>Finitura<select id="filtro-maniglia-finitura"><option value="">Tutte le finiture</option></select></label>'+
-    '<span class="conteggio-maniglie" id="conteggio-maniglie" aria-live="polite"></span>';
-  scheda.appendChild(filtri);
   const dettaglio=document.createElement("div");
   dettaglio.className="dettaglio-maniglia-v91"; dettaglio.id="dettaglio-maniglia";
   scheda.appendChild(dettaglio);
@@ -3328,12 +3374,28 @@ function creaControlloManiglia(onChange) {
   wrap.appendChild(scheda);
 
   menuManigliaCorrente=menu; schedaManigliaCorrente=scheda;
+  filtroMarcaManigliaCorrente=filtri.querySelector("#filtro-maniglia-marca");
+  filtroFinituraManigliaCorrente=filtri.querySelector("#filtro-maniglia-finitura");
+  conteggioManiglieCorrente=filtri.querySelector("#conteggio-maniglie");
+  miniaturaManigliaCorrente=mini;
+  sommarioManigliaCorrente=sommario;
+  dettaglioManigliaCorrente=dettaglio;
+  notaManigliaCorrente=nota;
+
   function sincronizza(){
     if(catalogoManiglie.some(function(m){return m.codice===menu.value;})) manigliaSceltaCodice=menu.value;
     aggiornaDettaglioManiglia();
     if(onChange) onChange();
     aggiornaTotale();
   }
+  function cambiaFiltro(campo, valore){
+    if(campo==="marca") filtroManigliaMarca=valore; else filtroManigliaFinitura=valore;
+    applicaFiltriManiglie();
+    disegnaManiglie();
+    sincronizza();
+  }
+  filtroMarcaManigliaCorrente.addEventListener("change",function(){cambiaFiltro("marca",this.value);});
+  filtroFinituraManigliaCorrente.addEventListener("change",function(){cambiaFiltro("finitura",this.value);});
   menu.addEventListener("change",function(){if(window.mostraBarraPrezzo)window.mostraBarraPrezzo();sincronizza();});
   menu.addEventListener("input",sincronizza);
   mini.addEventListener("click",function(){
@@ -3347,6 +3409,13 @@ function creaControlloManiglia(onChange) {
     if(!menu.isConnected){clearInterval(controllo);return;}
     if(menu.value!==visto){visto=menu.value;sincronizza();}
   },250);
+  // Controllo appena ricreato (es. cambio modello o preventivo salvato):
+  // se i filtri rimasti attivi escludono la maniglia scelta, azzerali
+  // invece di mostrare una tendina incoerente con foto e scheda.
+  if((filtroManigliaMarca||filtroManigliaFinitura) &&
+     !maniglieVisibili().some(function(m){return m.codice===manigliaSceltaCodice;})){
+    filtroManigliaMarca=""; filtroManigliaFinitura="";
+  }
   disegnaManiglie();
   return { wrap:wrap, menu:menu, scheda:scheda };
 }
@@ -3354,9 +3423,6 @@ function aggiungiFerramentaManiglia(contenitore) {
   const dettagli=document.createElement("details"); dettagli.open=true;
   const titolo=document.createElement("summary"); titolo.textContent="Ferramenta";
   dettagli.appendChild(titolo);
-  const etichetta=document.createElement("label");
-  etichetta.className="etichetta-opzione"; etichetta.textContent="Tipo maniglia";
-  dettagli.appendChild(etichetta);
   const controllo=creaControlloManiglia(function(){
     const m=manigliaScelta();
     scelteAttive["maniglia-catalogo"]={nome:"Tipo maniglia",scelta:m?m.nome:"",extra:0,variabile:false};
@@ -4491,7 +4557,7 @@ function antaAnteprima(testo) {
         }, 250);
       }
 
-      dettagli.appendChild(etichetta);
+      if (!eManigliaTipo) dettagli.appendChild(etichetta);
       dettagli.appendChild(controlloManigliaWrap || rigaAnta || rigaProfilo || menu);
       if (stepperBattuta) { dettagli.appendChild(stepperBattuta); menu.style.display = "none"; }
       if (boxAnteprimaTelaio) { dettagli.appendChild(boxAnteprimaTelaio); }
