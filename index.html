@@ -394,6 +394,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .gruppo-accessori[open]>summary:after{content:"−"}
 .gruppo-accessori .corpo-gruppo{padding:0 17px 14px}
 .gruppo-accessori .nota-gruppo{color:var(--grigio);font-size:13.5px;line-height:1.45;margin:0 0 8px}
+/* v71 card preventivo: accessori sotto i dati, mai in colonna laterale */
+.scheda-cantiere{display:grid;grid-template-columns:30px 120px minmax(0,1fr);align-items:start}
+.scheda-cantiere .numero{grid-column:1}.scheda-cantiere .riquadro{grid-column:2}.scheda-cantiere .testo{grid-column:3;min-width:0;overflow-wrap:anywhere}
+.scheda-cantiere>.kit-accessori{grid-column:1/-1;width:100%;box-sizing:border-box;min-width:0;clear:both}
+.chips-serramento{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips-serramento .chip{margin:0;max-width:100%;box-sizing:border-box;line-height:1.35;overflow-wrap:anywhere}
+.scheda-cantiere .extra div{flex-wrap:wrap}.scheda-cantiere .extra div span{min-width:0;overflow-wrap:anywhere}
+.kit-accessori .riga-extra>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px){
+ .scheda-cantiere{grid-template-columns:30px minmax(0,1fr);padding:14px}
+ .scheda-cantiere .numero{grid-column:1;grid-row:1}
+ .scheda-cantiere .riquadro{grid-column:2;grid-row:1;width:120px;height:120px;justify-self:start}
+ .scheda-cantiere .testo{grid-column:1/-1;grid-row:2}
+ .scheda-cantiere>.kit-accessori{grid-column:1/-1;grid-row:3}
+}
 </style>
 </head>
 
@@ -408,7 +423,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=69" class="btn-admin" target="_blank" rel="noopener noreferrer" onclick="var w=window.open(this.href,'_blank','noopener,noreferrer');return !w;">⚙️ Admin</a>
+      <a href="admin.html?v=71" class="btn-admin" target="_blank" rel="noopener noreferrer" onclick="var w=window.open(this.href,'_blank','noopener,noreferrer');return !w;">⚙️ Admin</a>
     </div>
   </div>
 </header>
@@ -4902,6 +4917,7 @@ function mostraCantiere() {
     testo.appendChild(misure);
 
     const chips = document.createElement("div");
+    chips.className = "chips-serramento";
     const chipColore = document.createElement("span");
     chipColore.className = "chip blu";
     chipColore.textContent = "Colore: " + String(f.colore || "—");
