@@ -172,6 +172,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .btn-pericolo{background:#fff;color:var(--rosso);border:1px solid var(--rosso)}
 .btn-pericolo:hover{background:#fdecee}
 .btn-disattivo{background:#c9ced6;color:#fff;cursor:not-allowed}
+.btn-salva-pdf{font-size:18px;padding:16px 20px}
 .btn-disattivo:hover{background:#c9ced6}
 .input-errore{border-color:var(--rosso)!important;outline-color:#f5c6cb!important}
 .errore{display:none;margin:10px 0 0;background:#fff7e6;border:1px solid #f0c36d;color:#7a4d00;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45}
@@ -560,10 +561,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
         <option value="bianco">Bianco in massa</option>
         <option value="rivestito">Rivestito</option>
       </select>
-      <label for="vetro">Vetro <span class="hint">— il triplo ha un supplemento al mq</span></label>
+      <label for="vetro">Vetro <span class="hint">— il prezzo può includere un supplemento al mq o una griglia dedicata secondo il vetro scelto</span></label>
       <select id="vetro">
-        <option value="singolo">Vetro singolo</option>
-        <option value="triplo">Vetro triplo</option>
+        <option value="singolo">Vetro doppio (a singola camera)</option>
+        <option value="triplo">Vetro triplo (a doppia camera)</option>
       </select>
       <div id="blocco-tinta" style="display:none">
         <label for="tinta">Tinta del rivestimento</label>
@@ -689,6 +690,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <button id="btn-richiedi-preventivo">Richiedi preventivo a Melgari</button>
     <button id="btn-ordina" class="btn-disattivo" disabled title="Disponibile prossimamente">Ordina direttamente (prossimamente)</button>
     <button id="btn-accedi-riepilogo" class="btn-secondario-pagina" style="grid-column:1 / -1;display:none;">Accedi o registrati per richiedere il preventivo</button>
+    <button type="button" id="btn-salva-pdf" class="btn-salva-pdf" style="grid-column:1 / -1;">⬇️ Salva PDF</button>
     <button id="btn-stampa-progetto" class="btn-secondario-pagina" style="grid-column:1 / -1;">🖨️ Stampa il tuo progetto</button>
   </div>
   <div id="riepilogo-nota" class="nota" style="margin-top:10px;"></div>
@@ -837,12 +839,27 @@ const PORTE_FINESTRE = [13, 18, 19];
 // Ordine dei modelli nel menu: finestre (1, 2, 3 ante), poi porte finestre (1, 2, 3 ante)
 const ORDINE_MODELLI = [11, 12, 20, 13, 18, 19];
 
-// Prezzo del vetro al metro quadro (euro/mq): il triplo costa la differenza in piu'
-// (valori di riserva: i veri vengono letti dalla tabella "vetri" del database)
-let vetri = [
-  { codice: "singolo", nome: "Vetro singolo", prezzo_mq: 90 },
-  { codice: "triplo",  nome: "Vetro triplo",  prezzo_mq: 115 }
+// ---------- VETRI (v53) ----------
+// Cinque vetri canonici. I codici storici "singolo" e "triplo" restano
+// invariati per i preventivi gia' salvati. Prezzo al mq (euro/mq): storici
+// 90/115; i nuovi restano null finche' il database (tabella "vetri",
+// modificabile in futuro da Admin) o una griglia prezzi combinata non li
+// prezzano: nessun prezzo inventato, la voce resta disabilitata.
+// Visibilita' di riserva: Privato/ospite/non approvato vede solo singolo e
+// triplo; il Business approvato li vede tutti. Se il database dichiara
+// visibilita'/attivo/prezzo_mq, quei valori prevalgono (vedi unisciVetriDb).
+const VETRI_CANONICI = [
+  { codice: "singolo",         nome: "Vetro doppio (a singola camera)", prezzo_mq: 90,   visibilita: "entrambi" },
+  { codice: "doppio_acustico", nome: "Vetro doppio acustico",           prezzo_mq: null, visibilita: "b2b" },
+  { codice: "doppio_satinato", nome: "Vetro doppio satinato",           prezzo_mq: null, visibilita: "b2b" },
+  { codice: "triplo",          nome: "Vetro triplo (a doppia camera)",  prezzo_mq: 115,  visibilita: "entrambi" },
+  { codice: "triplo_eclaz",    nome: "Vetro triplo ECLAZ",              prezzo_mq: null, visibilita: "b2b" }
 ];
+let vetri = VETRI_CANONICI.map(function (v) { return Object.assign({}, v); });
+// Vetri rimossi dal database con attivo=false: fuori dal menu, ma un
+// preventivo salvato che li contiene deve poterli ricaricare (opzione
+// temporanea) con il loro prezzo_mq, senza inventarne uno.
+let vetriRimossiDb = [];
 
 // Il vetro non si vende sotto 1 metro quadro: se la finestra e' piu' piccola si paga comunque 1 mq
 const MQ_MINIMO_VETRO = 1;
@@ -1080,7 +1097,7 @@ function visibilitaDichiarata(record) {
   const v = String(record.visibilita || record.visibilità || "").trim().toLowerCase();
   if (v === "privato" || v === "b2b" || v === "entrambi") { return v; }
   if (v === "tutti" || v === "pubblico") { return "entrambi"; }
-  if (v === "professionale" || v === "professionisti") { return "b2b"; }
+  if (v === "professionale" || v === "professionisti" || v === "business") { return "b2b"; }
   return "";
 }
 function testoOpzione(opzione) {
@@ -1164,6 +1181,13 @@ function filtraValoriPerProfilo(opzione, valori) {
 }
 
 function aggiornaBadgeProfilo() {
+  // Cambio profilo (o ingresso): il menu vetro si ricostruisce secondo la
+  // visibilita' del profilo; se la selezione ripiega su un altro vetro il
+  // prezzo si ricalcola subito.
+  if (typeof ricostruisciMenuVetro === "function" && ricostruisciMenuVetro() && listinoId) {
+    calcolaPrezzo();
+    aggiornaDisegno();
+  }
   const nota = document.getElementById("nota-modalita");
   const stato = document.getElementById("profilo-stato");
   const sottotitolo = document.getElementById("sottotitolo-opzioni");
@@ -1218,7 +1242,10 @@ function aggiornaCampiProfilo() {
 // Stato della pagina
 let listinoId = null;
 let modelli = [];
-let variantiDisponibili = [];
+let variantiDisponibili = []; // nomi variante originali dal database
+let variantiCaricate = false; // false = griglie non ancora lette (non disabilitare a vuoto)
+let prezzoDaGrigliaCombinata = false; // true = prezzo base da griglia finitura+vetro, supplemento mq = 0
+let sequenzaCalcoloPrezzo = 0; // solo l'ultimo calcolaPrezzo puo' scrivere il prezzo
 let vetroFissoTriplo = false;
 let prezzoBase = null;
 let sovrapprezzi = {};
@@ -1240,15 +1267,194 @@ function formatoEuro(numero) {
   return Number(numero).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
 }
 
+// --- Codici, diciture e prezzo dei vetri (v53) ---
+
+// Normalizzazione per confrontare nomi variante e codici: minuscole,
+// accenti rimossi, spazi compattati. I nomi originali restano conservati
+// in variantiDisponibili e sono quelli usati nella query prezzi.
+function normalizzaNomeVariante(testo) {
+  return String(testo == null ? "" : testo)
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().trim().replace(/\s+/g, " ");
+}
+
+// Codice canonico da codice o nome, vecchi o nuovi ("vetro singolo",
+// "Vetro doppio", "doppio-acustico", "Vetro triplo ECLAZ"...). "" se ignoto.
+function codiceVetroCanonico(valore) {
+  const t = normalizzaNomeVariante(valore).replace(/[-_]+/g, " ").replace(/[()]/g, " ").replace(/\s+/g, " ").trim();
+  if (!t) { return ""; }
+  const esatti = {
+    "singolo": "singolo", "vetro singolo": "singolo",
+    "doppio": "singolo", "vetro doppio": "singolo",
+    "vetro doppio a singola camera": "singolo",
+    "doppio acustico": "doppio_acustico", "vetro doppio acustico": "doppio_acustico",
+    "acustico": "doppio_acustico", "vetro acustico": "doppio_acustico",
+    "doppio satinato": "doppio_satinato", "vetro doppio satinato": "doppio_satinato",
+    "satinato": "doppio_satinato", "vetro satinato": "doppio_satinato",
+    "triplo": "triplo", "vetro triplo": "triplo",
+    "vetro triplo a doppia camera": "triplo",
+    "triplo eclaz": "triplo_eclaz", "vetro triplo eclaz": "triplo_eclaz",
+    "eclaz": "triplo_eclaz", "vetro eclaz": "triplo_eclaz",
+    "vetro triplo a doppia camera eclaz": "triplo_eclaz"
+  };
+  if (esatti[t]) { return esatti[t]; }
+  // Testo piu' lungo (es. dicitura salvata con note): vince il piu' specifico.
+  if (/\beclaz\b/.test(t)) { return "triplo_eclaz"; }
+  if (/acustic/.test(t)) { return "doppio_acustico"; }
+  if (/satinat/.test(t)) { return "doppio_satinato"; }
+  if (/\btriplo\b/.test(t)) { return "triplo"; }
+  if (/\bsingolo\b/.test(t) || /vetro doppio/.test(t)) { return "singolo"; }
+  return "";
+}
+
+function vetroCanonicoDaCodice(codice) {
+  return VETRI_CANONICI.find(function (v) { return v.codice === codice; }) || null;
+}
+
+// Vetro effettivo per un codice: menu corrente, poi rimossi dal database
+// (attivo=false, per i preventivi salvati), poi canonico di riserva.
+function vetroDaCodice(codice) {
+  const canonico = codiceVetroCanonico(codice) || String(codice || "");
+  return vetri.find(function (v) { return v.codice === canonico; }) ||
+    vetriRimossiDb.find(function (v) { return v.codice === canonico; }) ||
+    vetroCanonicoDaCodice(canonico);
+}
+
+function prezzoMqVetro(vetro) {
+  if (!vetro || vetro.prezzo_mq === null || vetro.prezzo_mq === undefined ||
+      vetro.prezzo_mq === "") { return null; }
+  const n = Number(vetro.prezzo_mq);
+  return isFinite(n) ? n : null;
+}
+
+// Merge tabella "vetri" del database con i canonici: visibilita', attivo e
+// prezzo_mq del database prevalgono; attivo=false rimuove dal menu; senza
+// riga (o senza quei campi) valgono nome, visibilita' e prezzo canonici.
+function unisciVetriDb(righe) {
+  const perCodice = {};
+  const ordine = [];
+  VETRI_CANONICI.forEach(function (v) {
+    perCodice[v.codice] = Object.assign({}, v);
+    ordine.push(v.codice);
+  });
+  const rimossi = {};
+  (righe || []).forEach(function (riga) {
+    if (!riga) { return; }
+    const codice = codiceVetroCanonico(riga.codice || riga.nome) ||
+      String(riga.codice || "").trim();
+    if (!codice) { return; }
+    const base = perCodice[codice] || rimossi[codice] ||
+      vetroCanonicoDaCodice(codice) ||
+      { codice: codice, nome: riga.nome || codice, prezzo_mq: null, visibilita: "b2b" };
+    const unito = Object.assign({}, base, riga, { codice: codice });
+    // Dicitura sempre canonica per i cinque vetri; per eventuali vetri
+    // aggiunti da Admin resta il nome del database.
+    const canonico = vetroCanonicoDaCodice(codice);
+    unito.nome = canonico ? canonico.nome : (riga.nome || base.nome || codice);
+    const prezzoDb = prezzoMqVetro(riga);
+    unito.prezzo_mq = prezzoDb !== null ? prezzoDb : prezzoMqVetro(base);
+    unito.visibilita = visibilitaDichiarata(riga) ||
+      visibilitaDichiarata(base) || base.visibilita || "b2b";
+    const attivo = riga.attivo;
+    const disattivo = attivo === false || attivo === 0 ||
+      (typeof attivo === "string" && /^(false|no|0)$/i.test(attivo.trim()));
+    if (disattivo) {
+      delete perCodice[codice];
+      rimossi[codice] = unito;
+    } else {
+      if (!perCodice[codice] && ordine.indexOf(codice) === -1) { ordine.push(codice); }
+      perCodice[codice] = unito;
+      delete rimossi[codice];
+    }
+  });
+  vetriRimossiDb = Object.keys(rimossi).map(function (c) { return rimossi[c]; });
+  return ordine.filter(function (c) { return perCodice[c]; })
+    .map(function (c) { return perCodice[c]; });
+}
+
+function vetroVisibileAlProfilo(vetro) {
+  if (profiloB2bApprovato()) { return true; }
+  if (vetroFissoTriplo && vetro.codice === "triplo") { return true; }
+  const dichiarata = visibilitaDichiarata(vetro) || vetro.visibilita || "";
+  return dichiarata !== "b2b";
+}
+
+// Suffissi delle griglie combinate finitura+vetro, in ordine di preferenza
+// ("bianco vetro doppio", "Rivestito vetro triplo eclaz"...). Per il
+// singolo vale anche il vecchio suffisso "vetro singolo".
+const SUFFISSI_VETRO = {
+  singolo: ["vetro doppio", "vetro singolo", "vetro doppio (a singola camera)"],
+  doppio_acustico: ["vetro doppio acustico"],
+  doppio_satinato: ["vetro doppio satinato"],
+  triplo: ["vetro triplo", "vetro triplo (a doppia camera)"],
+  triplo_eclaz: ["vetro triplo eclaz", "vetro triplo (a doppia camera) eclaz"]
+};
+function suffissiVetro(codice) {
+  if (SUFFISSI_VETRO[codice]) { return SUFFISSI_VETRO[codice]; }
+  const vetro = vetroDaCodice(codice);
+  const nome = normalizzaNomeVariante(vetro ? vetro.nome : codice).replace(/[()]/g, " ").replace(/\s+/g, " ").trim();
+  return nome ? [nome] : [];
+}
+
 function nomeVariante(finitura, vetro) {
   if (vetroFissoTriplo) {
     return finitura;
   }
-  return finitura + (vetro === "triplo" ? " vetro triplo" : "");
+  const codice = codiceVetroCanonico(vetro) || vetro;
+  const suffissi = suffissiVetro(codice);
+  return finitura + (suffissi.length ? " " + suffissi[0] : "");
+}
+
+// Nome variante originale presente in griglia, confrontando normalizzati
+// (case/accenti/spazi); null se assente.
+function varianteOriginale(nome) {
+  const cercato = normalizzaNomeVariante(nome);
+  for (let i = 0; i < variantiDisponibili.length; i++) {
+    if (normalizzaNomeVariante(variantiDisponibili[i]) === cercato) {
+      return variantiDisponibili[i];
+    }
+  }
+  return null;
 }
 
 function variantePresente(nome) {
-  return variantiDisponibili.indexOf(nome) !== -1;
+  return varianteOriginale(nome) !== null;
+}
+
+// Griglia combinata finitura+vetro presente: nome originale o null.
+function varianteCombinata(finitura, codice) {
+  if (vetroFissoTriplo) { return null; }
+  const suffissi = suffissiVetro(codice);
+  for (let i = 0; i < suffissi.length; i++) {
+    const originale = varianteOriginale(finitura + " " + suffissi[i]);
+    if (originale) { return originale; }
+  }
+  return null;
+}
+
+// Griglia base di ripiego: finitura, finitura vetro doppio, finitura vetro
+// singolo. Nome originale o null.
+function varianteBase(finitura) {
+  const candidati = [finitura, finitura + " vetro doppio",
+    finitura + " vetro singolo", finitura + " vetro doppio (a singola camera)"];
+  for (let i = 0; i < candidati.length; i++) {
+    const originale = varianteOriginale(candidati[i]);
+    if (originale) { return originale; }
+  }
+  return null;
+}
+
+// Un vetro e' prezzabile per la finitura se esiste la sua griglia
+// combinata, oppure la griglia base e un prezzo_mq (il singolo non ha
+// supplemento). Senza prezzo_mq e senza griglia: voce disabilitata.
+function vetroPrezzabile(finitura, codice) {
+  if (!variantiCaricate) { return true; }
+  if (vetroFissoTriplo) {
+    return codice === "triplo" && varianteOriginale(finitura) !== null;
+  }
+  if (varianteCombinata(finitura, codice)) { return true; }
+  if (!varianteBase(finitura)) { return false; }
+  return codice === "singolo" || prezzoMqVetro(vetroDaCodice(codice)) !== null;
 }
 
 function primoAbilitato(menu) {
@@ -1261,7 +1467,60 @@ function primoAbilitato(menu) {
   }
 }
 
-// Spegne le scelte di colore e vetro che non esistono per questo modello
+// Ricostruisce il menu vetro per profilo, modello e finitura correnti:
+// solo i vetri visibili al profilo, disabilitati quelli senza prezzo per
+// la finitura. La selezione si conserva se ancora presente e abilitata,
+// altrimenti ripiega sulla prima voce abilitata. L'opzione temporanea di
+// un preventivo salvato (vetro Business caricato da Privato) si conserva
+// finche' resta selezionata. Restituisce true se la selezione e' cambiata.
+function ricostruisciMenuVetro() {
+  const menu = document.getElementById("vetro");
+  if (!menu) { return false; }
+  const finituraEl = document.getElementById("finitura");
+  const finitura = finituraEl ? finituraEl.value : "bianco";
+  const precedente = menu.value;
+  const opzionePrecedente = menu.options[menu.selectedIndex];
+  const temporaneaPrecedente = opzionePrecedente &&
+    opzionePrecedente.dataset.temporanea === "true" ? precedente : null;
+
+  const visibili = vetri.filter(vetroVisibileAlProfilo);
+  if (temporaneaPrecedente &&
+      !visibili.some(function (v) { return v.codice === temporaneaPrecedente; })) {
+    const vetroTemp = vetroDaCodice(temporaneaPrecedente) ||
+      { codice: temporaneaPrecedente, nome: opzionePrecedente.textContent };
+    visibili.push(Object.assign({}, vetroTemp, { temporanea: true }));
+  }
+
+  menu.innerHTML = "";
+  visibili.forEach(function (v) {
+    const voce = document.createElement("option");
+    voce.value = v.codice;
+    voce.textContent = dicituraVetro(v);
+    if (v.temporanea) { voce.dataset.temporanea = "true"; }
+    voce.disabled = !v.temporanea && !vetroPrezzabile(finitura, v.codice);
+    menu.appendChild(voce);
+  });
+
+  let selezionata = null;
+  for (let i = 0; i < menu.options.length; i++) {
+    if (menu.options[i].value === precedente &&
+        (!menu.options[i].disabled || menu.options[i].dataset.temporanea === "true")) {
+      selezionata = i;
+      break;
+    }
+  }
+  if (selezionata !== null) {
+    menu.selectedIndex = selezionata;
+  } else {
+    primoAbilitato(menu);
+    if (menu.selectedIndex < 0 && menu.options.length > 0) { menu.selectedIndex = 0; }
+  }
+  aggiornaFlagGrigliaCombinata();
+  return menu.value !== precedente;
+}
+
+// Spegne le scelte di colore che non esistono per questo modello e
+// ricostruisce il menu vetro per la finitura scelta.
 function aggiornaMenu() {
 
   const finitura = document.getElementById("finitura");
@@ -1272,10 +1531,19 @@ function aggiornaMenu() {
     return;
   }
 
+  const opzioneVetro = vetro.options[vetro.selectedIndex];
+  const codiceTemporaneo = opzioneVetro &&
+    opzioneVetro.dataset.temporanea === "true" ? vetro.value : null;
+  const codiciVisibili = vetri.filter(vetroVisibileAlProfilo)
+    .map(function (v) { return v.codice; });
+  if (codiceTemporaneo && codiciVisibili.indexOf(codiceTemporaneo) === -1) {
+    codiciVisibili.push(codiceTemporaneo);
+  }
+
   finitura.querySelectorAll("option").forEach(function (voce) {
-    voce.disabled =
-      !variantePresente(nomeVariante(voce.value, "singolo")) &&
-      !variantePresente(nomeVariante(voce.value, "triplo"));
+    voce.disabled = variantiCaricate && !codiciVisibili.some(function (codice) {
+      return vetroPrezzabile(voce.value, codice);
+    });
   });
 
   const coloreScelto = finitura.querySelector("option:checked");
@@ -1283,46 +1551,103 @@ function aggiornaMenu() {
     primoAbilitato(finitura);
   }
 
-  vetro.querySelectorAll("option").forEach(function (voce) {
-    if (vetroFissoTriplo) {
-      voce.disabled = voce.value !== "triplo";
-    } else {
-      voce.disabled = !variantePresente(nomeVariante(finitura.value, "singolo"));
-    }
-  });
-
-  const vetroScelto = vetro.querySelector("option:checked");
-  if (vetroScelto && vetroScelto.disabled) {
-    primoAbilitato(vetro);
-  }
+  ricostruisciMenuVetro();
 }
 
-// Supplemento del vetro triplo: differenza di prezzo al mq x metri quadri
+// Supplemento del vetro: differenza di prezzo al mq x metri quadri, solo
+// con griglia base di ripiego; con griglia combinata e' gia' nel prezzo.
 // Metri quadri di vetro da pagare (almeno il minimo)
 function areaVetroMq() {
   return Math.max(areaListinoMq || 0, MQ_MINIMO_VETRO);
 }
 
+// Diciture visibili del vetro: codici e nomi interni del database restano
+// invariati, in riepilogo, card, scheda, stampa ed elenco opzioni si
+// leggono sempre le cinque diciture canoniche. L'ordine delle sostituzioni
+// protegge ECLAZ/acustico/satinato: mai "triplo (a doppia camera) ECLAZ".
+function dicituraVetroTesto(testo) {
+  const originale = String(testo == null ? "" : testo);
+  const codiceEsatto = codiceVetroCanonico(originale);
+  const normalizzato = normalizzaNomeVariante(originale).replace(/[-_]+/g, " ").replace(/[()]/g, " ").replace(/\s+/g, " ").trim();
+  const nomiEsatti = ["singolo", "vetro singolo", "doppio", "vetro doppio",
+    "vetro doppio a singola camera", "doppio acustico", "vetro doppio acustico",
+    "acustico", "vetro acustico", "doppio satinato", "vetro doppio satinato",
+    "satinato", "vetro satinato", "triplo", "vetro triplo",
+    "vetro triplo a doppia camera", "triplo eclaz", "vetro triplo eclaz",
+    "eclaz", "vetro eclaz", "vetro triplo a doppia camera eclaz"];
+  if (codiceEsatto && nomiEsatti.indexOf(normalizzato) !== -1) {
+    return dicituraVetro({ codice: codiceEsatto });
+  }
+  return originale
+    .replace(/(\bvetro\s*:\s*)singolo\b/gi, "$1Vetro doppio (a singola camera)")
+    .replace(/(\bvetro\s*:\s*)triplo\b/gi, "$1Vetro triplo (a doppia camera)")
+    .replace(/\bvetro\s+triplo\s*\(a doppia camera\)\s+eclaz\b/gi, "Vetro triplo ECLAZ")
+    .replace(/\bvetro\s+triplo\s+eclaz\b/gi, "Vetro triplo ECLAZ")
+    .replace(/\btriplo[_-]eclaz\b/gi, "Vetro triplo ECLAZ")
+    .replace(/\bvetro\s+doppio\s+acustico\b/gi, "Vetro doppio acustico")
+    .replace(/\bdoppio[_-]acustico\b/gi, "Vetro doppio acustico")
+    .replace(/\bvetro\s+doppio\s+satinato\b/gi, "Vetro doppio satinato")
+    .replace(/\bdoppio[_-]satinato\b/gi, "Vetro doppio satinato")
+    .replace(/\bvetro\s+singolo\b/gi, "Vetro doppio (a singola camera)")
+    .replace(/\bvetro\s+doppio(?!\s*\(a singola camera\)|\s+acustico\b|\s+satinato\b)/gi,
+      "Vetro doppio (a singola camera)")
+    .replace(/\bvetro\s+triplo(?!\s*\(a doppia camera\)|\s+eclaz\b)/gi,
+      "Vetro triplo (a doppia camera)");
+}
+
+function dicituraVetro(vetro) {
+  if (!vetro) { return ""; }
+  const canonico = vetroCanonicoDaCodice(codiceVetroCanonico(vetro.codice) || vetro.codice);
+  if (canonico) { return canonico.nome; }
+  return dicituraVetroTesto(vetro.nome || vetro.codice || "");
+}
+
+// Dicitura di un serramento salvato: il codice (vecchio o nuovo) prevale
+// sul testo, che puo' venire da una versione precedente.
+function dicituraVetroSalvato(f) {
+  if (!f) { return ""; }
+  const codice = codiceVetroCanonico(f.vetroCodice || f.vetro);
+  if (codice) { return dicituraVetro({ codice: codice }); }
+  return dicituraVetroTesto(f.vetro || "");
+}
+
 function vetroScelto() {
-  const codice = document.getElementById("vetro").value;
-  return vetri.find(function (v) { return v.codice === codice; });
+  const menu = document.getElementById("vetro");
+  if (!menu) { return null; }
+  return vetroDaCodice(menu.value);
+}
+
+// Allinea il flag alla scelta corrente: griglia combinata presente =
+// prezzo base da quella griglia e supplemento mq azzerato.
+function aggiornaFlagGrigliaCombinata() {
+  const finituraEl = document.getElementById("finitura");
+  const menu = document.getElementById("vetro");
+  if (!finituraEl || !menu || !variantiCaricate) {
+    prezzoDaGrigliaCombinata = false;
+    return prezzoDaGrigliaCombinata;
+  }
+  const codice = codiceVetroCanonico(menu.value) || menu.value;
+  prezzoDaGrigliaCombinata = varianteCombinata(finituraEl.value, codice) !== null;
+  return prezzoDaGrigliaCombinata;
 }
 
 function prezzoVetroSingolo() {
-  const s = vetri.find(function (v) { return v.codice === "singolo"; });
-  return s ? Number(s.prezzo_mq) : 0;
+  const n = prezzoMqVetro(vetroDaCodice("singolo"));
+  return n !== null ? n : 90;
 }
 
 function differenzaVetroMq() {
   const v = vetroScelto();
-  if (!v || v.codice === "singolo") {
+  if (!v || v.codice === "singolo" || prezzoDaGrigliaCombinata) {
     return 0;
   }
-  return Number(v.prezzo_mq) - prezzoVetroSingolo();
+  const prezzoMq = prezzoMqVetro(v);
+  if (prezzoMq === null) { return 0; }
+  return prezzoMq - prezzoVetroSingolo();
 }
 
 function supplementoVetro() {
-  if (vetroFissoTriplo || !areaListinoMq) {
+  if (vetroFissoTriplo || prezzoDaGrigliaCombinata || !areaListinoMq) {
     return 0;
   }
   const differenza = differenzaVetroMq();
@@ -1339,7 +1664,7 @@ function elencoPagamento() {
   if (vetro > 0) {
     r.push({
       nome: "Vetro",
-      scelta: vetroScelto().nome + " (" + areaVetroMq().toFixed(2).replace(".", ",") +
+      scelta: dicituraVetro(vetroScelto()) + " (" + areaVetroMq().toFixed(2).replace(".", ",") +
               (areaListinoMq < MQ_MINIMO_VETRO ? " mq (minimo) x " : " mq x ") +
               formatoEuro(differenzaVetroMq()) + "/mq)",
       extra: vetro,
@@ -1366,7 +1691,7 @@ function aggiornaElenco() {
     const li = document.createElement("li");
     const a = document.createElement("span");
     const b = document.createElement("b");
-    a.textContent = testo;
+    a.textContent = dicituraVetroTesto(testo);
     b.textContent = "+ " + formatoEuro(r.extra);
     li.appendChild(a);
     li.appendChild(b);
@@ -1404,11 +1729,13 @@ function aggiornaTotale() {
 async function calcolaPrezzo() {
 
   const id = listinoId;
+  const sequenza = ++sequenzaCalcoloPrezzo;
   const larghezza = Number(document.getElementById("larghezza").value);
   const altezza = Number(document.getElementById("altezza").value);
   const misuraEl = document.getElementById("misura-listino");
 
   if (!id) {
+    aggiornaTotale();
     return;
   }
 
@@ -1420,13 +1747,28 @@ async function calcolaPrezzo() {
   }
 
   const finitura = document.getElementById("finitura").value;
-  const vetro = document.getElementById("vetro").value;
-  // Il prezzo di base e' sempre quello a vetro singolo: il vetro triplo si aggiunge a parte (mq)
-  const variante = nomeVariante(finitura, "singolo");
+  const codiceVetro = codiceVetroCanonico(document.getElementById("vetro").value) ||
+    document.getElementById("vetro").value;
+  // Griglia combinata finitura+vetro presente: prezzo base da quella e
+  // supplemento al mq azzerato. Assente: griglia base di ripiego (finitura /
+  // finitura vetro doppio / finitura vetro singolo) + supplemento al mq da
+  // prezzo_mq. Senza griglia combinata e senza prezzo_mq non si inventa un
+  // prezzo: la voce e' disabilitata e qui il prezzo resta non disponibile.
+  const combinata = varianteCombinata(finitura, codiceVetro);
+  let variante = combinata;
+  prezzoDaGrigliaCombinata = combinata !== null;
+  if (!variante) {
+    variante = varianteBase(finitura);
+    if (variante && codiceVetro !== "singolo" && !vetroFissoTriplo &&
+        prezzoMqVetro(vetroDaCodice(codiceVetro)) === null) {
+      variante = null;
+    }
+  }
   areaListinoMq = null;
 
-  if (!variantePresente(variante)) {
+  if (!variante) {
     prezzoBase = null;
+    prezzoDaGrigliaCombinata = false;
     misuraEl.innerText = "Prezzo non disponibile per questa combinazione di colore e vetro";
     aggiornaTotale();
     return;
@@ -1444,14 +1786,14 @@ async function calcolaPrezzo() {
     .from("prezzi")
     .select("larghezza, altezza, prezzo")
     .eq("listino_id", id)
-    .ilike("variant", variante)
+    .eq("variant", variante)
     .gte("larghezza", larghezza)
     .gte("altezza", altezza)
     .order("larghezza", { ascending: true })
     .order("altezza", { ascending: true })
     .limit(1);
 
-  if (id !== listinoId) {
+  if (id !== listinoId || sequenza !== sequenzaCalcoloPrezzo) {
     return;
   }
 
@@ -1493,15 +1835,22 @@ async function caricaVarianti() {
   if (error) {
     console.error(error);
     variantiDisponibili = [];
+    variantiCaricate = false;
     return;
   }
 
+  // Nomi variante originali conservati: il confronto normalizza
+  // case/accenti/spazi, la query prezzi usa il nome com'e' nel database.
   const nomi = {};
   (data || []).forEach(function (riga) {
-    nomi[String(riga.variant).toLowerCase()] = true;
+    const originale = String(riga.variant == null ? "" : riga.variant);
+    if (!originale.trim()) { return; }
+    const chiave = normalizzaNomeVariante(originale);
+    if (!nomi[chiave]) { nomi[chiave] = originale; }
   });
 
-  variantiDisponibili = Object.keys(nomi);
+  variantiDisponibili = Object.keys(nomi).map(function (k) { return nomi[k]; });
+  variantiCaricate = true;
   console.log("VARIANTI", variantiDisponibili);
 }
 
@@ -1592,7 +1941,7 @@ function creaStepperBattuta(menu) {
   }
   function aggiorna() {
     const sel = menu.options[menu.selectedIndex];
-    valore.textContent = sel ? (sel.dataset.nome || sel.textContent) : "\u2014";
+    valore.textContent = sel ? dicituraVetroTesto(sel.dataset.nome || sel.textContent) : "\u2014";
     const ordine = ordineValori();
     const pos = ordine.indexOf(menu.selectedIndex);
     let prec = false, succ = false;
@@ -1960,7 +2309,7 @@ async function caricaOpzioni() {
       voce.dataset.sovrapprezzo = extra;
       voce.dataset.nome = v.descrizione;
       voce.dataset.ribalta = ribalta ? "1" : "";
-      voce.textContent = v.descrizione + (extra > 0 ? " (+ " + formatoEuro(extra) + ")" : "");
+      voce.textContent = dicituraVetroTesto(v.descrizione) + (extra > 0 ? " (+ " + formatoEuro(extra) + ")" : "");
       if (v.standard) { voce.selected = true; }
       menuAp.appendChild(voce);
     });
@@ -2097,7 +2446,7 @@ function antaAnteprima(testo) {
 
       const etichetta = document.createElement("label");
       etichetta.className = "etichetta-opzione";
-      etichetta.textContent = opzione.descrizione;
+      etichetta.textContent = dicituraVetroTesto(opzione.descrizione);
 
       const menu = document.createElement("select");
       menu.dataset.opzioneId = opzione.id;
@@ -2114,7 +2463,7 @@ function antaAnteprima(testo) {
         // scelta "altezza maniglia variabile": serve un campo per scrivere il valore
         voce.dataset.variabile =
           (/maniglia/i.test(opzione.descrizione + " " + v.descrizione) && /variabil/i.test(v.descrizione)) ? "1" : "";
-        voce.textContent = v.descrizione + (extra > 0 ? " (+ " + formatoEuro(extra) + ")" : "");
+        voce.textContent = dicituraVetroTesto(v.descrizione) + (extra > 0 ? " (+ " + formatoEuro(extra) + ")" : "");
 
         if (v.standard) {
           voce.selected = true;
@@ -2474,6 +2823,8 @@ function rc(x, y, w, h, fill, rx) {
 function tipoIcona(nome, scelta) {
  const t = (nome + " " + scelta).toLowerCase();
  if (/acust|fonic|db/.test(t)) return "acustico";
+ if (/eclaz/.test(t)) return "eclaz";
+ if (/satinat/.test(t)) return "satinato";
  if (/triplo|3.?vetri|tre.?vetri/.test(t)) return "triplo";
  if (/microvent/.test(t)) return "microvent";
  if (/allarm|sensore/.test(t)) return "allarme";
@@ -2524,6 +2875,13 @@ function iconaTecnica(tipo, cx, cy, colore, rifilata) {
   s += '<rect x="'+(cx+12)+'" y="'+(cy-34)+'" width="12" height="68" rx="2" fill="#dcefff" '+l+'/>';
   s += '<path d="M'+(cx-35)+' '+cy+' H'+(cx-27)+' L'+(cx-16)+' '+(cy-11)+' V'+(cy+11)+' L'+(cx-27)+' '+cy+'" '+l+'/>';
   s += '<path d="M'+(cx-10)+' '+(cy-15)+' Q'+(cx+3)+' '+cy+' '+(cx-10)+' '+(cy+15)+' M'+(cx-2)+' '+(cy-24)+' Q'+(cx+18)+' '+cy+' '+(cx-2)+' '+(cy+24)+'" '+l2+'/>';
+ } else if (tipo === "satinato") {
+   [-16,16].forEach(function(dx){ s += '<rect x="'+(cx+dx-6)+'" y="'+(cy-34)+'" width="12" height="68" rx="2" fill="#eef3f6" '+l+'/>'; });
+   [[-16,-18],[-16,2],[-16,22],[16,-8],[16,14]].forEach(function(pt){ s += '<circle cx="'+(cx+pt[0])+'" cy="'+(cy+pt[1])+'" r="2.4" fill="#9fb3c4"/>'; });
+ } else if (tipo === "eclaz") {
+   [-24,0,24].forEach(function(dx){ s += '<rect x="'+(cx+dx-5)+'" y="'+(cy-30)+'" width="10" height="64" rx="2" fill="#fff3cf" '+l+'/>'; });
+   s += '<circle cx="'+(cx+24)+'" cy="'+(cy-38)+'" r="7" fill="#ffd34d" '+l+'/>';
+   s += '<path d="M'+(cx+24)+' '+(cy-52)+' V'+(cy-47)+' M'+(cx+38)+' '+(cy-38)+' H'+(cx+33)+' M'+(cx+34)+' '+(cy-48)+' L'+(cx+30)+' '+(cy-44)+'" '+l2+'/>';
  } else if (tipo === "microvent") {
   s += '<rect x="'+(cx-29)+'" y="'+(cy-31)+'" width="58" height="62" rx="3" '+l+'/>';
   s += '<path d="M'+(cx-22)+' '+(cy-23)+' L'+cx+' '+(cy-10)+' L'+(cx+22)+' '+(cy-23)+'" '+l+'/>';
@@ -2608,9 +2966,11 @@ function elencoIcone() {
   l.push({ tipo:"colore", titolo:"Finitura", testo:t.nome, colore:t.hex });
  }
  const vs = vetroScelto();
- if (vs && vs.codice !== "singolo") {
-  const tx = (vs.nome || vs.codice).toLowerCase();
-  l.push({ tipo:/acust|fonic/.test(tx) ? "acustico" : "triplo", titolo:"Vetro", testo:vs.nome });
+  if (vs && vs.codice !== "singolo") {
+  const tipiVetro = { doppio_acustico:"acustico", doppio_satinato:"satinato",
+     triplo:"triplo", triplo_eclaz:"eclaz" };
+  l.push({ tipo:tipiVetro[vs.codice] || tipoIcona("Vetro", dicituraVetro(vs)),
+    titolo:"Vetro", testo:dicituraVetro(vs) });
  }
  Object.keys(scelteAttive).forEach(function(id) {
   const r = scelteAttive[id];
@@ -2619,7 +2979,7 @@ function elencoIcone() {
   let testo = scelta;
   if (r.variabile && manigliaMm) testo += " · " + manigliaMm + " mm";
   const tipo = tipoIcona(r.nome, scelta);
-  const voce = { tipo:tipo, titolo:r.nome, testo:testo };
+  const voce = { tipo:tipo, titolo:dicituraVetroTesto(r.nome), testo:dicituraVetroTesto(testo) };
   // Battuta rifilata (a zero o misura in mm): l'evidenziatura diventa rossa
   if (tipo.indexOf("battuta") === 0 && !/non\s*rifilat/i.test(scelta)) { voce.rifilata = true; }
   l.push(voce);
@@ -3020,6 +3380,9 @@ async function cambiaModello(id) {
   scelteAttive = {};
   manigliaMm = null;
   variantiDisponibili = [];
+  variantiCaricate = false;
+  prezzoDaGrigliaCombinata = false;
+  ricostruisciMenuVetro();
 
   document.getElementById("anteprima-svg").innerText = "Caricamento disegno...";
   document.getElementById("opzioni").innerText = "Caricamento opzioni...";
@@ -3339,24 +3702,28 @@ document.getElementById("tinta").addEventListener("change", function () {
 });
 
 document.getElementById("vetro").addEventListener("change", function () {
-  aggiornaTotale();
+  // Il vetro puo' cambiare griglia prezzi: ricalcolo completo, non solo totale.
+  aggiornaFlagGrigliaCombinata();
+  calcolaPrezzo();
   aggiornaDisegno();
 });
 
 document.getElementById("apertura").addEventListener("change", aggiornaDisegno);
 
-// Legge i vetri dal database e riempie il menu "Vetro"
+// Legge i vetri dal database e li unisce ai cinque canonici. select("*")
+// cosi' visibilita'/attivo, se presenti in tabella (Admin futuro), vengono
+// letti senza rompere se le colonne non esistono ancora: visibilita' e
+// prezzo_mq del database prevalgono, attivo=false rimuove la voce.
 async function caricaVetriDb() {
   const { data, error } = await supabaseClient
     .from("vetri")
-    .select("codice, nome, prezzo_mq")
-    .eq("attivo", true)
-    .order("prezzo_mq", { ascending: true });
+    .select("*");
 
   if (error || !data || data.length === 0) {
     console.log("Vetri dal database non disponibili, uso i valori di riserva", error);
+    vetri = unisciVetriDb([]);
   } else {
-    vetri = data;
+    vetri = unisciVetriDb(data);
   }
 
   // Tinte del rivestimento dal database
@@ -3379,14 +3746,7 @@ async function caricaVetriDb() {
   });
   costruisciGrigliaTinte();
 
-  const menu = document.getElementById("vetro");
-  menu.innerHTML = "";
-  vetri.forEach(function (v) {
-    const voce = document.createElement("option");
-    voce.value = v.codice;
-    voce.textContent = v.nome;
-    menu.appendChild(voce);
-  });
+  ricostruisciMenuVetro();
 }
 
 
@@ -4294,7 +4654,7 @@ function mostraCantiere() {
     chips.appendChild(chipColore);
     const chipVetro = document.createElement("span");
     chipVetro.className = "chip blu";
-    chipVetro.textContent = "Vetro: " + String(f.vetro || "—");
+    chipVetro.textContent = "Vetro: " + (dicituraVetroSalvato(f) || "—");
     chips.appendChild(chipVetro);
     if (f.aperturaTesto) {
       const chipAp = document.createElement("span");
@@ -4319,7 +4679,7 @@ function mostraCantiere() {
       aPagamento.forEach(function (v) {
         const riga = document.createElement("div");
         const a = document.createElement("span");
-        a.textContent = String(v.nome) + ": " + String(v.scelta);
+        a.textContent = String(v.nome) + ": " + dicituraVetroTesto(v.scelta);
         const b = document.createElement("b");
         b.textContent = "+ " + formatoEuro(Number(v.importo));
         riga.appendChild(a); riga.appendChild(b);
@@ -4336,7 +4696,7 @@ function mostraCantiere() {
       tutte.forEach(function (o) {
         const r = document.createElement("div");
         r.style.cssText = "font-size:13px;padding:2px 0;";
-        r.textContent = String(o.nome) + ": " + String(o.scelta) + (Number(o.extra) > 0 ? " (+" + formatoEuro(Number(o.extra)) + ")" : "");
+        r.textContent = dicituraVetroTesto(String(o.nome) + ": " + String(o.scelta)) + (Number(o.extra) > 0 ? " (+" + formatoEuro(Number(o.extra)) + ")" : "");
         det.appendChild(r);
       });
       testo.appendChild(det);
@@ -4579,8 +4939,9 @@ function fotografiaFinestra(nome) {
     coloreCodice: menuColore.value,
     tinta: rivestito ? tintaScelta().nome : null,
     colore: colore,
-    vetroCodice: menuVetro.value,
-    vetro: menuVetro.options[menuVetro.selectedIndex].text,
+    vetroCodice: codiceVetroCanonico(menuVetro.value) || menuVetro.value,
+    vetro: dicituraVetro(vetroScelto()) ||
+      dicituraVetroTesto(menuVetro.options[menuVetro.selectedIndex].text),
     apertura: menuApertura.value,
     aperturaTesto: menuApertura.options[menuApertura.selectedIndex].text,
     prezzo: prezzo,
@@ -4590,7 +4951,7 @@ function fotografiaFinestra(nome) {
     voci: elencoPagamento().map(function (r) {
       return {
         nome: r.nome,
-        scelta: r.scelta + (r.variabile && manigliaMm ? " (" + manigliaMm + " mm)" : ""),
+        scelta: dicituraVetroTesto(r.scelta) + (r.variabile && manigliaMm ? " (" + manigliaMm + " mm)" : ""),
         importo: r.extra,
         vetro: r.vetro === true
       };
@@ -4710,7 +5071,20 @@ async function caricaNelModulo(f) {
   }
 
   const menuVetro = document.getElementById("vetro");
-  menuVetro.value = f.vetroCodice;
+  const codiceVetroSalvato = codiceVetroCanonico(f.vetroCodice || f.vetro) ||
+    f.vetroCodice || "";
+  if (codiceVetroSalvato &&
+      !Array.from(menuVetro.options).some(function (o) { return o.value === codiceVetroSalvato; })) {
+    // Scelta Business (o rimossa dal database) in un menu Privato: opzione
+    // temporanea, cosi' il preventivo salvato si ricarica com'era.
+    const voceTemp = document.createElement("option");
+    voceTemp.value = codiceVetroSalvato;
+    voceTemp.textContent = dicituraVetro(vetroDaCodice(codiceVetroSalvato)) ||
+      dicituraVetroSalvato(f) || codiceVetroSalvato;
+    voceTemp.dataset.temporanea = "true";
+    menuVetro.appendChild(voceTemp);
+  }
+  if (codiceVetroSalvato) { menuVetro.value = codiceVetroSalvato; }
   menuVetro.dispatchEvent(new Event("change"));
 
   const menuApertura = document.getElementById("apertura");
@@ -5029,7 +5403,7 @@ function contenutoSchedaLiving() {
     ["Struttura del profilo", "7 camere"],
     ["Guarnizione", "Centrale, 3 livelli di tenuta, EPDM saldabile"],
     ["Isolamento termico del profilo (Uf)", "Fino a 0,96 W/(m²K)"],
-    ["Spessore vetri inseribili", "Da 24 a 52 mm (doppio o triplo vetro)"],
+    ["Spessore vetri inseribili", "Da 24 a 52 mm: vetro doppio (a singola camera) o vetro triplo (a doppia camera)"],
     ["Sezione in vista", "120 mm, struttura slanciata"],
     ["Isolamento acustico", "Fino a Rw,p 47 dB (in base a profilo e vetro)"],
     ["Resistenza all'effrazione", "Fino a classe RC 2 (DIN EN 1627)"],
@@ -5051,7 +5425,7 @@ function contenutoSchedaLiving() {
     ["Energia", [
       "Profilo a 7 camere con Uf fino a 0,96 W/(m²K): meno dispersione e più comfort in casa.",
       "Appoggio del vetro profondo 20 mm, che riduce la dispersione termica sul bordo del vetro.",
-      "Possibilità di triplo vetro fino a 52 mm per le prestazioni più alte."
+      "Possibilità di vetro triplo (a doppia camera) fino a 52 mm per le prestazioni più alte."
     ]],
     ["Sicurezza", [
       "Resistenza all'effrazione fino a RC 2 con la ferramenta di sicurezza adeguata.",
@@ -5134,6 +5508,9 @@ document.getElementById("btn-chiudi-scheda").addEventListener("click", chiudiSch
 document.getElementById("btn-chiudi-scheda-2").addEventListener("click", chiudiScheda);
 document.getElementById("btn-stampa-scheda").addEventListener("click", stampaSchedaCorrente);
 document.getElementById("btn-stampa-progetto").addEventListener("click", stampaProgetto);
+// Salva PDF: stessa area stampa preparata e stessa finestra di stampa
+// (da li' si sceglie "Salva come PDF"), nessuna logica duplicata.
+document.getElementById("btn-salva-pdf").addEventListener("click", stampaProgetto);
 document.getElementById("modale-scheda").addEventListener("click", function (e) {
   if (e.target === this) { chiudiScheda(); }
 });
@@ -5192,7 +5569,7 @@ function creaDatiScheda(f) {
     tabella.appendChild(rigaTabella("Misure", String(f.larghezza) + " x " + String(f.altezza) + " mm" +
       (f.misuraNonStandard ? " (non standard)" : ""), null));
     tabella.appendChild(rigaTabella("Colore", String(f.colore || ""), null));
-    tabella.appendChild(rigaTabella("Vetro", String(f.vetro || ""), supplementoVetroVoce ? Number(supplementoVetroVoce.importo) : 0));
+    tabella.appendChild(rigaTabella("Vetro", dicituraVetroSalvato(f), supplementoVetroVoce ? Number(supplementoVetroVoce.importo) : 0));
     if (f.aperturaTesto) {
       tabella.appendChild(rigaTabella("Lato di apertura", String(f.aperturaTesto), null));
     }
@@ -5201,7 +5578,7 @@ function creaDatiScheda(f) {
       if (f.manigliaMm && /maniglia/i.test(String(o.nome)) && /variabil/i.test(String(o.scelta))) {
         valore += " (" + f.manigliaMm + " mm)";
       }
-      tabella.appendChild(rigaTabella(String(o.nome), valore, Number(o.extra) || 0));
+      tabella.appendChild(rigaTabella(dicituraVetroTesto(o.nome), dicituraVetroTesto(valore), Number(o.extra) || 0));
     });
     dati.appendChild(tabella);
 
@@ -5309,6 +5686,11 @@ function disegnaRiepilogo() {
   bottoneRichiesta.textContent = "Richiedi preventivo a Melgari";
   const bottoneAccedi = document.getElementById("btn-accedi-riepilogo");
   if (bottoneAccedi) { bottoneAccedi.style.display = (!utenteCorrente && cantiere.length > 0) ? "block" : "none"; }
+  const bottonePdf = document.getElementById("btn-salva-pdf");
+  if (bottonePdf) {
+    bottonePdf.disabled = cantiere.length === 0;
+    bottonePdf.className = cantiere.length === 0 ? "btn-salva-pdf btn-disattivo" : "btn-salva-pdf";
+  }
 }
 
 document.getElementById("btn-accedi-riepilogo").addEventListener("click", function () {
