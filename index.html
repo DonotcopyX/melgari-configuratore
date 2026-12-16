@@ -487,6 +487,29 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
 .scelta-posa.attiva:hover{background:#e2efff;color:var(--inchiostro)}
 .scelta-posa .nota{color:#435468}
 @media(max-width:700px){.kit-accessori{padding:14px}.kit-accessori .titolo-accessori-montaggio{font-size:19px}}
+/* v80 card accessori snella + editor per serramento + riepilogo */
+.scheda-accessori-v80{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.scheda-accessori-v80 .testo-accessori-v80{min-width:0}
+.scheda-accessori-v80 .stato-accessori-v80{margin:0;color:#435468;font-size:14px;line-height:1.45}
+.scheda-accessori-v80 .btn-accessori-v80{flex:none;width:auto;padding:11px 18px;white-space:nowrap}
+.riferimento-accessori-v80{border:1px solid #bcd7f5;background:#eff6ff;border-radius:12px;padding:14px 16px;margin:14px 0;color:var(--inchiostro)}
+.riferimento-accessori-v80 b{font-size:16px}
+.azioni-editor-accessori-v80{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.azioni-editor-accessori-v80 button{width:auto;padding:10px 16px}
+.accessori-riepilogo-v80{margin-top:16px;border-top:1px dashed #cbd5e1;padding-top:12px}
+.accessori-riepilogo-v80 h4{margin:0 0 6px;font-size:16px}
+.accessori-riepilogo-v80 table{margin-top:4px}
+.accessori-riepilogo-v80 .btn-accessori-riepilogo{width:auto;padding:9px 16px;margin-top:10px;font-size:14px}
+.btn-accessori-fine-progetto{width:100%;padding:13px 18px;margin-top:14px;font-size:16px}
+@media(max-width:700px){.scheda-accessori-v80{flex-direction:column;align-items:stretch}.scheda-accessori-v80 .btn-accessori-v80{width:100%}}
+/* v81 usabilita pensionato */
+body.barra-prezzo-nascosta .barra-prezzo{display:none!important}
+.aiuto-misure-v81,.avviso-privacy-v81{background:#fff8e6;border:1px solid #ecd28a;border-radius:12px;padding:14px 16px;margin:14px 0;line-height:1.55;font-size:15px}
+.aiuto-misure-v81 b{color:#16324a}.aiuto-misure-v81 ul{margin:8px 0 8px 20px;padding:0}
+.conversione-cm-v81{font-size:14px;color:#435468;margin-top:5px;min-height:20px}
+.btn-converti-cm-v81{width:auto;padding:8px 12px;margin-top:6px;font-size:14px}
+.badge-selezionato-v81{display:inline-block;background:#167a3a;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin-bottom:8px}
+.totale-parziale-v81{color:#8a5a00!important}
 </style>
 </head>
 
@@ -501,32 +524,32 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=79" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=81" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
 
 <section class="scelta-ingresso" id="scelta-ingresso" aria-labelledby="titolo-scelta-ingresso">
-  <h2 id="titolo-scelta-ingresso">Come vuoi iscriverti?</h2>
-  <p class="intro-scelta">Scegli prima il percorso, poi inserisci i tuoi dati qui sotto.</p>
+  <h2 id="titolo-scelta-ingresso">Chi sei?</h2>
+  <p class="intro-scelta"><b>Puoi fare il preventivo senza registrarti.</b> L’account serve solo se vuoi salvarlo o inviarlo a Melgari.</p>
   <div class="aree-ingresso" role="group" aria-label="Scelta percorso configuratore">
     <button id="btn-modalita-privato" class="privato attiva" type="button" aria-pressed="true">
       <span class="stato-scelta" id="stato-scelta-privato">Selezionato</span>
       <span class="titolo-scelta">PRIVATO</span>
-      <span class="testo-scelta">Percorso guidato e semplice, con le scelte essenziali e meno possibilità di errore.</span>
+      <span class="testo-scelta">Per casa tua. Percorso guidato e semplice: fai il preventivo senza registrarti.</span>
     </button>
     <button id="btn-modalita-business" class="business" type="button" aria-pressed="false">
       <span class="stato-scelta" id="stato-scelta-business">Con Partita IVA</span>
       <span class="titolo-scelta">BUSINESS</span>
-      <span class="testo-scelta">Per aziende e professionisti: più opzioni, accessori e informazioni tecniche dopo la verifica Melgari.</span>
+      <span class="testo-scelta">Per aziende e professionisti con Partita IVA: più opzioni dopo la verifica Melgari.</span>
     </button>
   </div>
-  <p id="nota-modalita" aria-live="polite">Percorso Privato selezionato: accedi o registrati qui sotto per salvare i preventivi.</p>
+  <p id="nota-modalita" aria-live="polite">Privato selezionato: inizia pure, senza registrarti. L’account serve solo per salvare o inviare il preventivo.</p>
 </section>
 
 <div class="barra-utente" id="barra-utente">
   <div id="utente-accesso-chiuso" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-    <span>Hai già un account? Il preventivo si salva e lo ritrovi quando torni.</span>
+    <span>Hai già un account? Accedi per ritrovare i preventivi salvati. Se non ce l’hai, puoi configurare lo stesso.</span>
     <button id="btn-mostra-accesso" class="btn-secondario">Accedi o registrati</button>
   </div>
   <div id="utente-ospite" style="display:none;flex-wrap:wrap;gap:10px;align-items:center;">
@@ -603,13 +626,15 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
   <span class="etichetta-categoria">Accessori di montaggio</span>
   <h2 id="titolo-accessori">Accessori di montaggio</h2>
   <p>Le schede Sigillatura e Fissaggio partono chiuse: aprine una e spunta solo i prodotti che vuoi. Nessun accessorio è preselezionato e le quantità partono da 0; la quantità suggerita è solo un’indicazione. Per la schiuma: 1 bombola ogni 3 metri lineari di perimetro — per una finestra 1000×1600 mm il perimetro è 5,2 m, quindi servono 2 bombole.</p>
+  <div id="riferimento-accessori" class="riferimento-accessori-v80" hidden></div>
+  <div id="editor-accessori-serramento" hidden></div>
   <div id="catalogo-accessori"><p class="nota">Caricamento accessori…</p></div>
 </section>
 
 <section class="sezione-categoria business" id="sezione-altro" aria-labelledby="titolo-altro" hidden>
   <span class="etichetta-categoria">Area Business</span>
   <h2 id="titolo-altro">Altro</h2>
-  <p>Prodotti aggiuntivi da inserire nel preventivo, gestiti da Melgari in Admin.</p>
+  <p>Prodotti aggiuntivi da inserire nel preventivo.</p>
   <div id="catalogo-altro"><p class="nota">Caricamento prodotti…</p></div>
 </section>
 
@@ -618,7 +643,7 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
     <li data-step="1" class="attivo"><span class="n">1</span><span><b>Modello</b><span>Finestra o porta finestra</span></span></li>
     <li data-step="2"><span class="n">2</span><span><b>Misure</b><span>Larghezza, altezza, apertura</span></span></li>
     <li data-step="3"><span class="n">3</span><span><b>Colore e vetro</b><span>Finitura e vetro</span></span></li>
-    <li data-step="4"><span class="n">4</span><span><b>Opzioni</b><span>Ferramenta e profili</span></span></li>
+    <li data-step="4"><span class="n">4</span><span><b>Opzioni</b><span>Facoltative</span></span></li>
     <li data-step="5"><span class="n">5</span><span><b>Riepilogo</b><span>Nome e aggiungi</span></span></li>
   </ol>
   <div class="progress"><i id="barra-progresso"></i></div>
@@ -652,15 +677,27 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
     <!-- STEP 2 -->
     <section class="step" data-step="2">
       <h2>2 · Misure e apertura</h2>
-      <p class="sottotitolo">Il prezzo viene calcolato sulla prima misura di listino uguale o più grande di quella che inserisci.</p>
+      <p class="sottotitolo">Misura guardando la finestra <b>dall’interno della stanza</b>. Qui le misure sono in millimetri: <b>100 cm = 1000 mm</b>.</p>
+      <div class="aiuto-misure-v81">
+        <b>Dove misurare, in breve</b>
+        <ul>
+          <li><b>Larghezza:</b> da muro a muro del foro, in alto, al centro e in basso.</li>
+          <li><b>Altezza:</b> da architrave a davanzale, a destra e a sinistra.</li>
+          <li>Scrivi la <b>misura più piccola</b>: il foro non è mai perfettamente squadrato.</li>
+          <li>Se resta il vecchio telaio, misura lo spazio libero al suo interno, da profilo a profilo.</li>
+        </ul>
+        Non sei sicuro? <a href="rilievo-misure.html" target="_blank" rel="noopener noreferrer">Apri la guida illustrata al rilievo misure</a>: ti aiuta passo passo e può trasferire qui le misure.
+      </div>
       <div class="misure">
         <div>
           <label for="larghezza">Larghezza (mm)</label>
           <input type="number" id="larghezza" value="1000" min="400" max="4000">
+          <div class="conversione-cm-v81" id="conversione-larghezza"></div>
         </div>
         <div>
           <label for="altezza">Altezza (mm)</label>
           <input type="number" id="altezza" value="1600" min="400" max="3000">
+          <div class="conversione-cm-v81" id="conversione-altezza"></div>
         </div>
       </div>
       <p class="nota" id="nota-limiti-misure">Larghezza da 400 a 4000 mm · Altezza da 400 a 3000 mm</p>
@@ -669,11 +706,12 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
         <label for="tipo-apertura">Tipo di apertura</label>
         <select id="tipo-apertura"></select>
       </div>
-      <label for="apertura">Lato di apertura</label>
+      <label for="apertura">Lato di apertura, guardando dall’interno</label>
       <select id="apertura">
-        <option value="DX">Apertura DX (cerniere a destra)</option>
-        <option value="SX">Apertura SX (cerniere a sinistra)</option>
+        <option value="DX">DX: cerniere a destra, maniglia a sinistra</option>
+        <option value="SX">SX: cerniere a sinistra, maniglia a destra</option>
       </select>
+      <p class="nota">Guarda la finestra dall’interno della stanza: il lato delle cerniere è quello opposto alla maniglia.</p>
       <p class="errore" id="errore-misure">Controlla le misure: larghezza 400–4000 mm, altezza 400–3000 mm.</p>
       <div class="nav-step">
         <button type="button" class="btn-secondario-pagina indietro" data-indietro="1">← Indietro</button>
@@ -695,6 +733,7 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
         <option value="singolo">Vetro doppio (a singola camera)</option>
         <option value="triplo">Vetro triplo (a doppia camera)</option>
       </select>
+      <div id="avviso-privacy-vetro" class="avviso-privacy-v81" aria-live="polite"></div>
       <div id="scheda-vetro" class="scheda-vetro" aria-live="polite"></div>
       <div id="blocco-tinta" style="display:none">
         <label for="tinta">Tinta del rivestimento</label>
@@ -710,12 +749,12 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
 
     <!-- STEP 4 -->
     <section class="step" data-step="4">
-      <h2>4 · Opzioni</h2>
-      <p class="sottotitolo" id="sottotitolo-opzioni">Solo le scelte con supplemento compaiono nel prezzo. Le altre restano nel riepilogo della finestra.</p>
+      <h2 id="titolo-opzioni">4 · Opzioni facoltative</h2>
+      <p class="sottotitolo" id="sottotitolo-opzioni">Puoi lasciare le scelte consigliate già impostate e andare avanti: non devi cambiare nulla.</p>
       <div id="opzioni">Caricamento opzioni...</div>
       <div class="nav-step">
         <button type="button" class="btn-secondario-pagina indietro" data-indietro="3">← Indietro</button>
-        <button type="button" data-avanti="5">Avanti: riepilogo →</button>
+        <button type="button" id="btn-avanti-opzioni" data-avanti="5">Lascia le scelte consigliate e vai al riepilogo →</button>
       </div>
     </section>
 
@@ -811,6 +850,7 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
   <div id="riepilogo-voci"></div>
   <div id="riepilogo-extra"></div>
   <div id="riepilogo-totale" style="background:#1d2733;color:white;border-radius:12px;padding:20px;font-size:24px;font-weight:700;text-align:right;"></div>
+  <button type="button" id="btn-accessori-fine-progetto" class="btn-secondario-pagina btn-accessori-fine-progetto" data-accessori-fine-progetto="1">Ordina accessori di montaggio a fine progetto</button>
   <div class="box" style="margin-top:20px;">
     <h3 style="margin-top:0;">I tuoi recapiti (facoltativi)</h3>
     <input type="text" id="richiesta-nome" placeholder="Nome e cognome (per l'intestazione della stampa)" maxlength="80" autocomplete="name">
@@ -852,13 +892,14 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
       controllare le rifilature, che ripartono da zero.
     </p>
     <div style="display:grid;gap:10px;">
-      <button type="button" id="btn-continua-aggiungi">Continua aggiungendo un altro serramento</button>
+      <button type="button" id="btn-vai-accessori-posa">Vai ad accessori e posa →</button>
+      <button type="button" id="btn-continua-aggiungi" class="btn-secondario-pagina">Aggiungi un altro serramento</button>
       <button type="button" id="btn-salva-preventivo" class="btn-secondario-pagina">Salva il preventivo</button>
     </div>
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=79" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=81" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -867,6 +908,7 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
 let stepCorrente = 1;
 const TOT_STEP = 5;
 function vaiStep(n) {
+  document.body.classList.remove("barra-prezzo-nascosta");
   n = Math.max(1, Math.min(TOT_STEP, Number(n) || 1));
   if (n === 3 || n === 4 || n === 5) {
     // le misure devono essere valide prima di andare avanti
@@ -929,6 +971,35 @@ document.getElementById("nome-serramento").addEventListener("input", function(){
   this.classList.remove("input-errore");
   document.getElementById("errore-nome").style.display = "none";
 });
+// v81: aiuto cm/mm. Se sembra una misura in cm, propone la conversione.
+function aggiornaConversioneCm(idCampo, idNota) {
+  const campo = document.getElementById(idCampo);
+  const nota = document.getElementById(idNota);
+  if (!campo || !nota) { return; }
+  const valore = Number(campo.value);
+  if (!isFinite(valore) || valore <= 0) { nota.textContent = ""; return; }
+  if (valore >= 30 && valore <= 300) {
+    nota.innerHTML = "Hai scritto " + valore + ": sono centimetri? " +
+      "<button type='button' class='btn-secondario-pagina btn-converti-cm-v81' data-converti-cm='" + idCampo + "'>Sì, converti in " + (valore * 10) + " mm</button>";
+    const bottone = nota.querySelector("[data-converti-cm]");
+    if (bottone) bottone.addEventListener("click", function () {
+      campo.value = String(valore * 10);
+      campo.dispatchEvent(new Event("input", { bubbles: true }));
+      campo.dispatchEvent(new Event("change", { bubbles: true }));
+      aggiornaConversioneCm(idCampo, idNota);
+    });
+  } else {
+    nota.textContent = "= " + (valore / 10).toLocaleString("it-IT", { maximumFractionDigits: 1 }) + " cm";
+  }
+}
+[["larghezza", "conversione-larghezza"], ["altezza", "conversione-altezza"]].forEach(function (coppia) {
+  const campo = document.getElementById(coppia[0]);
+  if (campo) {
+    campo.addEventListener("input", function () { aggiornaConversioneCm(coppia[0], coppia[1]); });
+    aggiornaConversioneCm(coppia[0], coppia[1]);
+  }
+});
+
 // Aggiorna pill modello e prezzo in barra quando cambia il prezzo
 const osservaPrezzo = new MutationObserver(function(){
   const p = document.getElementById("prezzo");
@@ -1450,34 +1521,38 @@ function aggiornaBadgeProfilo() {
   const sottotitolo = document.getElementById("sottotitolo-opzioni");
   if (!nota) { return; }
   if (profiloB2bApprovato()) {
-    nota.textContent = "BUSINESS attiva: configuratore completo.";
+    nota.textContent = "Business attiva: configuratore completo.";
     if (stato) { stato.textContent = "Account professionale approvato."; }
     if (sottotitolo) {
-      sottotitolo.textContent = "Modalità professionale: sono disponibili tutte le opzioni. Solo le scelte con supplemento compaiono nel prezzo.";
+      sottotitolo.textContent = "Opzioni avanzate professionali: sono disponibili tutte le scelte. Solo quelle con supplemento compaiono nel prezzo.";
     }
   } else if (profiloCorrente.tipo_account === "professionale" && profiloCorrente.stato_b2b === "in_verifica") {
     nota.textContent = modalitaSelezionata() === "privato"
-      ? "PRIVATO selezionato · richiesta Business ancora in verifica."
-      : "BUSINESS in verifica · intanto usi il percorso Privato.";
+      ? "Privato selezionato · richiesta Business ancora in verifica."
+      : "Business in verifica · intanto usi il percorso Privato.";
     if (stato) { stato.textContent = "In verifica presso Melgari."; }
     if (sottotitolo) {
-      sottotitolo.textContent = "Percorso guidato: vedi solo le scelte semplici e sicure. Le opzioni professionali si sbloccano dopo l’approvazione Melgari.";
+      sottotitolo.textContent = "Opzioni facoltative: puoi lasciare le scelte consigliate già impostate e andare avanti.";
     }
   } else if (profiloCorrente.tipo_account === "professionale" && profiloCorrente.stato_b2b === "rifiutato") {
     nota.textContent = "Business non approvato · correggi i dati o continua Privato.";
     if (stato) { stato.textContent = "Richiesta non approvata."; }
     if (sottotitolo) {
-      sottotitolo.textContent = "Percorso guidato: vedi solo le scelte semplici e sicure, così riduci le possibilità di errore.";
+      sottotitolo.textContent = "Opzioni facoltative: puoi lasciare le scelte consigliate già impostate e andare avanti.";
     }
   } else {
     nota.textContent = modalitaSelezionata() === "business"
-      ? "BUSINESS selezionato · accedi e inserisci ragione sociale e P. IVA."
-      : "PRIVATO selezionato · percorso guidato, scelte semplici.";
+      ? "Business selezionato · per attivarlo servono accesso, ragione sociale e P. IVA."
+      : "Privato selezionato: inizia pure, senza registrarti. L’account serve solo per salvare o inviare il preventivo.";
     if (stato) { stato.textContent = profiloCorrente.tipo_account === "professionale" ? "" : "Account privato."; }
     if (sottotitolo) {
-      sottotitolo.textContent = "Percorso guidato: vedi solo le scelte semplici e sicure, così riduci le possibilità di errore.";
+      sottotitolo.textContent = "Opzioni facoltative: puoi lasciare le scelte consigliate già impostate e andare avanti.";
     }
   }
+  const titoloOpzioni = document.getElementById("titolo-opzioni");
+  if (titoloOpzioni) titoloOpzioni.textContent = profiloB2bApprovato() ? "4 · Opzioni avanzate" : "4 · Opzioni facoltative";
+  const btnOpzioni = document.getElementById("btn-avanti-opzioni");
+  if (btnOpzioni) btnOpzioni.textContent = profiloB2bApprovato() ? "Avanti: riepilogo →" : "Lascia le scelte consigliate e vai al riepilogo →";
   document.body.classList.toggle("modalita-privato", !profiloB2bApprovato());
   aggiornaVisibilitaProfilo();
   aggiornaBottoniModalita();
@@ -1913,6 +1988,13 @@ function aggiornaSchedaVetro() {
     nota: ""
   };
   const titolo = dicituraVetro(vetroDaCodice(codice)) || "Vetro";
+  const avvisoPrivacy = document.getElementById("avviso-privacy-vetro");
+  if (avvisoPrivacy) {
+    const satinatoVisibile = Array.from(menu.options).some(function (o) { return o.value === "doppio_satinato" && !o.disabled; });
+    avvisoPrivacy.innerHTML = satinatoVisibile
+      ? "<b>È per il bagno o vuoi privacy?</b> Scegli <b>Vetro doppio satinato</b>: lascia entrare la luce, ma non si vede attraverso."
+      : "<b>È per il bagno o vuoi privacy?</b> Il <b>vetro satinato</b> non è tra le scelte online del percorso Privato, ma questo <b>non significa che non sia disponibile</b>: segnalalo nelle note del preventivo o chiedilo a Melgari, che te lo confermerà con il prezzo.";
+  }
   const dati = (scheda.dati || []).map(function (dato) {
     return '<div class="scheda-vetro-dato"><span>' + dato[0] +
       '</span><strong>' + dato[1] + '</strong></div>';
@@ -5360,6 +5442,7 @@ document.getElementById("btn-aggiungi").addEventListener("click", function () {
 
   mostraCantiere();
   salvaCantiere();
+  document.body.classList.add("barra-prezzo-nascosta");
   if (inModifica) {
     const sez = document.getElementById("sezione-cantiere");
     if (sez) { sez.scrollIntoView({ behavior: "smooth", block: "start" }); }
@@ -5389,6 +5472,12 @@ function continuaAltroSerramento() {
   if (cn) { cn.value = ""; }
   vaiStep(1);
 }
+document.getElementById("btn-vai-accessori-posa").addEventListener("click", function () {
+  document.getElementById("modale-aggiunto").style.display = "none";
+  document.body.classList.add("barra-prezzo-nascosta");
+  const destinazione = document.querySelector(".scheda-accessori-v80") || document.getElementById("blocco-posa-extra") || document.getElementById("sezione-cantiere");
+  if (destinazione) { destinazione.scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
 document.getElementById("btn-continua-aggiungi").addEventListener("click", continuaAltroSerramento);
 document.getElementById("btn-altro-serramento").addEventListener("click", continuaAltroSerramento);
 document.getElementById("btn-chiudi-aggiunto").addEventListener("click", function () {
@@ -6206,9 +6295,13 @@ function totaleKit(){return cantiere.reduce(function(a,f){return a+totaleVoci(f.
 function totalePosa(){ const e=extra(); if(e.posaScelta!=="melgari")return 0;
   return cantiere.reduce(function(a,f){const c=costoPosaFinestra(f);return a+(c===null?0:c);},0); }
 function totaleExtra(){const e=extra();return totaleVoci(e.altro)+totaleVoci(e.accessori)+totaleKit()+totalePosa();}
+function vociPrezzoMancante(voci){return (voci||[]).some(function(v){return Number(v.quantita)>0&&prezzoAccessorio(v)===null;});}
+function totaleParziale(){const e=extra();return vociPrezzoMancante(e.altro)||vociPrezzoMancante(e.accessori)||
+  cantiere.some(function(f){return f.misuraNonStandard||vociPrezzoMancante(f.kitAccessoriAccettato||[]);})||
+  (e.posaScelta==="melgari"&&posaMancanti()>0);}
 window.totaleExtraV64=totaleExtra;
 function prezzoAccessorio(p){ if(!p||p.prezzo===null||p.prezzo===undefined||p.prezzo==="")return null; const n=Number(p.prezzo); return isFinite(n)&&n>=0?n:null; }
-function testoPrezzoAccessorio(p){ const n=prezzoAccessorio(p); return n===null?"Prezzo da definire":formatoEuro(n); }
+function testoPrezzoAccessorio(p){ const n=prezzoAccessorio(p); return n===null?"Prezzo da confermare":formatoEuro(n); }
 
 /* Calcoli kit (testabili) */
 function quantitaSchiuma(larghezza,altezza){ const perimetroM=2*((Number(larghezza)||0)+(Number(altezza)||0))/1000; return Math.max(1,Math.ceil(perimetroM/3)); }
@@ -6287,7 +6380,7 @@ function schedaCatalogo(p,tipo){
     (p.codice?" · Art. "+esc(p.codice):"")+(p.unita?" · "+esc(p.unita):"")+"</div>"+
     (p.link_prodotto?"<div class='meta'><a href='"+esc(p.link_prodotto)+"' target='_blank' rel='noopener noreferrer'>Scheda prodotto ↗</a></div>":"")+
     "<div class='prezzo-prodotto'>"+testoPrezzoAccessorio(p)+(prezzo!==null&&p.unita?" / "+esc(p.unita):"")+"</div>"+
-    (prezzo===null?"<div class='nota-prezzo'>Prezzo da definire: Melgari lo inserirà in Admin. Puoi già segnare la quantità nel serramento; non entra nel totale finché manca il prezzo.</div>":"");
+    (prezzo===null?"<div class='nota-prezzo'>Prezzo da confermare: Melgari te lo confermerà. Puoi già segnare la quantità; finché manca, il totale è parziale.</div>":"");
   const riga=document.createElement("div");riga.className="riga-qta";
   const lab=document.createElement("label");lab.textContent="Quantità";
   const q=document.createElement("input");q.type="number";q.min="0";q.step="1";q.value=tipo==="accessori"?0:Math.max(1,Number(p.quantita_predefinita)||1);q.setAttribute("aria-label","Quantità "+p.nome);
@@ -6306,15 +6399,15 @@ function schedaCatalogo(p,tipo){
     });
     b.addEventListener("click",function(){ if(check.checked)aggiungiVoce(tipo,p,Math.max(1,Number(q.value)||1)); });
   }else{
-    b.disabled=prezzo===null;b.textContent=prezzo===null?"Prezzo da definire":"Aggiungi al preventivo";
-    b.title=prezzo===null?"Disponibile quando Melgari inserisce il prezzo in Admin":"";
+    b.disabled=prezzo===null;b.textContent=prezzo===null?"Prezzo da confermare":"Aggiungi al preventivo";
+    b.title=prezzo===null?"Melgari deve ancora confermare questo prezzo":"";
     b.addEventListener("click",function(){ aggiungiVoce(tipo,p,Math.max(1,Number(q.value)||1)); });
   }
   riga.appendChild(lab);riga.appendChild(b);d.appendChild(riga);return d;
 }
 function disegnaCataloghi(){
   const ca=document.getElementById("catalogo-accessori"),cb=document.getElementById("catalogo-altro");
-  if(ca){ca.innerHTML=""; if(!catalogoAccessori.length)ca.innerHTML="<p class='nota'>Catalogo accessori in preparazione: Melgari lo sta compilando in Admin.</p>";
+  if(ca){ca.innerHTML=""; if(!catalogoAccessori.length)ca.innerHTML="<p class='nota'>Catalogo accessori in preparazione: chiedi a Melgari per i materiali che ti servono.</p>";
     else{[["sigillatura","Sigillatura","Schiuma, nastri, siliconi e adesivi."],["fissaggio","Fissaggio","Viti turbo: scegli la lunghezza adatta all'installazione; in preventivo entra solo quella scelta."]].forEach(function(cat,idx){
       const prodotti=catalogoAccessori.filter(function(p){return categoriaAccessorio(p)===cat[0];}); if(!prodotti.length)return;
       const det=document.createElement("details");det.className="gruppo-accessori";
@@ -6334,7 +6427,7 @@ function disegnaCataloghi(){
           card.insertBefore(sel,card.querySelector(".riga-qta"));return card;};
         g.appendChild(creaSchedaViti(null));}
       det.querySelector(".corpo-gruppo").appendChild(g);ca.appendChild(det);});}}
-  if(cb){cb.innerHTML=""; if(!catalogoAltro.length)cb.innerHTML="<p class='nota'>Nessun prodotto Altro al momento: Melgari può inserirli da Admin (tipologia, nome, immagine, quantità e prezzo).</p>";
+  if(cb){cb.innerHTML=""; if(!catalogoAltro.length)cb.innerHTML="<p class='nota'>Nessun prodotto aggiuntivo disponibile al momento.</p>";
     else{const g=document.createElement("div");g.className="griglia-prodotti";catalogoAltro.forEach(function(p){g.appendChild(schedaCatalogo(p,"altro"));});cb.appendChild(g);}}
 }
 function aggiungiVoce(tipo,p,quantita){
@@ -6350,7 +6443,7 @@ function righeVoci(titolo,lista,tipo){
   lista.forEach(function(v,i){ h+="<div class='riga-extra'><span>"+esc(v.tipologia?v.tipologia+" · ":"")+esc(v.nome)+
     " — "+testoPrezzoAccessorio(v)+(prezzoAccessorio(v)!==null&&v.unita?" / "+esc(v.unita):"")+"</span><span>Qtà "+
     "<input type='number' min='0' step='1' value='"+esc(v.quantita)+"' data-extra-tipo='"+tipo+"' data-extra-i='"+i+"'> <b>"+
-    (prezzoAccessorio(v)===null?"da definire":formatoEuro((Number(v.quantita)||0)*prezzoAccessorio(v)))+"</b></span></div>"; });
+    (prezzoAccessorio(v)===null?"da confermare":formatoEuro((Number(v.quantita)||0)*prezzoAccessorio(v)))+"</b></span></div>"; });
   return h;
 }
 function nomeFinestraPosa(f,i){return (f.nome||("Serramento "+(i+1)))+" · "+(f.modello||"")+" "+f.larghezza+"×"+f.altezza+" mm";}
@@ -6358,18 +6451,17 @@ function bloccoPosaHtml(){
   const e=extra();
   if(!cantiere.length&&!e.altro.length&&!e.accessori.length)return "";
   let h="<div class='blocco-extra'><h3 style='margin-top:0'>Posa</h3><div class='scelte-posa'>";
-  h+="<button type='button' class='scelta-posa"+(e.posaScelta==="autogestione"?" attiva":"")+"' data-posa='autogestione'><b>Posa a carico del cliente</b><br><span class='nota'>Nessun costo di posa Melgari. Compili tu gli accessori di montaggio per ogni serramento.</span></button>";
-  h+="<button type='button' class='scelta-posa"+(e.posaScelta==="melgari"?" attiva":"")+"' data-posa='melgari'><b>Posa Melgari</b><br><span class='nota'>Costo diverso per ogni serramento: una piccola finestra non costa come una portafinestra a tre ante.</span></button>";
+  h+="<button type='button' aria-pressed='"+(e.posaScelta==="autogestione")+"' class='scelta-posa"+(e.posaScelta==="autogestione"?" attiva":"")+"' data-posa='autogestione'>"+(e.posaScelta==="autogestione"?"<span class='badge-selezionato-v81'>✓ Selezionato</span><br>":"")+"<b>Posa a carico del cliente</b><br><span class='nota'>Nessun costo di posa Melgari. Compili tu gli accessori di montaggio per ogni serramento.</span></button>";
+  h+="<button type='button' aria-pressed='"+(e.posaScelta==="melgari")+"' class='scelta-posa"+(e.posaScelta==="melgari"?" attiva":"")+"' data-posa='melgari'>"+(e.posaScelta==="melgari"?"<span class='badge-selezionato-v81'>✓ Selezionato</span><br>":"")+"<b>Posa Melgari</b><br><span class='nota'>Costo diverso per ogni serramento: una piccola finestra non costa come una portafinestra a tre ante.</span></button>";
   h+="</div>";
   if(e.posaScelta==="melgari"){
     h+="<div class='posa-dettaglio'><b>Costi di posa Melgari</b><p class='nota'>Un costo per ogni serramento, impostato da Melgari secondo la tipologia. Compare qui sotto e nel consuntivo totale.</p>";
     cantiere.forEach(function(f,i){const c=costoPosaFinestra(f);
-      h+="<div class='posa-riga'><span>"+esc(nomeFinestraPosa(f,i))+"</span><b>"+(c===null?"Costo posa da definire":formatoEuro(c))+"</b></div>";});
-    if(posaMancanti())h+="<p class='nota'>"+posaMancanti()+" costo/i posa ancora da definire: non sono inclusi nel totale finché Melgari non li definisce.</p>";
+      h+="<div class='posa-riga'><span>"+esc(nomeFinestraPosa(f,i))+"</span><b>"+(c===null?"Costo posa da confermare":formatoEuro(c))+"</b></div>";});
+    if(posaMancanti())h+="<p class='nota'>"+posaMancanti()+" costo/i posa da confermare: finché mancano, il totale è parziale.</p>";
     h+="<div class='riga-extra'><span><b>Totale posa Melgari</b></span><b>"+formatoEuro(totalePosa())+"</b></div></div>";
   }
   h+=righeVoci("Altro",e.altro,"altro")+righeVoci("Accessori di montaggio",e.accessori,"accessori");
-  if(totaleKit()>0)h+="<div class='riga-extra'><span>Accessori di montaggio serramenti</span><b>"+formatoEuro(totaleKit())+"</b></div>";
   return h+"</div>";
 }
 function collegaExtra(cont){
@@ -6386,14 +6478,14 @@ function collegaExtra(cont){
     salvaCantiere(); mostraCantiere();
     if(document.getElementById("pagina-riepilogo").style.display!=="none")disegnaRiepilogo(); });});
 }
-function kitHtml(f,i){
+function kitHtml(f,i,perSerramento){
   const suggerito=kitSuggerito(f), accettato=f.kitAccessoriAccettato||null;
   const perimetro=perimetroMetri(f),bombole=quantitaSchiuma(f.larghezza,f.altezza);
-  let h="<section class='kit-accessori' aria-label='Accessori di montaggio'><h3 class='titolo-accessori-montaggio'>Accessori di montaggio</h3>"+
+  let h="<section class='kit-accessori' aria-label='Accessori di montaggio'><h3 class='titolo-accessori-montaggio'>"+(perSerramento?"Accessori di montaggio per questo serramento":"Accessori di montaggio")+"</h3>"+(perSerramento?"<div class='nota'><b>"+esc(nomeFinestraPosa(f,i))+"</b> — gli accessori scelti qui restano collegati a questa finestra e compaiono nel riepilogo sotto di essa.</div>":"")+
     "<div class='nota'><b>Nessun prodotto è preselezionato.</b> Apri Sigillatura o Fissaggio e spunta solo ciò che vuoi acquistare: le quantità partono da 0 e quella suggerita è solo un’indicazione. Schiuma: perimetro "+
     perimetro.toFixed(1).replace(".",",")+" m ÷ 3 m/bombola = <b>"+bombole+" bombola/e suggerite</b> · Viti suggerite: "+
     quantitaViti(f.larghezza,f.altezza,anteFinestra(f))+" (150 mm dallo spigolo interno, poi una ogni 600 mm, montanti inclusi).</div>";
-  if(!suggerito.length){ return h+"<div class='nota'>Materiali e prezzi saranno disponibili appena Melgari compila il catalogo accessori in Admin.</div></section>"; }
+  if(!suggerito.length){ return h+"<div class='nota'>Materiali e prezzi da confermare con Melgari.</div></section>"; }
   const vitiCatalogo=catalogoAccessori.filter(function(a){return a.regola_tipo==="viti_perimetro";})
     .slice().sort(function(a,b){return (Number(a.lunghezza_mm)||0)-(Number(b.lunghezza_mm)||0);});
   [["sigillatura","Sigillatura","Soudal Soudafoam Windows B2, nastri BG1/WKP3, siliconi e adesivo MS bianco oppure nero."],
@@ -6417,21 +6509,109 @@ function kitHtml(f,i){
           "</select></label>":"")+"</span>"+
       "<span class='controlli-accessorio'><label class='scelta-prodotto' style='margin:0'><input type='checkbox' data-kit-scelto-i='"+i+"' data-kit-scelto-j='"+j+"' data-kit-suggerita='"+esc(Math.max(1,Number(v.quantita)||1))+"'"+gruppo+(scelto?" checked":"")+"><span>Voglio questo prodotto</span></label>"+
       "<label>Quantità <input type='number' min='0' step='1' value='"+esc(qta)+"' data-kit-i='"+i+"' data-kit-j='"+j+"'"+(scelto?"":" disabled")+"></label> <b data-kit-totale>"+
-      (prezzoAccessorio(v)===null?(scelto?"da definire":"—"):formatoEuro(qta*prezzoAccessorio(v)))+"</b></span></div>"; });
+      (prezzoAccessorio(v)===null?(scelto?"da confermare":"—"):formatoEuro(qta*prezzoAccessorio(v)))+"</b></span></div>"; });
     h+="</div></details>"; });
   const prezzoMancante=suggerito.some(function(v){return prezzoAccessorio(v)===null;});
-  if(prezzoMancante)h+="<div class='nota'>Alcuni prezzi sono da definire in Admin: puoi comunque spuntare e segnare le quantità, il totale li escluderà finché Melgari non inserisce il prezzo.</div>";
+  if(prezzoMancante)h+="<div class='nota'>Alcuni prezzi sono da confermare con Melgari: puoi comunque spuntare e segnare le quantità. Finché mancano, il totale è parziale.</div>";
   const scelte=(accettato||[]).filter(function(v){return Number(v.quantita)>0;});
   h+="<div class='mini-riepilogo-accessori'><b>Mini riepilogo accessori:</b> "+(scelte.length?scelte.map(function(v){return esc(v.nome)+" × "+esc(v.quantita);}).join(" · "):"nessuna quantità ancora aggiunta al preventivo.")+"</div>";
   h+="<button type='button' class='btn-secondario-pagina' data-kit-accetta='"+i+"' style='width:auto;padding:9px 14px;margin-top:8px'>"+
      (accettato?"Aggiorna solo i prodotti scelti ✓":"Aggiungi solo i prodotti scelti")+"</button></section>";
   return h;
 }
+
+let accessoriTargetIndex=null, accessoriOrigine="preventivo";
+function totaleAccessoriFinestra(f){return totaleVoci((f&&f.kitAccessoriAccettato)||[]);}
+function cardAccessoriHtml(f,i){
+  const scelte=(f.kitAccessoriAccettato||[]).filter(function(v){return Number(v.quantita)>0;});
+  const mancanti=scelte.some(function(v){return prezzoAccessorio(v)===null;});
+  const stato=scelte.length
+    ? scelte.map(function(v){return esc(v.nome)+" × "+esc(v.quantita);}).join(" · ")+
+      " — <b>"+formatoEuro(totaleAccessoriFinestra(f))+"</b>"+(mancanti?" (totale parziale: alcuni prezzi da confermare)":"")
+    : "Nessun prodotto selezionato.";
+  return "<section class='kit-accessori scheda-accessori-v80' aria-label='Accessori di montaggio'><div class='testo-accessori-v80'>"+
+    "<h3 class='titolo-accessori-montaggio'>Accessori di montaggio</h3>"+
+    "<p class='stato-accessori-v80'>"+stato+"</p></div>"+
+    "<button type='button' class='btn-secondario-pagina btn-accessori-v80' data-accessori-serramento='"+i+"' data-origine-accessori='preventivo'>Accessori di montaggio →</button></section>";
+}
+function renderEditorAccessori(preservaAperture){
+  const editor=document.getElementById("editor-accessori-serramento");
+  const rif=document.getElementById("riferimento-accessori");
+  const catalogo=document.getElementById("catalogo-accessori");
+  const i=accessoriTargetIndex, f=(i===null?null:cantiere[i]);
+  if(!editor||!f){ if(editor)editor.hidden=true; if(rif)rif.hidden=true; if(catalogo)catalogo.hidden=false; return; }
+  const aperti=preservaAperture?Array.prototype.map.call(editor.querySelectorAll("details.gruppo-accessori"),function(d){return d.open;}):[];
+  if(rif){rif.hidden=false;rif.innerHTML="<b>Accessori per: "+esc(nomeFinestraPosa(f,i))+"</b><br><span class='nota'>Sigillatura e Fissaggio partono chiuse: apri una scheda e spunta solo i prodotti che vuoi per questa finestra.</span>";}
+  if(catalogo)catalogo.hidden=true;
+  editor.hidden=false;
+  editor.innerHTML=kitHtml(f,i,true)+
+    "<div class='azioni-editor-accessori-v80'>"+
+    "<button type='button' class='btn-secondario-pagina' data-torna-da-accessori='1'>"+(accessoriOrigine==="riepilogo"?"← Torna al riepilogo":"← Torna al preventivo")+"</button>"+
+    "<button type='button' class='btn-secondario-pagina' data-accessori-fine-progetto='1'>Ordina accessori di montaggio a fine progetto</button></div>";
+  if(aperti.length)editor.querySelectorAll("details.gruppo-accessori").forEach(function(d,idx){if(aperti[idx])d.open=true;});
+  collegaKit();
+}
+function apriAccessoriSerramento(i,origine){
+  if(!cantiere[i])return;
+  accessoriTargetIndex=i; accessoriOrigine=origine||"preventivo";
+  if(typeof applicaCategoria==="function")applicaCategoria("accessori",false);
+  renderEditorAccessori(false);
+  const sez=document.getElementById("sezione-accessori");
+  if(sez)sez.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function apriAccessoriFineProgetto(){
+  accessoriTargetIndex=null;
+  const editor=document.getElementById("editor-accessori-serramento");
+  const rif=document.getElementById("riferimento-accessori");
+  const catalogo=document.getElementById("catalogo-accessori");
+  if(editor)editor.hidden=true; if(rif)rif.hidden=true; if(catalogo)catalogo.hidden=false;
+  if(typeof applicaCategoria==="function")applicaCategoria("accessori",false);
+  const sez=document.getElementById("sezione-accessori");
+  if(sez)sez.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function tornaDaAccessori(){
+  const origine=accessoriOrigine;
+  accessoriTargetIndex=null;
+  const editor=document.getElementById("editor-accessori-serramento");
+  const rif=document.getElementById("riferimento-accessori");
+  const catalogo=document.getElementById("catalogo-accessori");
+  if(editor)editor.hidden=true; if(rif)rif.hidden=true; if(catalogo)catalogo.hidden=false;
+  if(typeof applicaCategoria==="function")applicaCategoria("serramenti",false);
+  mostraCantiere();
+  if(origine==="riepilogo"){ mostraRiepilogo(); }
+  else{
+    const lista=document.getElementById("lista-finestre");
+    if(lista)lista.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+}
+function accessoriRiepilogoHtml(f,i){
+  const scelte=(f.kitAccessoriAccettato||[]).filter(function(v){return Number(v.quantita)>0;});
+  let h="<div class='accessori-riepilogo-v80'><h4>Accessori di montaggio</h4>";
+  if(!scelte.length){ h+="<p class='nota' style='margin:0'>Nessun prodotto selezionato.</p>"; }
+  else{
+    h+="<table>";
+    scelte.forEach(function(v){
+      const prezzo=prezzoAccessorio(v);
+      h+="<tr><td>"+esc(v.categoria==="fissaggio"?"Fissaggio":"Sigillatura")+" · "+esc(v.nome)+" × "+esc(v.quantita)+
+        (prezzo!==null?" ("+formatoEuro(prezzo)+" / "+esc(v.unita||"pz")+")":"")+"</td>"+
+        "<td class='importo'>"+(prezzo===null?"prezzo da confermare":"+"+formatoEuro(Number(v.quantita)*prezzo).replace(/^€\\s*/,"€ "))+"</td></tr>";
+    });
+    h+="<tr><td><b>"+(scelte.some(function(v){return prezzoAccessorio(v)===null;})?"Totale parziale accessori di montaggio":"Totale accessori di montaggio")+"</b></td><td class='importo'>"+formatoEuro(totaleAccessoriFinestra(f))+"</td></tr></table>";
+    if(scelte.some(function(v){return prezzoAccessorio(v)===null;}))
+      h+="<p class='nota'>I prezzi da confermare non sono inclusi: il totale è parziale.</p>";
+  }
+  h+="<button type='button' class='btn-secondario-pagina btn-accessori-riepilogo' data-accessori-serramento='"+i+"' data-origine-accessori='riepilogo'>Accessori di montaggio per questo serramento</button></div>";
+  return h;
+}
 function collegaKit(){
+  document.querySelectorAll("[data-accessori-serramento]").forEach(function(b){if(b.dataset.collegato)return;b.dataset.collegato="1";b.addEventListener("click",function(){
+    apriAccessoriSerramento(Number(b.dataset.accessoriSerramento),b.dataset.origineAccessori||"preventivo"); });});
+  document.querySelectorAll("[data-accessori-fine-progetto]").forEach(function(b){if(b.dataset.collegato)return;b.dataset.collegato="1";b.addEventListener("click",apriAccessoriFineProgetto);});
+  document.querySelectorAll("[data-torna-da-accessori]").forEach(function(b){if(b.dataset.collegato)return;b.dataset.collegato="1";b.addEventListener("click",tornaDaAccessori);});
   document.querySelectorAll("[data-vai-accessori]").forEach(function(b){if(b.dataset.collegato)return;b.dataset.collegato="1";b.addEventListener("click",function(){
     if(typeof applicaCategoria==="function")applicaCategoria("accessori",false);
     const sez=document.getElementById("sezione-accessori"); if(sez)sez.scrollIntoView({behavior:"smooth",block:"start"}); });});
-  document.querySelectorAll("[data-kit-vite-lunghezza]").forEach(function(sel){sel.addEventListener("change",function(){
+  document.querySelectorAll("[data-kit-vite-lunghezza]").forEach(function(sel){if(sel.dataset.collegato)return;sel.dataset.collegato="1";sel.addEventListener("change",function(){
     const i=Number(sel.dataset.kitViteLunghezza),f=cantiere[i]; if(!f)return;
     f.kitViteLunghezzaMm=Number(sel.value)||null;
     if(f.kitAccessoriAccettato){
@@ -6439,8 +6619,9 @@ function collegaKit(){
       const pos=f.kitAccessoriAccettato.findIndex(function(v){return v.tipoVoce==="viti";});
       if(vite&&pos>=0){const q=f.kitAccessoriAccettato[pos].quantita;f.kitAccessoriAccettato[pos]=voceKit(vite,q,"viti");}
     }
-    salvaCantiere(); mostraCantiere(); });});
-  document.querySelectorAll("[data-kit-scelto-i]").forEach(function(check){check.addEventListener("change",function(){
+    salvaCantiere(); mostraCantiere();
+    if(accessoriTargetIndex===i)renderEditorAccessori(true); });});
+  document.querySelectorAll("[data-kit-scelto-i]").forEach(function(check){if(check.dataset.collegato)return;check.dataset.collegato="1";check.addEventListener("change",function(){
     const i=check.dataset.kitSceltoI,j=check.dataset.kitSceltoJ;
     const inp=document.querySelector("[data-kit-i='"+i+"'][data-kit-j='"+j+"']");
     const riga=check.closest(".riga-accessorio-scelta");
@@ -6452,7 +6633,7 @@ function collegaKit(){
       });
     }
   });});
-  document.querySelectorAll("[data-kit-accetta]").forEach(function(b){b.addEventListener("click",function(){
+  document.querySelectorAll("[data-kit-accetta]").forEach(function(b){if(b.dataset.collegato)return;b.dataset.collegato="1";b.addEventListener("click",function(){
     const i=Number(b.dataset.kitAccetta),f=cantiere[i]; if(!f)return;
     const base=kitSuggerito(f);
     document.querySelectorAll("[data-kit-i='"+i+"']").forEach(function(inp){
@@ -6460,7 +6641,10 @@ function collegaKit(){
       const v=base[Number(inp.dataset.kitJ)];
       if(v)v.quantita=check&&check.checked?Math.max(0,Number(inp.value)||0):0; });
     f.kitAccessoriAccettato=base.filter(function(v){return v.quantita>0;});
-    salvaCantiere(); mostraCantiere(); });});
+    salvaCantiere(); mostraCantiere();
+    if(accessoriTargetIndex===i)renderEditorAccessori(true);
+    if(document.getElementById("pagina-riepilogo").style.display!=="none")disegnaRiepilogo();
+    messaggioUtente(f.kitAccessoriAccettato.length?("Accessori aggiornati per "+(f.nome||"questo serramento")+"."):"Nessun prodotto selezionato per "+(f.nome||"questo serramento")+"."); });});
 }
 function aggiornaExtraUI(){
   const blocco=document.getElementById("blocco-posa-extra");
@@ -6468,13 +6652,17 @@ function aggiornaExtraUI(){
   // kit sotto ogni scheda serramento
   document.querySelectorAll("#lista-finestre .scheda-cantiere").forEach(function(scheda,i){
     if(!cantiere[i]||scheda.querySelector(".kit-accessori"))return;
-    const div=document.createElement("div");div.className="scheda-preventivo-v74__accessori";div.innerHTML=kitHtml(cantiere[i],i);
+    const div=document.createElement("div");div.className="scheda-preventivo-v74__accessori";div.innerHTML=cardAccessoriHtml(cantiere[i],i);
     scheda.appendChild(div); });
   collegaKit();
+  const parziale=totaleParziale();
+  const titoloTot=document.querySelector("#totale-preventivo .sinistra b");
+  if(titoloTot)titoloTot.textContent=parziale?"Totale parziale preventivo":"Totale preventivo";
   const tot=document.getElementById("totale-importo");
-  if(tot)tot.textContent=formatoEuro(totaleCantiere());
+  if(tot){tot.textContent=formatoEuro(totaleCantiere());tot.classList.toggle("totale-parziale-v81",parziale);}
   const det=document.getElementById("totale-dettaglio");
   if(det&&totaleExtra()>0)det.textContent+=" · inclusi Altro/accessori di montaggio/posa "+formatoEuro(totaleExtra());
+  if(det&&parziale)det.textContent+=" · mancano alcuni prezzi da confermare con Melgari";
   const conf=document.getElementById("btn-conferma");
   if(conf&&(cantiere.length||extra().altro.length||extra().accessori.length)){conf.disabled=false;conf.className="";}
 }
@@ -6485,10 +6673,18 @@ const mostraOrig=mostraCantiere;
 mostraCantiere=function(){mostraOrig();aggiornaExtraUI();};
 const riepilogoOrig=disegnaRiepilogo;
 disegnaRiepilogo=function(){riepilogoOrig();
+  document.querySelectorAll("#riepilogo-voci .riepilogo-voce").forEach(function(voce,i){
+    const dati=voce.querySelector(".dati"); if(!dati||!cantiere[i]||dati.querySelector(".accessori-riepilogo-v80"))return;
+    const div=document.createElement("div"); div.innerHTML=accessoriRiepilogoHtml(cantiere[i],i);
+    const azioni=dati.querySelector(".azioni-voce");
+    if(azioni)dati.insertBefore(div.firstChild,azioni); else dati.appendChild(div.firstChild);
+  });
+  collegaKit();
   const cont=document.getElementById("riepilogo-extra");
   if(cont){cont.innerHTML=bloccoPosaHtml();collegaExtra(cont);}
   const tot=document.getElementById("riepilogo-totale");
-  if(tot)tot.textContent="Totale: "+formatoEuro(totaleCantiere());
+  if(tot)tot.textContent=(totaleParziale()?"Totale parziale: ":"Totale: ")+formatoEuro(totaleCantiere())+
+    (totaleParziale()?" (mancano alcuni prezzi da confermare con Melgari)":"");
 };
 /* Stampa/PDF: foglio extra prima della scheda LivIng */
 const stampaFogliOrig=stampaFogli;
@@ -6509,7 +6705,7 @@ foglioRiepilogoStampa=function(riferimento){
   if(righe.length){
     const tab=document.createElement("table");tab.className="tabella-riepilogo";
     righe.forEach(function(r){const tr=document.createElement("tr");
-      [r[0],r[1],"Quantità "+r[2],r[3]===null||r[3]===undefined?"Prezzo da definire":formatoEuro(r[2]*r[3])].forEach(function(t){const td=document.createElement("td");td.textContent=t;tr.appendChild(td);});
+      [r[0],r[1],"Quantità "+r[2],r[3]===null||r[3]===undefined?"Prezzo da confermare":formatoEuro(r[2]*r[3])].forEach(function(t){const td=document.createElement("td");td.textContent=t;tr.appendChild(td);});
       tab.appendChild(tr);});
     const pie=foglio.querySelector(".pie-stampa");foglio.insertBefore(tab,pie);
   }
@@ -6520,16 +6716,23 @@ const foglioStampaOrig=foglioStampa;
 foglioStampa=function(f,riferimento,indice,totale){
   const foglio=foglioStampaOrig(f,riferimento,indice,totale);
   if(totale===1){ const e=extra(),pp=prezzoPosa(),righe=[];
-    e.altro.forEach(function(v){righe.push("Altro · "+v.nome+" · Qtà "+v.quantita+" · "+(prezzoAccessorio(v)===null?"prezzo da definire":formatoEuro(v.quantita*prezzoAccessorio(v))));});
-    e.accessori.forEach(function(v){righe.push("Accessori · "+v.nome+" · Qtà "+v.quantita+" · "+(prezzoAccessorio(v)===null?"prezzo da definire":formatoEuro(v.quantita*prezzoAccessorio(v))));});
-    (f.kitAccessoriAccettato||[]).forEach(function(v){righe.push("Accessori di montaggio · "+(v.categoria==="fissaggio"?"Fissaggio":"Sigillatura")+" · "+v.nome+" · Qtà "+v.quantita+" · "+(prezzoAccessorio(v)===null?"prezzo da definire":formatoEuro(v.quantita*prezzoAccessorio(v))));});
-    if(e.posaScelta){const cp=costoPosaFinestra(f);righe.push("Posa · "+(e.posaScelta==="melgari"?"Posa Melgari "+(cp!==null?formatoEuro(cp):"da definire"):"Posa a carico del cliente, nessun costo posa Melgari"));}
+    e.altro.forEach(function(v){righe.push("Altro · "+v.nome+" · Qtà "+v.quantita+" · "+(prezzoAccessorio(v)===null?"prezzo da confermare":formatoEuro(v.quantita*prezzoAccessorio(v))));});
+    e.accessori.forEach(function(v){righe.push("Accessori · "+v.nome+" · Qtà "+v.quantita+" · "+(prezzoAccessorio(v)===null?"prezzo da confermare":formatoEuro(v.quantita*prezzoAccessorio(v))));});
+    (f.kitAccessoriAccettato||[]).forEach(function(v){righe.push("Accessori di montaggio · "+(v.categoria==="fissaggio"?"Fissaggio":"Sigillatura")+" · "+v.nome+" · Qtà "+v.quantita+" · "+(prezzoAccessorio(v)===null?"prezzo da confermare":formatoEuro(v.quantita*prezzoAccessorio(v))));});
+    if(e.posaScelta){const cp=costoPosaFinestra(f);righe.push("Posa · "+(e.posaScelta==="melgari"?"Posa Melgari "+(cp!==null?formatoEuro(cp):"da confermare"):"Posa a carico del cliente, nessun costo posa Melgari"));}
     if(righe.length){const d=document.createElement("div");d.className="nota-stampa";d.style.whiteSpace="pre-line";d.textContent=righe.join("\n");
       foglio.insertBefore(d,foglio.querySelector(".pie-stampa"));} }
   return foglio;
 };
+document.querySelectorAll('#bottoni-categorie button[data-categoria="accessori"]').forEach(function(b){
+  b.addEventListener("click",function(){ accessoriTargetIndex=null;
+    const editor=document.getElementById("editor-accessori-serramento");
+    const rif=document.getElementById("riferimento-accessori");
+    const catalogo=document.getElementById("catalogo-accessori");
+    if(editor)editor.hidden=true; if(rif)rif.hidden=true; if(catalogo)catalogo.hidden=false; });});
 caricaCataloghi();
 aggiornaExtraUI();
+collegaKit();
 })();
 </script>
 
