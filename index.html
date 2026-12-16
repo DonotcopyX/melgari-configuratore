@@ -399,7 +399,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=64" class="btn-admin" target="_blank" rel="noopener noreferrer" onclick="var w=window.open(this.href,'_blank','noopener,noreferrer');return !w;">⚙️ Admin</a>
+      <a href="admin.html?v=66" class="btn-admin" target="_blank" rel="noopener noreferrer" onclick="var w=window.open(this.href,'_blank','noopener,noreferrer');return !w;">⚙️ Admin</a>
     </div>
   </div>
 </header>
@@ -6064,7 +6064,7 @@ caricaVetriDb().then(caricaModelli);
 </script>
 
 <script>
-/* ===== v64: Altro Business, accessori, posa, kit suggerito ===== */
+/* ===== v64-v66: Altro Business, accessori, posa, kit suggerito, viti Würth ===== */
 (function(){
 "use strict";
 let catalogoAltro=[], catalogoAccessori=[], impostazioniPosa=null, cataloghiCaricati=false;
@@ -6078,6 +6078,8 @@ function totaleKit(){return cantiere.reduce(function(a,f){return a+totaleVoci(f.
 function totalePosa(){ const e=extra(),p=prezzoPosa(); return e.posaScelta==="melgari"&&p!==null?p*cantiere.length:0; }
 function totaleExtra(){const e=extra();return totaleVoci(e.altro)+totaleVoci(e.accessori)+totaleKit()+totalePosa();}
 window.totaleExtraV64=totaleExtra;
+function prezzoAccessorio(p){ if(!p||p.prezzo===null||p.prezzo===undefined||p.prezzo==="")return null; const n=Number(p.prezzo); return isFinite(n)&&n>=0?n:null; }
+function testoPrezzoAccessorio(p){ const n=prezzoAccessorio(p); return n===null?"Prezzo da definire":formatoEuro(n); }
 
 /* Calcoli kit (testabili) */
 function quantitaSchiuma(larghezza,altezza){ const perimetroM=2*((Number(larghezza)||0)+(Number(altezza)||0))/1000; return Math.max(1,Math.ceil(perimetroM/3)); }
@@ -6088,10 +6090,23 @@ window.calcoliKitV64={quantitaSchiuma:quantitaSchiuma,vitiSuLato:vitiSuLato,quan
 function anteFinestra(f){ if(ANTE_DISEGNATE[f.modelloId])return ANTE_DISEGNATE[f.modelloId];
   const nome=String(f.modello||""); const m=nome.match(/(\d)\s*ant/i)||nome.match(/\b(?:FI|PF)([123])\b/i);
   return m?Number(m[1]):1; }
-function kitSuggerito(f){ return catalogoAccessori.filter(function(a){return a.regola_tipo&&a.regola_tipo!=="manuale";}).map(function(a){
-  const q=a.regola_tipo==="schiuma_perimetro"?quantitaSchiuma(f.larghezza,f.altezza)
-    :quantitaViti(f.larghezza,f.altezza,anteFinestra(f));
-  return {id:a.id,nome:a.nome,unita:a.unita||"pz",prezzo:Number(a.prezzo)||0,quantita:q,regola:a.regola_descrizione||""};}); }
+function selezionaViteCatalogo(catalogo,lunghezza){
+  const viti=(catalogo||[]).filter(function(a){return a.regola_tipo==="viti_perimetro";})
+    .slice().sort(function(a,b){return (Number(a.lunghezza_mm)||0)-(Number(b.lunghezza_mm)||0);});
+  if(!viti.length)return null;
+  return viti.find(function(a){return Number(a.lunghezza_mm)===Number(lunghezza);})||viti[0];
+}
+window.calcoliKitV66={selezionaViteCatalogo:selezionaViteCatalogo};
+function voceKit(a,q,tipoVoce){ return {id:a.id,codice:a.codice||"",nome:a.nome,immagine_url:a.immagine_url||null,
+  link_prodotto:a.link_prodotto||null,lunghezza_mm:a.lunghezza_mm||null,unita:a.unita||"pz",
+  prezzo:prezzoAccessorio(a),quantita:q,regola:a.regola_descrizione||"",tipoVoce:tipoVoce||a.regola_tipo}; }
+function kitSuggerito(f){
+  const voci=catalogoAccessori.filter(function(a){return a.regola_tipo==="schiuma_perimetro";})
+    .map(function(a){return voceKit(a,quantitaSchiuma(f.larghezza,f.altezza),"schiuma");});
+  const vite=selezionaViteCatalogo(catalogoAccessori,f.kitViteLunghezzaMm);
+  if(vite)voci.push(voceKit(vite,quantitaViti(f.larghezza,f.altezza,anteFinestra(f)),"viti"));
+  return voci;
+}
 
 async function caricaCataloghi(){
   try{
@@ -6106,12 +6121,16 @@ async function caricaCataloghi(){
 }
 function schedaCatalogo(p,tipo){
   const d=document.createElement("div");d.className="scheda-prodotto";
-  d.innerHTML=(p.immagine_url?'<img alt="" src="'+esc(p.immagine_url)+'">':"")+
+  const prezzo=prezzoAccessorio(p);
+  d.innerHTML=(p.immagine_url?'<img alt="" src="'+esc(p.immagine_url)+'">':
+      (p.regola_tipo==="viti_perimetro"?"<div aria-hidden='true' style='font-size:44px;line-height:1.2'>🔩</div>":""))+
     "<h3>"+esc(p.nome)+"</h3><div class='meta'>"+esc(p.tipologia||p.regola_descrizione||"")+
-    (p.unita?" · "+esc(p.unita):"")+"</div><div style='font-weight:800;margin-top:8px'>"+formatoEuro(Number(p.prezzo)||0)+"</div>";
+    (p.codice?" · Art. "+esc(p.codice):"")+(p.unita?" · "+esc(p.unita):"")+"</div>"+
+    (p.link_prodotto?"<div class='meta'><a href='"+esc(p.link_prodotto)+"' target='_blank' rel='noopener noreferrer'>Scheda prodotto Würth ↗</a></div>":"")+
+    "<div style='font-weight:800;margin-top:8px'>"+testoPrezzoAccessorio(p)+(prezzo!==null&&p.unita?" / "+esc(p.unita):"")+"</div>";
   const riga=document.createElement("div");riga.className="riga-qta";
   const q=document.createElement("input");q.type="number";q.min="0";q.step="1";q.value=p.quantita_predefinita||1;q.setAttribute("aria-label","Quantità");
-  const b=document.createElement("button");b.type="button";b.textContent="Aggiungi al preventivo";
+  const b=document.createElement("button");b.type="button";b.textContent=prezzo===null?"Prezzo da definire":"Aggiungi al preventivo";b.disabled=prezzo===null;
   b.addEventListener("click",function(){ aggiungiVoce(tipo,p,Number(q.value)||0); });
   riga.appendChild(q);riga.appendChild(b);d.appendChild(riga);return d;
 }
@@ -6126,16 +6145,16 @@ function aggiungiVoce(tipo,p,quantita){
   if(quantita<=0)return; const e=extra(),lista=e[tipo];
   const esistente=lista.find(function(v){return String(v.id)===String(p.id);});
   if(esistente)esistente.quantita=(Number(esistente.quantita)||0)+quantita;
-  else lista.push({id:p.id,tipologia:p.tipologia||"",nome:p.nome,immagine_url:p.immagine_url||null,unita:p.unita||"pz",prezzo:Number(p.prezzo)||0,quantita:quantita});
+  else lista.push({id:p.id,codice:p.codice||"",tipologia:p.tipologia||"",nome:p.nome,immagine_url:p.immagine_url||null,link_prodotto:p.link_prodotto||null,lunghezza_mm:p.lunghezza_mm||null,unita:p.unita||"pz",prezzo:prezzoAccessorio(p),quantita:quantita});
   salvaCantiere(); mostraCantiere(); messaggioUtente("Aggiunto al preventivo: "+p.nome);
 }
 function righeVoci(titolo,lista,tipo){
   if(!lista.length)return "";
   let h="<h3 style='margin:14px 0 4px'>"+esc(titolo)+"</h3>";
   lista.forEach(function(v,i){ h+="<div class='riga-extra'><span>"+esc(v.tipologia?v.tipologia+" · ":"")+esc(v.nome)+
-    " — "+formatoEuro(Number(v.prezzo)||0)+(v.unita?" / "+esc(v.unita):"")+"</span><span>Qtà "+
+    " — "+testoPrezzoAccessorio(v)+(prezzoAccessorio(v)!==null&&v.unita?" / "+esc(v.unita):"")+"</span><span>Qtà "+
     "<input type='number' min='0' step='1' value='"+esc(v.quantita)+"' data-extra-tipo='"+tipo+"' data-extra-i='"+i+"'> <b>"+
-    formatoEuro((Number(v.quantita)||0)*(Number(v.prezzo)||0))+"</b></span></div>"; });
+    (prezzoAccessorio(v)===null?"da definire":formatoEuro((Number(v.quantita)||0)*prezzoAccessorio(v)))+"</b></span></div>"; });
   return h;
 }
 function bloccoPosaHtml(){
@@ -6168,14 +6187,34 @@ function kitHtml(f,i){
     quantitaViti(f.larghezza,f.altezza,anteFinestra(f))+" (120 mm dagli angoli, poi ogni 350 mm).</div>";
   if(!suggerito.length){ return h+"<div class='nota'>Materiali e prezzi del kit saranno disponibili appena Melgari compila il catalogo accessori in Admin.</div></div>"; }
   const righe=accettato||suggerito;
-  righe.forEach(function(v,j){ h+="<div class='riga-extra'><span>"+esc(v.nome)+" — "+formatoEuro(v.prezzo)+" / "+esc(v.unita)+"</span>"+
+  const vitiCatalogo=catalogoAccessori.filter(function(a){return a.regola_tipo==="viti_perimetro";})
+    .slice().sort(function(a,b){return (Number(a.lunghezza_mm)||0)-(Number(b.lunghezza_mm)||0);});
+  righe.forEach(function(v,j){
+    const isViti=v.tipoVoce==="viti"||vitiCatalogo.some(function(a){return String(a.id)===String(v.id);});
+    h+="<div class='riga-extra'><span>"+esc(v.nome)+(v.codice?" · Art. "+esc(v.codice):"")+" — "+testoPrezzoAccessorio(v)+
+      (prezzoAccessorio(v)!==null?" / "+esc(v.unita):"")+
+      (v.link_prodotto?" · <a href='"+esc(v.link_prodotto)+"' target='_blank' rel='noopener noreferrer'>Würth ↗</a>":"")+
+      (isViti&&vitiCatalogo.length>1?"<br><label>Lunghezza vite <select data-kit-vite-lunghezza='"+i+"'>"+
+        vitiCatalogo.map(function(a){return "<option value='"+esc(a.lunghezza_mm)+"'"+(Number(a.lunghezza_mm)===Number(v.lunghezza_mm)?" selected":"")+">7,5 × "+esc(a.lunghezza_mm)+" mm</option>";}).join("")+
+        "</select></label>":"")+"</span>"+
     "<span>Qtà <input type='number' min='0' step='1' value='"+esc(v.quantita)+"' data-kit-i='"+i+"' data-kit-j='"+j+"'> <b>"+
-    formatoEuro(v.quantita*v.prezzo)+"</b></span></div>"; });
-  h+="<button type='button' class='btn-secondario-pagina' data-kit-accetta='"+i+"' style='width:auto;padding:9px 14px;margin-top:8px'>"+
-     (accettato?"Kit nel preventivo ✓ (aggiorna quantità)":"Accetta kit suggerito")+"</button></div>";
+    (prezzoAccessorio(v)===null?"da definire":formatoEuro(v.quantita*prezzoAccessorio(v)))+"</b></span></div>"; });
+  const prezzoMancante=righe.some(function(v){return prezzoAccessorio(v)===null;});
+  if(prezzoMancante)h+="<div class='nota'>Prezzo kit da definire: Melgari lo inserirà in Admin, nessun importo viene inventato.</div>";
+  h+="<button type='button' class='btn-secondario-pagina' data-kit-accetta='"+i+"'"+(prezzoMancante?" disabled":"")+" style='width:auto;padding:9px 14px;margin-top:8px'>"+
+     (prezzoMancante?"Kit in attesa di prezzo":(accettato?"Kit nel preventivo ✓ (aggiorna quantità)":"Accetta kit suggerito"))+"</button></div>";
   return h;
 }
 function collegaKit(){
+  document.querySelectorAll("[data-kit-vite-lunghezza]").forEach(function(sel){sel.addEventListener("change",function(){
+    const i=Number(sel.dataset.kitViteLunghezza),f=cantiere[i]; if(!f)return;
+    f.kitViteLunghezzaMm=Number(sel.value)||null;
+    if(f.kitAccessoriAccettato){
+      const vite=selezionaViteCatalogo(catalogoAccessori,f.kitViteLunghezzaMm);
+      const pos=f.kitAccessoriAccettato.findIndex(function(v){return v.tipoVoce==="viti";});
+      if(vite&&pos>=0){const q=f.kitAccessoriAccettato[pos].quantita;f.kitAccessoriAccettato[pos]=voceKit(vite,q,"viti");}
+    }
+    salvaCantiere(); mostraCantiere(); });});
   document.querySelectorAll("[data-kit-accetta]").forEach(function(b){b.addEventListener("click",function(){
     const i=Number(b.dataset.kitAccetta),f=cantiere[i]; if(!f)return;
     const base=f.kitAccessoriAccettato||kitSuggerito(f);
@@ -6231,7 +6270,7 @@ foglioRiepilogoStampa=function(riferimento){
   if(righe.length){
     const tab=document.createElement("table");tab.className="tabella-riepilogo";
     righe.forEach(function(r){const tr=document.createElement("tr");
-      [r[0],r[1],"Qtà "+r[2],formatoEuro(r[2]*r[3])].forEach(function(t){const td=document.createElement("td");td.textContent=t;tr.appendChild(td);});
+      [r[0],r[1],"Qtà "+r[2],r[3]===null||r[3]===undefined?"Prezzo da definire":formatoEuro(r[2]*r[3])].forEach(function(t){const td=document.createElement("td");td.textContent=t;tr.appendChild(td);});
       tab.appendChild(tr);});
     const pie=foglio.querySelector(".pie-stampa");foglio.insertBefore(tab,pie);
   }
@@ -6242,9 +6281,9 @@ const foglioStampaOrig=foglioStampa;
 foglioStampa=function(f,riferimento,indice,totale){
   const foglio=foglioStampaOrig(f,riferimento,indice,totale);
   if(totale===1){ const e=extra(),pp=prezzoPosa(),righe=[];
-    e.altro.forEach(function(v){righe.push("Altro · "+v.nome+" · Qtà "+v.quantita+" · "+formatoEuro(v.quantita*v.prezzo));});
-    e.accessori.forEach(function(v){righe.push("Accessori · "+v.nome+" · Qtà "+v.quantita+" · "+formatoEuro(v.quantita*v.prezzo));});
-    (f.kitAccessoriAccettato||[]).forEach(function(v){righe.push("Kit · "+v.nome+" · Qtà "+v.quantita+" · "+formatoEuro(v.quantita*v.prezzo));});
+    e.altro.forEach(function(v){righe.push("Altro · "+v.nome+" · Qtà "+v.quantita+" · "+(prezzoAccessorio(v)===null?"prezzo da definire":formatoEuro(v.quantita*prezzoAccessorio(v))));});
+    e.accessori.forEach(function(v){righe.push("Accessori · "+v.nome+" · Qtà "+v.quantita+" · "+(prezzoAccessorio(v)===null?"prezzo da definire":formatoEuro(v.quantita*prezzoAccessorio(v))));});
+    (f.kitAccessoriAccettato||[]).forEach(function(v){righe.push("Kit · "+v.nome+" · Qtà "+v.quantita+" · "+(prezzoAccessorio(v)===null?"prezzo da definire":formatoEuro(v.quantita*prezzoAccessorio(v))));});
     if(e.posaScelta)righe.push("Posa · "+(e.posaScelta==="melgari"?"Posa Melgari "+(pp!==null?formatoEuro(pp):"da definire"):"Autogestione, nessun costo posa"));
     if(righe.length){const d=document.createElement("div");d.className="nota-stampa";d.style.whiteSpace="pre-line";d.textContent=righe.join("\n");
       foglio.insertBefore(d,foglio.querySelector(".pie-stampa"));} }
