@@ -32,7 +32,7 @@ td select{width:100%;min-width:170px;}
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1100px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=59" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1100px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=64" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -112,6 +112,20 @@ const SEZIONI = [
     colonne: [c("larghezza", "Larghezza", "number"), c("altezza", "Altezza", "number"), c("prezzo", "Prezzo (€)", "number"), c("costo", "Costo (€)", "number"), c("altezza_maniglia", "H maniglia", "ro")],
     nuovo: [c("larghezza", "Larghezza", "number"), c("altezza", "Altezza", "number"), c("prezzo", "Prezzo", "number"), c("costo", "Costo", "number")] },
 
+  { id: "altro", titolo: "Altro (Business)", tabella: "prodotti_altro", ordine: ["ordine","id"], elimina: true,
+    info: "Prodotti liberi per clienti Business approvati: tipologia, nome, immagine (URL o caricamento), quantita' proposta e prezzo. Compaiono nella sezione Altro del configuratore.",
+    colonne: [c("tipologia","Tipologia","text"), c("nome","Nome prodotto","text"), c("immagine_url","Immagine URL","text"), c("quantita_predefinita","Quantita'","number"), c("prezzo","Prezzo (€)","number"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
+    nuovo: [c("tipologia","Tipologia","text"), c("nome","Nome prodotto","text"), c("immagine_url","Immagine (file)","image"), c("quantita_predefinita","Quantita'","number"), c("prezzo","Prezzo (€)","number")] },
+
+  { id: "accessori", titolo: "Accessori montaggio", tabella: "accessori_montaggio", ordine: ["ordine","id"], elimina: true,
+    info: "Catalogo accessori: nome, immagine, unita', prezzo e regola kit. Regole: manuale, schiuma_perimetro (1 ogni 3 m lineari), viti_perimetro (120 mm dagli angoli, poi ogni 350 mm).",
+    colonne: [c("nome","Nome","text"), c("immagine_url","Immagine URL","text"), c("unita","Unita'","text"), c("prezzo","Prezzo (€)","number"), c("regola_tipo","Regola kit","regola"), c("regola_descrizione","Descrizione regola","text"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
+    nuovo: [c("nome","Nome accessorio","text"), c("immagine_url","Immagine (file)","image"), c("unita","Unita' (pz, bombola...)","text"), c("prezzo","Prezzo (€)","number"), c("regola_tipo","Regola kit","regola"), c("regola_descrizione","Descrizione regola","text")] },
+
+  { id: "posa", titolo: "Posa Melgari", tabella: "impostazioni_posa", ordine: ["id"],
+    info: "Costo posa per singolo serramento. Lascia vuoto finche' il prezzo non e' deciso: nel configuratore la Posa Melgari restera' 'da definire' e non verra' inventato nessun importo.",
+    colonne: [c("id","Id","ro"), c("prezzo_posa_serramento","Prezzo posa / serramento (€)","number"), c("nota","Nota","text")] },
+
   { id: "importa", titolo: "Carica file XML",
     info: "Carica uno o piu' file XML di Opera Commesse nel database. Se il listino esiste gia', viene aggiornato." }
 ];
@@ -133,6 +147,22 @@ function campo(col, valore) {
     sel.value = ["privato", "b2b", "entrambi"].indexOf(valore) !== -1 ? valore : "";
     return sel;
   }
+  if (col.t === "regola") {
+    const sel = h("select");
+    [["manuale","Manuale"],["schiuma_perimetro","Schiuma: 1 ogni 3 m"],["viti_perimetro","Viti perimetro"]].forEach(function(v){ sel.appendChild(h("option",{value:v[0],textContent:v[1]})); });
+    sel.value = valore || "manuale"; return sel;
+  }
+  if (col.t === "image") {
+    const f = h("input", { type: "file", accept: "image/*" });
+    f.dataset.url = "";
+    f.addEventListener("change", function(){
+      const file = f.files && f.files[0]; if (!file) { return; }
+      const lettore = new FileReader();
+      lettore.onload = function(){ f.dataset.url = String(lettore.result || ""); };
+      lettore.readAsDataURL(file);
+    });
+    return f;
+  }
   if (col.t === "check") { return h("input", { type: "checkbox", checked: !!valore }); }
   if (col.t === "color") { return h("input", { type: "color", value: valore || "#ffffff" }); }
   if (col.t === "number") { return h("input", { type: "number", step: "0.01", value: (valore === null || valore === undefined) ? "" : valore }); }
@@ -140,6 +170,7 @@ function campo(col, valore) {
 }
 
 function leggi(col, i) {
+  if (col.t === "image") { return i.dataset.url || null; }
   if (col.t === "visibilita") { return i.value === "" ? null : i.value; }
   if (col.t === "check") { return i.checked; }
   if (col.t === "number") { return i.value === "" ? null : Number(i.value); }
@@ -658,7 +689,7 @@ bs.addEventListener("click", async function () {
       if (s.id === "vetri") { riga2.codice = String(riga2.codice).toLowerCase().replace(/\s+/g, "-"); }
       if (s.listino) { riga2.listino_id = ctx.listino; }
       if (s.variante) { riga2.variant = ctx.variante; }
-      const vuoto = s.nuovo.some(function (col) { return col.t !== "check" && (riga2[col.k] === null || riga2[col.k] === ""); });
+      const vuoto = s.nuovo.some(function (col) { return col.t !== "check" && col.t !== "image" && col.k !== "regola_descrizione" && (riga2[col.k] === null || riga2[col.k] === ""); });
       if (vuoto) { scrivi("Compila tutti i campi.", false); return; }
       const { error } = await db.from(s.tabella).insert(riga2);
       scrivi(error ? "Errore: " + error.message : "Aggiunto.", !error);
