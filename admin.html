@@ -32,7 +32,7 @@ td select{width:100%;min-width:170px;}
 </head>
 <body>
 
-<h1>Gestione Configuratore Melgari</h1>
+<div class="in-alto"><h1>Gestione Configuratore Melgari</h1><a href="index.html" style="display:inline-block;padding:9px 14px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -224,6 +224,56 @@ async function caricaDati(s) {
 }
 
 // ---------- Caricamento dei file XML ----------
+// L'Edge Function import-xml puo' saltare alcune varianti (verificato
+// 2026-12-16 su FI1: presenti doppio/acustico/satinato, assenti triplo ed
+// ECLAZ, che restava grigio nel configuratore). Dopo l'import completiamo
+// dal browser Admin le sole righe prezzi mancanti leggendo lo stesso XML:
+// nessuna riga esistente viene modificata, NA esclusi.
+function normalizzaVarianteImport(testo) {
+  return String(testo == null ? "" : testo).normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
+}
+async function completaPrezziDaXml(testoXml, listinoId) {
+  const doc = new DOMParser().parseFromString(testoXml, "text/xml");
+  if (doc.querySelector("parsererror")) { throw new Error("XML non leggibile per il completamento prezzi"); }
+  const desiderate = [];
+  doc.querySelectorAll("price").forEach(function (nodo) {
+    const leggi = function (tag) { const e = nodo.querySelector(tag); return e ? e.textContent.trim() : ""; };
+    const prezzo = Number(leggi("prc_price"));
+    const larghezza = Number(leggi("prc_width"));
+    const altezza = Number(leggi("prc_height"));
+    if (!leggi("prc_variant") || !isFinite(prezzo) || !isFinite(larghezza) || !isFinite(altezza)) { return; }
+    const costo = Number(leggi("prc_cost"));
+    const maniglia = Number(leggi("prc_handle_height"));
+    desiderate.push({
+      listino_id: listinoId, variant: leggi("prc_variant"),
+      larghezza: larghezza, altezza: altezza, prezzo: prezzo,
+      costo: isFinite(costo) ? costo : null,
+      altezza_maniglia: isFinite(maniglia) ? maniglia : null
+    });
+  });
+  const esistenti = new Set();
+  for (let da = 0; ; da += 1000) {
+    const { data, error } = await db.from("prezzi")
+      .select("variant,larghezza,altezza").eq("listino_id", listinoId)
+      .order("variant").order("larghezza").order("altezza").range(da, da + 999);
+    if (error) { throw new Error("verifica prezzi esistenti: " + error.message); }
+    (data || []).forEach(function (r) {
+      esistenti.add(normalizzaVarianteImport(r.variant) + "|" + r.larghezza + "|" + r.altezza);
+    });
+    if (!data || data.length < 1000) { break; }
+  }
+  const mancanti = desiderate.filter(function (r) {
+    return !esistenti.has(normalizzaVarianteImport(r.variant) + "|" + r.larghezza + "|" + r.altezza);
+  });
+  for (let i = 0; i < mancanti.length; i += 200) {
+    const { error } = await db.from("prezzi").insert(mancanti.slice(i, i + 200));
+    if (error) { throw new Error("inserimento varianti mancanti: " + error.message); }
+  }
+  const variantiXml = Array.from(new Set(desiderate.map(function (r) { return r.variant; })));
+  return { righeXml: desiderate.length, inserite: mancanti.length, varianti: variantiXml };
+}
+
 function disegnaImporta(cont) {
   const file = h("input", { type: "file", accept: ".xml,text/xml,application/xml", multiple: true });
   const pw = h("input", { type: "password", placeholder: "Password di importazione" });
@@ -263,7 +313,10 @@ function disegnaImporta(cont) {
         let dati = {};
         try { dati = await res.json(); } catch (e) { dati = {}; }
         if (res.ok && dati.success) {
-          riga.textContent = f.name + ": caricato (listino id " + dati.listino_id + ").";
+          const completamento = await completaPrezziDaXml(testo, dati.listino_id);
+          riga.textContent = f.name + ": caricato (listino id " + dati.listino_id + "), " +
+            completamento.varianti.length + " varianti verificate, " +
+            completamento.inserite + " righe prezzi mancanti aggiunte.";
           riga.className = "ok";
           caricati++;
         } else {
@@ -392,7 +445,14 @@ async function mostra(s) {
   if (modificabile) { barra.appendChild(nuovoBottoneSalva()); }
 
   async function caricaVarianti() {
-    const { data } = await db.from("prezzi").select("variant").eq("listino_id", ctx.listino);
+    const data = [];
+    for (let da = 0; ; da += 1000) {
+      const esito = await db.from("prezzi").select("variant").eq("listino_id", ctx.listino)
+        .order("variant").order("larghezza").order("altezza").range(da, da + 999);
+      if (esito.error || !esito.data) { break; }
+      data.push.apply(data, esito.data);
+      if (esito.data.length < 1000) { break; }
+    }
     const nomi = [];
     (data || []).forEach(function (r) { if (nomi.indexOf(r.variant) === -1) { nomi.push(r.variant); } });
     selV.innerHTML = "";
