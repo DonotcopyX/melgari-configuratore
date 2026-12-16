@@ -581,7 +581,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=91" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=92" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -966,7 +966,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=91" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=92" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -3257,7 +3257,11 @@ function aggiornaDettaglioManiglia() {
 }
 function disegnaManiglie() {
   const menu=menuManigliaCorrente;
-  if(!menu || !menu.isConnected) return;
+  // v92: popola anche prima dell'inserimento nel DOM. Prima il controllo
+  // nasceva vuoto (isConnected=false) e restava vuoto se il caricamento
+  // DB era gia' finito o l'SQL maniglie non era stato eseguito.
+  if(!menu) return;
+  if(!catalogoManiglie.length) catalogoManiglie=MANIGLIE_RISERVA.slice();
   popolaFiltriManiglie();
   const attive=catalogoManiglie.filter(function(m){return m.attivo!==false;});
   const visibili=attive.filter(function(m){return (!filtroManigliaMarca||m.marca===filtroManigliaMarca)&&(!filtroManigliaFinitura||m.finitura===filtroManigliaFinitura);});
@@ -3283,7 +3287,7 @@ function disegnaManiglie() {
     visibili.filter(function(m){return (m.marca||"Altre marche")===marca;}).forEach(function(m){aggiungiVoce(g,m);});
     menu.appendChild(g);
   });
-  if(scelta) menu.value=scelta.codice;
+  if(scelta){ menu.value=scelta.codice; if(menu.selectedIndex<0) menu.selectedIndex=0; }
   const conteggio=document.getElementById("conteggio-maniglie");
   if(conteggio) conteggio.textContent=(filtroManigliaMarca||filtroManigliaFinitura)
     ? visibili.length+" di "+attive.length+" modelli" : attive.length+" modelli";
@@ -3371,7 +3375,11 @@ async function caricaManiglieDb() {
       .eq("attivo", true).order("ordine", { ascending:true }).order("id", { ascending:true });
     if (!error && data && data.length) {
       const daDb = {}; data.forEach(function(m){ daDb[m.codice]=m; });
-      catalogoManiglie = MANIGLIE_RISERVA.map(function(m){ return Object.assign({}, m, daDb[m.codice] || {}); })
+      catalogoManiglie = MANIGLIE_RISERVA.map(function(m){
+        const db=daDb[m.codice] || {}; const unita=Object.assign({}, m);
+        Object.keys(db).forEach(function(k){ if(db[k]!==null && db[k]!==undefined && db[k]!=="") unita[k]=db[k]; });
+        return unita;
+      })
         .concat(data.filter(function(m){ return !MANIGLIE_RISERVA.some(function(r){ return r.codice===m.codice; }); }))
         .sort(function(a,b){ return (a.ordine||0)-(b.ordine||0); });
       if (!catalogoManiglie.some(function(m){ return m.codice === manigliaSceltaCodice; })) {
