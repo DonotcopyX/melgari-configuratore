@@ -6,15 +6,15 @@
 <title>Gestione Configuratore Melgari</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:30px;}
-.box{max-width:1100px;margin:0 auto 20px auto;background:white;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
-input,select{padding:9px;border:1px solid #ccc;border-radius:8px;font-size:14px;box-sizing:border-box;}
+body{font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:24px;}
+.box{max-width:1440px;margin:0 auto 20px auto;background:white;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
+input,select,textarea{padding:9px;border:1px solid #ccc;border-radius:8px;font-size:14px;box-sizing:border-box;}
 input[type=color]{padding:2px;height:36px;width:60px;}
 button{padding:9px 14px;background:#0066cc;color:white;border:none;border-radius:8px;cursor:pointer;font-size:14px;}
 button:hover{background:#004c99;}
 button.grigio{background:#6b7480;}
 button.rosso{background:#c62828;}
-table{width:100%;border-collapse:collapse;margin:10px 0;}
+table{width:100%;min-width:980px;border-collapse:separate;border-spacing:0;margin:10px 0;}
 th,td{text-align:left;padding:6px;border-bottom:1px solid #eee;font-size:14px;vertical-align:middle;}
 td input[type=text],td input[type=number]{width:100%;}
 td select{width:100%;min-width:170px;}
@@ -27,12 +27,17 @@ td select{width:100%;min-width:170px;}
 .errore{color:#c62828;}
 #tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
 .in-alto{display:flex;justify-content:space-between;align-items:center;}
-.scorri{overflow-x:auto;}
+.scorri{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+th.col-nome,td.col-nome{position:sticky;left:0;z-index:2;width:38%;min-width:360px;max-width:520px;background:#fff;box-shadow:8px 0 10px -10px rgba(0,0,0,.45);}
+th.col-nome{z-index:3;font-size:15px;}
+.campo-nome{display:block;width:100%;min-height:48px;box-sizing:border-box;resize:vertical;font:600 16px/1.35 Arial,sans-serif;color:#111;white-space:normal;overflow-wrap:anywhere;}
+.riga .campo-nome{flex:1 1 100%;order:-1;min-width:min(100%,520px);}
+@media (max-width:700px){body{padding:12px}.box{padding:14px}table{min-width:900px}th.col-nome,td.col-nome{min-width:300px;width:300px}.campo-nome{font-size:16px}}
 </style>
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1100px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=68" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=69" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -114,13 +119,13 @@ const SEZIONI = [
 
   { id: "altro", titolo: "Altro (Business)", tabella: "prodotti_altro", ordine: ["ordine","id"], elimina: true,
     info: "Prodotti liberi per clienti Business approvati: tipologia, nome, immagine (URL o caricamento), quantita' proposta e prezzo. Compaiono nella sezione Altro del configuratore.",
-    colonne: [c("tipologia","Tipologia","text"), c("nome","Nome prodotto","text"), c("immagine_url","Immagine URL","text"), c("quantita_predefinita","Quantita'","number"), c("prezzo","Prezzo (€)","number"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
-    nuovo: [c("tipologia","Tipologia","text"), c("nome","Nome prodotto","text"), c("immagine_url","Immagine (file)","image"), c("quantita_predefinita","Quantita'","number"), c("prezzo","Prezzo (€)","number")] },
+    colonne: [c("nome","Nome prodotto","nome"), c("tipologia","Tipologia","text"), c("immagine_url","Immagine URL","text"), c("quantita_predefinita","Quantita'","number"), c("prezzo","Prezzo (€)","number"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
+    nuovo: [c("nome","Nome prodotto","nome"), c("tipologia","Tipologia","text"), c("immagine_url","Immagine (file)","image"), c("quantita_predefinita","Quantita'","number"), c("prezzo","Prezzo (€)","number")] },
 
   { id: "accessori", titolo: "Accessori montaggio", tabella: "accessori_montaggio", ordine: ["ordine","id"], elimina: true,
     info: "Catalogo accessori diviso in Sigillatura (schiuma Soudal Soudafoam Windows B2 750 ml, nastri, siliconi, adesivi) e Fissaggio (viti). Descrizione regola = testo libero visibile al cliente; la quantita' suggerita la calcola la Regola. Prezzo vuoto = da definire. Viti: 150 mm dallo spigolo interno, poi una ogni 600 mm; il cliente sceglie una sola lunghezza.",
-    colonne: [c("categoria","Categoria","categoria_accessorio"), c("codice","Codice articolo","text"), c("nome","Nome","text"), c("immagine_url","Immagine URL","text"), c("link_prodotto","Link prodotto","text"), c("lunghezza_mm","Lunghezza mm","number"), c("unita","Unita'","text"), c("prezzo","Prezzo (€, vuoto=da definire)","number"), c("regola_tipo","Regola quantita'","regola"), c("regola_descrizione","Descrizione regola / dati tecnici (testo)","textarea"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
-    nuovo: [c("categoria","Categoria","categoria_accessorio"), c("codice","Codice articolo","text"), c("nome","Nome accessorio","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("lunghezza_mm","Lunghezza mm","number"), c("unita","Unita' (pz, bombola, m...)","text"), c("prezzo","Prezzo (€, vuoto=da definire)","number"), c("regola_tipo","Regola quantita'","regola"), c("regola_descrizione","Descrizione regola / dati tecnici (testo)","textarea")] },
+    colonne: [c("nome","Nome accessorio","nome"), c("categoria","Categoria","categoria_accessorio"), c("codice","Codice articolo","text"), c("immagine_url","Immagine URL","text"), c("link_prodotto","Link prodotto","text"), c("lunghezza_mm","Lunghezza mm","number"), c("unita","Unita'","text"), c("prezzo","Prezzo (€, vuoto=da definire)","number"), c("regola_tipo","Regola quantita'","regola"), c("regola_descrizione","Descrizione regola / dati tecnici (testo)","textarea"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
+    nuovo: [c("nome","Nome accessorio","nome"), c("categoria","Categoria","categoria_accessorio"), c("codice","Codice articolo","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("lunghezza_mm","Lunghezza mm","number"), c("unita","Unita' (pz, bombola, m...)","text"), c("prezzo","Prezzo (€, vuoto=da definire)","number"), c("regola_tipo","Regola quantita'","regola"), c("regola_descrizione","Descrizione regola / dati tecnici (testo)","textarea")] },
 
   { id: "posa", titolo: "Posa Melgari", tabella: "impostazioni_posa", ordine: ["id"],
     info: "Costo posa per singolo serramento. Lascia vuoto finche' il prezzo non e' deciso: nel configuratore la Posa Melgari restera' 'da definire' e non verra' inventato nessun importo.",
@@ -168,6 +173,7 @@ function campo(col, valore) {
     });
     return f;
   }
+  if (col.t === "nome") { const t=h("textarea", { rows: 2, className: "campo-nome", title: valore || "" }); t.value=(valore===null||valore===undefined)?"":valore; return t; }
   if (col.t === "textarea") { const t=h("textarea", { rows: 5, style: "min-width:280px;max-width:420px;width:100%" }); t.value=(valore===null||valore===undefined)?"":valore; return t; }
   if (col.t === "check") { return h("input", { type: "checkbox", checked: !!valore }); }
   if (col.t === "color") { return h("input", { type: "color", value: valore || "#ffffff" }); }
@@ -551,7 +557,7 @@ async function mostra(s) {
   const scorri = h("div", { className: "scorri" });
   const tab = h("table");
   const tr0 = h("tr");
-  s.colonne.forEach(function (col) { tr0.appendChild(h("th", { textContent: col.n })); });
+  s.colonne.forEach(function (col) { tr0.appendChild(h("th", { textContent: col.n, className: col.k === "nome" ? "col-nome" : "" })); });
   tr0.appendChild(h("th"));
   if (s.elimina) { tr0.appendChild(h("th")); }
   tab.appendChild(h("thead", {}, [tr0]));
@@ -587,7 +593,7 @@ async function mostra(s) {
       const tr = h("tr");
       const input = {};
       s.colonne.forEach(function (col) {
-        const td = h("td");
+        const td = h("td", { className: col.k === "nome" ? "col-nome" : "" });
         if (col.t === "ro") {
           td.textContent = (r[col.k] === null || r[col.k] === undefined) ? "" : r[col.k];
         } else {
