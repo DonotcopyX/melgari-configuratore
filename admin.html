@@ -91,7 +91,7 @@ th.col-nome{z-index:3;font-size:15px;}
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=89" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=91" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -172,9 +172,9 @@ const SEZIONI = [
     nuovo: [c("larghezza", "Larghezza", "number"), c("altezza", "Altezza", "number"), c("prezzo", "Prezzo", "number"), c("costo", "Costo", "number")] },
 
   { id: "maniglie", titolo: "Maniglie", tabella: "maniglie", ordine: ["ordine","id"], elimina: true,
-    info: "Modelli di maniglia scelti dal cliente nel configuratore: carica nome, marca/modello, codice articolo, immagine e prezzo. Prezzo vuoto = da confermare; 0 = inclusa. Spunta Predefinita sulla maniglia consigliata. Esegui supabase-maniglie.sql per creare la tabella con i modelli Opera.",
-    colonne: [c("nome","Nome maniglia","nome"), c("marca","Marca","text"), c("modello","Modello","text"), c("codice_articolo","Codice articolo","text"), c("codice","Codice interno","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("descrizione","Descrizione","textarea"), c("prezzo","Prezzo (€, vuoto=da confermare, 0=inclusa)","number"), c("predefinita","Predefinita","check"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
-    nuovo: [c("nome","Nome maniglia","nome"), c("marca","Marca","text"), c("modello","Modello","text"), c("codice_articolo","Codice articolo","text"), c("codice","Codice interno univoco","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("descrizione","Descrizione","textarea"), c("prezzo","Prezzo (€, vuoto=da confermare, 0=inclusa)","number"), c("predefinita","Predefinita","check"), c("ordine","Ordine","number")] },
+    info: "Modelli di maniglia scelti dal cliente nel configuratore: carica nome, marca/modello, codice articolo, immagine e prezzo. Prezzo vuoto = da confermare; 0 = inclusa. Spunta Predefinita sulla maniglia consigliata. Esegui supabase-maniglie-catalogo-v90.sql per il catalogo espanso Colombo/HOPPE/Forme/Ghidini/Schüco. Prezzo indicativo = riferimento pubblico con fonte, da confermare prima del preventivo definitivo.",
+    colonne: [c("nome","Nome maniglia","nome"), c("marca","Marca","text"), c("modello","Modello","text"), c("finitura","Finitura","text"), c("codice_articolo","Codice articolo","text"), c("codice","Codice interno","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("descrizione","Descrizione","textarea"), c("prezzo","Prezzo (€, vuoto=da confermare, 0=inclusa)","number"), c("prezzo_indicativo","Prezzo indicativo","check"), c("fonte_prezzo","Fonte prezzo / nota","textarea"), c("predefinita","Predefinita","check"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
+    nuovo: [c("nome","Nome maniglia","nome"), c("marca","Marca","text"), c("modello","Modello","text"), c("finitura","Finitura","text"), c("codice_articolo","Codice articolo","text"), c("codice","Codice interno univoco","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("descrizione","Descrizione","textarea"), c("prezzo","Prezzo (€, vuoto=da confermare, 0=inclusa)","number"), c("prezzo_indicativo","Prezzo indicativo","check"), c("fonte_prezzo","Fonte prezzo / nota","textarea"), c("predefinita","Predefinita","check"), c("ordine","Ordine","number")] },
 
   { id: "altro", titolo: "Altro (Business)", tabella: "prodotti_altro", ordine: ["ordine","id"], elimina: true,
     info: "Prodotti liberi per clienti Business approvati: tipologia, nome, immagine (URL o caricamento), quantita' proposta e prezzo. Compaiono nella sezione Altro del configuratore.",
@@ -708,7 +708,7 @@ async function mostra(s) {
   }
   function metaRiga(r){const parti=[];const cat=categoriaRiga(r);
     if(s.id==="scelte"&&r._capitolo&&r._capitolo!==cat)parti.push(r._capitolo);
-    ["tipologia","codice_articolo","codice","unita"].forEach(function(k){if(r[k]&&r[k]!==cat)parti.push(r[k]);});
+    ["tipologia","finitura","codice_articolo","codice","unita"].forEach(function(k){if(r[k]&&r[k]!==cat)parti.push(r[k]);});
     if(r.lunghezza_mm)parti.push(r.lunghezza_mm+" mm");
     if(s.listino){const l=ctx.listini.find(function(x){return x.id===ctx.listino;});if(l)parti.push("Modello "+(l.nome_pubblico||l.nome));}
     parti.push("ID "+r.id);return parti.join(" · ");}
