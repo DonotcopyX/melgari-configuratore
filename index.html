@@ -582,7 +582,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=93" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=94" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -967,7 +967,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=93" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=94" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -6700,7 +6700,10 @@ function mostraCantiere() {
     modifica.type = "button";
     modifica.textContent = "Modifica";
     modifica.className = "btn-secondario-pagina";
-    modifica.addEventListener("click", function () { modificaDaCantiere(indice); });
+    modifica.dataset.azione = "modifica-serramento";
+    modifica.dataset.indice = String(indice);
+    modifica.setAttribute("aria-label", "Modifica " + String(f.nome || "serramento " + (indice + 1)));
+    modifica.addEventListener("click", function () { modificaDaCantiere(indice, modifica); });
     azioni.appendChild(modifica);
     const duplica = document.createElement("button");
     duplica.type = "button";
@@ -6750,20 +6753,79 @@ function mostraCantiere() {
   mostraPreventivi();
 }
 
-// Modifica un serramento direttamente dal cantiere (stessa logica del riepilogo)
-async function modificaDaCantiere(indice) {
+// Modifica un serramento dal preventivo o dal riepilogo.
+// v94: prima il click restava apparentemente morto finche' caricaNelModulo()
+// non finiva di ricaricare modello/opzioni/prezzo da Supabase, perche'
+// vaiStep(5) e lo scroll erano dopo l'await e la card non dava feedback.
+// Ora la navigazione allo step e' immediata, il pulsante mostra il
+// caricamento e un eventuale errore non lascia una modifica fantasma.
+async function apriModificaSerramento(indice, bottone) {
   const f = cantiere[indice];
-  if (!f || !f.modelloId) { return; }
-  chiudiRiepilogo();
-  indiceInModifica = indice;
-  if (window.mostraBarraPrezzo) { window.mostraBarraPrezzo(); }
-  document.getElementById("btn-aggiungi").textContent = "Salva modifiche";
-  document.getElementById("btn-annulla-modifica").style.display = "block";
-  const cn = document.getElementById("nome-serramento");
-  if (cn) { cn.value = f.nome || ""; }
-  await caricaNelModulo(f);
-  vaiStep(5);
-  window.scrollTo(0, 0);
+  if (!f || !f.modelloId) {
+    messaggioUtente("Non riesco ad aprire la modifica: manca il modello di questo serramento.", true);
+    return false;
+  }
+  if (bottone && bottone.disabled) { return false; }
+
+  const testoBottone = bottone ? bottone.textContent : "";
+  if (bottone) {
+    bottone.disabled = true;
+    bottone.textContent = "Caricamento...";
+    bottone.setAttribute("aria-busy", "true");
+  }
+
+  try {
+    if (typeof applicaCategoria === "function") { applicaCategoria("serramenti", false); }
+    chiudiRiepilogo();
+    indiceInModifica = indice;
+    if (window.mostraBarraPrezzo) { window.mostraBarraPrezzo(); }
+    document.getElementById("btn-aggiungi").textContent = "Salva modifiche";
+    document.getElementById("btn-annulla-modifica").style.display = "block";
+
+    // Dati essenziali subito: cosi' lo step 5 e' valido e visibile anche
+    // mentre opzioni, varianti e prezzo finiscono di caricarsi.
+    const menuModello = document.getElementById("modello");
+    if (menuModello) { menuModello.value = String(f.modelloId); }
+    const campoLarghezza = document.getElementById("larghezza");
+    const campoAltezza = document.getElementById("altezza");
+    if (campoLarghezza) { campoLarghezza.value = f.larghezza; }
+    if (campoAltezza) { campoAltezza.value = f.altezza; }
+    const cn = document.getElementById("nome-serramento");
+    if (cn) { cn.value = f.nome || ""; }
+
+    vaiStep(5);
+    const configuratore = document.getElementById("stepper-configuratore") ||
+      document.getElementById("configuratore-serramenti");
+    if (configuratore) {
+      configuratore.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    await caricaNelModulo(f);
+
+    // Se nel frattempo l'utente ha annullato o cambiato preventivo, non
+    // riportarlo forzatamente nello step di modifica.
+    if (indiceInModifica === indice) {
+      vaiStep(5);
+      aggiornaBarraPreventivo(sincronizzaPreventivoAttivo());
+    }
+    return true;
+  } catch (errore) {
+    console.error("Apertura modifica serramento non riuscita", errore);
+    uscitaDallaModifica();
+    messaggioUtente("Non sono riuscito ad aprire la modifica di questo serramento. Riprova.", true);
+    const sezione = document.getElementById("sezione-cantiere");
+    if (sezione) { sezione.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    return false;
+  } finally {
+    if (bottone && bottone.isConnected) {
+      bottone.disabled = false;
+      bottone.textContent = testoBottone;
+      bottone.removeAttribute("aria-busy");
+    }
+  }
+}
+function modificaDaCantiere(indice, bottone) {
+  return apriModificaSerramento(indice, bottone);
 }
 
 function payloadPreventivo(preventivo, configurazione, livello) {
@@ -7649,18 +7711,11 @@ function disegnaRiepilogo() {
       const modifica = document.createElement("button");
       modifica.textContent = "Modifica serramento";
       modifica.className = "btn-secondario-pagina";
-      modifica.addEventListener("click", async function () {
-        modifica.disabled = true;
-        modifica.textContent = "Caricamento...";
-        chiudiRiepilogo();
-        indiceInModifica = indice;
-        if (window.mostraBarraPrezzo) { window.mostraBarraPrezzo(); }
-        const cn2 = document.getElementById("nome-serramento");
-        if (cn2) { cn2.value = f.nome || ""; }
-        document.getElementById("btn-aggiungi").textContent = "Salva modifiche";
-        document.getElementById("btn-annulla-modifica").style.display = "block";
-        await caricaNelModulo(f);
-        window.scrollTo(0, 0);
+      modifica.type = "button";
+      modifica.dataset.azione = "modifica-serramento";
+      modifica.dataset.indice = String(indice);
+      modifica.addEventListener("click", function () {
+        apriModificaSerramento(indice, modifica);
       });
       azioni.appendChild(modifica);
     }
