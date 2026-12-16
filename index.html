@@ -87,6 +87,25 @@ a{color:var(--blu)}
 #profilo-account select{width:220px;margin:0;padding:10px 12px}
 #profilo-account input{width:240px}
 #profilo-account .profilo-nota{font-size:13px;color:var(--grigio);line-height:1.45;margin:10px 0 0;max-width:860px}
+/* v85: preventivi salvati subito sotto il profilo */
+#preventivi-profilo{flex-basis:100%;border-top:1px solid var(--bordo);padding-top:14px;margin-top:2px}
+.preventivi-profilo-testa{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.preventivi-profilo-testa h3{margin:0;font-size:17px}
+.preventivi-profilo-testa p{margin:3px 0 0;color:var(--grigio);font-size:13px;line-height:1.4}
+.preventivi-profilo-anchor{display:inline-flex;align-items:center;min-height:44px;padding:9px 14px;border:1px solid var(--blu);border-radius:9px;color:var(--blu);font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap}
+.preventivi-profilo-anchor:hover{background:#eef5ff}
+.lista-preventivi-profilo{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}
+.riga-preventivo-profilo{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:64px;padding:11px 13px;border:1px solid var(--bordo);border-radius:11px;background:#fbfcfe;color:var(--inchiostro);text-decoration:none}
+.riga-preventivo-profilo:hover{border-color:var(--blu);background:#f4f9ff}
+.riga-preventivo-profilo.attivo{border-color:var(--blu);box-shadow:0 0 0 2px #dbeafe;background:#fff}
+.riga-preventivo-profilo .dati{min-width:0}
+.riga-preventivo-profilo .nome{font-weight:800;font-size:15px;overflow-wrap:anywhere}
+.riga-preventivo-profilo .meta{color:var(--grigio);font-size:12.5px;line-height:1.4;margin-top:2px}
+.riga-preventivo-profilo .totale{flex:none;text-align:right;font-weight:800;color:var(--blu);font-size:16px;white-space:nowrap}
+.riga-preventivo-profilo .apri{display:block;color:var(--grigio);font-size:12px;font-weight:700;margin-top:2px}
+.preventivi-profilo-vuoto{margin-top:12px;padding:12px 13px;border:1px dashed #cbd5e1;border-radius:11px;color:var(--grigio);font-size:13.5px;line-height:1.45;background:#fbfcfe}
+@media(max-width:760px){.lista-preventivi-profilo{grid-template-columns:1fr}.preventivi-profilo-anchor{width:100%;justify-content:center;box-sizing:border-box}.riga-preventivo-profilo{min-height:68px}}
+
 #profilo-stato{font-size:13px;font-weight:700}
 #etichetta-account{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:#eef5ff;color:var(--blu-scuro);font-size:12.5px;font-weight:850;letter-spacing:.02em}
 #etichetta-account.business{background:#eef8f0;color:#145c2b}
@@ -352,7 +371,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .totale-cantiere .sinistra b{display:block;font-size:15px;color:#fff}
 .totale-cantiere .importo{font-size:26px;font-weight:800;text-align:right}
 #btn-conferma{width:auto;margin-top:16px;padding:14px 22px}
-.preventivi-multipli{margin-top:18px;border:1px solid var(--bordo);border-radius:12px;padding:16px;background:#fbfcfe}
+.preventivi-multipli{scroll-margin-top:148px;margin-top:18px;border:1px solid var(--bordo);border-radius:12px;padding:16px;background:#fbfcfe}
 .preventivi-testa{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
 .preventivi-testa h3{margin:0;font-size:17px}.preventivi-testa p{margin:4px 0 0;color:var(--grigio);font-size:13px;line-height:1.45;max-width:780px}
 #btn-nuovo-preventivo{width:auto;padding:10px 16px;font-size:14px;white-space:nowrap}
@@ -448,7 +467,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .footer-discreto{max-width:1240px;margin:28px auto 0;text-align:center;color:var(--grigio);font-size:12px}
 .footer-discreto a{color:var(--grigio);text-decoration:none}.footer-discreto a:hover{text-decoration:underline}
 .stepper{z-index:40}.barra-prezzo{z-index:35}
-.barra-prezzo .tot small{display:block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#8a5a00}
+.barra-prezzo .tot small{display:block;font-size:12px;font-weight:800;letter-spacing:.01em;color:#8a5a00;overflow-wrap:anywhere}
 .scheda-prodotto{display:flex;flex-direction:column;min-height:100%}
 .scheda-prodotto .img-prodotto{height:150px;display:flex;align-items:center;justify-content:center;background:#f8fafc;border-radius:8px;overflow:hidden}
 .scheda-prodotto .img-prodotto img{width:100%;height:100%;object-fit:contain}
@@ -511,6 +530,8 @@ body.barra-prezzo-nascosta .barra-prezzo{display:none!important}
 .btn-converti-cm-v81{width:auto;padding:8px 12px;margin-top:6px;font-size:14px}
 .badge-selezionato-v81{display:inline-block;background:#167a3a;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin-bottom:8px}
 .totale-parziale-v81{color:#8a5a00!important}
+/* v86: barra prezzo solo dopo inizio configurazione */
+body.barra-prezzo-nascosta{padding-bottom:28px}
 /* v84 anchor preventivo + prodotti posa SI/NO */
 #btn-salva-preventivo{width:100%;padding:14px 16px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer}
 #btn-salva-preventivo:hover{background:#eef5ff}
@@ -527,7 +548,7 @@ body.barra-prezzo-nascosta .barra-prezzo{display:none!important}
 </style>
 </head>
 
-<body>
+<body class="barra-prezzo-nascosta">
 
 <header class="topbar">
   <div class="logo-testata">
@@ -538,7 +559,7 @@ body.barra-prezzo-nascosta .barra-prezzo{display:none!important}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=84" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=87" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -614,6 +635,16 @@ body.barra-prezzo-nascosta .barra-prezzo{display:none!important}
     </div>
     <p class="profilo-nota"><b>Modalità Business:</b> inserisci ragione sociale e Partita IVA, poi premi “Salva profilo”. Dopo la verifica e l’approvazione Melgari sblocchiamo tutte le opzioni, gli accessori e le informazioni tecniche. Fino all’approvazione puoi continuare a configurare in Modalità Privato.</p>
   </div>
+  <section id="preventivi-profilo" aria-labelledby="titolo-preventivi-profilo" hidden>
+    <div class="preventivi-profilo-testa">
+      <div>
+        <h3 id="titolo-preventivi-profilo">I tuoi preventivi</h3>
+        <p>Quelli salvati nel tuo account: tocca un preventivo per aprirlo.</p>
+      </div>
+      <a class="preventivi-profilo-anchor" href="#preventivi-multipli">Vai ai preventivi ↓</a>
+    </div>
+    <div class="lista-preventivi-profilo" id="lista-preventivi-profilo" aria-live="polite"></div>
+  </section>
   <div id="messaggio-utente"></div>
 </div>
 
@@ -854,7 +885,7 @@ body.barra-prezzo-nascosta .barra-prezzo{display:none!important}
 
 <div class="barra-prezzo" id="barra-prezzo">
   <div class="interno">
-    <div class="tot"><small>Non ancora nel preventivo</small>Finestra in configurazione<b><span id="prezzo-barra">—</span></b></div>
+    <div class="tot"><small id="etichetta-barra-preventivo">Preventivo 1</small>Finestra in configurazione<b><span id="prezzo-barra">—</span></b></div>
     <button type="button" id="btn-avanti-barra">Avanti →</button>
   </div>
 </div>
@@ -913,7 +944,7 @@ body.barra-prezzo-nascosta .barra-prezzo{display:none!important}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=84" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=87" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -921,9 +952,47 @@ body.barra-prezzo-nascosta .barra-prezzo{display:none!important}
 // --- Navigazione a step (solo UI, non tocca prezzi / disegno / Supabase) ---
 let stepCorrente = 1;
 const TOT_STEP = 5;
-function vaiStep(n) {
+// v87: la barra "Finestra in configurazione" con la cifra compare solo
+// quando una configurazione/modifica e' davvero in corso. Se il
+// preventivo attivo ha gia' serramenti e nessuna modifica e' in corso,
+// resta nascosta: scroll, anchor e semplice navigazione tra gli step
+// non la fanno riapparire. Quando e' visibile, l'etichetta in alto e'
+// il nome del preventivo attivo, non una dicitura generica.
+let configurazioneIniziata = false;
+let preventivoBarraHaSerramenti = false;
+let modificaBarraInCorso = false;
+function aggiornaEtichettaBarraPrezzo(nome) {
+  const etichetta = document.getElementById("etichetta-barra-preventivo");
+  const pulito = String(nome || "").trim();
+  if (etichetta && pulito) { etichetta.textContent = pulito; }
+}
+function mostraBarraPrezzo() {
+  configurazioneIniziata = true;
   document.body.classList.remove("barra-prezzo-nascosta");
+}
+function nascondiBarraPrezzo() {
+  configurazioneIniziata = false;
+  document.body.classList.add("barra-prezzo-nascosta");
+}
+// Il secondo script comunica nome/serramenti/modifica del preventivo
+// attivo a ogni ridisegno: aggiorna l'etichetta e, se il preventivo e'
+// gia' popolato senza una configurazione in corso, tiene la barra giu'.
+function impostaStatoPreventivoBarra(stato) {
+  const st = stato || {};
+  aggiornaEtichettaBarraPrezzo(st.nome);
+  preventivoBarraHaSerramenti = !!st.haSerramenti;
+  modificaBarraInCorso = !!st.modificaInCorso;
+  if (preventivoBarraHaSerramenti && !modificaBarraInCorso && !configurazioneIniziata) {
+    document.body.classList.add("barra-prezzo-nascosta");
+  }
+}
+window.mostraBarraPrezzo = mostraBarraPrezzo;
+window.nascondiBarraPrezzo = nascondiBarraPrezzo;
+window.impostaStatoPreventivoBarra = impostaStatoPreventivoBarra;
+window.aggiornaEtichettaBarraPrezzo = aggiornaEtichettaBarraPrezzo;
+function vaiStep(n) {
   n = Math.max(1, Math.min(TOT_STEP, Number(n) || 1));
+  if (n > 1 && (configurazioneIniziata || modificaBarraInCorso || !preventivoBarraHaSerramenti)) { mostraBarraPrezzo(); }
   if (n === 3 || n === 4 || n === 5) {
     // le misure devono essere valide prima di andare avanti
     if (!misureValide()) { vaiStep(2); return; }
@@ -969,9 +1038,31 @@ document.getElementById("btn-avanti-barra").addEventListener("click", function()
   else { vaiStep(stepCorrente + 1); }
 });
 document.getElementById("btn-inizia-prima").addEventListener("click", function(){
+  mostraBarraPrezzo();
   vaiStep(1);
   document.getElementById("modello").focus();
 });
+// v87: prima scelta vera (modello, misure, colore, vetro, opzioni, nome)
+// = configurazione cominciata: da li' la barra prezzo resta visibile.
+// I pulsanti di sola navigazione (Avanti/Indietro, Vedi il preventivo,
+// apertura dettagli) e gli anchor non la accendono: con un preventivo
+// gia' popolato, girare/scrollare non deve farla riapparire.
+// isTrusted: gli eventi programmatici (caricamento, modifica serramento,
+// trasferimento dalla guida) non la accendono da soli.
+(function () {
+  const contenitore = document.getElementById("configuratore-serramenti");
+  if (!contenitore) { return; }
+  ["input", "change", "click"].forEach(function (tipo) {
+    contenitore.addEventListener(tipo, function (ev) {
+      if (!ev.isTrusted || configurazioneIniziata) { return; }
+      const bersaglio = ev.target && ev.target.closest ? ev.target : null;
+      if (!bersaglio) { return; }
+      if (bersaglio.closest("[data-avanti], [data-indietro], #btn-vai-cantiere, a")) { return; }
+      const controllo = bersaglio.closest("select, input, textarea, button");
+      if (controllo) { mostraBarraPrezzo(); }
+    }, true);
+  });
+})();
 document.getElementById("btn-vai-cantiere").addEventListener("click", function(){
   document.querySelector(".col-sx").scrollIntoView({ behavior: "smooth", block: "start" });
 });
@@ -4828,12 +4919,83 @@ function aggiornaDettagliPreventivoUI(forza) {
     ultimoPreventivoDettagliId = chiave;
   }
 }
+function mostraPreventiviProfilo(attivo) {
+  const blocco = document.getElementById("preventivi-profilo");
+  const lista = document.getElementById("lista-preventivi-profilo");
+  if (!blocco || !lista) { return; }
+  if (!utenteCorrente) { blocco.hidden = true; lista.innerHTML = ""; return; }
+  blocco.hidden = false;
+  lista.innerHTML = "";
+  if (preventiviCaricatiPerUtente !== utenteCorrente.id) {
+    const attesa = document.createElement("div");
+    attesa.className = "preventivi-profilo-vuoto";
+    attesa.textContent = "Caricamento dei preventivi salvati…";
+    lista.appendChild(attesa);
+    return;
+  }
+  if (!preventivi.length) {
+    const vuoto = document.createElement("div");
+    vuoto.className = "preventivi-profilo-vuoto";
+    vuoto.textContent = "Non hai ancora preventivi salvati.";
+    lista.appendChild(vuoto);
+    return;
+  }
+  preventivi.forEach(function (preventivo) {
+    const configurazione = preventivo === attivo ? cantiere : preventivo.configurazione;
+    const n = Array.isArray(configurazione) ? configurazione.length : 0;
+    const riga = document.createElement("a");
+    riga.className = "riga-preventivo-profilo" + (preventivo === attivo ? " attivo" : "");
+    riga.href = "#sezione-cantiere";
+    riga.setAttribute("aria-label", (preventivo === attivo ? "Preventivo attivo: " : "Apri preventivo: ") + preventivo.nome);
+    const dati = document.createElement("span");
+    dati.className = "dati";
+    const nome = document.createElement("span");
+    nome.className = "nome";
+    nome.textContent = preventivo.nome + (preventivo === attivo ? " · attivo" : "");
+    const meta = document.createElement("span");
+    meta.className = "meta";
+    meta.style.display = "block";
+    meta.textContent = (preventivo.cliente ? preventivo.cliente + " · " : "") +
+      n + (n === 1 ? " serramento" : " serramenti") + " · " + dataPreventivoTesto(preventivo);
+    dati.appendChild(nome); dati.appendChild(meta);
+    const destra = document.createElement("span");
+    destra.className = "totale";
+    destra.textContent = formatoEuro(totaleConfigurazione(configurazione));
+    const apri = document.createElement("span");
+    apri.className = "apri";
+    apri.textContent = preventivo === attivo ? "Vai ↓" : "Apri ↓";
+    destra.appendChild(apri);
+    riga.appendChild(dati); riga.appendChild(destra);
+    riga.addEventListener("click", async function (evento) {
+      evento.preventDefault();
+      if (preventivo !== preventivoAttivo) { await apriPreventivo(preventivo); }
+      if (window.history && history.replaceState) { history.replaceState(null, "", "#sezione-cantiere"); }
+      document.getElementById("sezione-cantiere").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    lista.appendChild(riga);
+  });
+}
+// v87: comunica alla barra footer nome del preventivo attivo e se ha
+// gia' serramenti / una modifica in corso. Con preventivo popolato e
+// nessuna configurazione in corso la barra resta nascosta (scroll e
+// anchor compresi); l'etichetta e' il nome del preventivo attivo.
+function aggiornaBarraPreventivo(attivo) {
+  if (!window.impostaStatoPreventivoBarra) { return; }
+  let modificaInCorso = false;
+  try { modificaInCorso = indiceInModifica !== null && !!cantiere[indiceInModifica]; } catch (e) {}
+  window.impostaStatoPreventivoBarra({
+    nome: attivo ? attivo.nome : "",
+    haSerramenti: cantiere.length > 0,
+    modificaInCorso: modificaInCorso
+  });
+}
 function mostraPreventivi() {
   const lista = document.getElementById("lista-preventivi");
   if (!lista) { return; }
   const attivo = sincronizzaPreventivoAttivo();
   const titolo = document.getElementById("titolo-preventivo-attivo");
   if (titolo) { titolo.textContent = "Il tuo preventivo: " + attivo.nome; }
+  mostraPreventiviProfilo(attivo);
   const notaLimite = document.getElementById("nota-limite-preventivi");
   if (notaLimite) { notaLimite.textContent = messaggioLimitePreventivi(); }
   const btnNuovo = document.getElementById("btn-nuovo-preventivo");
@@ -4895,9 +5057,11 @@ function mostraPreventivi() {
     scheda.appendChild(azioni);
     lista.appendChild(scheda);
   });
+  aggiornaBarraPreventivo(attivo);
 }
 async function attivaPreventivo(preventivo) {
   uscitaDallaModificaSePresente();
+  if (window.nascondiBarraPrezzo) { window.nascondiBarraPrezzo(); }
   preventivoAttivo = preventivo;
   cantiere = Array.isArray(preventivo.configurazione) ? preventivo.configurazione : [];
   preventivo.configurazione = cantiere;
@@ -5233,6 +5397,7 @@ async function modificaDaCantiere(indice) {
   if (!f || !f.modelloId) { return; }
   chiudiRiepilogo();
   indiceInModifica = indice;
+  if (window.mostraBarraPrezzo) { window.mostraBarraPrezzo(); }
   document.getElementById("btn-aggiungi").textContent = "Salva modifiche";
   document.getElementById("btn-annulla-modifica").style.display = "block";
   const cn = document.getElementById("nome-serramento");
@@ -5369,6 +5534,9 @@ async function caricaCantiere() {
 }
 
 document.getElementById("btn-nuovo-preventivo").addEventListener("click", nuovoPreventivo);
+document.getElementById("preventivo-nome").addEventListener("input", function () {
+  if (window.aggiornaEtichettaBarraPrezzo) { window.aggiornaEtichettaBarraPrezzo(this.value); }
+});
 document.getElementById("btn-salva-dettagli-preventivo").addEventListener("click", salvaDettagliPreventivo);
 
 let indiceInModifica = null;   // posizione del serramento che si sta modificando (null = nuovo)
@@ -5426,6 +5594,7 @@ function fotografiaFinestra(nome) {
 
 function uscitaDallaModifica() {
   indiceInModifica = null;
+  if (window.nascondiBarraPrezzo) { window.nascondiBarraPrezzo(); }
   document.getElementById("btn-aggiungi").textContent = "Aggiungi al preventivo";
   document.getElementById("btn-annulla-modifica").style.display = "none";
 }
@@ -5456,7 +5625,7 @@ document.getElementById("btn-aggiungi").addEventListener("click", function () {
 
   mostraCantiere();
   salvaCantiere();
-  document.body.classList.add("barra-prezzo-nascosta");
+  nascondiBarraPrezzo();
   if (inModifica) {
     const sez = document.getElementById("sezione-cantiere");
     if (sez) { sez.scrollIntoView({ behavior: "smooth", block: "start" }); }
@@ -5484,11 +5653,14 @@ function continuaAltroSerramento() {
   });
   const cn = document.getElementById("nome-serramento");
   if (cn) { cn.value = ""; }
+  // v87: finche' non modifica davvero una scelta, niente barra footer:
+  // se torna a guardare il preventivo non deve ricomparire la cifra.
+  nascondiBarraPrezzo();
   vaiStep(1);
 }
 document.getElementById("btn-vai-accessori-posa").addEventListener("click", function () {
   document.getElementById("modale-aggiunto").style.display = "none";
-  document.body.classList.add("barra-prezzo-nascosta");
+  nascondiBarraPrezzo();
   const destinazione = document.querySelector(".scheda-accessori-v80") || document.getElementById("blocco-posa-extra") || document.getElementById("sezione-cantiere");
   if (destinazione) { destinazione.scrollIntoView({ behavior: "smooth", block: "start" }); }
 });
@@ -5496,6 +5668,7 @@ document.getElementById("btn-continua-aggiungi").addEventListener("click", conti
 document.getElementById("btn-altro-serramento").addEventListener("click", continuaAltroSerramento);
 document.getElementById("btn-chiudi-aggiunto").addEventListener("click", function () {
   document.getElementById("modale-aggiunto").style.display = "none";
+  nascondiBarraPrezzo();
   const sez = document.getElementById("sezione-cantiere");
   if (sez) { sez.scrollIntoView({ behavior: "smooth", block: "start" }); }
 });
@@ -5503,7 +5676,7 @@ document.getElementById("btn-salva-preventivo").addEventListener("click", functi
   /* v84: anchor diretto alla sezione del preventivo */
   ev.preventDefault();
   document.getElementById("modale-aggiunto").style.display = "none";
-  document.body.classList.add("barra-prezzo-nascosta");
+  nascondiBarraPrezzo();
   const sez = document.getElementById("sezione-cantiere");
   if (utenteCorrente) {
     salvaCantiere();
@@ -6114,6 +6287,7 @@ function disegnaRiepilogo() {
         modifica.textContent = "Caricamento...";
         chiudiRiepilogo();
         indiceInModifica = indice;
+        if (window.mostraBarraPrezzo) { window.mostraBarraPrezzo(); }
         const cn2 = document.getElementById("nome-serramento");
         if (cn2) { cn2.value = f.nome || ""; }
         document.getElementById("btn-aggiungi").textContent = "Salva modifiche";
@@ -6280,6 +6454,7 @@ caricaVetriDb().then(caricaModelli);
     aggiornaAvvisoMisura();
     calcolaPrezzo();
     aggiornaDisegno();
+    if (window.mostraBarraPrezzo) { window.mostraBarraPrezzo(); }
     vaiStep(2);
     if (window.history && history.replaceState) {
       history.replaceState(null, "", window.location.pathname);
