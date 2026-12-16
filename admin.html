@@ -32,7 +32,7 @@ td select{width:100%;min-width:170px;}
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1100px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=64" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1100px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=66" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -118,9 +118,9 @@ const SEZIONI = [
     nuovo: [c("tipologia","Tipologia","text"), c("nome","Nome prodotto","text"), c("immagine_url","Immagine (file)","image"), c("quantita_predefinita","Quantita'","number"), c("prezzo","Prezzo (€)","number")] },
 
   { id: "accessori", titolo: "Accessori montaggio", tabella: "accessori_montaggio", ordine: ["ordine","id"], elimina: true,
-    info: "Catalogo accessori: nome, immagine, unita', prezzo e regola kit. Regole: manuale, schiuma_perimetro (1 ogni 3 m lineari), viti_perimetro (120 mm dagli angoli, poi ogni 350 mm).",
-    colonne: [c("nome","Nome","text"), c("immagine_url","Immagine URL","text"), c("unita","Unita'","text"), c("prezzo","Prezzo (€)","number"), c("regola_tipo","Regola kit","regola"), c("regola_descrizione","Descrizione regola","text"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
-    nuovo: [c("nome","Nome accessorio","text"), c("immagine_url","Immagine (file)","image"), c("unita","Unita' (pz, bombola...)","text"), c("prezzo","Prezzo (€)","number"), c("regola_tipo","Regola kit","regola"), c("regola_descrizione","Descrizione regola","text")] },
+    info: "Catalogo accessori: codice, nome, immagine, link prodotto, lunghezza, unita', prezzo e regola kit. Prezzo vuoto = da definire (viti Würth AMO III RW25 7,5x102/122/152/182 gia' inserite via SQL v66). Nel kit le lunghezze viti sono alternative: il cliente ne sceglie una.",
+    colonne: [c("codice","Codice articolo","text"), c("nome","Nome","text"), c("immagine_url","Immagine URL","text"), c("link_prodotto","Link prodotto","text"), c("lunghezza_mm","Lunghezza mm","number"), c("unita","Unita'","text"), c("prezzo","Prezzo (€, vuoto=da definire)","number"), c("regola_tipo","Regola kit","regola"), c("regola_descrizione","Descrizione regola","text"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
+    nuovo: [c("codice","Codice articolo","text"), c("nome","Nome accessorio","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("lunghezza_mm","Lunghezza mm","number"), c("unita","Unita' (pz, bombola...)","text"), c("prezzo","Prezzo (€, vuoto=da definire)","number"), c("regola_tipo","Regola kit","regola"), c("regola_descrizione","Descrizione regola","text")] },
 
   { id: "posa", titolo: "Posa Melgari", tabella: "impostazioni_posa", ordine: ["id"],
     info: "Costo posa per singolo serramento. Lascia vuoto finche' il prezzo non e' deciso: nel configuratore la Posa Melgari restera' 'da definire' e non verra' inventato nessun importo.",
