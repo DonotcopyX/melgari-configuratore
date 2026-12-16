@@ -91,7 +91,7 @@ th.col-nome{z-index:3;font-size:15px;}
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=87" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=89" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -171,6 +171,11 @@ const SEZIONI = [
     colonne: [c("larghezza", "Larghezza", "number"), c("altezza", "Altezza", "number"), c("prezzo", "Prezzo (€)", "number"), c("costo", "Costo (€)", "number"), c("altezza_maniglia", "H maniglia", "ro")],
     nuovo: [c("larghezza", "Larghezza", "number"), c("altezza", "Altezza", "number"), c("prezzo", "Prezzo", "number"), c("costo", "Costo", "number")] },
 
+  { id: "maniglie", titolo: "Maniglie", tabella: "maniglie", ordine: ["ordine","id"], elimina: true,
+    info: "Modelli di maniglia scelti dal cliente nel configuratore: carica nome, marca/modello, codice articolo, immagine e prezzo. Prezzo vuoto = da confermare; 0 = inclusa. Spunta Predefinita sulla maniglia consigliata. Esegui supabase-maniglie.sql per creare la tabella con i modelli Opera.",
+    colonne: [c("nome","Nome maniglia","nome"), c("marca","Marca","text"), c("modello","Modello","text"), c("codice_articolo","Codice articolo","text"), c("codice","Codice interno","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("descrizione","Descrizione","textarea"), c("prezzo","Prezzo (€, vuoto=da confermare, 0=inclusa)","number"), c("predefinita","Predefinita","check"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
+    nuovo: [c("nome","Nome maniglia","nome"), c("marca","Marca","text"), c("modello","Modello","text"), c("codice_articolo","Codice articolo","text"), c("codice","Codice interno univoco","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("descrizione","Descrizione","textarea"), c("prezzo","Prezzo (€, vuoto=da confermare, 0=inclusa)","number"), c("predefinita","Predefinita","check"), c("ordine","Ordine","number")] },
+
   { id: "altro", titolo: "Altro (Business)", tabella: "prodotti_altro", ordine: ["ordine","id"], elimina: true,
     info: "Prodotti liberi per clienti Business approvati: tipologia, nome, immagine (URL o caricamento), quantita' proposta e prezzo. Compaiono nella sezione Altro del configuratore.",
     colonne: [c("nome","Nome prodotto","nome"), c("tipologia","Tipologia","text"), c("immagine_url","Immagine URL","text"), c("quantita_predefinita","Quantita'","number"), c("prezzo","Prezzo (€)","number"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
@@ -192,7 +197,7 @@ const SEZIONI = [
 const MACROSEZIONI=[
  {titolo:"Serramenti e prezzi",descrizione:"Modelli, listini, vetri e colori: la base del preventivo.",voci:["modelli","prezzi","vetri","tinte"]},
  {titolo:"Opzioni e scelte",descrizione:"Prima scegli il gruppo (es. Classe Resistenza Effrazione), poi la singola scelta (Base, RC2…).",voci:["opzioni","scelte"]},
- {titolo:"Catalogo e posa",descrizione:"Accessori di montaggio, prodotti Altro Business e costi posa predefiniti.",voci:["accessori","altro","posa"]},
+ {titolo:"Catalogo e posa",descrizione:"Maniglie, accessori di montaggio, prodotti Altro Business e costi posa predefiniti.",voci:["maniglie","accessori","altro","posa"]},
  {titolo:"Sistema",descrizione:"Importazione listini Opera Commesse.",voci:["importa"]}
 ];
 function macroDiSezione(id){return MACROSEZIONI.find(function(m){return m.voci.indexOf(id)!==-1;});}
@@ -244,7 +249,7 @@ function campo(col, valore) {
   }
   if (col.t === "image") {
     const f = h("input", { type: "file", accept: "image/*" });
-    f.dataset.url = "";
+    f.dataset.url = valore || "";
     f.addEventListener("change", function(){
       const file = f.files && f.files[0]; if (!file) { return; }
       const lettore = new FileReader();
@@ -680,6 +685,7 @@ async function mostra(s) {
     if(s.id==="scelte")return pulisciCategoria(r._opzione)||"Altre scelte";
     if(s.id==="opzioni")return r.capitolo||"Altre opzioni";
     if(s.id==="accessori")return r.categoria==="fissaggio"?"Fissaggio":"Sigillatura";
+    if(s.id==="maniglie")return r.marca||"Maniglie";
     if(s.id==="altro")return r.tipologia||"Altri prodotti";
     if(s.id==="vetri")return "Vetri";
     if(s.id==="tinte")return "Tinte rivestimento";
@@ -691,6 +697,7 @@ async function mostra(s) {
     if(s.id==="scelte")return (cat?cat+" — ":"")+(r.descrizione||("Scelta "+r.id));
     if(s.id==="opzioni")return (cat&&String(r.descrizione||"").indexOf(cat)===-1?cat+" — ":"")+(r.descrizione||("Opzione "+r.id));
     if(s.id==="accessori")return cat+" — "+(r.nome||("Accessorio "+r.id));
+    if(s.id==="maniglie")return "Maniglia — "+(r.nome||("Maniglia "+r.id));
     if(s.id==="altro")return (cat?cat+" — ":"")+(r.nome||("Prodotto "+r.id));
     if(s.id==="vetri")return "Vetro — "+(r.nome||r.codice||r.id);
     if(s.id==="tinte")return "Tinta rivestimento — "+(r.nome||r.id);
@@ -701,7 +708,7 @@ async function mostra(s) {
   }
   function metaRiga(r){const parti=[];const cat=categoriaRiga(r);
     if(s.id==="scelte"&&r._capitolo&&r._capitolo!==cat)parti.push(r._capitolo);
-    ["tipologia","codice","unita"].forEach(function(k){if(r[k]&&r[k]!==cat)parti.push(r[k]);});
+    ["tipologia","codice_articolo","codice","unita"].forEach(function(k){if(r[k]&&r[k]!==cat)parti.push(r[k]);});
     if(r.lunghezza_mm)parti.push(r.lunghezza_mm+" mm");
     if(s.listino){const l=ctx.listini.find(function(x){return x.id===ctx.listino;});if(l)parti.push("Modello "+(l.nome_pubblico||l.nome));}
     parti.push("ID "+r.id);return parti.join(" · ");}
@@ -762,7 +769,7 @@ async function mostra(s) {
       let gruppoCorrente="";
       s.colonne.forEach(function (col) {
         const gruppo = col.k==="nome"||col.k==="tipologia"||col.k==="categoria" ? "Prodotto" : (col.k.indexOf("immagine")===0||col.k==="link_prodotto" ? "Immagine e link" : (col.k==="prezzo"||col.k==="quantita_predefinita"||col.k==="unita"||col.k==="lunghezza_mm"||col.k==="codice" ? "Prezzo e misure" : (col.k.indexOf("regola")===0 ? "Regola quantità" : "Dettagli")));
-        if ((s.id==="accessori"||s.id==="altro") && gruppo!==gruppoCorrente) { gruppoCorrente=gruppo; campi.appendChild(h("div",{className:"gruppo-titolo",textContent:gruppo})); }
+        if ((s.id==="maniglie"||s.id==="accessori"||s.id==="altro") && gruppo!==gruppoCorrente) { gruppoCorrente=gruppo; campi.appendChild(h("div",{className:"gruppo-titolo",textContent:gruppo})); }
         const wrap=h("div",{className:"campo"+((col.t==="textarea"||col.t==="nome"||col.k.indexOf("immagine")===0||col.k==="link_prodotto")?" largo":"")});
         wrap.appendChild(h("label",{textContent:col.n}));
         if (col.t === "ro") {
