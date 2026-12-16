@@ -121,6 +121,20 @@ a{color:var(--blu)}
 .stepper li.attivo{background:#eef5ff;border-color:#bcd7f5}
 .stepper li.attivo .n{background:var(--blu);color:#fff;border-color:var(--blu)}
 .stepper li.completato .n{background:var(--verde);color:#fff;border-color:var(--verde)}
+/* v96: in modifica un solo passaggio e' acceso, in arancione; gli altri
+   restano spenti finche' non si conferma e si avanza in sequenza. */
+body.modifica-serramento .stepper li{opacity:.38;filter:grayscale(.45)}
+body.modifica-serramento .stepper li.completato .n{background:#e5e7eb;color:#6b7280;border-color:#d1d5db}
+body.modifica-serramento .stepper li.attivo{opacity:1;filter:none;background:#fff3e6;border-color:#f59e0b;box-shadow:0 0 0 2px #fed7aa}
+body.modifica-serramento .stepper li.attivo .n{background:#ea580c;color:#fff;border-color:#ea580c}
+body.modifica-serramento .stepper li.attivo b{color:#9a3412}
+body.modifica-serramento .stepper li.attivo span span{color:#9a3412}
+body.modifica-serramento .progress i{background:#ea580c}
+body.modifica-serramento .nav-step button[data-avanti]{background:#ea580c}
+body.modifica-serramento .nav-step button[data-avanti]:disabled{background:#fdba74;cursor:wait}
+body.caricamento-modifica .stepper li{pointer-events:none}
+#btn-annulla-modifica-stepper{display:none;width:auto;margin:10px 0 0 auto;padding:8px 13px;background:#fff;color:#9a3412;border:1px solid #fdba74;font-size:13px}
+body.modifica-serramento #btn-annulla-modifica-stepper{display:block}
 .progress{height:6px;background:#eef2f6;border-radius:99px;margin-top:12px;overflow:hidden}
 .progress i{display:block;height:100%;width:20%;background:var(--blu);border-radius:99px;transition:width .3s}
 /* Layout */
@@ -582,7 +596,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=95" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=96" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -715,6 +729,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <li data-step="5"><span class="n">5</span><span><b>Riepilogo</b><span>Nome e aggiungi</span></span></li>
   </ol>
   <div class="progress"><i id="barra-progresso"></i></div>
+  <button type="button" id="btn-annulla-modifica-stepper">Annulla modifica</button>
 </nav>
 
 <div id="mini-anteprima" aria-hidden="true"><div id="mini-anteprima-svg"></div><span id="mini-anteprima-testo"></span></div>
@@ -967,7 +982,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=95" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=96" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -1013,6 +1028,77 @@ window.mostraBarraPrezzo = mostraBarraPrezzo;
 window.nascondiBarraPrezzo = nascondiBarraPrezzo;
 window.impostaStatoPreventivoBarra = impostaStatoPreventivoBarra;
 window.aggiornaEtichettaBarraPrezzo = aggiornaEtichettaBarraPrezzo;
+// v96: modifica guidata passo passo. Il passaggio corrente e' arancione,
+// gli altri spenti; i pulsanti Avanti diventano "Conferma ... e continua"
+// e si avanza in sequenza Modello -> Misure -> Colore/vetro -> Opzioni
+// -> Riepilogo. Fuori dalla modifica testi e colori tornano quelli soliti.
+const TESTI_CONFERMA_MODIFICA = {
+  2: "Conferma modello e continua →",
+  3: "Conferma misure e continua →",
+  4: "Conferma colore e vetro e continua →",
+  5: "Conferma opzioni e continua →"
+};
+function inModificaSerramento() {
+  return document.body.classList.contains("modifica-serramento");
+}
+function aggiornaTestoBarraStep() {
+  const btnBarra = document.getElementById("btn-avanti-barra");
+  if (!btnBarra) { return; }
+  if (inModificaSerramento()) {
+    btnBarra.textContent = stepCorrente >= TOT_STEP ? "Salva modifiche ↓" : "Conferma e continua →";
+  } else {
+    btnBarra.textContent = stepCorrente >= TOT_STEP ? "Aggiungi al preventivo ↓" : "Avanti →";
+  }
+}
+function impostaModalitaModificaStepper(attiva) {
+  document.body.classList.toggle("modifica-serramento", !!attiva);
+  if (!attiva) { document.body.classList.remove("caricamento-modifica"); }
+  document.querySelectorAll("[data-avanti]").forEach(function(b){
+    if (!b.dataset.testoOriginale) { b.dataset.testoOriginale = b.textContent; }
+    if (attiva) {
+      b.textContent = TESTI_CONFERMA_MODIFICA[Number(b.dataset.avanti)] || "Conferma e continua →";
+    } else if (Number(b.dataset.avanti) === 5) {
+      b.textContent = document.body.classList.contains("modalita-privato")
+        ? "Lascia le scelte consigliate e vai al riepilogo →" : "Avanti: riepilogo →";
+    } else {
+      b.textContent = b.dataset.testoOriginale;
+    }
+    b.disabled = false;
+    b.removeAttribute("aria-busy");
+  });
+  const btnBarra = document.getElementById("btn-avanti-barra");
+  if (btnBarra) { btnBarra.disabled = false; btnBarra.removeAttribute("aria-busy"); }
+  aggiornaTestoBarraStep();
+}
+function impostaCaricamentoModificaStepper(caricamento) {
+  document.body.classList.toggle("caricamento-modifica", !!caricamento);
+  document.querySelectorAll("[data-avanti]").forEach(function(b){
+    b.disabled = !!caricamento;
+    if (caricamento) {
+      b.dataset.testoConferma = b.textContent;
+      b.textContent = "Caricamento...";
+      b.setAttribute("aria-busy", "true");
+    } else {
+      if (b.dataset.testoConferma) { b.textContent = b.dataset.testoConferma; }
+      b.removeAttribute("aria-busy");
+    }
+  });
+  const btnBarra = document.getElementById("btn-avanti-barra");
+  if (btnBarra) {
+    btnBarra.disabled = !!caricamento;
+    if (caricamento) { btnBarra.setAttribute("aria-busy", "true"); }
+    else { btnBarra.removeAttribute("aria-busy"); }
+  }
+  aggiornaTestoBarraStep();
+}
+document.getElementById("btn-annulla-modifica-stepper").addEventListener("click", function(){
+  const annulla = document.getElementById("btn-annulla-modifica");
+  if (annulla) { annulla.click(); }
+  const sezione = document.getElementById("sezione-cantiere");
+  if (sezione) { sezione.scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
+window.impostaModalitaModificaStepper = impostaModalitaModificaStepper;
+window.impostaCaricamentoModificaStepper = impostaCaricamentoModificaStepper;
 function vaiStep(n) {
   n = Math.max(1, Math.min(TOT_STEP, Number(n) || 1));
   if (n > 1 && (configurazioneIniziata || modificaBarraInCorso || !preventivoBarraHaSerramenti)) { mostraBarraPrezzo(); }
@@ -1026,12 +1112,13 @@ function vaiStep(n) {
     const k = Number(li.dataset.step);
     li.classList.toggle("attivo", k === n);
     li.classList.toggle("completato", k < n);
+    if (k === n) { li.setAttribute("aria-current", "step"); }
+    else { li.removeAttribute("aria-current"); }
     li.querySelector(".n").textContent = k < n ? "✓" : String(k);
   });
   const barra = document.getElementById("barra-progresso");
   if (barra) barra.style.width = (n / TOT_STEP * 100) + "%";
-  const btnBarra = document.getElementById("btn-avanti-barra");
-  if (btnBarra) btnBarra.textContent = n >= TOT_STEP ? "Aggiungi al preventivo ↓" : "Avanti →";
+  aggiornaTestoBarraStep();
   const box = document.querySelector(".box:not(.col-sx)");
   if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -1054,7 +1141,13 @@ document.querySelectorAll("[data-indietro]").forEach(function(b){
   b.addEventListener("click", function(){ vaiStep(Number(b.dataset.indietro)); });
 });
 document.querySelectorAll("#lista-step li").forEach(function(li){
-  li.addEventListener("click", function(){ vaiStep(Number(li.dataset.step)); });
+  li.addEventListener("click", function(){
+    const destinazione = Number(li.dataset.step);
+    // In modifica si avanza solo confermando il passaggio corrente:
+    // dalla barra in alto si puo' tornare indietro, non saltare avanti.
+    if (inModificaSerramento() && destinazione > stepCorrente) { return; }
+    vaiStep(destinazione);
+  });
 });
 document.getElementById("btn-avanti-barra").addEventListener("click", function(){
   if (stepCorrente >= TOT_STEP) { document.getElementById("btn-aggiungi").click(); }
@@ -1680,7 +1773,9 @@ function aggiornaBadgeProfilo() {
   const titoloOpzioni = document.getElementById("titolo-opzioni");
   if (titoloOpzioni) titoloOpzioni.textContent = profiloB2bApprovato() ? "4 · Opzioni avanzate" : "4 · Opzioni facoltative";
   const btnOpzioni = document.getElementById("btn-avanti-opzioni");
-  if (btnOpzioni) btnOpzioni.textContent = profiloB2bApprovato() ? "Avanti: riepilogo →" : "Lascia le scelte consigliate e vai al riepilogo →";
+  if (btnOpzioni) btnOpzioni.textContent = document.body.classList.contains("modifica-serramento")
+    ? "Conferma opzioni e continua →"
+    : (profiloB2bApprovato() ? "Avanti: riepilogo →" : "Lascia le scelte consigliate e vai al riepilogo →");
   document.body.classList.toggle("modalita-privato", !profiloB2bApprovato());
   aggiornaVisibilitaProfilo();
   aggiornaBottoniModalita();
@@ -6767,6 +6862,9 @@ function mostraCantiere() {
 // vaiStep(5) e lo scroll erano dopo l'await e la card non dava feedback.
 // Ora la navigazione allo step e' immediata, il pulsante mostra il
 // caricamento e un eventuale errore non lascia una modifica fantasma.
+// v96: la modifica riparte dal Modello e procede guidata: passaggio
+// corrente arancione, altri spenti, "Conferma ... e continua" fino al
+// Riepilogo, dove il pulsante finale resta "Salva modifiche".
 async function apriModificaSerramento(indice, bottone) {
   const f = cantiere[indice];
   if (!f || !f.modelloId) {
@@ -6786,11 +6884,13 @@ async function apriModificaSerramento(indice, bottone) {
     if (typeof applicaCategoria === "function") { applicaCategoria("serramenti", false); }
     chiudiRiepilogo();
     indiceInModifica = indice;
+    if (window.impostaModalitaModificaStepper) { window.impostaModalitaModificaStepper(true); }
+    if (window.impostaCaricamentoModificaStepper) { window.impostaCaricamentoModificaStepper(true); }
     if (window.mostraBarraPrezzo) { window.mostraBarraPrezzo(); }
     document.getElementById("btn-aggiungi").textContent = "Salva modifiche";
     document.getElementById("btn-annulla-modifica").style.display = "block";
 
-    // Dati essenziali subito: cosi' lo step 5 e' valido e visibile anche
+    // Dati essenziali subito: cosi' il Modello e' gia' quello salvato
     // mentre opzioni, varianti e prezzo finiscono di caricarsi.
     const menuModello = document.getElementById("modello");
     if (menuModello) { menuModello.value = String(f.modelloId); }
@@ -6801,7 +6901,7 @@ async function apriModificaSerramento(indice, bottone) {
     const cn = document.getElementById("nome-serramento");
     if (cn) { cn.value = f.nome || ""; }
 
-    vaiStep(5);
+    vaiStep(1);
     const configuratore = document.getElementById("stepper-configuratore") ||
       document.getElementById("configuratore-serramenti");
     if (configuratore) {
@@ -6811,9 +6911,10 @@ async function apriModificaSerramento(indice, bottone) {
     await caricaNelModulo(f);
 
     // Se nel frattempo l'utente ha annullato o cambiato preventivo, non
-    // riportarlo forzatamente nello step di modifica.
+    // riaccendere la modifica guidata. Altrimenti resta sul passaggio
+    // corrente (Modello): da li' conferma e avanza in sequenza.
     if (indiceInModifica === indice) {
-      vaiStep(5);
+      if (window.impostaCaricamentoModificaStepper) { window.impostaCaricamentoModificaStepper(false); }
       aggiornaBarraPreventivo(sincronizzaPreventivoAttivo());
     }
     return true;
@@ -7025,6 +7126,7 @@ function fotografiaFinestra(nome) {
 
 function uscitaDallaModifica() {
   indiceInModifica = null;
+  if (window.impostaModalitaModificaStepper) { window.impostaModalitaModificaStepper(false); }
   if (window.nascondiBarraPrezzo) { window.nascondiBarraPrezzo(); }
   document.getElementById("btn-aggiungi").textContent = "Aggiungi al preventivo";
   document.getElementById("btn-annulla-modifica").style.display = "none";
