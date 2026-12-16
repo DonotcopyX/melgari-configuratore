@@ -561,7 +561,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
         <option value="bianco">Bianco in massa</option>
         <option value="rivestito">Rivestito</option>
       </select>
-      <label for="vetro">Vetro <span class="hint">— il prezzo può includere un supplemento al mq o una griglia dedicata secondo il vetro scelto</span></label>
+      <label for="vetro">Vetro</label>
       <select id="vetro">
         <option value="singolo">Vetro doppio (a singola camera)</option>
         <option value="triplo">Vetro triplo (a doppia camera)</option>
@@ -1823,13 +1823,29 @@ async function caricaVarianti() {
 
   const id = listinoId;
 
-  const { data, error } = await supabaseClient
-    .from("prezzi")
-    .select("variant")
-    .eq("listino_id", id);
-
-  if (id !== listinoId) {
-    return;
+  // Paginazione obbligatoria: Supabase restituisce al massimo 1000 righe
+  // per richiesta. Con 10 varianti FI1 le righe sono 1540 e senza range
+  // le ultime varianti (ECLAZ) non arrivavano, restando disabilitate.
+  const data = [];
+  let error = null;
+  const PAGINA = 1000;
+  for (let da = 0; ; da += PAGINA) {
+    const risposta = await supabaseClient
+      .from("prezzi")
+      .select("variant")
+      .eq("listino_id", id)
+      .order("variant")
+      .range(da, da + PAGINA - 1);
+    if (id !== listinoId) {
+      return;
+    }
+    if (risposta.error) {
+      error = risposta.error;
+      break;
+    }
+    const righe = risposta.data || [];
+    data.push.apply(data, righe);
+    if (righe.length < PAGINA) { break; }
   }
 
   if (error) {
