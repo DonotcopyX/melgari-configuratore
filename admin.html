@@ -32,7 +32,7 @@ td select{width:100%;min-width:170px;}
 </head>
 <body>
 
-<div class="in-alto"><h1>Gestione Configuratore Melgari</h1><a href="index.html" style="display:inline-block;padding:9px 14px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1100px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=58" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -46,7 +46,7 @@ td select{width:100%;min-width:170px;}
 
 <div id="area" style="display:none">
   <div class="box">
-    <div class="in-alto"><div id="tabs"></div><button class="grigio" id="btn-esci">Esci</button></div>
+    <div class="in-alto" style="gap:10px;flex-wrap:wrap"><div id="tabs"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="index.html?v=58" style="display:inline-block;padding:9px 14px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:14px;font-weight:700">← Torna al configuratore</a><button class="grigio" id="btn-esci">Esci</button></div></div>
     <div id="contenuto"></div>
   </div>
 </div>
@@ -266,12 +266,23 @@ async function completaPrezziDaXml(testoXml, listinoId) {
   const mancanti = desiderate.filter(function (r) {
     return !esistenti.has(normalizzaVarianteImport(r.variant) + "|" + r.larghezza + "|" + r.altezza);
   });
+  let inserite = 0;
   for (let i = 0; i < mancanti.length; i += 200) {
-    const { error } = await db.from("prezzi").insert(mancanti.slice(i, i + 200));
-    if (error) { throw new Error("inserimento varianti mancanti: " + error.message); }
+    const { data, error } = await db.rpc("completa_prezzi_import", {
+      p_listino_id: listinoId,
+      p_righe: mancanti.slice(i, i + 200)
+    });
+    if (error) {
+      const dettaglio = ((error.code || "") + " " + (error.message || "")).trim();
+      if (/PGRST202|42883|completa_prezzi_import/i.test(dettaglio)) {
+        throw new Error("completamento prezzi non ancora attivo: esegui in Supabase il file supabase-completa-prezzi-import.sql, poi ripeti l'import dello stesso XML");
+      }
+      throw new Error("inserimento varianti mancanti non autorizzato: accedi in Admin con l'account Melgari amministratore e riprova (" + dettaglio + ")");
+    }
+    inserite += Number(data || 0);
   }
   const variantiXml = Array.from(new Set(desiderate.map(function (r) { return r.variant; })));
-  return { righeXml: desiderate.length, inserite: mancanti.length, varianti: variantiXml };
+  return { righeXml: desiderate.length, inserite: inserite, varianti: variantiXml };
 }
 
 function disegnaImporta(cont) {
@@ -291,8 +302,18 @@ function disegnaImporta(cont) {
     if (!pw.value) { esito.className = "messaggio errore"; esito.textContent = "Scrivi la password di importazione."; return; }
 
     bt.disabled = true;
-    const { data: sess } = await db.auth.getSession();
-    const token = (sess && sess.session) ? sess.session.access_token : SUPABASE_KEY;
+    let { data: sess } = await db.auth.getSession();
+    if (sess && sess.session) {
+      const rinnovo = await db.auth.refreshSession();
+      if (!rinnovo.error && rinnovo.data && rinnovo.data.session) { sess = rinnovo.data; }
+    }
+    if (!sess || !sess.session) {
+      esito.className = "messaggio errore";
+      esito.textContent = "Sessione Admin scaduta: premi Esci, accedi di nuovo e ripeti l'import.";
+      bt.disabled = false;
+      return;
+    }
+    const token = sess.session.access_token;
     let caricati = 0;
 
     for (const f of files) {
@@ -320,12 +341,14 @@ function disegnaImporta(cont) {
           riga.className = "ok";
           caricati++;
         } else {
-          riga.textContent = f.name + ": errore - " + (dati.error || dati.message || ("codice " + res.status));
+          riga.textContent = f.name + ": errore import - " + (res.status === 401
+            ? "Non autorizzato. Controlla di aver scritto la password di importazione (non quella di accesso Admin); se e' giusta, premi Esci, accedi di nuovo e riprova."
+            : (dati.error || dati.message || ("codice " + res.status)));
           riga.className = "errore";
           if (res.status === 401) { break; }
         }
       } catch (e) {
-        riga.textContent = f.name + ": errore di collegamento - " + e.message;
+        riga.textContent = f.name + ": errore - " + e.message;
         riga.className = "errore";
       }
     }
