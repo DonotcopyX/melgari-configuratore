@@ -1857,9 +1857,10 @@ async function caricaVarianti() {
 
   const id = listinoId;
 
-  // Paginazione obbligatoria: Supabase restituisce al massimo 1000 righe
-  // per richiesta. Con 10 varianti FI1 le righe sono 1540 e senza range
-  // le ultime varianti (ECLAZ) non arrivavano, restando disabilitate.
+  // Paginazione obbligatoria e deterministica: Supabase restituisce al
+  // massimo 1000 righe per richiesta. Ordinare solo per "variant" lascia
+  // pari merito enormi tra pagine; larghezza/altezza rendono stabile il
+  // confine. Con 10 varianti FI1 le righe XML sono 1540 (980 prezzate).
   const data = [];
   let error = null;
   const PAGINA = 1000;
@@ -1869,6 +1870,8 @@ async function caricaVarianti() {
       .select("variant")
       .eq("listino_id", id)
       .order("variant")
+      .order("larghezza")
+      .order("altezza")
       .range(da, da + PAGINA - 1);
     if (id !== listinoId) {
       return;
