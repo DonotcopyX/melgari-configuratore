@@ -79,11 +79,19 @@ th.col-nome{z-index:3;font-size:15px;}
  .voce-destra{grid-column:1;align-items:flex-start;text-align:left;flex-direction:row;flex-wrap:wrap}
  .voce-apri{grid-column:2;grid-row:2;align-self:center}
 }
+/* v76 macrosezioni Admin */
+.macro-griglia{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:16px 0}
+.macro-card{border:1px solid #cfdce8;border-radius:16px;padding:18px;background:#fbfdff}
+.macro-card h3{margin:0 0 6px;font-size:21px}.macro-card p{color:#5b6b7a;line-height:1.45}
+.macro-voci{display:grid;gap:8px;margin-top:12px}.macro-voci button{text-align:left;min-height:48px;font-weight:800}
+.macro-voci small{display:block;font-weight:500;opacity:.9;margin-top:2px}
+.breadcrumb{font-size:14px;color:#5b6b7a;margin:4px 0 10px}.breadcrumb button{background:none;color:#0066cc;padding:0;font-weight:800}
+.chip-categorie{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.chip-categorie button{border-radius:999px;min-height:40px}
 </style>
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=75" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=76" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -174,13 +182,39 @@ const SEZIONI = [
     nuovo: [c("nome","Nome accessorio","nome"), c("categoria","Categoria","categoria_accessorio"), c("codice","Codice articolo","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("lunghezza_mm","Lunghezza mm","number"), c("unita","Unita' (pz, bombola, m...)","text"), c("prezzo","Prezzo (€, vuoto=da definire)","number"), c("regola_tipo","Regola quantita'","regola"), c("regola_descrizione","Descrizione regola / dati tecnici (testo)","textarea")] },
 
   { id: "posa", titolo: "Posa Melgari", tabella: "impostazioni_posa", ordine: ["id"],
-    info: "Costo posa per singolo serramento. Lascia vuoto finche' il prezzo non e' deciso: nel configuratore la Posa Melgari restera' 'da definire' e non verra' inventato nessun importo.",
-    colonne: [c("id","Id","ro"), c("prezzo_posa_serramento","Prezzo posa / serramento (€)","number"), c("nota","Nota","text")] },
+    info: "Costi posa predefiniti per tipologia: finestra, portafinestra e tre ante. Nel configuratore ogni serramento parte dal costo giusto e resta modificabile singolarmente. Esegui supabase-posa-per-serramento.sql per attivare i nuovi campi. Vuoto = da definire, nessun importo inventato.",
+    colonne: [c("id","Id","ro"), c("prezzo_posa_serramento","Costo posa generico / serramento (€)","number"), c("prezzo_posa_finestra","Costo posa finestra (€)","number"), c("prezzo_posa_portafinestra","Costo posa portafinestra (€)","number"), c("prezzo_posa_tre_ante","Costo posa tre ante (€)","number"), c("nota","Nota","text")] },
 
   { id: "importa", titolo: "Carica file XML",
     info: "Carica uno o piu' file XML di Opera Commesse nel database. Se il listino esiste gia', viene aggiornato." }
 ];
 
+const MACROSEZIONI=[
+ {titolo:"Serramenti e prezzi",descrizione:"Modelli, listini, vetri e colori: la base del preventivo.",voci:["modelli","prezzi","vetri","tinte"]},
+ {titolo:"Opzioni e scelte",descrizione:"Prima scegli il gruppo (es. Classe Resistenza Effrazione), poi la singola scelta (Base, RC2…).",voci:["opzioni","scelte"]},
+ {titolo:"Catalogo e posa",descrizione:"Accessori di montaggio, prodotti Altro Business e costi posa predefiniti.",voci:["accessori","altro","posa"]},
+ {titolo:"Sistema",descrizione:"Importazione listini Opera Commesse.",voci:["importa"]}
+];
+function macroDiSezione(id){return MACROSEZIONI.find(function(m){return m.voci.indexOf(id)!==-1;});}
+function mostraMacro(){
+  document.querySelectorAll("#tabs button").forEach(function(b){b.className=b.dataset.id==="macro"?"":"grigio";});
+  const cont=document.getElementById("contenuto");cont.innerHTML="";
+  cont.appendChild(h("h2",{textContent:"Cosa vuoi modificare?"}));
+  cont.appendChild(h("p",{textContent:"Scegli una macrosezione, poi la voce: arrivi alla scheda senza scorrere elenchi infiniti."}));
+  const griglia=h("div",{className:"macro-griglia"});
+  MACROSEZIONI.forEach(function(m){
+    const card=h("section",{className:"macro-card"});
+    card.appendChild(h("h3",{textContent:m.titolo}));
+    card.appendChild(h("p",{textContent:m.descrizione}));
+    const voci=h("div",{className:"macro-voci"});
+    m.voci.forEach(function(id){const sez=SEZIONI.find(function(x){return x.id===id;});if(!sez)return;
+      const b=h("button",{type:"button"});b.appendChild(document.createTextNode(sez.titolo+" ›"));
+      b.appendChild(h("small",{textContent:sez.info||""}));
+      b.addEventListener("click",function(){mostra(sez);});voci.appendChild(b);});
+    card.appendChild(voci);griglia.appendChild(card);
+  });
+  cont.appendChild(griglia);
+}
 // ---------- Piccoli strumenti ----------
 function h(tag, p, figli) {
   const e = document.createElement(tag);
@@ -304,24 +338,26 @@ async function avvia() {
 
   const tabs = document.getElementById("tabs");
   tabs.innerHTML = "";
+  const bMacro=h("button",{textContent:"⌂ Macrosezioni"});bMacro.dataset.id="macro";
+  bMacro.addEventListener("click",mostraMacro);tabs.appendChild(bMacro);
   SEZIONI.forEach(function (s) {
     const b = h("button", { textContent: s.titolo, className: "grigio" });
     b.dataset.id = s.id;
     b.addEventListener("click", function () { mostra(s); });
     tabs.appendChild(b);
   });
-  mostra(SEZIONI[0]);
+  mostraMacro();
 }
 
 // ---------- Lettura dei dati di una sezione ----------
 async function caricaDati(s) {
   if (s.id === "scelte") {
-    const { data: ops, error: e1 } = await db.from("opzioni").select("id, descrizione").eq("listino_id", ctx.listino);
+    const { data: ops, error: e1 } = await db.from("opzioni").select("id, descrizione, capitolo").eq("listino_id", ctx.listino);
     if (e1) { return { error: e1 }; }
     const nomi = {};
-    (ops || []).forEach(function (o) { nomi[o.id] = o.descrizione; });
+    const capitoli={}; (ops || []).forEach(function (o) { nomi[o.id] = o.descrizione; capitoli[o.id]=o.capitolo; });
     const { data, error } = await db.from("opzioni_valori").select("*").in("opzione_id", Object.keys(nomi).map(Number)).order("id");
-    (data || []).forEach(function (r) { r._opzione = nomi[r.opzione_id]; });
+    (data || []).forEach(function (r) { r._opzione = nomi[r.opzione_id]; r._capitolo = capitoli[r.opzione_id]; });
     return { data: data, error: error };
   }
   let q = db.from(s.tabella).select("*");
@@ -477,6 +513,11 @@ async function mostra(s) {
   });
   const cont = document.getElementById("contenuto");
   cont.innerHTML = "";
+  const macro=macroDiSezione(s.id);
+  const bc=h("div",{className:"breadcrumb"});
+  const bHome=h("button",{type:"button",textContent:"Macrosezioni"});bHome.addEventListener("click",mostraMacro);
+  bc.appendChild(bHome);bc.appendChild(document.createTextNode(" › "+(macro?macro.titolo+" › ":"")+s.titolo));
+  cont.appendChild(bc);
   cont.appendChild(h("h2", { textContent: s.titolo }));
   if (s.info) { cont.appendChild(h("p", { textContent: s.info })); }
   if (s.id === "importa") { disegnaImporta(cont); return; }
@@ -634,16 +675,46 @@ async function mostra(s) {
       " · Privato e Business " + conteggi.entrambi + ".";
   }
 
-  function titoloRiga(r){const col=s.colonne.find(function(x){return x.k==="nome"||x.k==="descrizione"||x.k==="nome_pubblico";});return (col&&r[col.k])||(s.id==="prezzi"?(r.larghezza+" × "+r.altezza+" mm"):("Riga "+r.id));}
-  function metaRiga(r){const parti=[];["tipologia","categoria","codice","_opzione","capitolo","unita"].forEach(function(k){if(r[k])parti.push(k==="categoria"?(r[k]==="fissaggio"?"Fissaggio":"Sigillatura"):r[k]);});if(r.lunghezza_mm)parti.push(r.lunghezza_mm+" mm");parti.push("ID "+r.id);return parti.join(" · ");}
+  function pulisciCategoria(t){return String(t||"").replace(/^\s*scelta\s+/i,"").trim();}
+  function categoriaRiga(r){
+    if(s.id==="scelte")return pulisciCategoria(r._opzione)||"Altre scelte";
+    if(s.id==="opzioni")return r.capitolo||"Altre opzioni";
+    if(s.id==="accessori")return r.categoria==="fissaggio"?"Fissaggio":"Sigillatura";
+    if(s.id==="altro")return r.tipologia||"Altri prodotti";
+    if(s.id==="vetri")return "Vetri";
+    if(s.id==="tinte")return "Tinte rivestimento";
+    if(s.id==="prezzi")return ctx.variante||"Variante";
+    return null;
+  }
+  function titoloRiga(r){
+    const cat=categoriaRiga(r);
+    if(s.id==="scelte")return (cat?cat+" — ":"")+(r.descrizione||("Scelta "+r.id));
+    if(s.id==="opzioni")return (cat&&String(r.descrizione||"").indexOf(cat)===-1?cat+" — ":"")+(r.descrizione||("Opzione "+r.id));
+    if(s.id==="accessori")return cat+" — "+(r.nome||("Accessorio "+r.id));
+    if(s.id==="altro")return (cat?cat+" — ":"")+(r.nome||("Prodotto "+r.id));
+    if(s.id==="vetri")return "Vetro — "+(r.nome||r.codice||r.id);
+    if(s.id==="tinte")return "Tinta rivestimento — "+(r.nome||r.id);
+    if(s.id==="prezzi")return (ctx.variante?ctx.variante+" — ":"")+r.larghezza+" × "+r.altezza+" mm";
+    if(s.id==="posa")return "Posa Melgari — costi predefiniti per serramento";
+    const col=s.colonne.find(function(x){return x.k==="nome_pubblico"||x.k==="nome"||x.k==="descrizione";});
+    return (col&&r[col.k])||("Riga "+r.id);
+  }
+  function metaRiga(r){const parti=[];const cat=categoriaRiga(r);
+    if(s.id==="scelte"&&r._capitolo&&r._capitolo!==cat)parti.push(r._capitolo);
+    ["tipologia","codice","unita"].forEach(function(k){if(r[k]&&r[k]!==cat)parti.push(r[k]);});
+    if(r.lunghezza_mm)parti.push(r.lunghezza_mm+" mm");
+    if(s.listino){const l=ctx.listini.find(function(x){return x.id===ctx.listino;});if(l)parti.push("Modello "+(l.nome_pubblico||l.nome));}
+    parti.push("ID "+r.id);return parti.join(" · ");}
   function statoRiga(r){if("attivo" in r)return r.attivo?"● Attivo":"○ Non attivo";if("visibile" in r)return r.visibile?"● Visibile":"○ Nascosto";if("visibile_configuratore" in r)return r.visibile_configuratore?"● Visibile":"○ Nascosto";return "";}
   function prezzoRiga(r){const k=["prezzo","prezzo_mq","sovrapprezzo","prezzo_posa_serramento"].find(function(x){return x in r;});if(!k)return "";return r[k]===null||r[k]===undefined?"Prezzo da definire":Number(r[k]).toLocaleString("it-IT",{style:"currency",currency:"EUR"})+(k==="prezzo_mq"?" / mq":"");}
+  let categoriaSelezionata=null;
   function disegna() {
     const q = cerca.value.trim().toLowerCase();
     corpo.innerHTML = "";
     aggiornaRiepilogoVisibilita();
     const filtrate=dati.filter(function (r) {
-      const testoOk = !q || JSON.stringify(Object.values(r)).toLowerCase().indexOf(q) !== -1;
+      if(categoriaSelezionata&&categoriaRiga(r)!==categoriaSelezionata)return false;
+      const testoOk = !q || (titoloRiga(r)+" "+JSON.stringify(Object.values(r))).toLowerCase().indexOf(q) !== -1;
       if (!testoOk) { return false; }
       if (!filtroVisibilita || filtroVisibilita.value === "tutte") { return true; }
       const v = ["privato", "b2b", "entrambi"].indexOf(r.visibilita) !== -1 ? r.visibilita : "automatico";
@@ -651,6 +722,17 @@ async function mostra(s) {
     });
     if (selezionata===null) {
       corpo.className="elenco-voci";
+      const categorie=[];dati.forEach(function(r){const c=categoriaRiga(r);if(c&&categorie.indexOf(c)===-1)categorie.push(c);});
+      if(categorie.length>1){
+        const chips=h("div",{className:"chip-categorie"});
+        const tutte=h("button",{type:"button",textContent:"Tutte le categorie ("+dati.length+")",className:categoriaSelezionata?"grigio":""});
+        tutte.addEventListener("click",function(){categoriaSelezionata=null;disegna();});chips.appendChild(tutte);
+        categorie.sort().forEach(function(c){const n=dati.filter(function(r){return categoriaRiga(r)===c;}).length;
+          const chip=h("button",{type:"button",textContent:c+" ("+n+")",className:categoriaSelezionata===c?"":"grigio"});
+          chip.addEventListener("click",function(){categoriaSelezionata=c;disegna();});chips.appendChild(chip);});
+        corpo.appendChild(chips);
+        if(categoriaSelezionata)corpo.appendChild(h("h3",{textContent:categoriaSelezionata}));
+      }
       if(!filtrate.length) corpo.appendChild(h("p",{textContent:"Nessuna voce trovata."}));
       filtrate.forEach(function(r){
         const voce=h("button",{className:"voce",type:"button",title:"Apri scheda"});
@@ -673,7 +755,7 @@ async function mostra(s) {
       const input = {};
       const titoloCol = s.colonne.find(function(col){return col.k==="nome"||col.k==="descrizione"||col.k==="nome_pubblico";});
       const testata = h("div",{className:"scheda-testata"});
-      const titoloBox=h("div",{},[h("div",{className:"scheda-titolo",textContent:(titoloCol&&r[titoloCol.k])||("Riga "+r.id)}),h("div",{className:"scheda-id",textContent:"ID "+r.id})]);
+      const titoloBox=h("div",{},[h("div",{className:"scheda-titolo",textContent:titoloRiga(r)}),h("div",{className:"scheda-id",textContent:metaRiga(r)})]);
       testata.appendChild(titoloBox);
       scheda.appendChild(testata);
       const campi=h("div",{className:"campi"});
