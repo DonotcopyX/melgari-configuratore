@@ -88,6 +88,9 @@ a{color:var(--blu)}
 #profilo-account input{width:240px}
 #profilo-account .profilo-nota{font-size:13px;color:var(--grigio);line-height:1.45;margin:10px 0 0;max-width:860px}
 #profilo-stato{font-size:13px;font-weight:700}
+#etichetta-account{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:#eef5ff;color:var(--blu-scuro);font-size:12.5px;font-weight:850;letter-spacing:.02em}
+#etichetta-account.business{background:#eef8f0;color:#145c2b}
+#btn-modifica-profilo{padding:8px 4px}
 @media(max-width:760px){#profilo-account select,#profilo-account input{width:100%}}
 /* Stepper */
 .stepper{max-width:1240px;margin:0 auto 18px;background:#fff;border:1px solid var(--bordo);border-radius:var(--raggio);padding:16px 18px 14px;position:sticky;top:12px;z-index:20;box-shadow:0 4px 16px rgba(0,0,0,.06)}
@@ -422,6 +425,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
   <div id="utente-collegato" style="display:none;align-items:center;gap:12px;">
     <span>Accesso eseguito come <b id="utente-nome"></b></span>
+    <span id="etichetta-account">Privato</span>
+    <button id="btn-modifica-profilo" class="btn-link" type="button" style="display:none;">Modifica profilo</button>
     <button id="btn-esci" class="btn-secondario">Esci</button>
   </div>
   <div id="profilo-account" style="display:none;">
@@ -1180,6 +1185,34 @@ function filtraValoriPerProfilo(opzione, valori) {
   return [];
 }
 
+let modificaProfiloAperta = false; // Business approvato: modulo chiuso, si riapre da "Modifica profilo"
+function aggiornaVisibilitaProfilo() {
+  const collegato = !!utenteCorrente;
+  const approvato = profiloB2bApprovato();
+  const etichetta = document.getElementById("etichetta-account");
+  if (etichetta) {
+    etichetta.textContent = approvato ? "Business"
+      : (profiloCorrente.tipo_account === "professionale" &&
+          profiloCorrente.stato_b2b === "in_verifica") ? "Business in verifica"
+      : (profiloCorrente.tipo_account === "professionale" &&
+          profiloCorrente.stato_b2b === "rifiutato") ? "Business da correggere"
+      : "Privato";
+    etichetta.classList.toggle("business", approvato);
+    etichetta.style.display = collegato ? "" : "none";
+  }
+  const btnModifica = document.getElementById("btn-modifica-profilo");
+  if (btnModifica) {
+    btnModifica.style.display = (collegato && approvato && !modificaProfiloAperta) ? "" : "none";
+  }
+  const profiloAccount = document.getElementById("profilo-account");
+  if (profiloAccount) {
+    // Approvato: niente sezione inserimento dati, resta solo la label
+    // Business (come per i Privati). In verifica/da correggere i dati
+    // restano visibili e modificabili.
+    profiloAccount.style.display =
+      (collegato && (!approvato || modificaProfiloAperta)) ? "block" : "none";
+  }
+}
 function aggiornaBadgeProfilo() {
   // Cambio profilo (o ingresso): il menu vetro si ricostruisce secondo la
   // visibilita' del profilo; se la selezione ripiega su un altro vetro il
@@ -1221,6 +1254,7 @@ function aggiornaBadgeProfilo() {
       sottotitolo.textContent = "Percorso guidato: vedi solo le scelte semplici e sicure, così riduci le possibilità di errore.";
     }
   }
+  aggiornaVisibilitaProfilo();
   aggiornaBottoniModalita();
   aggiornaMenuCategorie();
 }
@@ -3830,8 +3864,7 @@ function aggiornaBarraUtente() {
   document.getElementById("utente-ospite").style.display =
     (!collegato && accessoAperto) ? "flex" : "none";
   document.getElementById("utente-collegato").style.display = collegato ? "flex" : "none";
-  const profiloAccount = document.getElementById("profilo-account");
-  if (profiloAccount) { profiloAccount.style.display = collegato ? "block" : "none"; }
+  aggiornaVisibilitaProfilo();
 }
 function apriAccesso() {
   accessoAperto = true;
@@ -3840,6 +3873,12 @@ function apriAccesso() {
   if (email) { email.focus(); }
 }
 document.getElementById("btn-mostra-accesso").addEventListener("click", apriAccesso);
+document.getElementById("btn-modifica-profilo").addEventListener("click", function () {
+  modificaProfiloAperta = true;
+  aggiornaVisibilitaProfilo();
+  const profilo = document.getElementById("profilo-account");
+  if (profilo) { profilo.scrollIntoView({ behavior: "smooth", block: "center" }); }
+});
 document.getElementById("utente-email").addEventListener("input", function () {
   if (emailAvvisoAccount && this.value.trim().toLowerCase() !== emailAvvisoAccount.toLowerCase()) {
     nascondiAvvisoAccount();
@@ -3896,6 +3935,8 @@ document.getElementById("btn-modalita-privato").addEventListener("click", functi
     sceltaIngresso = "business";
     aggiornaBadgeProfilo();
     messaggioUtente("BUSINESS è attiva sul tuo account. Per tornare Privato modifica il tipo account nel profilo e premi “Salva profilo”: non lo cambiamo con un click accidentale.");
+    modificaProfiloAperta = true;
+    aggiornaVisibilitaProfilo();
     const profilo = document.getElementById("profilo-account");
     if (profilo) { profilo.scrollIntoView({ behavior: "smooth", block: "center" }); }
     return;
@@ -3936,6 +3977,7 @@ document.getElementById("btn-modalita-business").addEventListener("click", funct
 });
 function mostraUtente(utente) {
   utenteCorrente = utente || null;
+  modificaProfiloAperta = false;
   if (utente) { accessoAperto = false; nascondiAvvisoAccount(); }
   const sezioneSceltaIngresso = document.getElementById("scelta-ingresso");
   if (sezioneSceltaIngresso) { sezioneSceltaIngresso.hidden = !!utente; }
@@ -4090,6 +4132,8 @@ document.getElementById("btn-salva-profilo").addEventListener("click", async fun
     if (profiloB2bApprovato() &&
         ragione === profiloCorrente.ragione_sociale &&
         piva === profiloCorrente.partita_iva) {
+      modificaProfiloAperta = false;
+      aggiornaVisibilitaProfilo();
       messaggioUtente("Account professionale già approvato: nessuna modifica da salvare.");
       return;
     }
@@ -4119,6 +4163,7 @@ document.getElementById("btn-salva-profilo").addEventListener("click", async fun
   profiloTabellaDisponibile = true;
   rimuoviIntenzioneBusiness();
   sceltaIngresso = tipo === "professionale" ? "business" : "privato";
+  modificaProfiloAperta = false;
   applicaProfilo(payload, true);
   messaggioUtente(tipo === "professionale"
     ? "Richiesta Business salvata. Melgari verificherà ragione sociale e Partita IVA: dopo l’approvazione sblocchiamo tutto. Fino ad allora resti in Modalità Privato."
