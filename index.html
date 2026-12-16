@@ -478,6 +478,15 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
 .riga-accessorio-scelta{align-items:flex-start}
 .riga-accessorio-scelta .controlli-accessorio{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .riga-accessorio-scelta.scelta-attiva{background:#f7fbff;border-radius:10px;padding-left:10px;padding-right:10px}
+/* v79 accessori scheda a se + posa pulita */
+.kit-accessori{margin-top:16px;border:1px solid var(--bordo);border-radius:14px;padding:18px;background:#fbfdff;box-shadow:0 1px 3px rgba(15,42,67,.06)}
+.kit-accessori .titolo-accessori-montaggio{margin:0 0 8px;font-size:21px;line-height:1.25;color:var(--inchiostro);text-align:left}
+.scelta-posa{color:var(--inchiostro)}
+.scelta-posa:hover{background:#f7fbff;color:var(--inchiostro)}
+.scelta-posa.attiva{background:#eff6ff;color:var(--inchiostro);box-shadow:0 0 0 3px #d7e9fb inset}
+.scelta-posa.attiva:hover{background:#e2efff;color:var(--inchiostro)}
+.scelta-posa .nota{color:#435468}
+@media(max-width:700px){.kit-accessori{padding:14px}.kit-accessori .titolo-accessori-montaggio{font-size:19px}}
 </style>
 </head>
 
@@ -492,7 +501,7 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=78" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=79" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -849,7 +858,7 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=78" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=79" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -6352,9 +6361,8 @@ function bloccoPosaHtml(){
   h+="<button type='button' class='scelta-posa"+(e.posaScelta==="autogestione"?" attiva":"")+"' data-posa='autogestione'><b>Posa a carico del cliente</b><br><span class='nota'>Nessun costo di posa Melgari. Compili tu gli accessori di montaggio per ogni serramento.</span></button>";
   h+="<button type='button' class='scelta-posa"+(e.posaScelta==="melgari"?" attiva":"")+"' data-posa='melgari'><b>Posa Melgari</b><br><span class='nota'>Costo diverso per ogni serramento: una piccola finestra non costa come una portafinestra a tre ante.</span></button>";
   h+="</div>";
-  h+="<p class='nota'><button type='button' class='link-accessori' data-vai-accessori>Accessori di montaggio</button> — vai alla sezione di inserimento Sigillatura e Fissaggio.</p>";
   if(e.posaScelta==="melgari"){
-    h+="<div class='posa-dettaglio'><b>Costi di posa Melgari</b><p class='nota'>Un costo per ogni serramento, impostato da Melgari secondo la tipologia. Compare in calce alla singola finestra e nel consuntivo totale.</p>";
+    h+="<div class='posa-dettaglio'><b>Costi di posa Melgari</b><p class='nota'>Un costo per ogni serramento, impostato da Melgari secondo la tipologia. Compare qui sotto e nel consuntivo totale.</p>";
     cantiere.forEach(function(f,i){const c=costoPosaFinestra(f);
       h+="<div class='posa-riga'><span>"+esc(nomeFinestraPosa(f,i))+"</span><b>"+(c===null?"Costo posa da definire":formatoEuro(c))+"</b></div>";});
     if(posaMancanti())h+="<p class='nota'>"+posaMancanti()+" costo/i posa ancora da definire: non sono inclusi nel totale finché Melgari non li definisce.</p>";
@@ -6381,11 +6389,11 @@ function collegaExtra(cont){
 function kitHtml(f,i){
   const suggerito=kitSuggerito(f), accettato=f.kitAccessoriAccettato||null;
   const perimetro=perimetroMetri(f),bombole=quantitaSchiuma(f.larghezza,f.altezza);
-  let h="<div class='kit-accessori'><b><button type='button' class='link-accessori' data-vai-accessori>Accessori di montaggio</button></b>"+
+  let h="<section class='kit-accessori' aria-label='Accessori di montaggio'><h3 class='titolo-accessori-montaggio'>Accessori di montaggio</h3>"+
     "<div class='nota'><b>Nessun prodotto è preselezionato.</b> Apri Sigillatura o Fissaggio e spunta solo ciò che vuoi acquistare: le quantità partono da 0 e quella suggerita è solo un’indicazione. Schiuma: perimetro "+
     perimetro.toFixed(1).replace(".",",")+" m ÷ 3 m/bombola = <b>"+bombole+" bombola/e suggerite</b> · Viti suggerite: "+
     quantitaViti(f.larghezza,f.altezza,anteFinestra(f))+" (150 mm dallo spigolo interno, poi una ogni 600 mm, montanti inclusi).</div>";
-  if(!suggerito.length){ return h+"<div class='nota'>Materiali e prezzi saranno disponibili appena Melgari compila il catalogo accessori in Admin.</div></div>"; }
+  if(!suggerito.length){ return h+"<div class='nota'>Materiali e prezzi saranno disponibili appena Melgari compila il catalogo accessori in Admin.</div></section>"; }
   const vitiCatalogo=catalogoAccessori.filter(function(a){return a.regola_tipo==="viti_perimetro";})
     .slice().sort(function(a,b){return (Number(a.lunghezza_mm)||0)-(Number(b.lunghezza_mm)||0);});
   [["sigillatura","Sigillatura","Soudal Soudafoam Windows B2, nastri BG1/WKP3, siliconi e adesivo MS bianco oppure nero."],
@@ -6416,7 +6424,7 @@ function kitHtml(f,i){
   const scelte=(accettato||[]).filter(function(v){return Number(v.quantita)>0;});
   h+="<div class='mini-riepilogo-accessori'><b>Mini riepilogo accessori:</b> "+(scelte.length?scelte.map(function(v){return esc(v.nome)+" × "+esc(v.quantita);}).join(" · "):"nessuna quantità ancora aggiunta al preventivo.")+"</div>";
   h+="<button type='button' class='btn-secondario-pagina' data-kit-accetta='"+i+"' style='width:auto;padding:9px 14px;margin-top:8px'>"+
-     (accettato?"Aggiorna solo i prodotti scelti ✓":"Aggiungi solo i prodotti scelti")+"</button></div>";
+     (accettato?"Aggiorna solo i prodotti scelti ✓":"Aggiungi solo i prodotti scelti")+"</button></section>";
   return h;
 }
 function collegaKit(){
@@ -6461,13 +6469,7 @@ function aggiornaExtraUI(){
   document.querySelectorAll("#lista-finestre .scheda-cantiere").forEach(function(scheda,i){
     if(!cantiere[i]||scheda.querySelector(".kit-accessori"))return;
     const div=document.createElement("div");div.className="scheda-preventivo-v74__accessori";div.innerHTML=kitHtml(cantiere[i],i);
-    scheda.appendChild(div);
-    const e=extra();
-    if(e.posaScelta){const c=costoPosaFinestra(cantiere[i]);const pd=document.createElement("div");pd.className="posa-calce";
-      pd.innerHTML=e.posaScelta==="melgari"
-        ? "<span><b>Posa Melgari</b> · "+esc(nomeFinestraPosa(cantiere[i],i))+"</span><b>"+(c===null?"Costo posa da definire":formatoEuro(c))+"</b>"
-        : "<span><b>Posa a carico del cliente</b></span><span>nessun costo posa Melgari</span>";
-      scheda.appendChild(pd);} });
+    scheda.appendChild(div); });
   collegaKit();
   const tot=document.getElementById("totale-importo");
   if(tot)tot.textContent=formatoEuro(totaleCantiere());
