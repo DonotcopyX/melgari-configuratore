@@ -582,7 +582,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=94" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=95" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -967,7 +967,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=94" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=95" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -3181,6 +3181,7 @@ const MANIGLIE_RISERVA = [
 ];
 let catalogoManiglie = MANIGLIE_RISERVA.slice();
 let manigliaSceltaCodice = "SCHUCO-EURO-STANDARD-INOX-F9-23463400";
+let manigliaDaRipristinare = null; // v95: maniglia del serramento in modifica
 let filtroManigliaMarca = "", filtroManigliaFinitura = "";
 function prezzoManiglia(m) {
   if (!m || m.prezzo === null || m.prezzo === undefined || m.prezzo === "") return null;
@@ -4582,12 +4583,19 @@ function antaAnteprima(testo) {
     contenitore.appendChild(notaVuota);
   }
   aggiornaTotale();
-  if (f.maniglia && f.maniglia.codice) {
-    if (!catalogoManiglie.some(function(m){ return m.codice === f.maniglia.codice; })) {
-      catalogoManiglie.push(Object.assign({ attivo:true, predefinita:false, ordine:999 }, f.maniglia));
+  // v95: qui "f" non esiste (caricaOpzioni non riceve il serramento):
+  // il riferimento lanciava ReferenceError a ogni caricamento opzioni e
+  // faceva fallire Modifica con "Non sono riuscito ad aprire...".
+  // La maniglia da ripristinare arriva da caricaNelModulo().
+  if (manigliaDaRipristinare && manigliaDaRipristinare.codice) {
+    if (!catalogoManiglie.some(function(m){ return m.codice === manigliaDaRipristinare.codice; })) {
+      catalogoManiglie.push(Object.assign({ attivo:true, predefinita:false, ordine:999 }, manigliaDaRipristinare));
     }
-    manigliaSceltaCodice = f.maniglia.codice;
+    manigliaSceltaCodice = manigliaDaRipristinare.codice;
+    filtroManigliaMarca = "";
+    filtroManigliaFinitura = "";
     disegnaManiglie();
+    aggiornaTotale();
   }
   aggiornaRifilaturePerTelaio();
   aggiornaAnteprimaRifilatura();
@@ -7120,7 +7128,16 @@ document.getElementById("btn-annulla-modifica").addEventListener("click", uscita
 // Rimette nel configuratore le scelte di un serramento già salvato
 async function caricaNelModulo(f) {
   document.getElementById("modello").value = String(f.modelloId);
-  await cambiaModello(Number(f.modelloId));
+  manigliaDaRipristinare = (f.maniglia && f.maniglia.codice) ? f.maniglia : null;
+  if (manigliaDaRipristinare) { manigliaSceltaCodice = manigliaDaRipristinare.codice; }
+  try {
+    await cambiaModello(Number(f.modelloId));
+  } finally {
+    manigliaDaRipristinare = null;
+  }
+  // Allinea scelteAttive/prezzo alla maniglia ripristinata.
+  const menuManiglia = document.querySelector("#opzioni select[data-maniglia-catalogo='1']");
+  if (menuManiglia) { menuManiglia.dispatchEvent(new Event("change")); }
 
   document.getElementById("larghezza").value = f.larghezza;
   document.getElementById("altezza").value = f.altezza;
