@@ -341,7 +341,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .pie-stampa{margin-top:auto;text-align:center;font-size:10.5px;color:#667180;border-top:1px solid #ddd;padding-top:8px}
 @page{size:A4;margin:12mm}
 @media print{
-  /* v118: footer MAI position:fixed. In stampa Chrome ripete gli
+  /* v119: foglio 268mm e footer a 3mm dal fondo: mai tagliato al bordo.
+     v118: footer MAI position:fixed. In stampa Chrome ripete gli
      elementi fixed su ogni pagina e con bottom negativo il pie' di
      pagina finiva sovrapposto all'intestazione della pagina
      successiva (v116/v117). Ora ogni foglio e' una pagina stampabile
@@ -354,9 +355,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
   body{margin:0;padding:0;background:#fff}
   body>*:not(#area-stampa){display:none !important}
   #area-stampa{display:block !important}
-  .foglio-stampa{position:relative;box-sizing:border-box;height:271mm;overflow:hidden;max-width:none;margin:0;padding:0 0 12mm;break-after:page;page-break-after:always}
+  .foglio-stampa{position:relative;box-sizing:border-box;height:268mm;overflow:hidden;max-width:none;margin:0;padding:0 0 16mm;break-after:page;page-break-after:always}
   .foglio-stampa:last-child{break-after:auto;page-break-after:auto}
-  .pie-stampa{position:absolute;left:0;right:0;bottom:0;margin:0;border-top:1px solid #cbd5e1;padding-top:6px;background:#fff;break-inside:avoid;page-break-inside:avoid}
+  .pie-stampa{position:absolute;left:0;right:0;bottom:3mm;margin:0;border-top:1px solid #cbd5e1;padding-top:6px;padding-bottom:1mm;background:#fff;line-height:1.35;break-inside:avoid;page-break-inside:avoid}
   .testa-stampa{padding-bottom:7px;margin-bottom:10px;break-inside:avoid;page-break-inside:avoid}
   .testa-stampa .logo-scheda{width:96px}
   .testa-stampa .logo-azienda-stampa{max-height:64px}
@@ -374,7 +375,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   .foglio-stampa tr{break-inside:avoid;page-break-inside:avoid}
   .colonne-stampa{break-inside:avoid;page-break-inside:avoid}
   /* Scheda LivIng compattata per stare in una pagina col footer. */
-  .scheda-living{font-size:11.5px;line-height:1.4}
+  .scheda-living{font-size:11.2px;line-height:1.35}
   .scheda-living h3{margin:9px 0 3px;font-size:13px}
   .scheda-living li{margin:1px 0}
   .scheda-living table{font-size:11.5px;margin-top:6px}
@@ -715,7 +716,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=118" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=119" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1163,7 +1164,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=118" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=119" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -6668,9 +6669,24 @@ document.getElementById("btn-avviso-reinvia").addEventListener("click", async fu
 });
 
 document.getElementById("btn-esci").addEventListener("click", async function () {
+  const bottoneEsci = this;
+  bottoneEsci.disabled = true;
+  try {
+    // v119: prima di uscire completa salvataggi in coda e dettagli
+    // modificati ma non ancora salvati, altrimenti nome/cliente
+    // cambiati subito prima del logout potevano perdersi.
+    if (typeof modificheDettagliNonSalvate !== "undefined" && modificheDettagliNonSalvate &&
+        typeof salvaDettagliPreventivo === "function") {
+      await salvaDettagliPreventivo();
+    }
+    if (typeof codaSalvataggiPreventivi !== "undefined") {
+      await codaSalvataggiPreventivi;
+    }
+  } catch (e) { console.error("Salvataggio prima dell'uscita non riuscito", e); }
   sceltaIngresso = "privato";
   rimuoviIntenzioneBusiness();
   await supabaseClient.auth.signOut();
+  bottoneEsci.disabled = false;
   messaggioUtente("");
 });
 
@@ -6763,6 +6779,34 @@ let preventivoAttivo = null;
 let preventiviCaricatiPerUtente = null;
 let codaSalvataggiPreventivi = Promise.resolve();
 let ultimoPreventivoDettagliId = "__mai__";
+let modificheDettagliNonSalvate = false;
+// v119: copia locale dei metadati (nome/cliente/anagrafica/note) per
+// preventivo e utente. Se la scrittura Supabase fallisce o aggiorna
+// zero righe, al rientro i dati vengono ripristinati e risalvati.
+function chiaveBackupMetaPreventivi() {
+  return utenteCorrente ? "melgari-meta-preventivi-v119:" + utenteCorrente.id : null;
+}
+function leggiBackupMetaPreventivi() {
+  const chiave = chiaveBackupMetaPreventivi();
+  if (!chiave) { return {}; }
+  try { return JSON.parse(localStorage.getItem(chiave) || "{}") || {}; } catch (e) { return {}; }
+}
+function salvaBackupMetaPreventivo(preventivo) {
+  const chiave = chiaveBackupMetaPreventivi();
+  if (!chiave || !preventivo || !preventivo.id) { return; }
+  try {
+    const tutti = leggiBackupMetaPreventivi();
+    tutti[String(preventivo.id)] = {
+      nome: preventivo.nome, cliente: preventivo.cliente,
+      cliente_indirizzo: preventivo.cliente_indirizzo,
+      cliente_telefono: preventivo.cliente_telefono,
+      cliente_email: preventivo.cliente_email,
+      sito_cantiere: preventivo.sito_cantiere,
+      note: preventivo.note, salvatoIl: new Date().toISOString()
+    };
+    localStorage.setItem(chiave, JSON.stringify(tutti));
+  } catch (e) {}
+}
 
 function copiaProfonda(valore) {
   return JSON.parse(JSON.stringify(valore || []));
@@ -6800,13 +6844,13 @@ function normalizzaPreventivo(riga, indice) {
   const r = riga || {};
   return {
     id: r.id || null,
-    nome: nomePreventivoValido(r.nome, indice),
-    cliente: String(r.cliente || "").trim().slice(0, 120),
+    nome: nomePreventivoValido(r.nome || (r.configurazione && r.configurazione.metaPreventivo && r.configurazione.metaPreventivo.nome), indice),
+    cliente: String(r.cliente || (r.configurazione && r.configurazione.metaPreventivo && r.configurazione.metaPreventivo.cliente) || (r.configurazione && r.configurazione.anagraficaCliente && r.configurazione.anagraficaCliente.nome) || "").trim().slice(0, 120),
     cliente_indirizzo: String(r.cliente_indirizzo || (r.configurazione && r.configurazione.anagraficaCliente && r.configurazione.anagraficaCliente.indirizzo) || "").trim().slice(0, 240),
     cliente_telefono: String(r.cliente_telefono || (r.configurazione && r.configurazione.anagraficaCliente && r.configurazione.anagraficaCliente.telefono) || "").trim().slice(0, 40),
     cliente_email: String(r.cliente_email || (r.configurazione && r.configurazione.anagraficaCliente && r.configurazione.anagraficaCliente.email) || "").trim().slice(0, 160),
     sito_cantiere: String(r.sito_cantiere || (r.configurazione && r.configurazione.anagraficaCliente && r.configurazione.anagraficaCliente.sitoCantiere) || "").trim().slice(0, 240),
-    note: String(r.note || "").slice(0, 2000),
+    note: String(r.note || (r.configurazione && r.configurazione.metaPreventivo && r.configurazione.metaPreventivo.note) || "").slice(0, 2000),
     stato: String(r.stato || "bozza"),
     configurazione: Array.isArray(r.configurazione) ? r.configurazione :
       (r.configurazione && Array.isArray(r.configurazione.serramenti) ? r.configurazione.serramenti : []),
@@ -7088,9 +7132,19 @@ async function rinominaPreventivo(preventivo) {
   const nuovoNome = prompt("Nome del preventivo", preventivo.nome);
   if (nuovoNome === null) { return; }
   preventivo.nome = nomePreventivoValido(nuovoNome, preventivi.indexOf(preventivo));
+  salvaBackupMetaPreventivo(preventivo);
   if (preventivo === preventivoAttivo) { ultimoPreventivoDettagliId = "__mai__"; }
   mostraCantiere();
-  if (utenteCorrente) { await salvaPreventivo(preventivo); mostraCantiere(); }
+  if (utenteCorrente) {
+    messaggioUtente("Salvataggio del nuovo nome in corso…");
+    const salvato = await salvaPreventivo(preventivo);
+    mostraCantiere();
+    if (salvato && await verificaSalvataggioPreventivo(preventivo)) {
+      messaggioUtente("✓ Preventivo rinominato e salvato in archivio: " + preventivo.nome + ".");
+    } else {
+      messaggioUtente("Nome cambiato in pagina ma non confermato in archivio: resta salvato su questo dispositivo e verrà riprovato al rientro.", true);
+    }
+  }
 }
 async function duplicaPreventivo(preventivo) {
   if (!puoCrearePreventivo()) {
@@ -7183,6 +7237,7 @@ async function salvaDettagliPreventivo() {
     attivo.sito_cantiere = document.getElementById("preventivo-sito-cantiere").value.trim().slice(0, 240);
   }
   attivo.note = document.getElementById("preventivo-note").value.slice(0, 2000);
+  salvaBackupMetaPreventivo(attivo);
   ultimoPreventivoDettagliId = "__mai__";
   mostraCantiere();
   if (!utenteCorrente) {
@@ -7194,16 +7249,18 @@ async function salvaDettagliPreventivo() {
   mostraStatoSalvataggioDettagli("Salvataggio in corso…", "in-corso");
   try {
     const salvato = await salvaCantiere();
+    const verificato = salvato && await verificaSalvataggioPreventivo(attivo);
     mostraCantiere();
-    if (salvato) {
+    if (verificato) {
+      modificheDettagliNonSalvate = false;
       const ora = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
       mostraStatoSalvataggioDettagli("✓ Dati cliente salvati in archivio nel preventivo “" + attivo.nome + "” alle " + ora + ". Li ritrovi riaprendo questo preventivo dal tuo account.", "ok");
       messaggioUtente("Preventivo salvato: " + attivo.nome + ".");
     } else {
-      mostraStatoSalvataggioDettagli("Salvataggio non riuscito: i dati sono ancora in pagina, riprova tra poco.", "errore");
+      mostraStatoSalvataggioDettagli("Salvataggio non confermato in archivio: i dati restano salvati su questo dispositivo e verranno riprovati al rientro. Riprova tra poco.", "errore");
     }
   } catch (e) {
-    mostraStatoSalvataggioDettagli("Salvataggio non riuscito: i dati sono ancora in pagina, riprova tra poco.", "errore");
+    mostraStatoSalvataggioDettagli("Salvataggio non confermato in archivio: i dati restano salvati su questo dispositivo e verranno riprovati al rientro. Riprova tra poco.", "errore");
   } finally {
     if (bottone) { bottone.disabled = false; bottone.textContent = "Salva nome e dettagli"; }
   }
@@ -7211,6 +7268,7 @@ async function salvaDettagliPreventivo() {
 ["preventivo-nome","preventivo-cliente","preventivo-cliente-indirizzo","preventivo-cliente-telefono","preventivo-cliente-email","preventivo-sito-cantiere","preventivo-note"].forEach(function (id) {
   const campo = document.getElementById(id);
   if (campo) { campo.addEventListener("input", function () {
+    modificheDettagliNonSalvate = true;
     mostraStatoSalvataggioDettagli("Modifiche non ancora salvate: premi “Salva nome e dettagli” per metterle in archivio.", "avviso");
   }); }
 });
@@ -7540,7 +7598,9 @@ function payloadPreventivo(preventivo, configurazione, livello) {
     extra: copiaProfonda(preventivo.extra || null),
     anagraficaCliente: { nome: preventivo.cliente || "", indirizzo: preventivo.cliente_indirizzo || "",
       telefono: preventivo.cliente_telefono || "", email: preventivo.cliente_email || "",
-      sitoCantiere: preventivo.sito_cantiere || "" } } };
+      sitoCantiere: preventivo.sito_cantiere || "" },
+    metaPreventivo: { nome: preventivo.nome || "", cliente: preventivo.cliente || "",
+      note: preventivo.note || "" } } };
   if (livello >= 1) { payload.nome = preventivo.nome; }
   if (livello >= 2) {
     payload.cliente = preventivo.cliente || null;
@@ -7557,31 +7617,65 @@ function payloadPreventivo(preventivo, configurazione, livello) {
   return payload;
 }
 async function scriviPreventivo(preventivo, configurazione) {
-  // Fallback progressivo: prima dell'SQL v45 nome/cliente/note/stato o
-  // updated_at potrebbero non esistere. In quel caso salviamo almeno i
-  // serramenti, senza bloccare il configuratore.
+  // Fallback progressivo colonne + verifica righe: un update Supabase
+  // senza .select() "riesce" anche aggiornando ZERO righe (id stale o
+  // RLS): era il salvataggio fantasma di nome/cliente. Ora chiediamo
+  // la riga indietro e, se non torna nulla, ricreiamo la riga.
   let ultimoErrore = null;
+  let aggiornamentoVuoto = false;
   for (let livello = 4; livello >= 0; livello--) {
     const payload = payloadPreventivo(preventivo, configurazione, livello);
     let risultato;
-    if (preventivo.id) {
-      risultato = await supabaseClient.from("cantieri").update(payload).eq("id", preventivo.id);
+    if (preventivo.id && !aggiornamentoVuoto) {
+      risultato = await supabaseClient.from("cantieri").update(payload)
+        .eq("id", preventivo.id).select("id");
+      if (!risultato.error && (!risultato.data || risultato.data.length === 0)) {
+        aggiornamentoVuoto = true;
+        ultimoErrore = new Error("Aggiornamento preventivo: nessuna riga modificata");
+        console.log("Salvataggio preventivo: update su id " + preventivo.id +
+          " ha modificato zero righe, ricreo la riga in archivio.");
+        continue;
+      }
     } else {
       risultato = await supabaseClient.from("cantieri").insert(payload).select("id").single();
     }
-    if (!risultato.error) {
-      if (!preventivo.id && risultato.data && risultato.data.id) {
-        preventivo.id = risultato.data.id;
-      }
+    if (!risultato.error && risultato.data) {
+      const riga = Array.isArray(risultato.data) ? risultato.data[0] : risultato.data;
+      if (riga && riga.id) { preventivo.id = riga.id; }
       preventivo.updated_at = new Date().toISOString();
       if (preventivo === preventivoAttivo) { cantiereId = preventivo.id; }
+      salvaBackupMetaPreventivo(preventivo);
       return true;
     }
     ultimoErrore = risultato.error;
     console.log("Salvataggio preventivo, tentativo livello " + livello + " non riuscito", risultato.error);
   }
   console.error(ultimoErrore);
-  messaggioUtente("Non sono riuscito a salvare il preventivo. Riprova.", true);
+  messaggioUtente("Non sono riuscito a salvare il preventivo in archivio. Riprova.", true);
+  return false;
+}
+async function verificaSalvataggioPreventivo(preventivo) {
+  // Rilettura di controllo dopo Salva dettagli / Rinomina: il feedback
+  // "salvato in archivio" deve corrispondere a cio' che c'e' nel DB.
+  if (!utenteCorrente || !preventivo || !preventivo.id) { return false; }
+  const tentativi = [
+    "id, nome, cliente, cliente_indirizzo, cliente_telefono, cliente_email, sito_cantiere, note, configurazione",
+    "id, nome, cliente, note, configurazione",
+    "id, configurazione"
+  ];
+  for (const colonne of tentativi) {
+    const { data, error } = await supabaseClient.from("cantieri")
+      .select(colonne).eq("id", preventivo.id).maybeSingle();
+    if (error || !data) { continue; }
+    const letto = normalizzaPreventivo(data, 0);
+    return letto.nome === preventivo.nome &&
+      letto.cliente === (preventivo.cliente || "") &&
+      letto.cliente_indirizzo === (preventivo.cliente_indirizzo || "") &&
+      letto.cliente_telefono === (preventivo.cliente_telefono || "") &&
+      letto.cliente_email === (preventivo.cliente_email || "") &&
+      letto.sito_cantiere === (preventivo.sito_cantiere || "") &&
+      letto.note === (preventivo.note || "");
+  }
   return false;
 }
 function salvaPreventivo(preventivo) {
@@ -7596,6 +7690,7 @@ function salvaPreventivo(preventivo) {
     cliente_email: preventivo.cliente_email, sito_cantiere: preventivo.sito_cantiere,
     note: preventivo.note, stato: preventivo.stato
   };
+  salvaBackupMetaPreventivo(preventivo);
   const operazione = codaSalvataggiPreventivi.then(function () {
     Object.assign(preventivo, copiaMeta);
     return scriviPreventivo(preventivo, configurazione);
@@ -7648,8 +7743,25 @@ async function caricaCantiere() {
   }
   if (!utenteCorrente || utenteCorrente.id !== utenteId) { return; }
   const daAggiungere = cantiere.slice();
+  const backupMeta = leggiBackupMetaPreventivi();
+  const daRisalvare = [];
   if (righe.length > 0) {
-    preventivi = righe.map(function (riga, indice) { return normalizzaPreventivo(riga, indice); });
+    preventivi = righe.map(function (riga, indice) {
+      const preventivo = normalizzaPreventivo(riga, indice);
+      const copia = preventivo.id ? backupMeta[String(preventivo.id)] : null;
+      if (copia && copia.salvatoIl &&
+          String(copia.salvatoIl) > String(riga.updated_at || riga.created_at || "")) {
+        // Copia locale piu' recente della riga DB: la scrittura era
+        // fallita o l'utente era uscito subito. Ripristina e risalva.
+        ["nome","cliente","cliente_indirizzo","cliente_telefono","cliente_email","sito_cantiere","note"]
+          .forEach(function (campo) {
+            if (typeof copia[campo] === "string") { preventivo[campo] = copia[campo]; }
+          });
+        preventivo.nome = nomePreventivoValido(preventivo.nome, indice);
+        daRisalvare.push(preventivo);
+      }
+      return preventivo;
+    });
     // La vecchia singola riga diventa semplicemente il primo preventivo.
     preventivoAttivo = preventivi[0];
     cantiere = preventivoAttivo.configurazione;
@@ -7669,6 +7781,10 @@ async function caricaCantiere() {
   preventiviCaricatiPerUtente = utenteId;
   ultimoPreventivoDettagliId = "__mai__";
   mostraCantiere();
+  for (const preventivo of daRisalvare) { await salvaPreventivo(preventivo); }
+  if (daRisalvare.length) {
+    messaggioUtente("Ho ripristinato e risalvato in archivio nome/cliente dell'ultimo salvataggio.");
+  }
   if (daAggiungere.length > 0 || !cantiereId) { await salvaCantiere(); mostraCantiere(); }
   if (document.getElementById("pagina-riepilogo").style.display !== "none") { disegnaRiepilogo(); }
 }
