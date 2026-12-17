@@ -500,6 +500,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .scheda-prodotto .nota-prezzo{font-size:12px;color:#7a5200;line-height:1.4;margin-top:4px}
 .riga-qta label{margin:0;font-size:13px}.riga-qta button{flex:1}
 .mini-riepilogo-accessori{background:#f8fafc;border:1px solid var(--bordo);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:13px;line-height:1.5}
+/* v102 label normativa UNI 11673-1, scelta manuale prodotti */
+.label-quantita-consigliate{margin-top:12px;padding:12px 14px;border:2px solid #15803d;border-radius:12px;background:#ecfdf5;color:#14532d;font-size:14px;line-height:1.5}
+.label-quantita-consigliate b{font-size:15px}
 body.modalita-privato .scheda-vetro{grid-template-columns:92px minmax(0,1fr)}
 body.modalita-privato .scheda-vetro-icona{min-height:110px}body.modalita-privato .scheda-vetro-icona img,body.modalita-privato .scheda-vetro-icona svg{height:110px}
 body.modalita-privato .scheda-vetro-composizione,body.modalita-privato .scheda-vetro-nota{display:none}
@@ -592,6 +595,34 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
 .dettaglio-maniglia-v91 .prezzo-maniglia{font-weight:850;color:#0066cc;font-size:17px}
 .dettaglio-maniglia-v91 .badge-maniglia{display:inline-block;padding:3px 9px;border-radius:999px;background:#e8f3ff;color:#0056ad;font-size:12px;font-weight:800;margin-bottom:6px}
 @media(max-width:560px){.riga-maniglia-v91{grid-template-columns:minmax(0,1fr) 68px}.miniatura-maniglia-v91{width:68px}.filtri-maniglie{grid-template-columns:1fr 1fr}.filtri-maniglie .conteggio-maniglie{grid-column:1/-1;padding:0}.dettaglio-maniglia-v91{grid-template-columns:118px minmax(0,1fr);gap:12px}.dettaglio-maniglia-v91 .foto-grande{height:128px}}
+
+/* v103 card preventivo unificata: accessori parte integrante del serramento */
+#lista-finestre .scheda-preventivo-v74__accessori{margin-top:14px}
+#lista-finestre .scheda-accessori-v103{display:grid;grid-template-columns:30px 120px minmax(0,1fr);gap:16px;align-items:start;width:100%;box-sizing:border-box;margin:0;padding:14px 0 0;border:0;border-top:1px solid var(--bordo);border-radius:0;background:transparent;box-shadow:none}
+#lista-finestre .scheda-accessori-v103 .icona-accessori-v103{grid-column:2;width:120px;min-height:84px;border:1px solid var(--bordo);border-radius:8px;background:#fbfdff;color:var(--blu);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+#lista-finestre .scheda-accessori-v103 .icona-accessori-v103 svg{width:54px;height:54px;display:block}
+#lista-finestre .scheda-accessori-v103 .testo-accessori-v103{grid-column:3;min-width:0}
+#lista-finestre .scheda-accessori-v103 .titolo-accessori-montaggio{margin:0;font-size:17px;line-height:1.3;font-weight:800;color:var(--inchiostro)}
+#lista-finestre .scheda-accessori-v103 .righe-accessori-v103{margin-top:8px;font-size:13px;color:var(--inchiostro)}
+#lista-finestre .scheda-accessori-v103 .riga-accessorio-v103{padding:3px 0;border-bottom:1px dotted #e2e8f0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#lista-finestre .scheda-accessori-v103 .riga-accessorio-v103 span{min-width:0;overflow-wrap:anywhere}
+#lista-finestre .scheda-accessori-v103 .riga-accessorio-v103 b{color:var(--blu);white-space:nowrap}
+#lista-finestre .scheda-accessori-v103 .nessun-accessorio-v103{margin:6px 0 0;font-size:14px;color:#435468;line-height:1.45}
+#lista-finestre .scheda-accessori-v103 .btn-accessori-v80{width:auto;padding:8px 14px;margin-top:12px;font-size:13px;white-space:normal}
+#lista-finestre .totale-card-v103{margin-top:14px;padding-top:10px;border-top:1px solid var(--bordo)}
+#lista-finestre .totale-card-v103 .parziale-v103{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 0;font-size:13px;color:var(--grigio)}
+#lista-finestre .totale-card-v103 .parziale-v103 b{color:var(--blu);white-space:nowrap}
+#lista-finestre .totale-card-v103 .totale-v103{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:6px}
+#lista-finestre .totale-card-v103 .totale-v103 .etichetta{font-size:14px;font-weight:800;color:var(--inchiostro)}
+#lista-finestre .totale-card-v103 .totale-v103 .importo{font-size:20px;font-weight:800;color:var(--blu);white-space:nowrap}
+#lista-finestre .totale-card-v103 .nota-totale-v103{margin:4px 0 0;font-size:12.5px;color:#7a5200;line-height:1.4}
+@media(max-width:700px){
+ #lista-finestre .scheda-accessori-v103{grid-template-columns:72px minmax(0,1fr);gap:12px}
+ #lista-finestre .scheda-accessori-v103 .icona-accessori-v103{grid-column:1;width:72px;min-height:72px}
+ #lista-finestre .scheda-accessori-v103 .icona-accessori-v103 svg{width:40px;height:40px}
+ #lista-finestre .scheda-accessori-v103 .testo-accessori-v103{grid-column:2}
+ #lista-finestre .scheda-accessori-v103 .btn-accessori-v80{width:auto}
+}
 </style>
 </head>
 
@@ -606,7 +637,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=101" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=103" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -992,7 +1023,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=101" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=103" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -8170,6 +8201,15 @@ function kitSuggerito(f){
   return voci.sort(function(a,b){return a.categoria===b.categoria?0:(a.categoria==="sigillatura"?-1:1);});
 }
 
+/* v102: riferimento normativo verificato. UNI 11673-1 = progettazione della posa in opera
+   dei serramenti. UNI EN 14351-1 = prodotto/prestazioni e marcatura CE.
+   UNI 11368 = pavimentazioni di legno e parquet. Quantità = calcoli Melgari. */
+function labelQuantitaConsigliateHtml(){
+  return "<div class='label-quantita-consigliate' role='note'><b>Quantità consigliate per una posa a regola d’arte</b><br>"+
+  "Scegli e spunta direttamente i prodotti che vuoi acquistare: le quantità consigliate sono calcolate da Melgari su perimetro e fissaggi, per una posa progettata secondo <b>UNI 11673-1</b> (posa in opera dei serramenti). "+
+  "La <b>UNI EN 14351-1</b> riguarda prestazioni e marcatura CE del serramento; la <b>UNI 11368</b> riguarda le pavimentazioni in legno e parquet. "+
+  "Verifica sempre nodo di posa, supporto e istruzioni dei produttori.</div>";
+}
 async function caricaCataloghi(){
   try{
     const [a,b,c]=await Promise.all([
@@ -8217,7 +8257,7 @@ function schedaCatalogo(p,tipo){
 function disegnaCataloghi(){
   const ca=document.getElementById("catalogo-accessori"),cb=document.getElementById("catalogo-altro");
   if(ca){ca.innerHTML=""; if(!catalogoAccessori.length)ca.innerHTML="<p class='nota'>Catalogo accessori in preparazione: chiedi a Melgari per i materiali che ti servono.</p>";
-    else{[["sigillatura","Sigillatura","Schiuma, nastri, siliconi e adesivi."],["fissaggio","Fissaggio","Viti turbo: scegli la lunghezza adatta all'installazione; in preventivo entra solo quella scelta."]].forEach(function(cat,idx){
+    else{const boxNormativa=document.createElement("div");boxNormativa.innerHTML=labelQuantitaConsigliateHtml();ca.appendChild(boxNormativa);[["sigillatura","Sigillatura","Schiuma, nastri, siliconi e adesivi."],["fissaggio","Fissaggio","Viti turbo: scegli la lunghezza adatta all'installazione; in preventivo entra solo quella scelta."]].forEach(function(cat,idx){
       const prodotti=catalogoAccessori.filter(function(p){return categoriaAccessorio(p)===cat[0];}); if(!prodotti.length)return;
       const det=document.createElement("details");det.className="gruppo-accessori";
       det.innerHTML="<summary>"+cat[1]+"</summary><div class='corpo-gruppo'><p class='nota-gruppo'>"+cat[2]+"</p></div>";
@@ -8344,6 +8384,7 @@ function kitHtml(f,i,perSerramento){
   const prezzoMancante=suggerito.some(function(v){return prezzoAccessorio(v)===null;});
   if(prezzoMancante)h+="<div class='nota'>Alcuni prezzi sono da confermare con Melgari: puoi comunque spuntare e segnare le quantità. Finché mancano, il totale è parziale.</div>";
   const scelte=(accettato||[]).filter(function(v){return Number(v.quantita)>0;});
+  h+=labelQuantitaConsigliateHtml();
   h+="<div class='mini-riepilogo-accessori'><b>Mini riepilogo accessori:</b> "+(scelte.length?scelte.map(function(v){return esc(v.nome)+" × "+esc(v.quantita);}).join(" · "):"nessuna quantità ancora aggiunta al preventivo.")+"</div>";
   h+="<button type='button' class='btn-secondario-pagina' data-kit-accetta='"+i+"' style='width:auto;padding:9px 14px;margin-top:8px'>"+
      (accettato?"Aggiorna solo i prodotti scelti ✓":"Aggiungi solo i prodotti scelti")+"</button></section>";
@@ -8355,14 +8396,32 @@ function totaleAccessoriFinestra(f){return totaleVoci((f&&f.kitAccessoriAccettat
 function cardAccessoriHtml(f,i){
   const scelte=raggruppaVoci(f.kitAccessoriAccettato||[]);
   const mancanti=scelte.some(function(v){return prezzoAccessorio(v)===null;});
-  const stato=scelte.length
-    ? scelte.map(function(v){return esc(v.nome)+" × "+esc(v.quantita);}).join(" · ")+
-      " — <b>"+formatoEuro(totaleAccessoriFinestra(f))+"</b>"+(mancanti?" (totale parziale: alcuni prezzi da confermare)":"")
-    : "Nessun prodotto selezionato.";
-  return "<section id='accessori-serramento-"+i+"' class='kit-accessori scheda-accessori-v80' aria-label='Accessori di montaggio'><div class='testo-accessori-v80'>"+
-    "<h3 class='titolo-accessori-montaggio'>Accessori di montaggio</h3>"+
-    "<p class='stato-accessori-v80'>"+stato+"</p></div>"+
-    "<button type='button' class='btn-secondario-pagina btn-accessori-v80' data-accessori-serramento='"+i+"' data-origine-accessori='preventivo'>Accessori di montaggio →</button></section>";
+  const totaleAccessori=totaleAccessoriFinestra(f);
+  const prezzoSerramento=f.misuraNonStandard?null:(Number(f.prezzo)||0);
+  const totaleCard=(prezzoSerramento===null?0:prezzoSerramento)+totaleAccessori;
+  const parziale=mancanti||prezzoSerramento===null;
+  const righe=scelte.length
+    ? "<div class='righe-accessori-v103'>"+scelte.map(function(v){
+        const prezzo=prezzoAccessorio(v);
+        return "<div class='riga-accessorio-v103'><span>"+esc(v.nome)+" × "+esc(v.quantita)+"</span><b>"+
+          (prezzo===null?"prezzo da confermare":formatoEuro(Number(v.quantita)*prezzo))+"</b></div>";
+      }).join("")+"</div>"
+    : "<p class='nessun-accessorio-v103'>Nessun prodotto selezionato.</p>";
+  const icona="<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+
+    "<path d='M42 8a11 11 0 0 0-10.6 14.3L12 41.7a6.4 6.4 0 1 0 9 9l19.4-19.4A11 11 0 0 0 55 21l-8.2 8.2-7-2-2-7L46 12A11 11 0 0 0 42 8Z'/>"+
+    "<path d='M14 14h13M20.5 7.5v13'/></svg>";
+  return "<section id='accessori-serramento-"+i+"' class='kit-accessori scheda-accessori-v80 scheda-accessori-v103' aria-label='Accessori di montaggio'>"+
+    "<div class='icona-accessori-v103' aria-hidden='true'>"+icona+"</div>"+
+    "<div class='testo-accessori-v80 testo-accessori-v103'>"+
+    "<h3 class='titolo-accessori-montaggio'>Accessori di montaggio</h3>"+righe+
+    "<button type='button' class='btn-secondario-pagina btn-accessori-v80' data-accessori-serramento='"+i+"' data-origine-accessori='preventivo'>Accessori di montaggio →</button>"+
+    "<div class='totale-card-v103'>"+
+      "<div class='parziale-v103'><span>Serramento</span><b>"+(prezzoSerramento===null?"Su richiesta":formatoEuro(prezzoSerramento))+"</b></div>"+
+      "<div class='parziale-v103'><span>Materiali di posa</span><b>"+formatoEuro(totaleAccessori)+"</b></div>"+
+      "<div class='totale-v103'><span class='etichetta'>"+(parziale?"Totale parziale":"Totale")+" serramento + materiali di posa</span><span class='importo'>"+formatoEuro(totaleCard)+"</span></div>"+
+      (mancanti?"<p class='nota-totale-v103'>Alcuni prezzi dei materiali sono da confermare e non sono inclusi nel totale.</p>":"")+
+      (prezzoSerramento===null?"<p class='nota-totale-v103'>Serramento con misura non standard: prezzo su richiesta, non incluso nel totale parziale.</p>":"")+
+    "</div></div></section>";
 }
 function renderEditorAccessori(preservaAperture){
   const editor=document.getElementById("editor-accessori-serramento");
