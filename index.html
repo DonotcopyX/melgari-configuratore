@@ -719,6 +719,12 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
 /* v125 P0: migrazione esplicita, undo, badge prezzo, autosave */
 .link-admin-v125[hidden]{display:none!important}
 .badge-prezzo-v125{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.btn-applica-iva-v129{display:inline-flex;align-items:center;gap:8px;width:auto;margin-top:12px;padding:13px 20px;border:0;border-radius:11px;background:#f5a800;color:#1d2733;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(245,168,0,.35)}
+.btn-applica-iva-v129:hover{background:#ffb81f}
+.btn-applica-iva-v129:focus-visible{outline:3px solid #0066cc;outline-offset:2px}
+.btn-applica-iva-v129 small{font-size:12px;font-weight:700;opacity:.8}
+.riga-applica-iva-v129{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.riga-applica-iva-v129 .hint-iva-v129{font-size:13px;opacity:.85}
 .badge-prezzo-v125 span{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:12px;font-weight:700;line-height:1.25}
 .badge-prezzo-v125 .avviso{border-color:#ecd28a;background:#fff8e6;color:#6b4e00}
 .badge-prezzo-v125 .ok{border-color:#86c79a;background:#ecfdf5;color:#14532d}
@@ -781,7 +787,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=128" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=129" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1098,6 +1104,7 @@ body.modalita-privato .solo-privato-v126{display:block}
         <div class="prezzo" id="prezzo">Caricamento...</div>
         <div class="nota" id="dettaglio-prezzo"></div>
         <div class="badge-prezzo-v125" data-badge-prezzo-v125 aria-live="polite"></div>
+        <div class="riga-applica-iva-v129"><button type="button" class="btn-applica-iva-v129" data-applica-iva-v129 title="Calcola l'IVA stimata in base a intervento, edificio e prestazione">🧾 Applica IVA →</button><span class="hint-iva-v129">Prezzo senza IVA: calcolala qui</span></div>
         <ul class="elenco" id="elenco-opzioni"></ul>
       </div>
       <button id="btn-aggiungi">Aggiungi al preventivo</button>
@@ -1119,6 +1126,7 @@ body.modalita-privato .solo-privato-v126{display:block}
       <p class="sottotitolo">Queste sono le finestre che hai già aggiunto. Puoi modificarle, duplicarle o eliminarle prima di richiedere il preventivo a Melgari.</p>
     </div>
     <div class="contatore" id="contatore-cantiere">0 serramenti</div>
+    <button type="button" class="btn-applica-iva-v129" data-applica-iva-v129 title="Calcola l'IVA stimata in base a intervento, edificio e prestazione">🧾 Applica IVA →</button>
   </div>
   <div class="preventivi-multipli" id="preventivi-multipli">
     <div class="preventivi-testa">
@@ -1170,7 +1178,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <div id="lista-finestre"></div>
   <div id="blocco-posa-extra"></div>
   <div class="totale-cantiere" id="totale-preventivo">
-    <div class="sinistra"><b>Totale preventivo (IVA esclusa)</b><span id="totale-dettaglio">0 serramenti · somma dei serramenti qui sopra</span><div class="badge-prezzo-v125" data-badge-prezzo-v125 aria-live="polite"></div></div>
+    <div class="sinistra"><b>Totale preventivo (IVA esclusa)</b><span id="totale-dettaglio">0 serramenti · somma dei serramenti qui sopra</span><div class="badge-prezzo-v125" data-badge-prezzo-v125 aria-live="polite"></div><div class="riga-applica-iva-v129"><button type="button" class="btn-applica-iva-v129" data-applica-iva-v129 title="Calcola l'IVA stimata in base a intervento, edificio e prestazione">🧾 Applica IVA →</button><span class="hint-iva-v129">Totale senza IVA: calcolala qui</span></div></div>
     <div class="importo" id="totale-importo">€ 0,00</div>
   </div>
   <button id="btn-conferma" disabled class="btn-disattivo">Vedi riepilogo e richiedi preventivo →</button>
@@ -1189,6 +1197,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <div id="riepilogo-voci"></div>
   <div id="riepilogo-extra"></div>
   <div id="riepilogo-totale" style="background:#1d2733;color:white;border-radius:12px;padding:20px;font-size:24px;font-weight:700;text-align:right;"></div>
+  <div class="riga-applica-iva-v129"><button type="button" class="btn-applica-iva-v129" data-applica-iva-v129 title="Calcola l'IVA stimata in base a intervento, edificio e prestazione">🧾 Applica IVA →</button><span class="hint-iva-v129">Totale senza IVA: calcolala qui, con documenti richiesti e dichiarazione</span></div>
   <div class="badge-prezzo-v125" data-badge-prezzo-v125 aria-live="polite"></div>
   <button type="button" id="btn-accessori-fine-progetto" class="btn-secondario-pagina btn-accessori-fine-progetto" data-accessori-fine-progetto="1">Ordina accessori di montaggio a fine progetto</button>
   <div class="box" style="margin-top:20px;">
@@ -1274,7 +1283,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=128" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=129" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -2403,11 +2412,7 @@ function aggiornaBadgePrezzoV125() {
     });
     const notaIva = document.createElement("div");
     notaIva.className = "nota-iva-v126";
-    notaIva.textContent = "IVA esclusa: tutti i prezzi e i totali mostrati sono senza IVA. ";
-    const linkIva=document.createElement("button"); linkIva.type="button"; linkIva.className="link-applica-iva-v128"; linkIva.textContent="Applica IVA →";
-    linkIva.title="Calcola l'IVA stimata in base a intervento, edificio e prestazione";
-    linkIva.addEventListener("click",function(){ if(window.apriApplicaIvaV128)window.apriApplicaIvaV128(); });
-    notaIva.appendChild(linkIva);
+    notaIva.textContent = "IVA esclusa: tutti i prezzi e i totali mostrati sono senza IVA. Usa il pulsante Applica IVA qui sotto per calcolarla.";
     contenitore.appendChild(notaIva);
   });
 }
@@ -10727,6 +10732,7 @@ function precompila(){
  }catch(e){}
 }
 window.apriApplicaIvaV128=function(){precompila();calcola();$("modale-iva-v128").style.display="flex";};
+document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-applica-iva-v129]"):null;if(b){e.preventDefault();window.apriApplicaIvaV128();}});
 function chiudi(){$("modale-iva-v128").style.display="none";}
 $("btn-chiudi-iva-v128").addEventListener("click",chiudi);
 $("btn-chiudi-iva-v128-2").addEventListener("click",chiudi);
