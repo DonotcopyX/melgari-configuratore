@@ -796,7 +796,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=139" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=140" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1293,7 +1293,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=139" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=140" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -7491,7 +7491,7 @@ function aggiornaModaleMigrazioneV125() {
       opzione.value = String(indice);
       const n = preventivo === preventivoAttivo ? cantiere.length :
         (Array.isArray(preventivo.configurazione) ? preventivo.configurazione.length : 0);
-      opzione.textContent = preventivo.nome + " · " + n + (n === 1 ? " serramento" : " serramenti") +
+      opzione.textContent = nomePreventivoVisualizzatoV140(preventivo) + " · " + n + (n === 1 ? " serramento" : " serramenti") +
         (preventivo === preventivoAttivo ? " · attivo" : "");
       destinazione.appendChild(opzione);
     });
@@ -7898,6 +7898,15 @@ function dataPreventivoTesto(preventivo) {
   return "Aggiornato " + data.toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" }) +
     " · " + data.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
 }
+// v140: il segnaposto vuoto non salvato non deve sembrare un
+// preventivo vero ("Preventivo 1" con Rinomina/Duplica/Elimina):
+// si presenta come "Nuovo preventivo da iniziare" finche' non
+// contiene un serramento o dati salvati in archivio.
+function nomePreventivoVisualizzatoV140(preventivo) {
+  return preventivoVuotoNonSalvatoV137(preventivo)
+    ? "Nuovo preventivo da iniziare"
+    : (preventivo ? preventivo.nome : "");
+}
 function aggiornaDettagliPreventivoUI(forza) {
   const attivo = sincronizzaPreventivoAttivo();
   const chiave = String(attivo.id || "locale") + "|" + attivo.nome + "|" + (profiloB2bApprovato() ? "business" : "privato") + "|" + [attivo.cliente,attivo.cliente_indirizzo,attivo.cliente_telefono,attivo.cliente_email,attivo.sito_cantiere].join("|");
@@ -7908,7 +7917,13 @@ function aggiornaDettagliPreventivoUI(forza) {
   if (anagraficaEl) { anagraficaEl.hidden = !profiloB2bApprovato(); }
   if (!nomeEl || !clienteEl || !noteEl) { return; }
   if (forza || ultimoPreventivoDettagliId !== chiave) {
-    if (document.activeElement !== nomeEl) { nomeEl.value = attivo.nome || ""; }
+    if (document.activeElement !== nomeEl) {
+      const segnapostoVuoto = preventivoVuotoNonSalvatoV137(attivo);
+      nomeEl.value = segnapostoVuoto ? "" : (attivo.nome || "");
+      nomeEl.placeholder = segnapostoVuoto
+        ? "Nuovo preventivo da iniziare — dai un nome (facoltativo)"
+        : "Es. Cliente Rossi – Villa Cremona";
+    }
     if (document.activeElement !== clienteEl) { clienteEl.value = attivo.cliente || ""; }
     if (document.activeElement !== noteEl) { noteEl.value = attivo.note || ""; }
     [["preventivo-cliente-indirizzo", attivo.cliente_indirizzo],
@@ -7984,18 +7999,18 @@ function mostraPreventiviProfilo(attivo) {
     const riga = document.createElement("a");
     riga.className = "riga-preventivo-profilo" + (preventivo === attivo ? " attivo" : "");
     riga.href = "#sezione-cantiere";
-    riga.setAttribute("aria-label", (preventivo === attivo ? "Preventivo attivo: " : "Apri preventivo: ") + preventivo.nome);
+    riga.setAttribute("aria-label", (preventivo === attivo ? "Preventivo attivo: " : "Apri preventivo: ") + nomePreventivoVisualizzatoV140(preventivo));
     const dati = document.createElement("span");
     dati.className = "dati";
     const nome = document.createElement("span");
     nome.className = "nome";
-    nome.textContent = preventivo.nome + (preventivo === attivo ? " · attivo" : "");
+    nome.textContent = nomePreventivoVisualizzatoV140(preventivo) + (preventivo === attivo && !preventivoVuotoNonSalvatoV137(preventivo) ? " · attivo" : "");
     const meta = document.createElement("span");
     meta.className = "meta";
     meta.style.display = "block";
     meta.textContent = (preventivo.cliente ? preventivo.cliente + " · " : "") +
       n + (n === 1 ? " serramento" : " serramenti") + " · " +
-      (preventivoVuotoNonSalvatoV137(preventivo) ? "vuoto, non ancora salvato in archivio" : dataPreventivoTesto(preventivo));
+      (preventivoVuotoNonSalvatoV137(preventivo) ? "non ancora salvato in archivio" : dataPreventivoTesto(preventivo));
     dati.appendChild(nome); dati.appendChild(meta);
     const destra = document.createElement("span");
     destra.className = "totale";
@@ -8022,7 +8037,7 @@ function aggiornaBarraPreventivo(attivo) {
   let modificaInCorso = false;
   try { modificaInCorso = indiceInModifica !== null && !!cantiere[indiceInModifica]; } catch (e) {}
   window.impostaStatoPreventivoBarra({
-    nome: attivo ? attivo.nome : "",
+    nome: attivo ? nomePreventivoVisualizzatoV140(attivo) : "",
     haSerramenti: cantiere.length > 0,
     modificaInCorso: modificaInCorso
   });
@@ -8049,7 +8064,11 @@ function mostraPreventivi() {
   if (!lista) { return; }
   const attivo = sincronizzaPreventivoAttivo();
   const titolo = document.getElementById("titolo-preventivo-attivo");
-  if (titolo) { titolo.textContent = "Il tuo preventivo: " + attivo.nome; }
+  if (titolo) {
+    titolo.textContent = preventivoVuotoNonSalvatoV137(attivo)
+      ? "Nuovo preventivo da iniziare"
+      : "Il tuo preventivo: " + attivo.nome;
+  }
   mostraPreventiviProfilo(attivo);
   const notaLimite = document.getElementById("nota-limite-preventivi");
   if (notaLimite) { notaLimite.textContent = messaggioLimitePreventivi(); }
@@ -8070,23 +8089,26 @@ function mostraPreventivi() {
     const configurazione = preventivo === attivo ? cantiere : preventivo.configurazione;
     const scheda = document.createElement("div");
     scheda.className = "scheda-preventivo" + (preventivo === attivo ? " attivo" : "");
+    const segnapostoVuoto = preventivoVuotoNonSalvatoV137(preventivo);
     if (preventivo === attivo) {
       const badge = document.createElement("span");
       badge.className = "badge-attivo";
-      badge.textContent = "Preventivo attivo";
+      badge.textContent = segnapostoVuoto ? "Da iniziare · non salvato" : "Preventivo attivo";
       scheda.appendChild(badge);
     }
     const nome = document.createElement("div");
     nome.className = "nome";
-    nome.textContent = preventivo.nome;
+    nome.textContent = nomePreventivoVisualizzatoV140(preventivo);
     scheda.appendChild(nome);
     const meta = document.createElement("div");
     meta.className = "meta";
     const n = Array.isArray(configurazione) ? configurazione.length : 0;
-    meta.textContent = (preventivo.cliente ? "Cliente: " + preventivo.cliente + " · " : "") +
-      (profiloB2bApprovato() && preventivo.sito_cantiere ? "Cantiere: " + preventivo.sito_cantiere + " · " : "") +
-      n + (n === 1 ? " serramento" : " serramenti") + " · " + dataPreventivoTesto(preventivo) +
-      (!utenteCorrente ? " · bozza su questo dispositivo, non nell’account" : (!preventivo.id ? (preventivoVuotoNonSalvatoV137(preventivo) ? " · vuoto, non ancora salvato in archivio" : " · salvataggio da completare") : ""));
+    meta.textContent = segnapostoVuoto
+      ? "0 serramenti · non ancora salvato in archivio — aggiungi un serramento per iniziare"
+      : (preventivo.cliente ? "Cliente: " + preventivo.cliente + " · " : "") +
+        (profiloB2bApprovato() && preventivo.sito_cantiere ? "Cantiere: " + preventivo.sito_cantiere + " · " : "") +
+        n + (n === 1 ? " serramento" : " serramenti") + " · " + dataPreventivoTesto(preventivo) +
+        (!utenteCorrente ? " · bozza su questo dispositivo, non nell’account" : (!preventivo.id ? " · salvataggio da completare" : ""));
     scheda.appendChild(meta);
     const totale = document.createElement("div");
     totale.className = "totale";
@@ -8103,9 +8125,15 @@ function mostraPreventivi() {
       azioni.appendChild(b);
       return b;
     }
-    const apri = bottone(preventivo === attivo ? "Aperto" : "Apri", "btn-secondario-pagina", apriPreventivo);
-    if (preventivo === attivo) { apri.disabled = true; }
-    if (utenteCorrente) {
+    if (!(segnapostoVuoto && preventivo === attivo)) {
+      const apri = bottone(preventivo === attivo ? "Aperto" : "Apri", "btn-secondario-pagina", apriPreventivo);
+      if (preventivo === attivo) { apri.disabled = true; }
+    }
+    // v140: niente Rinomina/Duplica/Elimina sul segnaposto vuoto
+    // non salvato: non c'e' nulla in archivio da rinominare,
+    // duplicare o eliminare. Ricompaiono appena il preventivo
+    // contiene un serramento o dati e viene salvato.
+    if (utenteCorrente && !segnapostoVuoto) {
       bottone("Rinomina", "btn-secondario-pagina", rinominaPreventivo);
       bottone("Duplica preventivo", "btn-secondario-pagina", duplicaPreventivo);
       // v137: conferma in pagina, niente confirm() (puo' restare senza
@@ -8149,11 +8177,11 @@ async function apriPreventivo(preventivo) {
     return;
   }
   await attivaPreventivo(preventivo);
-  messaggioUtente("Preventivo aperto: " + preventivo.nome + ".");
+  messaggioUtente("Preventivo aperto: " + nomePreventivoVisualizzatoV140(preventivo) + ".");
 }
 async function nuovoPreventivo() {
   if (preventivoVuotoNonSalvatoV137(preventivoAttivo)) {
-    messaggioUtente("Hai già un preventivo vuoto aperto (\"" + preventivoAttivo.nome + "\"): aggiungi un serramento o rinominalo, non serve crearne un altro vuoto.");
+    messaggioUtente("Hai già un nuovo preventivo da iniziare aperto: aggiungi un serramento per cominciarlo, non serve crearne un altro vuoto.");
     const nomeVuoto = document.getElementById("preventivo-nome");
     if (nomeVuoto) { nomeVuoto.focus(); nomeVuoto.select(); }
     return;
@@ -9859,7 +9887,7 @@ function creaDatiScheda(f) {
 
 function disegnaRiepilogo() {
   const titoloRiepilogo = document.getElementById("titolo-riepilogo-preventivo");
-  if (titoloRiepilogo && preventivoAttivo) { titoloRiepilogo.textContent = "Riepilogo del preventivo: " + preventivoAttivo.nome; }
+  if (titoloRiepilogo && preventivoAttivo) { titoloRiepilogo.textContent = "Riepilogo del preventivo: " + nomePreventivoVisualizzatoV140(preventivoAttivo); }
   const contenitore = document.getElementById("riepilogo-voci");
   contenitore.innerHTML = "";
   if (profiloB2bApprovato() && preventivoAttivo &&
