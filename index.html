@@ -366,7 +366,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
   .totale-evidenza .importo{font-size:23px}
   .foglio-stampa .recapiti-scheda{margin-top:10px;break-inside:avoid;page-break-inside:avoid}
   .foglio-stampa .nota-stampa{margin-top:9px;break-inside:avoid;page-break-inside:avoid}
-  .pie-stampa{position:fixed;left:0;right:0;bottom:0;transform:translateY(12mm);border-top:1px solid #cbd5e1;padding-top:6px;background:#fff}
+  /* v117: niente transform sul footer fixed: in stampa Chrome lo
+     ripeteva in alto sulla pagina successiva, sovrapposto
+     all'intestazione. Bottom negativo lo colloca nel margine
+     inferiore riservato da @page (20mm), sempre in fondo. */
+  .pie-stampa{position:fixed;left:0;right:0;bottom:-14mm;border-top:1px solid #cbd5e1;padding-top:6px;background:#fff}
   .foglio-stampa:not(:first-child) .pie-stampa{display:none}
   .foglio-stampa tr{break-inside:avoid;page-break-inside:avoid}
   .colonne-stampa{break-inside:avoid;page-break-inside:avoid}
@@ -664,26 +668,26 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
 @media(max-width:700px){.layout-prodotto-v107{grid-template-columns:88px minmax(0,1fr);gap:12px}.icona-prodotto-v107{width:88px;height:104px}.scheda-prodotto-accessorio-v107 .layout-prodotto-v107{grid-template-columns:80px minmax(0,1fr)}.scheda-prodotto-accessorio-v107 .icona-prodotto-v107{width:80px;height:96px}.gruppo-accessori .corpo-gruppo{padding:12px 14px 14px}}
 
 
-/* v116: codice colori elegante per sezione: linea sinistra, titolo, etichetta */
+/* v117: codice colori elegante per sezione: bordo continuo 1px intorno, titolo, etichetta */
 :root{--col-configurazione:#2f80ed;--col-materiali:#b7791f;--col-intestazione:#1d2733;--col-posa:#1a7f37;--col-business:#7c3aed}
 .etichetta-sezione-v116{display:inline-block;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:850;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}
 .etichetta-configurazione{background:#e8f2fe;color:#155a9e}.etichetta-materiali{background:#fdf3e0;color:#8a5a00}
 .etichetta-intestazione{background:#eef1f4;color:#1d2733}.etichetta-posa{background:#e9f7ee;color:#145c2b}.etichetta-business{background:#f1eafd;color:#5b21b6}
-#stepper-configuratore{border-left:4px solid var(--col-configurazione)}
-#configuratore-serramenti .box{border-left:4px solid var(--col-configurazione)}
+#stepper-configuratore{border:1px solid var(--col-configurazione)}
+#configuratore-serramenti .box{border:1px solid var(--col-configurazione)}
 #configuratore-serramenti .box h2{color:#155a9e}
-#sezione-accessori{border-left:4px solid var(--col-materiali)}
+#sezione-accessori{border:1px solid var(--col-materiali)}
 #sezione-accessori #titolo-accessori{color:#8a5a00}
 #sezione-accessori .etichetta-categoria{background:#fdf3e0;color:#8a5a00}
-#lista-finestre .scheda-accessori-v103{border-top:2px solid #e3c07a}
+#lista-finestre .scheda-accessori-v103{border:1px solid var(--col-materiali);border-radius:12px;padding:14px;margin-top:14px}
 #lista-finestre .titolo-accessori-montaggio{color:#8a5a00}
-#intestazione-azienda,.scelta-intestazione-stampa{border-left:4px solid var(--col-intestazione)}
+#intestazione-azienda,.scelta-intestazione-stampa{border:1px solid var(--col-intestazione)}
 #intestazione-azienda h3,.scelta-intestazione-stampa h3{color:var(--col-intestazione)}
-.blocco-extra{border-left:4px solid var(--col-posa);padding-left:14px}
+.blocco-extra{border:1px solid var(--col-posa)}
 .blocco-extra>h3{color:#145c2b}
-.anagrafica-cliente-v111{border-left:4px solid var(--col-business);background:#faf8ff}
+.anagrafica-cliente-v111{border:1px solid var(--col-business);background:#faf8ff}
 .anagrafica-cliente-v111 legend{color:#5b21b6}
-#sezione-altro{border-left:4px solid var(--col-business)}
+#sezione-altro{border:1px solid var(--col-business)}
 #sezione-altro #titolo-altro{color:#5b21b6}
 #sezione-altro .etichetta-categoria{background:#f1eafd;color:#5b21b6}
 .stato-salvataggio-dettagli{grid-column:1/-1;margin-top:10px;padding:11px 14px;border-radius:10px;font-size:14px;line-height:1.45;display:none}
@@ -706,7 +710,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=116" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=117" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1154,7 +1158,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=116" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=117" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
