@@ -109,11 +109,26 @@ button.rosso{background:#c62828;}
 .voce-sconti .vp{background:#e8f6ee;color:#0f5c28;border:1px solid #1a7f37}
 .voce-sconti .vb{background:#f1eafd;color:#4c1d95;border:1px solid #6d28d9}
 @media(max-width:700px){.campo.sconto input{font-size:38px}}
+/* v144: approvazioni Business */
+.approvazioni-lista{display:grid;gap:14px;margin:16px 0}
+.approvazione-card{border:2px solid #6d28d9;background:#fbf8ff;border-radius:16px;padding:18px}
+.approvazione-testata{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.approvazione-nome{font-size:21px;font-weight:900;color:#4c1d95;overflow-wrap:anywhere}
+.approvazione-badge{background:#fff3cd;border:1px solid #d9a400;color:#6b4e00;border-radius:999px;padding:5px 11px;font-weight:900;font-size:13px;white-space:nowrap}
+.approvazione-dati{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:14px 0}
+.approvazione-dato{background:#fff;border:1px solid #e2d5f7;border-radius:10px;padding:10px 12px;overflow-wrap:anywhere}
+.approvazione-dato small{display:block;color:#6b7280;font-weight:800;margin-bottom:3px}
+.approvazione-azioni{display:flex;gap:10px;flex-wrap:wrap}.approvazione-azioni button{flex:1;min-width:160px;min-height:48px;font-weight:900;font-size:16px}
+button.approva{background:#1a7f37}button.approva:hover{background:#14662c}
+.approvazioni-vuoto{border:1px solid #b9dfc4;background:#eef9f1;border-radius:14px;padding:20px;font-size:17px;font-weight:800;color:#0f5c28}
+.approvazione-conferma{border-top:1px solid #e2d5f7;margin-top:14px;padding-top:14px;font-weight:800;line-height:1.45}
+button:disabled{opacity:.55;cursor:not-allowed}
+
 </style>
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=143" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=144" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -146,7 +161,7 @@ const VALORI_VISIBILITA = [
 ];
 const c = function (k, n, t) { return { k: k, n: n, t: t }; };
 
-const ctx = { listini: [], listino: null, variante: null };
+const ctx = { listini: [], listino: null, variante: null, richiesteBusiness: null };
 const IMPORT_URL = SUPABASE_URL + "/functions/v1/import-xml";
 
 // ---------- Le sezioni della pagina (si possono aggiungere altre qui) ----------
@@ -212,6 +227,9 @@ const SEZIONI = [
     info: "Sconti sul listino (Privati 37%, Business 40%), costi posa per tipologia e sconto costo beni significativi (60%).",
     colonne: [c("sconto_privati_percentuale","🏠 SCONTO PRIVATI","number"), c("sconto_business_percentuale","🏢 SCONTO BUSINESS","number"), c("prezzo_posa_serramento","Costo posa generico / serramento (€)","number"), c("prezzo_posa_finestra","Costo posa finestra (€)","number"), c("prezzo_posa_portafinestra","Costo posa portafinestra (€)","number"), c("prezzo_posa_tre_ante","Costo posa tre ante (€)","number"), c("sconto_costo_beni_percentuale","Sconto costo beni significativi (IVA)","number"), c("nota","Nota","text"), c("id","Id","ro")] },
 
+  { id: "approvazioni", titolo: "Approvazioni Business",
+    info: "Richieste Business in verifica: controlla ragione sociale, P.IVA ed email, poi Approva o Rifiuta. La P.IVA da sola non sblocca nulla e non puoi decidere sul tuo stesso account." },
+
   { id: "importa", titolo: "Carica file XML",
     info: "Carica uno o piu' file XML di Opera Commesse nel database. Se il listino esiste gia', viene aggiornato." }
 ];
@@ -220,7 +238,7 @@ const MACROSEZIONI=[
  {titolo:"Serramenti e prezzi",descrizione:"Modelli, listini, vetri e colori: la base del preventivo.",voci:["modelli","prezzi","vetri","tinte"]},
  {titolo:"Opzioni e scelte",descrizione:"Prima scegli il gruppo (es. Classe Resistenza Effrazione), poi la singola scelta (Base, RC2…).",voci:["opzioni","scelte"]},
  {titolo:"Catalogo e posa",descrizione:"Maniglie, accessori di montaggio, prodotti Altro Business e costi posa predefiniti.",voci:["maniglie","accessori","altro","posa"]},
- {titolo:"Sistema",descrizione:"Importazione listini Opera Commesse.",voci:["importa"]}
+ {titolo:"Sistema",descrizione:"Approvazioni Business e importazione listini Opera Commesse.",voci:["approvazioni","importa"]}
 ];
 function macroDiSezione(id){return MACROSEZIONI.find(function(m){return m.voci.indexOf(id)!==-1;});}
 function mostraMacro(){
@@ -235,7 +253,7 @@ function mostraMacro(){
     card.appendChild(h("p",{textContent:m.descrizione}));
     const voci=h("div",{className:"macro-voci"});
     m.voci.forEach(function(id){const sez=SEZIONI.find(function(x){return x.id===id;});if(!sez)return;
-      const b=h("button",{type:"button"});b.appendChild(document.createTextNode(sez.titolo+" ›"));
+      const b=h("button",{type:"button"});b.appendChild(document.createTextNode(sez.titolo+(id==="approvazioni"&&ctx.richiesteBusiness?" ("+ctx.richiesteBusiness+" in verifica)":"")+" ›"));
       b.appendChild(h("small",{textContent:sez.info||""}));
       b.addEventListener("click",function(){mostra(sez);});voci.appendChild(b);});
     card.appendChild(voci);griglia.appendChild(card);
@@ -515,6 +533,7 @@ async function avvia() {
     tabs.appendChild(b);
   });
   mostraMacro();
+  conteggioApprovazioniIniziale();
 }
 
 // ---------- Vetri canonici v121 ----------
@@ -750,6 +769,116 @@ function disegnaImporta(cont) {
   });
 }
 
+
+// ---------- Approvazioni Business v144 ----------
+// Lista e decisione passano solo dalle RPC admin v144: il browser non
+// aggiorna mai direttamente profili.stato_b2b.
+function aggiornaConteggioApprovazioni(n){
+  ctx.richiesteBusiness = (typeof n === "number") ? n : null;
+  const b=document.querySelector('#tabs button[data-id="approvazioni"]');
+  if(b) b.textContent="Approvazioni Business"+(ctx.richiesteBusiness?" ("+ctx.richiesteBusiness+")":"");
+}
+async function conteggioApprovazioniIniziale(){
+  try{
+    const esito=await db.rpc("lista_richieste_business_admin");
+    if(!esito.error) aggiornaConteggioApprovazioni((esito.data||[]).length);
+  }catch(e){/* SQL v144 non ancora eseguita: la sezione lo spiega */}
+}
+function dataApprovazione(v){
+  if(!v)return "—";
+  const d=new Date(v);
+  return isNaN(d)?String(v):d.toLocaleString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+async function disegnaApprovazioni(cont){
+  const barra=h("div",{className:"riga"});
+  const aggiorna=h("button",{type:"button",className:"grigio",textContent:"↻ Aggiorna lista"});
+  barra.appendChild(aggiorna); cont.appendChild(barra);
+  const msg=h("div",{className:"messaggio"}); cont.appendChild(msg);
+  const lista=h("div",{className:"approvazioni-lista"}); cont.appendChild(lista);
+  aggiorna.addEventListener("click",function(){cont.innerHTML="";disegnaApprovazioni(cont);});
+  msg.textContent="Caricamento richieste Business in verifica…";
+  const esito=await db.rpc("lista_richieste_business_admin");
+  if(esito.error){
+    const t=((esito.error.code||"")+" "+(esito.error.message||""));
+    msg.className="messaggio errore";
+    msg.textContent=/PGRST202|42883|lista_richieste_business_admin/i.test(t)
+      ? "Approvazioni non ancora attive: esegui supabase-approvazioni-business-v144.sql in Supabase, poi premi Aggiorna lista."
+      : "Non riesco a leggere le richieste Business: "+(esito.error.message||"errore sconosciuto");
+    return;
+  }
+  const richieste=esito.data||[];
+  aggiornaConteggioApprovazioni(richieste.length);
+  msg.className="messaggio ok";
+  msg.textContent=richieste.length
+    ? richieste.length+" richiesta/e Business in verifica, dalla più vecchia."
+    : "";
+  if(!richieste.length){
+    lista.appendChild(h("div",{className:"approvazioni-vuoto",textContent:"✓ Nessuna richiesta Business in verifica."}));
+    return;
+  }
+  richieste.forEach(function(r){
+    const card=h("section",{className:"approvazione-card"});
+    const testata=h("div",{className:"approvazione-testata"});
+    testata.appendChild(h("div",{className:"approvazione-nome",textContent:r.ragione_sociale||"Ragione sociale non indicata"}));
+    testata.appendChild(h("span",{className:"approvazione-badge",textContent:"⏳ In verifica"}));
+    card.appendChild(testata);
+    const dati=h("div",{className:"approvazione-dati"});
+    [["P.IVA",r.partita_iva||"—"],["Email account",r.email||"—"],["Richiesta aggiornata",dataApprovazione(r.aggiornato_il||r.creato_il)]].forEach(function(coppia){
+      const dato=h("div",{className:"approvazione-dato"});
+      dato.appendChild(h("small",{textContent:coppia[0]}));
+      if(coppia[0]==="Email account"&&r.email){
+        const a=h("a",{textContent:r.email}); a.href="mailto:"+r.email; dato.appendChild(a);
+      }else dato.appendChild(document.createTextNode(coppia[1]));
+      dati.appendChild(dato);
+    });
+    card.appendChild(dati);
+    if(r.proprio_account){
+      card.appendChild(h("div",{className:"messaggio errore",textContent:"È il tuo stesso account: per sicurezza non puoi approvarlo o rifiutarlo da qui. Deve decidere un altro amministratore Melgari."}));
+      lista.appendChild(card); return;
+    }
+    const azioni=h("div",{className:"approvazione-azioni"});
+    const approva=h("button",{type:"button",className:"approva",textContent:"✓ Approva Business"});
+    const rifiuta=h("button",{type:"button",className:"rosso",textContent:"✕ Rifiuta"});
+    azioni.appendChild(approva); azioni.appendChild(rifiuta); card.appendChild(azioni);
+    const conferma=h("div",{className:"approvazione-conferma"}); conferma.style.display="none"; card.appendChild(conferma);
+    function chiedi(decisione){
+      conferma.innerHTML=""; conferma.style.display="block";
+      conferma.appendChild(h("p",{textContent:decisione==="approvato"
+        ? "Confermi l’approvazione Business di "+(r.ragione_sociale||r.email)+" (P.IVA "+(r.partita_iva||"—")+ ")? Vedrà configuratore completo, prezzi Business e sezione Altro."
+        : "Confermi il rifiuto della richiesta Business di "+(r.ragione_sociale||r.email)+" (P.IVA "+(r.partita_iva||"—")+ ")? Resterà in modalità Privato e potrà correggere i dati e richiederla."}));
+      const riga=h("div",{className:"approvazione-azioni"});
+      const si=h("button",{type:"button",className:decisione==="approvato"?"approva":"rosso",textContent:decisione==="approvato"?"Sì, approva":"Sì, rifiuta"});
+      const no=h("button",{type:"button",className:"grigio",textContent:"Annulla"});
+      no.addEventListener("click",function(){conferma.style.display="none";});
+      si.addEventListener("click",async function(){
+        [approva,rifiuta,si,no,aggiorna].forEach(function(b){b.disabled=true;});
+        si.textContent="Decisione in corso…";
+        const dec=await db.rpc("decidi_richiesta_business_admin",{p_profilo_id:r.id,p_decisione:decisione});
+        if(dec.error){
+          [approva,rifiuta,si,no,aggiorna].forEach(function(b){b.disabled=false;});
+          si.textContent=decisione==="approvato"?"Sì, approva":"Sì, rifiuta";
+          msg.className="messaggio errore";
+          msg.textContent="Decisione non salvata: "+(dec.error.message||"errore sconosciuto")+" Aggiorna la lista e riprova.";
+          return;
+        }
+        const deciso=(dec.data&&dec.data[0])||{};
+        msg.className="messaggio ok";
+        msg.textContent=(decisione==="approvato"?"✓ Business approvato: ":"✕ Richiesta rifiutata: ")+(deciso.ragione_sociale||r.ragione_sociale||r.email)+".";
+        card.remove();
+        const rimaste=lista.querySelectorAll(".approvazione-card").length;
+        aggiornaConteggioApprovazioni(rimaste);
+        if(!rimaste) lista.appendChild(h("div",{className:"approvazioni-vuoto",textContent:"✓ Nessuna richiesta Business in verifica."}));
+        aggiorna.disabled=false;
+      });
+      riga.appendChild(si); riga.appendChild(no); conferma.appendChild(riga);
+      si.focus();
+    }
+    approva.addEventListener("click",function(){chiedi("approvato");});
+    rifiuta.addEventListener("click",function(){chiedi("rifiutato");});
+    lista.appendChild(card);
+  });
+}
+
 // ---------- Disegno di una sezione ----------
 async function mostra(s) {
   document.querySelectorAll("#tabs button").forEach(function (b) {
@@ -765,6 +894,7 @@ async function mostra(s) {
   cont.appendChild(h("h2", { textContent: s.titolo }));
   if (s.info) { cont.appendChild(h("p", { textContent: s.info })); }
   if (s.id === "importa") { disegnaImporta(cont); return; }
+  if (s.id === "approvazioni") { const sotto=h("div"); cont.appendChild(sotto); disegnaApprovazioni(sotto); return; }
 
   let dati = [];
   const msg = h("div", { className: "messaggio" });
