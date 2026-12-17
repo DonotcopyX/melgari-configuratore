@@ -87,7 +87,7 @@ button.rosso{background:#c62828;}
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=124" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=125" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -402,11 +402,44 @@ async function aggiornaRiga(s, id, upd, riga) {
 async function mostraSeAccesso() {
   const { data } = await db.auth.getSession();
   const dentro = !!(data && data.session);
-  document.getElementById("box-login").style.display = dentro ? "none" : "block";
-  document.getElementById("area").style.display = dentro ? "block" : "none";
+  const boxLogin = document.getElementById("box-login");
+  const area = document.getElementById("area");
+  const msg = document.getElementById("msg-login");
   const account = document.getElementById("account-admin");
   if (account) { account.textContent = dentro && data.session.user && data.session.user.email ? data.session.user.email : ""; }
-  if (dentro) { avvia(); }
+  if (!dentro) {
+    boxLogin.style.display = "block";
+    area.style.display = "none";
+    return;
+  }
+  // v125 P0: l'Admin non si apre per il solo login. Serve la verifica
+  // server-side sull'allowlist configuratore_admins (RPC v125).
+  boxLogin.style.display = "block";
+  area.style.display = "none";
+  if (msg) { msg.textContent = "Verifica autorizzazione Admin in corso…"; }
+  let autorizzato = false;
+  let erroreRpc = null;
+  try {
+    const risposta = await db.rpc("sono_admin_configuratore");
+    erroreRpc = risposta.error || null;
+    autorizzato = !erroreRpc && risposta.data === true;
+  } catch (e) {
+    erroreRpc = e;
+  }
+  if (!autorizzato) {
+    boxLogin.style.display = "block";
+    area.style.display = "none";
+    if (msg) {
+      msg.textContent = erroreRpc
+        ? "Admin non disponibile: esegui supabase-admin-v125.sql in Supabase, poi ricarica questa pagina."
+        : "Accesso negato: questo account non è un amministratore del configuratore.";
+    }
+    return;
+  }
+  if (msg) { msg.textContent = ""; }
+  boxLogin.style.display = "none";
+  area.style.display = "block";
+  avvia();
 }
 
 function emailAdmin(){return document.getElementById("email").value.trim().toLowerCase();}
