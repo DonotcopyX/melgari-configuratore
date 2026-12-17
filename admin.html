@@ -87,7 +87,7 @@ button.rosso{background:#c62828;}
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=120" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=121" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -125,10 +125,10 @@ const IMPORT_URL = SUPABASE_URL + "/functions/v1/import-xml";
 
 // ---------- Le sezioni della pagina (si possono aggiungere altre qui) ----------
 const SEZIONI = [
-  { id: "vetri", titolo: "Vetri", tabella: "vetri", ordine: ["prezzo_mq"], elimina: true,
-    info: "Prezzo al metro quadro. Il vetro con codice \"singolo\" deve restare attivo: e' la base del calcolo.",
-    colonne: [c("codice", "Codice", "ro"), c("nome", "Nome", "text"), c("prezzo_mq", "Prezzo al mq (€)", "number"), c("attivo", "Attivo", "check")],
-    nuovo: [c("codice", "Codice (es. acustico)", "text"), c("nome", "Nome", "text"), c("prezzo_mq", "Prezzo al mq", "number")] },
+  { id: "vetri", titolo: "Vetri", tabella: "vetri", ordine: ["ordine", "id"], elimina: true,
+    info: "I cinque vetri del configuratore: doppio (singola camera), doppio acustico, doppio satinato, triplo (doppia camera) e triplo ECLAZ. Chi la vede decide Privato/Business. Prezzo: prima la griglia Opera finitura+vetro importata; il prezzo al mq qui sotto è solo fallback quando la griglia combinata manca. Esegui supabase-vetri-v121.sql per salvare visibilità, scheda tecnica e icona nel database.",
+    colonne: [c("codice", "Codice", "ro"), c("nome", "Nome", "nome"), c("visibilita", "Chi la vede", "visibilita"), c("prezzo_mq", "Prezzo fallback al mq (€, vuoto = solo griglia Opera)", "number"), c("descrizione", "Descrizione scheda tecnica", "textarea"), c("composizione", "Composizione", "text"), c("dati_tecnici", "Dati tecnici (una riga: Etichetta: valore)", "textarea"), c("immagine_url", "Icona scheda (carica file o incolla URL)", "image"), c("ordine", "Ordine", "number"), c("attivo", "Attivo", "check")],
+    nuovo: [c("codice", "Codice (es. doppio_speciale)", "text"), c("nome", "Nome", "nome"), c("visibilita", "Chi la vede", "visibilita"), c("prezzo_mq", "Prezzo fallback al mq", "number"), c("descrizione", "Descrizione scheda tecnica", "textarea"), c("composizione", "Composizione", "text"), c("dati_tecnici", "Dati tecnici (una riga: Etichetta: valore)", "textarea"), c("immagine_url", "Icona scheda (carica file o incolla URL)", "image"), c("ordine", "Ordine", "number")] },
 
   { id: "tinte", titolo: "Tinte del rivestimento", tabella: "tinte", ordine: ["ordine", "id"], elimina: true,
     info: "Le tinte che compaiono quando si sceglie il colore Rivestito. Il colore serve per il disegno.",
@@ -361,7 +361,17 @@ function erroreColonnaVisibilita(error) {
   return /visibilita/i.test(t) && /(column|colonna|schema|cache|PGRST204|42703|does not exist|non esiste|could not find)/i.test(t);
 }
 
-async function aggiornaRiga(s, id, upd) {
+async function aggiornaRiga(s, id, upd, riga) {
+  if (s.id === "vetri" && typeof id === "string" && id.indexOf("nuovo-") === 0) {
+    const inserisci = Object.assign({}, upd, { codice: riga ? riga.codice : id.slice(6), attivo: riga ? riga.attivo !== false : true });
+    let ins = await db.from("vetri").insert(inserisci).select("id").single();
+    if (ins.error && /visibilita|descrizione|composizione|dati_tecnici|immagine_url|ordine/i.test(String(ins.error.message||""))) {
+      const base = { codice: inserisci.codice, nome: inserisci.nome, prezzo_mq: inserisci.prezzo_mq, attivo: inserisci.attivo };
+      ins = await db.from("vetri").insert(base).select("id").single();
+      if (!ins.error) return { error:null, avviso:"vetro creato, ma esegui supabase-vetri-v121.sql per salvare visibilità, scheda tecnica e icona.", nuovoId:ins.data && ins.data.id };
+    }
+    return { error:ins.error || null, avviso:"", nuovoId:ins.data && ins.data.id };
+  }
   const esito = await db.from(s.tabella).update(upd).eq("id", id);
   if (!esito.error) { return { error: null, avviso: "" }; }
   if (Object.prototype.hasOwnProperty.call(upd, "tipo_maniglia") && erroreColonnaTipoManiglia(esito.error)) {
@@ -369,6 +379,12 @@ async function aggiornaRiga(s, id, upd) {
     const riprovaTipo = await db.from(s.tabella).update(senzaTipo).eq("id", id);
     if (!riprovaTipo.error) return { error: null, avviso: "colonna tipo_maniglia assente: esegui supabase-maniglie-tipo-v109.sql in Supabase. Le altre modifiche sono state salvate, il tipo no." };
     return { error: riprovaTipo.error, avviso: "" };
+  }
+  if (s.id === "vetri" && /visibilita|descrizione|composizione|dati_tecnici|immagine_url|ordine/i.test(String(esito.error.message||""))) {
+    const base = {}; ["nome","prezzo_mq","attivo"].forEach(function(k){ if(k in upd) base[k]=upd[k]; });
+    const riprovaVetri = await db.from("vetri").update(base).eq("id", id);
+    if (!riprovaVetri.error) return { error:null, avviso:"esegui supabase-vetri-v121.sql in Supabase: nome/prezzo/attivo salvati, visibilità/scheda/icona no." };
+    return { error:riprovaVetri.error, avviso:"" };
   }
   if (Object.prototype.hasOwnProperty.call(upd, "visibilita") && erroreColonnaVisibilita(esito.error)) {
     const senzaVisibilita = Object.assign({}, upd);
@@ -442,6 +458,76 @@ async function avvia() {
   mostraMacro();
 }
 
+// ---------- Vetri canonici v121 ----------
+// Admin e configuratore devono mostrare gli stessi cinque vetri. Se il DB
+// ha ancora solo le tre righe storiche (singolo/triplo/acustico), le due
+// mancanti compaiono come righe virtuali e vengono inserite al Salva;
+// la SQL v121 le crea subito e aggiunge visibilita'/scheda/icona.
+const VETRI_CANONICI_ADMIN = [
+  { codice:"singolo", nome:"Vetro doppio (a singola camera)", prezzo_mq:90, visibilita:"entrambi", ordine:10,
+    descrizione:"Due lastre laminate e una camera ad argon: un buon equilibrio tra isolamento, sicurezza e luce.",
+    composizione:"33.1 BE 1.0 · 16 mm argon · 33.1",
+    dati_tecnici:"Trasmittanza termica Ug: 1,0 W/m²K\nRiduzione acustica Rw: 36 (-1;-5) dB\nFattore solare g: 47%\nTrasmissione luminosa: 69%\nSpessore nominale: 28,8 mm\nPeso: 31 kg/m²" },
+  { codice:"doppio_acustico", nome:"Vetro doppio acustico", prezzo_mq:null, visibilita:"b2b", ordine:20,
+    descrizione:"Lastre laminate acustiche per ridurre di più il rumore proveniente dall'esterno.",
+    composizione:"Stratophone 44.1 · 15 mm argon · Stratophone 33.1",
+    dati_tecnici:"Trasmittanza termica Ug: 1,0 W/m²K\nRiduzione acustica Rw: 44 (-2;-7) dB\nFattore solare: 47%" },
+  { codice:"doppio_satinato", nome:"Vetro doppio satinato", prezzo_mq:null, visibilita:"b2b", ordine:30,
+    descrizione:"Vetro satinato per lasciare entrare la luce preservando la privacy.",
+    composizione:"33.1 satinato BE 1.0 · 16 mm argon · 33.1",
+    dati_tecnici:"Trasmittanza termica Ug: 1,0 W/m²K\nRiduzione acustica Rw: 38 (-2;-6) dB\nFattore solare: 46%" },
+  { codice:"triplo", nome:"Vetro triplo (a doppia camera)", prezzo_mq:115, visibilita:"entrambi", ordine:40,
+    descrizione:"Tre lastre, due camere ad argon e lastre esterne laminate: massima attenzione a isolamento e sicurezza.",
+    composizione:"33.1 BE 1.0 · 15 mm argon · 4 mm · 15 mm argon · 33.1 BE 1.0",
+    dati_tecnici:"Trasmittanza termica Ug: 0,6 W/m²K\nRiduzione acustica Rw: 39 (-2;-7) dB\nFattore solare g: 34%\nTrasmissione luminosa: 55%\nSpessore nominale: 46,8 mm\nPeso: 41 kg/m²" },
+  { codice:"triplo_eclaz", nome:"Vetro triplo ECLAZ", prezzo_mq:null, visibilita:"b2b", ordine:50,
+    descrizione:"Vetro triplo ECLAZ per un elevato isolamento termico e una buona luminosità.",
+    composizione:"33.1 ECLAZ · 15 mm argon · 4 mm extrachiaro · 15 mm argon · 33.1 ECLAZ",
+    dati_tecnici:"Trasmittanza termica Ug: 0,6 W/m²K\nRiduzione acustica Rw: 39 (-2;-7) dB\nFattore solare g: 57%\nTrasmissione luminosa: 76%\nSpessore nominale: 46,8 mm\nPeso: 41,9 kg/m²" }
+];
+function codiceVetroAdmin(codice){
+  const c=String(codice||"").trim().toLowerCase().replace(/[\s-]+/g,"_");
+  if(c==="acustico")return "doppio_acustico";
+  if(c==="satinato")return "doppio_satinato";
+  if(c==="eclaz")return "triplo_eclaz";
+  return c;
+}
+async function variantiOperaVetri(){
+  const nomi=new Set();
+  for(let da=0;;da+=1000){
+    const esito=await db.from("prezzi").select("variant").order("variant").range(da,da+999);
+    if(esito.error||!esito.data)break;
+    esito.data.forEach(function(r){if(r.variant)nomi.add(String(r.variant).toLowerCase());});
+    if(esito.data.length<1000)break;
+  }
+  return Array.from(nomi);
+}
+function grigliaOperaVetro(codice,varianti){
+  const suffissi={singolo:["vetro doppio","vetro singolo"],doppio_acustico:["vetro doppio acustico"],doppio_satinato:["vetro doppio satinato"],triplo:["vetro triplo"],triplo_eclaz:["vetro triplo eclaz"]}[codice]||[];
+  return (varianti||[]).some(function(v){return suffissi.some(function(x){return v.indexOf(x)!==-1;});});
+}
+function unisciVetriAdmin(righe,varianti){
+  const perCodice={};
+  (righe||[]).forEach(function(r){const codice=codiceVetroAdmin(r.codice||r.nome);if(codice)perCodice[codice]=Object.assign({},r,{codice:codice});});
+  const out=VETRI_CANONICI_ADMIN.map(function(base){
+    const r=perCodice[base.codice];
+    const unito=Object.assign({},base,r||{});
+    unito.nome=base.nome;
+    if(!r){unito.id="nuovo-"+base.codice;unito._virtuale=true;unito.attivo=true;}
+    if(unito.prezzo_mq===undefined)unito.prezzo_mq=base.prezzo_mq;
+    if(!unito.visibilita)unito.visibilita=base.visibilita;
+    if(!unito.descrizione)unito.descrizione=base.descrizione;
+    if(!unito.composizione)unito.composizione=base.composizione;
+    if(!unito.dati_tecnici)unito.dati_tecnici=base.dati_tecnici;
+    if(unito.ordine===undefined||unito.ordine===null)unito.ordine=base.ordine;
+    unito._griglia_opera=grigliaOperaVetro(base.codice,varianti);
+    delete perCodice[base.codice];
+    return unito;
+  });
+  Object.keys(perCodice).forEach(function(codice){const r=perCodice[codice];r._griglia_opera=grigliaOperaVetro(codice,varianti);out.push(r);});
+  return out.sort(function(a,b){return (Number(a.ordine)||999)-(Number(b.ordine)||999);});
+}
+
 // ---------- Lettura dei dati di una sezione ----------
 async function caricaDati(s) {
   if (s.id === "scelte") {
@@ -452,6 +538,12 @@ async function caricaDati(s) {
     const { data, error } = await db.from("opzioni_valori").select("*").in("opzione_id", Object.keys(nomi).map(Number)).order("id");
     (data || []).forEach(function (r) { r._opzione = nomi[r.opzione_id]; r._capitolo = capitoli[r.opzione_id]; });
     return { data: data, error: error };
+  }
+  if (s.id === "vetri") {
+    const esitoVetri = await db.from("vetri").select("*");
+    if (esitoVetri.error) return esitoVetri;
+    const varianti = await variantiOperaVetri();
+    return { data: unisciVetriAdmin(esitoVetri.data || [], varianti), error: null };
   }
   let q = db.from(s.tabella).select("*");
   if (s.listino) { q = q.eq("listino_id", ctx.listino); }
@@ -641,7 +733,7 @@ async function mostra(s) {
       if (!r) { modificati.delete(id); continue; }
       const upd = {};
       s.colonne.forEach(function (col) { if (col.t !== "ro") { upd[col.k] = r[col.k]; } });
-      const esito = await aggiornaRiga(s, id, upd);
+      const esito = await aggiornaRiga(s, id, upd, r);
       if (esito.error) { errori++; primoErrore = esito.error.message; }
       else { ok++; modificati.delete(id); if (esito.avviso) { avvisi++; primoErrore = esito.avviso; } }
     }
@@ -813,7 +905,7 @@ async function mostra(s) {
     if(s.id==="accessori")return r.categoria==="fissaggio"?"Fissaggio":"Sigillatura";
     if(s.id==="maniglie")return etichettaTipoManiglia(r)+" — "+(r.marca||"Maniglie");
     if(s.id==="altro")return r.tipologia||"Altri prodotti";
-    if(s.id==="vetri")return "Vetri";
+    if(s.id==="vetri")return r.visibilita==="b2b"?"Solo Business":(r.visibilita==="privato"?"Solo Privato":"Privato e Business");
     if(s.id==="tinte")return "Tinte rivestimento";
     if(s.id==="prezzi")return ctx.variante||"Variante";
     return null;
@@ -839,7 +931,7 @@ async function mostra(s) {
     if(s.listino){const l=ctx.listini.find(function(x){return x.id===ctx.listino;});if(l)parti.push("Modello "+(l.nome_pubblico||l.nome));}
     parti.push("ID "+r.id);return parti.join(" · ");}
   function statoRiga(r){if("attivo" in r)return r.attivo?"● Attivo":"○ Non attivo";if("visibile" in r)return r.visibile?"● Visibile":"○ Nascosto";if("visibile_configuratore" in r)return r.visibile_configuratore?"● Visibile":"○ Nascosto";return "";}
-  function prezzoRiga(r){const k=["prezzo","prezzo_mq","sovrapprezzo","prezzo_posa_serramento"].find(function(x){return x in r;});if(!k)return "";return r[k]===null||r[k]===undefined?"Prezzo da definire":Number(r[k]).toLocaleString("it-IT",{style:"currency",currency:"EUR"})+(k==="prezzo_mq"?" / mq":"");}
+  function prezzoRiga(r){if(s.id==="vetri"){const fb=r.prezzo_mq===null||r.prezzo_mq===undefined?"fallback mq da definire":"fallback "+Number(r.prezzo_mq).toLocaleString("it-IT",{style:"currency",currency:"EUR"})+" / mq";return (r._griglia_opera?"Griglia Opera presente":"Nessuna griglia Opera")+" · "+fb;}const k=["prezzo","prezzo_mq","sovrapprezzo","prezzo_posa_serramento"].find(function(x){return x in r;});if(!k)return "";return r[k]===null||r[k]===undefined?"Prezzo da definire":Number(r[k]).toLocaleString("it-IT",{style:"currency",currency:"EUR"})+(k==="prezzo_mq"?" / mq":"");}
   let categoriaSelezionata=null;
   function disegna() {
     const q = cerca.value.trim().toLowerCase();
@@ -947,14 +1039,14 @@ bs.addEventListener("click", async function () {
     }
   });
 
-  const esito = await aggiornaRiga(s, r.id, upd);
+  const esito = await aggiornaRiga(s, r.id, upd, r);
   const error = esito.error;
 
   scrivi(error ? "Errore: " + error.message : (esito.avviso ? "Salvato in parte: " + esito.avviso : "Salvato."), !error && !esito.avviso);
 
   if (!error) {
 
-    Object.assign(r, upd); modificati.delete(r.id); scheda.classList.remove("modificata"); aggiornaBottoni();
+    Object.assign(r, upd); if(esito.nuovoId){r.id=esito.nuovoId;delete r._virtuale;selezionata=r.id;} modificati.delete(r.id); scheda.classList.remove("modificata"); aggiornaBottoni();
 
     bs.textContent = "Salvato";
     bs.style.background = "#16a34a";
@@ -984,6 +1076,7 @@ bs.addEventListener("click", async function () {
             scrivi("Eliminato: " + esito.nome + " (" + esito.prezzi + " prezzi, " + esito.opzioni + " opzioni, " + esito.scelte + " scelte, " + esito.colori + " colori). Copia di sicurezza salvata.", true);
             return;
           }
+          if (r._virtuale) { scrivi("Questo vetro non è ancora nel database: premi Salva per crearlo, oppure esegui supabase-vetri-v121.sql.", false); return; }
           if (!confirm("Eliminare questa riga?")) { return; }
           const { error } = await db.from(s.tabella).delete().eq("id", r.id);
           scrivi(error ? "Errore: " + error.message : "Eliminato.", !error);
@@ -1025,9 +1118,13 @@ bs.addEventListener("click", async function () {
       if (s.id === "vetri") { riga2.codice = String(riga2.codice).toLowerCase().replace(/\s+/g, "-"); }
       if (s.listino) { riga2.listino_id = ctx.listino; }
       if (s.variante) { riga2.variant = ctx.variante; }
-      const vuoto = s.nuovo.some(function (col) { return col.t !== "check" && col.t !== "image" && col.k !== "regola_descrizione" && (riga2[col.k] === null || riga2[col.k] === ""); });
+      const vuoto = s.nuovo.some(function (col) { return col.t !== "check" && col.t !== "image" && col.k !== "regola_descrizione" && !(s.id==="vetri" && ["prezzo_mq","descrizione","composizione","dati_tecnici","ordine"].indexOf(col.k)!==-1) && (riga2[col.k] === null || riga2[col.k] === ""); });
       if (vuoto) { scrivi("Compila tutti i campi.", false); return; }
       let esitoInsert = await db.from(s.tabella).insert(riga2);
+      if (esitoInsert.error && s.id === "vetri" && /visibilita|descrizione|composizione|dati_tecnici|immagine_url|ordine/i.test(String(esitoInsert.error.message||""))) {
+        esitoInsert = await db.from("vetri").insert({codice:riga2.codice,nome:riga2.nome,prezzo_mq:riga2.prezzo_mq});
+        if (!esitoInsert.error) scrivi("Aggiunto, ma esegui supabase-vetri-v121.sql per visibilità, scheda tecnica e icona.", false);
+      }
       if (esitoInsert.error && Object.prototype.hasOwnProperty.call(riga2, "tipo_maniglia") && erroreColonnaTipoManiglia(esitoInsert.error)) {
         const senzaTipo = Object.assign({}, riga2); delete senzaTipo.tipo_maniglia;
         esitoInsert = await db.from(s.tabella).insert(senzaTipo);
