@@ -405,7 +405,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .dettagli-preventivo{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:14px}
 .dettagli-preventivo label{font-size:13px;font-weight:700;margin:0}
 .dettagli-preventivo input,.dettagli-preventivo textarea{width:100%;box-sizing:border-box;margin-top:5px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:14px}
-.dettagli-preventivo .note-campo{grid-column:1/-1}.dettagli-preventivo button{width:auto;padding:10px 16px;font-size:14px}
+.dettagli-preventivo .note-campo{grid-column:1/-1}
+.anagrafica-cliente-v111{grid-column:1/-1;border:1px solid #bfdbfe;border-radius:12px;padding:14px;background:#f8fbff;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.anagrafica-cliente-v111 legend{font-size:15px;font-weight:800;padding:0 6px}.anagrafica-cliente-v111 .nota-anagrafica{grid-column:1/-1;font-size:13px;color:var(--grigio);line-height:1.45}.anagrafica-cliente-v111 .campo-largo{grid-column:1/-1}
+@media(max-width:700px){.anagrafica-cliente-v111{grid-template-columns:1fr}}
+.anagrafica-riepilogo-v111{border:1px solid var(--bordo);border-radius:12px;padding:16px;margin:0 0 16px;background:#fbfcfe;line-height:1.55}.anagrafica-riepilogo-v111 h3{margin:0 0 8px}.dettagli-preventivo button{width:auto;padding:10px 16px;font-size:14px}
 @media(max-width:700px){.dettagli-preventivo{grid-template-columns:1fr}.preventivi-multipli{padding:14px}}
 /* v64 Altro/accessori/posa/kit */
 .griglia-prodotti{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin:16px 0}
@@ -620,7 +624,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=110" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=111" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -919,11 +923,27 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
       <label>Nome preventivo
         <input type="text" id="preventivo-nome" maxlength="120" placeholder="Es. Cliente Rossi – Villa Cremona" autocomplete="off">
       </label>
-      <label>Cliente
+      <label>Nome cliente
         <input type="text" id="preventivo-cliente" maxlength="120" placeholder="Es. Mario Rossi" autocomplete="off">
       </label>
+      <fieldset class="anagrafica-cliente-v111" id="anagrafica-cliente-business" hidden>
+        <legend>Anagrafica cliente · Business</legend>
+        <div class="nota-anagrafica">Dati collegati a questo preventivo: restano salvati con il preventivo e compaiono in riepilogo e stampa.</div>
+        <label class="campo-largo">Indirizzo cliente
+          <input type="text" id="preventivo-cliente-indirizzo" maxlength="240" placeholder="Via, numero civico, CAP, città (provincia)" autocomplete="off">
+        </label>
+        <label>Telefono cliente
+          <input type="tel" id="preventivo-cliente-telefono" maxlength="40" placeholder="Es. 333 1234567" autocomplete="off">
+        </label>
+        <label>Email cliente
+          <input type="email" id="preventivo-cliente-email" maxlength="160" placeholder="cliente@email.it" autocomplete="off">
+        </label>
+        <label class="campo-largo">Sito cantiere
+          <input type="text" id="preventivo-sito-cantiere" maxlength="240" placeholder="Indirizzo del cantiere, se diverso da quello del cliente" autocomplete="off">
+        </label>
+      </fieldset>
       <label class="note-campo">Note del preventivo
-        <textarea id="preventivo-note" maxlength="2000" rows="2" placeholder="Indirizzo, tempi, richieste particolari..."></textarea>
+        <textarea id="preventivo-note" maxlength="2000" rows="2" placeholder="Tempi, richieste particolari..."></textarea>
       </label>
       <button type="button" id="btn-salva-dettagli-preventivo" class="btn-secondario-pagina">Salva nome e dettagli</button>
     </div>
@@ -1006,7 +1026,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=110" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=111" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -6415,6 +6435,10 @@ function normalizzaPreventivo(riga, indice) {
     id: r.id || null,
     nome: nomePreventivoValido(r.nome, indice),
     cliente: String(r.cliente || "").trim().slice(0, 120),
+    cliente_indirizzo: String(r.cliente_indirizzo || (r.configurazione && r.configurazione.anagraficaCliente && r.configurazione.anagraficaCliente.indirizzo) || "").trim().slice(0, 240),
+    cliente_telefono: String(r.cliente_telefono || (r.configurazione && r.configurazione.anagraficaCliente && r.configurazione.anagraficaCliente.telefono) || "").trim().slice(0, 40),
+    cliente_email: String(r.cliente_email || (r.configurazione && r.configurazione.anagraficaCliente && r.configurazione.anagraficaCliente.email) || "").trim().slice(0, 160),
+    sito_cantiere: String(r.sito_cantiere || (r.configurazione && r.configurazione.anagraficaCliente && r.configurazione.anagraficaCliente.sitoCantiere) || "").trim().slice(0, 240),
     note: String(r.note || "").slice(0, 2000),
     stato: String(r.stato || "bozza"),
     configurazione: Array.isArray(r.configurazione) ? r.configurazione :
@@ -6452,15 +6476,24 @@ function dataPreventivoTesto(preventivo) {
 }
 function aggiornaDettagliPreventivoUI(forza) {
   const attivo = sincronizzaPreventivoAttivo();
-  const chiave = String(attivo.id || "locale") + "|" + attivo.nome;
+  const chiave = String(attivo.id || "locale") + "|" + attivo.nome + "|" + (profiloB2bApprovato() ? "business" : "privato") + "|" + [attivo.cliente,attivo.cliente_indirizzo,attivo.cliente_telefono,attivo.cliente_email,attivo.sito_cantiere].join("|");
   const nomeEl = document.getElementById("preventivo-nome");
   const clienteEl = document.getElementById("preventivo-cliente");
   const noteEl = document.getElementById("preventivo-note");
+  const anagraficaEl = document.getElementById("anagrafica-cliente-business");
+  if (anagraficaEl) { anagraficaEl.hidden = !profiloB2bApprovato(); }
   if (!nomeEl || !clienteEl || !noteEl) { return; }
   if (forza || ultimoPreventivoDettagliId !== chiave) {
     if (document.activeElement !== nomeEl) { nomeEl.value = attivo.nome || ""; }
     if (document.activeElement !== clienteEl) { clienteEl.value = attivo.cliente || ""; }
     if (document.activeElement !== noteEl) { noteEl.value = attivo.note || ""; }
+    [["preventivo-cliente-indirizzo", attivo.cliente_indirizzo],
+     ["preventivo-cliente-telefono", attivo.cliente_telefono],
+     ["preventivo-cliente-email", attivo.cliente_email],
+     ["preventivo-sito-cantiere", attivo.sito_cantiere]].forEach(function (coppia) {
+      const el = document.getElementById(coppia[0]);
+      if (el && document.activeElement !== el) { el.value = coppia[1] || ""; }
+    });
     ultimoPreventivoDettagliId = chiave;
   }
 }
@@ -6609,6 +6642,7 @@ function mostraPreventivi() {
     meta.className = "meta";
     const n = Array.isArray(configurazione) ? configurazione.length : 0;
     meta.textContent = (preventivo.cliente ? "Cliente: " + preventivo.cliente + " · " : "") +
+      (profiloB2bApprovato() && preventivo.sito_cantiere ? "Cantiere: " + preventivo.sito_cantiere + " · " : "") +
       n + (n === 1 ? " serramento" : " serramenti") + " · " + dataPreventivoTesto(preventivo) +
       (!utenteCorrente ? " · temporaneo, non salvato" : (!preventivo.id ? " · salvataggio da completare" : ""));
     scheda.appendChild(meta);
@@ -6706,6 +6740,10 @@ async function duplicaPreventivo(preventivo) {
   const copia = normalizzaPreventivo({
     nome: nomePreventivoValido(preventivo.nome + " (copia)", preventivi.length),
     cliente: preventivo.cliente,
+    cliente_indirizzo: preventivo.cliente_indirizzo,
+    cliente_telefono: preventivo.cliente_telefono,
+    cliente_email: preventivo.cliente_email,
+    sito_cantiere: preventivo.sito_cantiere,
     note: preventivo.note,
     stato: "bozza",
     configurazione: copiaProfonda(preventivo === preventivoAttivo ? cantiere : preventivo.configurazione),
@@ -6757,6 +6795,18 @@ async function salvaDettagliPreventivo() {
   const attivo = sincronizzaPreventivoAttivo();
   attivo.nome = nomePreventivoValido(document.getElementById("preventivo-nome").value, preventivi.indexOf(attivo));
   attivo.cliente = document.getElementById("preventivo-cliente").value.trim().slice(0, 120);
+  if (profiloB2bApprovato()) {
+    const emailCliente = document.getElementById("preventivo-cliente-email").value.trim().slice(0, 160);
+    if (emailCliente && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCliente)) {
+      messaggioUtente("Controlla l'email del cliente: sembra incompleta.", true);
+      document.getElementById("preventivo-cliente-email").focus();
+      return;
+    }
+    attivo.cliente_indirizzo = document.getElementById("preventivo-cliente-indirizzo").value.trim().slice(0, 240);
+    attivo.cliente_telefono = document.getElementById("preventivo-cliente-telefono").value.trim().slice(0, 40);
+    attivo.cliente_email = emailCliente;
+    attivo.sito_cantiere = document.getElementById("preventivo-sito-cantiere").value.trim().slice(0, 240);
+  }
   attivo.note = document.getElementById("preventivo-note").value.slice(0, 2000);
   ultimoPreventivoDettagliId = "__mai__";
   mostraCantiere();
@@ -7091,7 +7141,10 @@ function modificaDaCantiere(indice, bottone) {
 
 function payloadPreventivo(preventivo, configurazione, livello) {
   const payload = { configurazione: { versione: 2, serramenti: copiaProfonda(configurazione),
-    extra: copiaProfonda(preventivo.extra || null) } };
+    extra: copiaProfonda(preventivo.extra || null),
+    anagraficaCliente: { nome: preventivo.cliente || "", indirizzo: preventivo.cliente_indirizzo || "",
+      telefono: preventivo.cliente_telefono || "", email: preventivo.cliente_email || "",
+      sitoCantiere: preventivo.sito_cantiere || "" } } };
   if (livello >= 1) { payload.nome = preventivo.nome; }
   if (livello >= 2) {
     payload.cliente = preventivo.cliente || null;
@@ -7099,6 +7152,12 @@ function payloadPreventivo(preventivo, configurazione, livello) {
     payload.stato = preventivo.stato || "bozza";
   }
   if (livello >= 3) { payload.updated_at = new Date().toISOString(); }
+  if (livello >= 4) {
+    payload.cliente_indirizzo = preventivo.cliente_indirizzo || null;
+    payload.cliente_telefono = preventivo.cliente_telefono || null;
+    payload.cliente_email = preventivo.cliente_email || null;
+    payload.sito_cantiere = preventivo.sito_cantiere || null;
+  }
   return payload;
 }
 async function scriviPreventivo(preventivo, configurazione) {
@@ -7106,7 +7165,7 @@ async function scriviPreventivo(preventivo, configurazione) {
   // updated_at potrebbero non esistere. In quel caso salviamo almeno i
   // serramenti, senza bloccare il configuratore.
   let ultimoErrore = null;
-  for (let livello = 3; livello >= 0; livello--) {
+  for (let livello = 4; livello >= 0; livello--) {
     const payload = payloadPreventivo(preventivo, configurazione, livello);
     let risultato;
     if (preventivo.id) {
@@ -7137,6 +7196,8 @@ function salvaPreventivo(preventivo) {
   const configurazione = copiaProfonda(preventivo.configurazione);
   const copiaMeta = {
     nome: preventivo.nome, cliente: preventivo.cliente,
+    cliente_indirizzo: preventivo.cliente_indirizzo, cliente_telefono: preventivo.cliente_telefono,
+    cliente_email: preventivo.cliente_email, sito_cantiere: preventivo.sito_cantiere,
     note: preventivo.note, stato: preventivo.stato
   };
   const operazione = codaSalvataggiPreventivi.then(function () {
@@ -7153,6 +7214,7 @@ async function salvaCantiere() {
 
 async function leggiPreventiviDatabase() {
   const tentativi = [
+    { colonne: "id, configurazione, nome, cliente, cliente_indirizzo, cliente_telefono, cliente_email, sito_cantiere, note, stato, created_at, updated_at", ordine: "updated_at" },
     { colonne: "id, configurazione, nome, cliente, note, stato, created_at, updated_at", ordine: "updated_at" },
     { colonne: "id, configurazione, nome, cliente, note, stato, created_at", ordine: "created_at" },
     { colonne: "id, configurazione, nome, created_at, updated_at", ordine: "updated_at" },
@@ -7547,9 +7609,13 @@ function intestazioneStampa(riferimento, titoloDoc) {
   ];
   if (typeof preventivoAttivo !== "undefined" && preventivoAttivo) {
     righe.push("Preventivo: " + preventivoAttivo.nome);
-    if (preventivoAttivo.cliente) { righe.push("Cliente preventivo: " + preventivoAttivo.cliente); }
+    if (preventivoAttivo.cliente) { righe.push("Cliente: " + preventivoAttivo.cliente); }
+    if (preventivoAttivo.cliente_indirizzo) { righe.push("Indirizzo cliente: " + preventivoAttivo.cliente_indirizzo); }
+    if (preventivoAttivo.cliente_telefono) { righe.push("Telefono cliente: " + preventivoAttivo.cliente_telefono); }
+    if (preventivoAttivo.cliente_email) { righe.push("Email cliente: " + preventivoAttivo.cliente_email); }
+    if (preventivoAttivo.sito_cantiere) { righe.push("Sito cantiere: " + preventivoAttivo.sito_cantiere); }
   }
-  if (cliente.nome) { righe.push("Cliente: " + cliente.nome); }
+  if (cliente.nome && !(preventivoAttivo && preventivoAttivo.cliente)) { righe.push("Cliente: " + cliente.nome); }
   righe.forEach(function (riga) {
     const div = document.createElement("div");
     div.textContent = riga;
@@ -7584,6 +7650,18 @@ function totaleEvidenza(etichetta, importoTesto) {
 function recapitiStampa() {
   const cliente = datiClienteStampa();
   const righe = [];
+  if (preventivoAttivo && (preventivoAttivo.cliente || preventivoAttivo.cliente_indirizzo || preventivoAttivo.sito_cantiere)) {
+    if (preventivoAttivo.cliente) { righe.push("Cliente: " + preventivoAttivo.cliente); }
+    if (preventivoAttivo.cliente_indirizzo) { righe.push("Indirizzo cliente: " + preventivoAttivo.cliente_indirizzo); }
+    if (preventivoAttivo.cliente_telefono) { righe.push("Telefono cliente: " + preventivoAttivo.cliente_telefono); }
+    if (preventivoAttivo.cliente_email) { righe.push("Email cliente: " + preventivoAttivo.cliente_email); }
+    if (preventivoAttivo.sito_cantiere) { righe.push("Sito cantiere: " + preventivoAttivo.sito_cantiere); }
+    if (preventivoAttivo.note) { righe.push("Note preventivo: " + preventivoAttivo.note); }
+    const recBusiness = document.createElement("div");
+    recBusiness.className = "recapiti-scheda";
+    recBusiness.textContent = righe.join("\n");
+    return recBusiness;
+  }
   if (cliente.nome) { righe.push("Cliente: " + cliente.nome); }
   if (cliente.telefono) { righe.push("Telefono: " + cliente.telefono); }
   if (cliente.note) { righe.push("Note: " + cliente.note); }
@@ -7948,6 +8026,27 @@ function disegnaRiepilogo() {
   if (titoloRiepilogo && preventivoAttivo) { titoloRiepilogo.textContent = "Riepilogo del preventivo: " + preventivoAttivo.nome; }
   const contenitore = document.getElementById("riepilogo-voci");
   contenitore.innerHTML = "";
+  if (profiloB2bApprovato() && preventivoAttivo &&
+      (preventivoAttivo.cliente || preventivoAttivo.cliente_indirizzo || preventivoAttivo.cliente_telefono ||
+       preventivoAttivo.cliente_email || preventivoAttivo.sito_cantiere)) {
+    const anagrafica = document.createElement("div");
+    anagrafica.className = "anagrafica-riepilogo-v111";
+    const titoloAnagrafica = document.createElement("h3");
+    titoloAnagrafica.textContent = "Anagrafica cliente";
+    anagrafica.appendChild(titoloAnagrafica);
+    [["Nome", preventivoAttivo.cliente], ["Indirizzo", preventivoAttivo.cliente_indirizzo],
+     ["Telefono", preventivoAttivo.cliente_telefono], ["Email", preventivoAttivo.cliente_email],
+     ["Sito cantiere", preventivoAttivo.sito_cantiere]].forEach(function (coppia) {
+      if (!coppia[1]) { return; }
+      const riga = document.createElement("div");
+      const etichetta = document.createElement("b");
+      etichetta.textContent = coppia[0] + ": ";
+      riga.appendChild(etichetta);
+      riga.appendChild(document.createTextNode(coppia[1]));
+      anagrafica.appendChild(riga);
+    });
+    contenitore.appendChild(anagrafica);
+  }
 
   if (cantiere.length === 0) {
     const vuoto = document.createElement("p");
@@ -8073,6 +8172,10 @@ document.getElementById("btn-richiedi-preventivo").addEventListener("click", asy
       preventivo_id: preventivoAttivo ? preventivoAttivo.id : null,
       preventivo_nome: preventivoAttivo ? preventivoAttivo.nome : "",
       cliente: preventivoAttivo ? preventivoAttivo.cliente : "",
+      cliente_indirizzo: preventivoAttivo ? preventivoAttivo.cliente_indirizzo : "",
+      cliente_telefono: preventivoAttivo ? preventivoAttivo.cliente_telefono : "",
+      cliente_email: preventivoAttivo ? preventivoAttivo.cliente_email : "",
+      sito_cantiere: preventivoAttivo ? preventivoAttivo.sito_cantiere : "",
       preventivo_note: preventivoAttivo ? preventivoAttivo.note : ""
     }
   });
