@@ -77,7 +77,7 @@ button.rosso{background:#c62828;}
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=107" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=109" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -158,9 +158,9 @@ const SEZIONI = [
     nuovo: [c("larghezza", "Larghezza", "number"), c("altezza", "Altezza", "number"), c("prezzo", "Prezzo", "number"), c("costo", "Costo", "number")] },
 
   { id: "maniglie", titolo: "Maniglie", tabella: "maniglie", ordine: ["ordine","id"], elimina: true,
-    info: "Modelli di maniglia scelti dal cliente nel configuratore: carica nome, marca/modello, codice articolo, immagine e prezzo. Prezzo vuoto = da confermare; 0 = inclusa. Spunta Predefinita sulla maniglia consigliata. Esegui supabase-maniglie-catalogo-v90.sql per il catalogo espanso Colombo/HOPPE/Forme/Ghidini/Schüco. Prezzo indicativo = riferimento pubblico con fonte, da confermare prima del preventivo definitivo.",
-    colonne: [c("nome","Nome maniglia","nome"), c("marca","Marca","text"), c("modello","Modello","text"), c("finitura","Finitura","text"), c("codice_articolo","Codice articolo","text"), c("codice","Codice interno","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("descrizione","Descrizione","textarea"), c("prezzo","Prezzo (€, vuoto=da confermare, 0=inclusa)","number"), c("prezzo_indicativo","Prezzo indicativo","check"), c("fonte_prezzo","Fonte prezzo / nota","textarea"), c("predefinita","Predefinita","check"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
-    nuovo: [c("nome","Nome maniglia","nome"), c("marca","Marca","text"), c("modello","Modello","text"), c("finitura","Finitura","text"), c("codice_articolo","Codice articolo","text"), c("codice","Codice interno univoco","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("descrizione","Descrizione","textarea"), c("prezzo","Prezzo (€, vuoto=da confermare, 0=inclusa)","number"), c("prezzo_indicativo","Prezzo indicativo","check"), c("fonte_prezzo","Fonte prezzo / nota","textarea"), c("predefinita","Predefinita","check"), c("ordine","Ordine","number")] },
+    info: "Martelline DK per finestra e maniglie per porta sono separate dal campo Tipo: nel configuratore entrano solo le DK (Finestra DK + Entrambe). Filtra per tipo e usa Attiva/Disattiva tutto sulle voci mostrate. Esegui supabase-maniglie-tipo-v109.sql per salvare il tipo nel database. Modelli di maniglia scelti dal cliente nel configuratore: carica nome, marca/modello, codice articolo, immagine e prezzo. Prezzo vuoto = da confermare; 0 = inclusa. Spunta Predefinita sulla maniglia consigliata. Esegui supabase-maniglie-catalogo-v90.sql per il catalogo espanso Colombo/HOPPE/Forme/Ghidini/Schüco. Prezzo indicativo = riferimento pubblico con fonte, da confermare prima del preventivo definitivo.",
+    colonne: [c("nome","Nome maniglia","nome"), c("marca","Marca","text"), c("modello","Modello","text"), c("tipo_maniglia","Tipo: finestra DK / porta","tipo_maniglia"), c("finitura","Finitura","text"), c("codice_articolo","Codice articolo","text"), c("codice","Codice interno","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("descrizione","Descrizione","textarea"), c("prezzo","Prezzo (€, vuoto=da confermare, 0=inclusa)","number"), c("prezzo_indicativo","Prezzo indicativo","check"), c("fonte_prezzo","Fonte prezzo / nota","textarea"), c("predefinita","Predefinita","check"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
+    nuovo: [c("nome","Nome maniglia","nome"), c("marca","Marca","text"), c("modello","Modello","text"), c("tipo_maniglia","Tipo: finestra DK / porta","tipo_maniglia"), c("finitura","Finitura","text"), c("codice_articolo","Codice articolo","text"), c("codice","Codice interno univoco","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("descrizione","Descrizione","textarea"), c("prezzo","Prezzo (€, vuoto=da confermare, 0=inclusa)","number"), c("prezzo_indicativo","Prezzo indicativo","check"), c("fonte_prezzo","Fonte prezzo / nota","textarea"), c("predefinita","Predefinita","check"), c("ordine","Ordine","number")] },
 
   { id: "altro", titolo: "Altro (Business)", tabella: "prodotti_altro", ordine: ["ordine","id"], elimina: true,
     info: "Prodotti liberi per clienti Business approvati: tipologia, nome, immagine (URL o caricamento), quantita' proposta e prezzo. Compaiono nella sezione Altro del configuratore.",
@@ -228,6 +228,11 @@ function campo(col, valore) {
     [["manuale","Manuale / quantita' libera"],["schiuma_perimetro","Schiuma: 1 bombola ogni 3 m"],["perimetro_metri","Nastri: metri di perimetro"],["viti_perimetro","Viti: 150 mm spigolo, poi ogni 600 mm"]].forEach(function(v){ sel.appendChild(h("option",{value:v[0],textContent:v[1]})); });
     sel.value = valore || "manuale"; return sel;
   }
+  if (col.t === "tipo_maniglia") {
+    const sel = h("select");
+    [["finestra_dk","Finestra — martellina DK"],["porta","Porta — solo porta"],["entrambe","Entrambe — linea DK e porta"]].forEach(function(v){ sel.appendChild(h("option",{value:v[0],textContent:v[1]})); });
+    sel.value = ["finestra_dk","porta","entrambe"].indexOf(valore) !== -1 ? valore : "finestra_dk"; return sel;
+  }
   if (col.t === "categoria_accessorio") {
     const sel = h("select");
     [["sigillatura","Sigillatura"],["fissaggio","Fissaggio"]].forEach(function(v){ sel.appendChild(h("option",{value:v[0],textContent:v[1]})); });
@@ -260,6 +265,10 @@ function leggi(col, i) {
   return i.value.trim();
 }
 
+function erroreColonnaTipoManiglia(error) {
+  const t = ((error && error.code) || "") + " " + ((error && error.message) || "") + " " + ((error && error.details) || "");
+  return /tipo_maniglia/i.test(t) && /(column|colonna|schema|cache|PGRST204|42703|does not exist|non esiste|could not find)/i.test(t);
+}
 function erroreColonnaVisibilita(error) {
   const t = ((error && error.code) || "") + " " + ((error && error.message) || "") + " " + ((error && error.details) || "");
   return /visibilita/i.test(t) && /(column|colonna|schema|cache|PGRST204|42703|does not exist|non esiste|could not find)/i.test(t);
@@ -268,6 +277,12 @@ function erroreColonnaVisibilita(error) {
 async function aggiornaRiga(s, id, upd) {
   const esito = await db.from(s.tabella).update(upd).eq("id", id);
   if (!esito.error) { return { error: null, avviso: "" }; }
+  if (Object.prototype.hasOwnProperty.call(upd, "tipo_maniglia") && erroreColonnaTipoManiglia(esito.error)) {
+    const senzaTipo = Object.assign({}, upd); delete senzaTipo.tipo_maniglia;
+    const riprovaTipo = await db.from(s.tabella).update(senzaTipo).eq("id", id);
+    if (!riprovaTipo.error) return { error: null, avviso: "colonna tipo_maniglia assente: esegui supabase-maniglie-tipo-v109.sql in Supabase. Le altre modifiche sono state salvate, il tipo no." };
+    return { error: riprovaTipo.error, avviso: "" };
+  }
   if (Object.prototype.hasOwnProperty.call(upd, "visibilita") && erroreColonnaVisibilita(esito.error)) {
     const senzaVisibilita = Object.assign({}, upd);
     delete senzaVisibilita.visibilita;
@@ -592,6 +607,36 @@ async function mostra(s) {
   const cerca = h("input", { type: "text", placeholder: "Cerca..." });
   barra.appendChild(cerca);
   cerca.addEventListener("input", disegna);
+  let filtroTipoManiglia = null, bottoneAttivaTutto = null, bottoneDisattivaTutto = null, ultimeFiltrate = [];
+  if (s.id === "maniglie") {
+    filtroTipoManiglia = h("select", { title: "Separa martelline DK finestra e maniglie porta" });
+    [["tutte","Tipo: tutte"],["finestra_dk","Finestra — martelline DK"],["porta","Porta — maniglie porta"],["entrambe","Entrambe — linea DK e porta"]].forEach(function(v){ filtroTipoManiglia.appendChild(h("option",{value:v[0],textContent:v[1]})); });
+    filtroTipoManiglia.addEventListener("change", disegna);
+    barra.appendChild(filtroTipoManiglia);
+    bottoneAttivaTutto = h("button", { type:"button", textContent:"Attiva tutto" });
+    bottoneDisattivaTutto = h("button", { type:"button", textContent:"Disattiva tutto", className:"rosso" });
+    bottoneAttivaTutto.addEventListener("click", function(){ impostaAttivoTutto(true); });
+    bottoneDisattivaTutto.addEventListener("click", function(){ impostaAttivoTutto(false); });
+    barra.appendChild(bottoneAttivaTutto); barra.appendChild(bottoneDisattivaTutto);
+  }
+  async function impostaAttivoTutto(valore) {
+    const righe = ultimeFiltrate.slice();
+    if (!righe.length) { scrivi("Nessuna maniglia mostrata da " + (valore ? "attivare" : "disattivare") + ".", false); return; }
+    const ambito = filtroTipoManiglia && filtroTipoManiglia.value !== "tutte" ? " mostrate dal filtro" : "";
+    if (!confirm((valore ? "Attivare" : "Disattivare") + " tutte le " + righe.length + " maniglie" + ambito + "?")) return;
+    bottoneAttivaTutto.disabled = true; bottoneDisattivaTutto.disabled = true;
+    let ok = 0, primoErrore = "";
+    for (let i = 0; i < righe.length; i += 100) {
+      const ids = righe.slice(i, i + 100).map(function(r){ return r.id; });
+      const esito = await db.from("maniglie").update({ attivo: valore }).in("id", ids);
+      if (esito.error) { primoErrore = esito.error.message; break; }
+      ids.forEach(function(id){ const r = dati.find(function(x){ return x.id === id; }); if (r) r.attivo = valore; modificati.delete(id); });
+      ok += ids.length;
+    }
+    bottoneAttivaTutto.disabled = false; bottoneDisattivaTutto.disabled = false;
+    aggiornaBottoni(); disegna();
+    scrivi(primoErrore ? ("Aggiornate " + ok + ", poi errore: " + primoErrore) : ((valore ? "Attivate " : "Disattivate ") + ok + " maniglie."), !primoErrore);
+  }
   const haVisibilita = s.colonne.some(function (col) { return col.k === "visibilita"; });
   let filtroVisibilita = null;
   let riepilogoVisibilita = null;
@@ -667,11 +712,19 @@ async function mostra(s) {
   }
 
   function pulisciCategoria(t){return String(t||"").replace(/^\s*scelta\s+/i,"").trim();}
+  function tipoManigliaRiga(r){
+    if (["finestra_dk","porta","entrambe"].indexOf(r.tipo_maniglia) !== -1) return r.tipo_maniglia;
+    return ["Colombo Design","Forme","Ghidini"].indexOf(r.marca) !== -1 ? "entrambe" : "finestra_dk";
+  }
+  function etichettaTipoManiglia(r){
+    const t=tipoManigliaRiga(r);
+    return t==="porta" ? "Maniglia porta" : (t==="entrambe" ? "Martellina DK + porta" : "Martellina DK finestra");
+  }
   function categoriaRiga(r){
     if(s.id==="scelte")return pulisciCategoria(r._opzione)||"Altre scelte";
     if(s.id==="opzioni")return r.capitolo||"Altre opzioni";
     if(s.id==="accessori")return r.categoria==="fissaggio"?"Fissaggio":"Sigillatura";
-    if(s.id==="maniglie")return r.marca||"Maniglie";
+    if(s.id==="maniglie")return etichettaTipoManiglia(r)+" — "+(r.marca||"Maniglie");
     if(s.id==="altro")return r.tipologia||"Altri prodotti";
     if(s.id==="vetri")return "Vetri";
     if(s.id==="tinte")return "Tinte rivestimento";
@@ -683,7 +736,7 @@ async function mostra(s) {
     if(s.id==="scelte")return (cat?cat+" — ":"")+(r.descrizione||("Scelta "+r.id));
     if(s.id==="opzioni")return (cat&&String(r.descrizione||"").indexOf(cat)===-1?cat+" — ":"")+(r.descrizione||("Opzione "+r.id));
     if(s.id==="accessori")return cat+" — "+(r.nome||("Accessorio "+r.id));
-    if(s.id==="maniglie")return "Maniglia — "+(r.nome||("Maniglia "+r.id));
+    if(s.id==="maniglie")return etichettaTipoManiglia(r)+" — "+(r.nome||("Maniglia "+r.id));
     if(s.id==="altro")return (cat?cat+" — ":"")+(r.nome||("Prodotto "+r.id));
     if(s.id==="vetri")return "Vetro — "+(r.nome||r.codice||r.id);
     if(s.id==="tinte")return "Tinta rivestimento — "+(r.nome||r.id);
@@ -694,7 +747,7 @@ async function mostra(s) {
   }
   function metaRiga(r){const parti=[];const cat=categoriaRiga(r);
     if(s.id==="scelte"&&r._capitolo&&r._capitolo!==cat)parti.push(r._capitolo);
-    ["tipologia","finitura","codice_articolo","codice","unita"].forEach(function(k){if(r[k]&&r[k]!==cat)parti.push(r[k]);});
+    ["marca","tipologia","finitura","codice_articolo","codice","unita"].forEach(function(k){if(r[k]&&r[k]!==cat)parti.push(r[k]);});
     if(r.lunghezza_mm)parti.push(r.lunghezza_mm+" mm");
     if(s.listino){const l=ctx.listini.find(function(x){return x.id===ctx.listino;});if(l)parti.push("Modello "+(l.nome_pubblico||l.nome));}
     parti.push("ID "+r.id);return parti.join(" · ");}
@@ -706,6 +759,12 @@ async function mostra(s) {
     corpo.innerHTML = "";
     aggiornaRiepilogoVisibilita();
     const filtrate=dati.filter(function (r) {
+      if(s.id==="maniglie"&&filtroTipoManiglia&&filtroTipoManiglia.value!=="tutte"){
+        const t=tipoManigliaRiga(r), f=filtroTipoManiglia.value;
+        if(f==="finestra_dk"&&t==="porta")return false;
+        if(f==="porta"&&t==="finestra_dk")return false;
+        if(f==="entrambe"&&t!=="entrambe")return false;
+      }
       if(categoriaSelezionata&&categoriaRiga(r)!==categoriaSelezionata)return false;
       const testoOk = !q || (titoloRiga(r)+" "+JSON.stringify(Object.values(r))).toLowerCase().indexOf(q) !== -1;
       if (!testoOk) { return false; }
@@ -713,6 +772,11 @@ async function mostra(s) {
       const v = ["privato", "b2b", "entrambi"].indexOf(r.visibilita) !== -1 ? r.visibilita : "automatico";
       return v === filtroVisibilita.value;
     });
+    ultimeFiltrate = filtrate;
+    if (bottoneAttivaTutto) {
+      bottoneAttivaTutto.textContent = "Attiva tutto (" + filtrate.length + ")";
+      bottoneDisattivaTutto.textContent = "Disattiva tutto (" + filtrate.length + ")";
+    }
     if (selezionata===null) {
       corpo.className="elenco-voci";
       const categorie=[];dati.forEach(function(r){const c=categoriaRiga(r);if(c&&categorie.indexOf(c)===-1)categorie.push(c);});
@@ -754,7 +818,7 @@ async function mostra(s) {
       const campi=h("div",{className:"campi"});
       let gruppoCorrente="";
       s.colonne.forEach(function (col) {
-        const gruppo = col.k==="nome"||col.k==="tipologia"||col.k==="categoria" ? "Prodotto" : (col.k.indexOf("immagine")===0||col.k==="link_prodotto" ? "Immagine e link" : (col.k==="prezzo"||col.k==="quantita_predefinita"||col.k==="unita"||col.k==="lunghezza_mm"||col.k==="codice" ? "Prezzo e misure" : (col.k.indexOf("regola")===0 ? "Regola quantità" : "Dettagli")));
+        const gruppo = col.k==="nome"||col.k==="tipologia"||col.k==="categoria"||col.k==="tipo_maniglia" ? "Prodotto" : (col.k.indexOf("immagine")===0||col.k==="link_prodotto" ? "Immagine e link" : (col.k==="prezzo"||col.k==="quantita_predefinita"||col.k==="unita"||col.k==="lunghezza_mm"||col.k==="codice" ? "Prezzo e misure" : (col.k.indexOf("regola")===0 ? "Regola quantità" : "Dettagli")));
         if ((s.id==="maniglie"||s.id==="accessori"||s.id==="altro") && gruppo!==gruppoCorrente) { gruppoCorrente=gruppo; campi.appendChild(h("div",{className:"gruppo-titolo",textContent:gruppo})); }
         const wrap=h("div",{className:"campo"+((col.t==="textarea"||col.t==="nome"||col.k.indexOf("immagine")===0||col.k==="link_prodotto")?" largo":"")});
         wrap.appendChild(h("label",{textContent:col.n}));
@@ -874,8 +938,14 @@ bs.addEventListener("click", async function () {
       if (s.variante) { riga2.variant = ctx.variante; }
       const vuoto = s.nuovo.some(function (col) { return col.t !== "check" && col.t !== "image" && col.k !== "regola_descrizione" && (riga2[col.k] === null || riga2[col.k] === ""); });
       if (vuoto) { scrivi("Compila tutti i campi.", false); return; }
-      const { error } = await db.from(s.tabella).insert(riga2);
-      scrivi(error ? "Errore: " + error.message : "Aggiunto.", !error);
+      let esitoInsert = await db.from(s.tabella).insert(riga2);
+      if (esitoInsert.error && Object.prototype.hasOwnProperty.call(riga2, "tipo_maniglia") && erroreColonnaTipoManiglia(esitoInsert.error)) {
+        const senzaTipo = Object.assign({}, riga2); delete senzaTipo.tipo_maniglia;
+        esitoInsert = await db.from(s.tabella).insert(senzaTipo);
+        if (!esitoInsert.error) scrivi("Aggiunto, ma esegui supabase-maniglie-tipo-v109.sql per salvare il tipo DK/porta.", false);
+      }
+      const error = esitoInsert.error;
+      if (error || !Object.prototype.hasOwnProperty.call(riga2, "tipo_maniglia")) scrivi(error ? "Errore: " + error.message : "Aggiunto.", !error);
       if (!error) { selezionata=null; ricarica(); }
     });
     riga.appendChild(ba);
