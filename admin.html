@@ -87,7 +87,7 @@ button.rosso{background:#c62828;}
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=129" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=131" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -183,7 +183,7 @@ const SEZIONI = [
     nuovo: [c("nome","Nome accessorio","nome"), c("categoria","Categoria","categoria_accessorio"), c("codice","Codice articolo","text"), c("immagine_url","Immagine (carica file o incolla URL)","image"), c("link_prodotto","Link prodotto","text"), c("lunghezza_mm","Lunghezza mm","number"), c("unita","Unita' (pz, bombola, m...)","text"), c("prezzo","Prezzo (€, vuoto=da definire)","number"), c("regola_tipo","Regola quantita'","regola"), c("regola_descrizione","Descrizione regola / dati tecnici (testo)","textarea")] },
 
   { id: "posa", titolo: "Posa Melgari", tabella: "impostazioni_posa", ordine: ["id"],
-    info: "Costi posa predefiniti per tipologia: finestra, portafinestra e tre ante. Nel configuratore ogni serramento parte dal costo giusto e resta modificabile singolarmente. Esegui supabase-posa-per-serramento.sql per attivare i nuovi campi. Vuoto = da definire, nessun importo inventato.",
+    info: "Costi posa predefiniti per tipologia: finestra, portafinestra e tre ante. Il cliente li vede in sola lettura e NON puo modificarli. ATTENZIONE: se tutti i campi sono vuoti, scegliendo Posa Melgari il totale del preventivo NON cambia e resta parziale. Inserisci almeno il Costo posa generico, salva e ricarica il configuratore. Vuoto = da definire, nessun importo inventato.",
     colonne: [c("id","Id","ro"), c("prezzo_posa_serramento","Costo posa generico / serramento (€)","number"), c("prezzo_posa_finestra","Costo posa finestra (€)","number"), c("prezzo_posa_portafinestra","Costo posa portafinestra (€)","number"), c("prezzo_posa_tre_ante","Costo posa tre ante (€)","number"), c("nota","Nota","text")] },
 
   { id: "importa", titolo: "Carica file XML",
