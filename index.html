@@ -787,7 +787,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=135" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=137" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1284,7 +1284,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=135" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=137" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -7977,7 +7977,8 @@ function mostraPreventiviProfilo(attivo) {
     meta.className = "meta";
     meta.style.display = "block";
     meta.textContent = (preventivo.cliente ? preventivo.cliente + " · " : "") +
-      n + (n === 1 ? " serramento" : " serramenti") + " · " + dataPreventivoTesto(preventivo);
+      n + (n === 1 ? " serramento" : " serramenti") + " · " +
+      (preventivoVuotoNonSalvatoV137(preventivo) ? "vuoto, non ancora salvato in archivio" : dataPreventivoTesto(preventivo));
     dati.appendChild(nome); dati.appendChild(meta);
     const destra = document.createElement("span");
     destra.className = "totale";
@@ -8009,6 +8010,23 @@ function aggiornaBarraPreventivo(attivo) {
     modificaInCorso: modificaInCorso
   });
 }
+// v137: un preventivo vuoto mai salvato (segnaposto dopo eliminazione
+// dell'ultimo, o account senza righe) NON deve essere scritto in
+// archivio: prima veniva salvato subito, quindi cancellando l'unico
+// preventivo vuoto ne ricompariva uno identico "Preventivo 1 · 0
+// serramenti" e sembrava che Elimina non funzionasse. Si salva solo
+// quando contiene un serramento o dati inseriti dall'utente.
+function preventivoVuotoNonSalvatoV137(preventivo) {
+  if (!preventivo || preventivo.id) { return false; }
+  const configurazione = preventivo === preventivoAttivo ? cantiere : preventivo.configurazione;
+  if (Array.isArray(configurazione) && configurazione.length > 0) { return false; }
+  if (preventivo.cliente || preventivo.cliente_indirizzo || preventivo.cliente_telefono ||
+      preventivo.cliente_email || preventivo.sito_cantiere || preventivo.note) { return false; }
+  if (preventivo.iva) { return false; }
+  if (typeof extraHaVociV125 === "function" && extraHaVociV125(preventivo.extra)) { return false; }
+  return /^Preventivo \d+$/.test(String(preventivo.nome || ""));
+}
+let preventivoDaConfermareEliminazioneV137 = null;
 function mostraPreventivi() {
   const lista = document.getElementById("lista-preventivi");
   if (!lista) { return; }
@@ -8051,7 +8069,7 @@ function mostraPreventivi() {
     meta.textContent = (preventivo.cliente ? "Cliente: " + preventivo.cliente + " · " : "") +
       (profiloB2bApprovato() && preventivo.sito_cantiere ? "Cantiere: " + preventivo.sito_cantiere + " · " : "") +
       n + (n === 1 ? " serramento" : " serramenti") + " · " + dataPreventivoTesto(preventivo) +
-      (!utenteCorrente ? " · bozza su questo dispositivo, non nell’account" : (!preventivo.id ? " · salvataggio da completare" : ""));
+      (!utenteCorrente ? " · bozza su questo dispositivo, non nell’account" : (!preventivo.id ? (preventivoVuotoNonSalvatoV137(preventivo) ? " · vuoto, non ancora salvato in archivio" : " · salvataggio da completare") : ""));
     scheda.appendChild(meta);
     const totale = document.createElement("div");
     totale.className = "totale";
@@ -8073,7 +8091,22 @@ function mostraPreventivi() {
     if (utenteCorrente) {
       bottone("Rinomina", "btn-secondario-pagina", rinominaPreventivo);
       bottone("Duplica preventivo", "btn-secondario-pagina", duplicaPreventivo);
-      bottone("Elimina preventivo", "btn-pericolo", eliminaPreventivo);
+      // v137: conferma in pagina, niente confirm() (puo' restare senza
+      // effetto in alcuni browser): primo click chiede, secondo elimina.
+      if (preventivoDaConfermareEliminazioneV137 === preventivo) {
+        bottone("Conferma eliminazione", "btn-pericolo", function (prev) { eliminaPreventivo(prev, true); });
+        bottone("Annulla", "btn-secondario-pagina", function () {
+          preventivoDaConfermareEliminazioneV137 = null;
+          mostraPreventivi();
+          messaggioUtente("Eliminazione annullata: il preventivo non è stato cancellato.");
+        });
+      } else {
+        bottone(n === 0 ? "Elimina preventivo vuoto" : "Elimina preventivo", "btn-pericolo", function (prev) {
+          preventivoDaConfermareEliminazioneV137 = prev;
+          mostraPreventivi();
+          messaggioUtente("Vuoi eliminare \"" + prev.nome + "\"" + (n === 0 ? " (vuoto, 0 serramenti)" : " con " + n + " serramenti") + "? Premi \"Conferma eliminazione\" nella sua scheda, oppure \"Annulla\".");
+        });
+      }
     }
     scheda.appendChild(azioni);
     lista.appendChild(scheda);
@@ -8102,6 +8135,12 @@ async function apriPreventivo(preventivo) {
   messaggioUtente("Preventivo aperto: " + preventivo.nome + ".");
 }
 async function nuovoPreventivo() {
+  if (preventivoVuotoNonSalvatoV137(preventivoAttivo)) {
+    messaggioUtente("Hai già un preventivo vuoto aperto (\"" + preventivoAttivo.nome + "\"): aggiungi un serramento o rinominalo, non serve crearne un altro vuoto.");
+    const nomeVuoto = document.getElementById("preventivo-nome");
+    if (nomeVuoto) { nomeVuoto.focus(); nomeVuoto.select(); }
+    return;
+  }
   if (!puoCrearePreventivo()) {
     messaggioUtente(messaggioLimitePreventivi(), true);
     mostraPreventivi();
@@ -8195,14 +8234,15 @@ async function eliminaRigaPreventivoDatabase(preventivo) {
   if (!controllo.error && controllo.data) { return false; }
   return deleteConRiga || (!controllo.error && !controllo.data);
 }
-async function eliminaPreventivo(preventivo) {
+async function eliminaPreventivo(preventivo, confermatoV137) {
+  if (!confermatoV137) {
+    preventivoDaConfermareEliminazioneV137 = preventivo;
+    mostraPreventivi();
+    return;
+  }
+  preventivoDaConfermareEliminazioneV137 = null;
   const configurazione = preventivo === preventivoAttivo ? cantiere : preventivo.configurazione;
   const n = Array.isArray(configurazione) ? configurazione.length : 0;
-  const ultimo = preventivi.length <= 1;
-  const testo = ultimo
-    ? "Eliminare l'ultimo preventivo \"" + preventivo.nome + "\" con " + n + " serramenti? Dopo l'eliminazione resterà un nuovo preventivo vuoto."
-    : "Eliminare il preventivo \"" + preventivo.nome + "\" con " + n + " serramenti? L'operazione non si può annullare.";
-  if (!confirm(testo)) { return; }
   uscitaDallaModificaSePresente();
   const nomeEliminato = preventivo.nome;
   messaggioUtente("Eliminazione in corso: " + nomeEliminato + "…");
@@ -8218,10 +8258,12 @@ async function eliminaPreventivo(preventivo) {
   const eraAttivo = preventivo === preventivoAttivo;
   preventivi = preventivi.filter(function (p) { return p !== preventivo && !preventivoEliminato(p); });
   if (preventivi.length === 0) {
+    // v137: resta solo un segnaposto vuoto in pagina, NON salvato in
+    // archivio (prima salvaCantiere lo ricreava subito identico).
     const vuoto = normalizzaPreventivo({ nome: "Preventivo 1", configurazione: [] }, 0);
+    vuoto._segnapostoVuotoV125 = true;
     preventivi = [vuoto];
     await attivaPreventivo(vuoto);
-    if (utenteCorrente) { await salvaCantiere(); }
   } else if (eraAttivo) {
     const ordinati = preventivi.slice().sort(function (a, b) {
       return String(b.updated_at || b.created_at || "").localeCompare(String(a.updated_at || a.created_at || ""));
@@ -8230,7 +8272,10 @@ async function eliminaPreventivo(preventivo) {
   }
   mostraCantiere();
   if (verificato) {
-    messaggioUtente("✓ Preventivo eliminato e verificato in archivio: " + nomeEliminato + ". Con F5 non ricompare.");
+    messaggioUtente("✓ Preventivo eliminato e verificato in archivio: " + nomeEliminato + ". Con F5 non ricompare." +
+      (preventivi.length === 1 && preventivoVuotoNonSalvatoV137(preventivi[0])
+        ? " Ora non hai preventivi salvati: quello vuoto in pagina non è in archivio e si salverà solo aggiungendo un serramento."
+        : ""));
   } else {
     messaggioUtente("Preventivo nascosto su questo dispositivo, ma eliminazione in archivio non confermata: esegui supabase-elimina-preventivi-v122.sql e premi F5, riprovo automaticamente. Non viene ricreato dal backup locale.", true);
   }
@@ -8267,6 +8312,12 @@ async function salvaDettagliPreventivo() {
     salvaBozzaOspiteV125();
     mostraStatoSalvataggioDettagli("Dati salvati nella bozza ospite su questo dispositivo, non ancora nell’account: accedi o registrati per conservarli in archivio.", "avviso");
     messaggioUtente("Nome e dettagli salvati nella bozza ospite su questo dispositivo.");
+    return;
+  }
+  if (preventivoVuotoNonSalvatoV137(attivo)) {
+    mostraCantiere();
+    mostraStatoSalvataggioDettagli("Preventivo vuoto: non è stato salvato in archivio. Aggiungi un serramento oppure compila nome/cliente e salva di nuovo.", "avviso");
+    messaggioUtente("Preventivo vuoto non salvato in archivio: aggiungi un serramento per salvarlo.");
     return;
   }
   if (bottone) { bottone.disabled = true; bottone.textContent = "Salvataggio in corso…"; }
@@ -8809,6 +8860,16 @@ async function verificaSalvataggioPreventivo(preventivo) {
 }
 function salvaPreventivo(preventivo) {
   if (!utenteCorrente || !preventivo || preventivoEliminato(preventivo)) { return Promise.resolve(false); }
+  // v137: segnaposto vuoto mai salvato: niente scrittura in archivio.
+  if (preventivoVuotoNonSalvatoV137(preventivo)) {
+    preventivo._segnapostoVuotoV125 = true;
+    return Promise.resolve(true);
+  }
+  if (preventivo._segnapostoVuotoV125 && (preventivo.id ||
+      (Array.isArray(preventivo === preventivoAttivo ? cantiere : preventivo.configurazione) &&
+       (preventivo === preventivoAttivo ? cantiere : preventivo.configurazione).length > 0))) {
+    delete preventivo._segnapostoVuotoV125;
+  }
   if (preventivo === preventivoAttivo) { sincronizzaPreventivoAttivo(); }
   // Fotografia immediata: se l'utente cambia preventivo mentre una
   // scrittura e' in corso, la coda salva comunque la riga giusta.
@@ -8933,7 +8994,7 @@ async function caricaCantiere() {
   if (daRisalvare.length) {
     messaggioUtente("Ho ripristinato e risalvato in archivio nome/cliente dell'ultimo salvataggio.");
   }
-  if (!cantiereId && !migrazioneOspitePendenteV125) {
+  if (!cantiereId && !migrazioneOspitePendenteV125 && !preventivoVuotoNonSalvatoV137(preventivoAttivo)) {
     await salvaCantiere();
     if (preventivoAttivo) { delete preventivoAttivo._segnapostoVuotoV125; }
     mostraCantiere();
@@ -10610,7 +10671,7 @@ collegaKit();
 </script>
 
 
-<!-- v134 IVA mista solo Privato con Posa Melgari, altrimenti 22%; Business sempre 22% senza autocertificazione; sconto finale Admin Privati 37% / Business 40% in preventivo, riepilogo e stampa. v133 costo beni significativi = prezzo vendita serramenti meno sconto Admin (default 40%), ricarico in prestazione/altri costi. v132 Applica IVA visibile: box statico sotto totale, chiusura immediata modale, scroll al totale IVA inclusa. v130 Applica IVA al preventivo: scelte persistite per preventivo, totale IVA inclusa in preventivo/riepilogo/stampa, stima da validare in amministrazione -->
+<!-- v137 elimina preventivo vuoto Privato: conferma in pagina senza confirm(), segnaposto vuoto dopo eliminazione ultimo preventivo NON salvato in archivio (prima ricompariva identico), account senza righe non crea preventivo vuoto salvato. v136 correzione Alberto: costo beni significativi = listino serramenti -60% (default Admin sconto costo beni 60%, costo = 40% del listino), ricarico residuo in prestazione/altri costi. v134 IVA mista solo Privato con Posa Melgari, altrimenti 22%; Business sempre 22% senza autocertificazione; sconto finale Admin Privati 37% / Business 40% in preventivo, riepilogo e stampa. v133 costo beni significativi = prezzo vendita serramenti meno sconto Admin, ricarico in prestazione/altri costi. v132 Applica IVA visibile: box statico sotto totale, chiusura immediata modale, scroll al totale IVA inclusa. v130 Applica IVA al preventivo: scelte persistite per preventivo, totale IVA inclusa in preventivo/riepilogo/stampa, stima da validare in amministrazione -->
 <style>
 .link-applica-iva-v128{background:none;border:0;padding:0;color:#0066cc;font:inherit;font-weight:800;cursor:pointer;text-decoration:underline}
 .modale-iva-v128{max-width:760px;max-height:92vh;overflow:auto;text-align:left}
@@ -10672,12 +10733,12 @@ collegaKit();
    <fieldset><legend>Importi IVA esclusa, già scontati</legend>
     <div class="spiega-importi-v130">
      <p><b>In parole semplici:</b> la legge divide il totale in due parti.</p>
-     <p><b>Beni significativi</b> = il <b>costo di acquisto/produzione</b> delle finestre e porte-finestre, calcolato dal prezzo di vendita dei serramenti con lo sconto impostato in Admin (default <b>40%</b>: costo = 60% del prezzo di vendita).</p>
+     <p><b>Beni significativi</b> = il <b>costo di acquisto/produzione</b> delle finestre e porte-finestre, calcolato dal prezzo di vendita dei serramenti con lo sconto impostato in Admin (default <b>60%</b>: costo = 40% del prezzo di listino).</p>
      <p><b>Altri costi / prestazione</b> = tutto il resto: <b>ricarico Melgari sui serramenti</b>, posa in opera, accessori di montaggio e altri prodotti/servizi del preventivo.</p>
-     <p>Perché conta? Nella manutenzione di un'abitazione l'IVA agevolata al 10% vale per tutti gli altri costi e per una parte dei serramenti pari agli altri costi; la parte di serramenti che supera quel valore va al 22%. Prima si applica lo sconto cliente Admin sul totale di listino (Privati 37%, Business 40% di default). Esempio Privato: listino 10.000 € (serramenti 7.000 € + posa/altri 3.000 €), sconto 37% → imponibile 6.300 €; costo beni 4.200 € (serramenti listino −40%), altri costi/prestazione 2.100 €. In manutenzione abitativa con posa Melgari: 4.200 € al 10% e 2.100 € al 22%.</p>
+     <p>Perché conta? Nella manutenzione di un'abitazione l'IVA agevolata al 10% vale per tutti gli altri costi e per una parte dei serramenti pari agli altri costi; la parte di serramenti che supera quel valore va al 22%. Prima si applica lo sconto cliente Admin sul totale di listino (Privati 37%, Business 40% di default). Esempio Privato: listino 10.000 € (serramenti 7.000 € + posa/altri 3.000 €), sconto 37% → imponibile 6.300 €; costo beni 2.800 € (serramenti listino −60%), altri costi/prestazione 3.500 €. In manutenzione abitativa con posa Melgari: tutti i 6.300 € al 10% (beni 2.800 € non superano gli altri costi), IVA 630 €, totale 6.930 €.</p>
     </div>
     <div class="griglia-iva">
-     <label>Beni significativi — costo acquisto serramenti (€)<span class="aiuto-iva-v130" id="aiuto-beni-v133">Prezzo listino serramenti meno sconto costo Admin (default 40%).</span><input type="number" id="iva-beni" min="0" step="0.01"></label>
+     <label>Beni significativi — costo acquisto serramenti (€)<span class="aiuto-iva-v130" id="aiuto-beni-v133">Prezzo listino serramenti meno sconto costo Admin (default 60%: costo = 40% del listino).</span><input type="number" id="iva-beni" min="0" step="0.01"></label>
      <label>Altri costi — ricarico, posa, accessori (€)<span class="aiuto-iva-v130">Totale già scontato meno costo beni: ricarico residuo + posa/accessori scontati.</span><input type="number" id="iva-altri" min="0" step="0.01"></label>
     </div>
     <p>Valori già compilati dal preventivo: normalmente non devi toccarli. Modificali solo se l'amministrazione ti indica un valore diverso dei beni significativi.</p>
@@ -10714,7 +10775,7 @@ function percentualeV134(valore,fallback){if(valore===null||valore===undefined||
 function ruoloIvaV134(){try{return (typeof profiloB2bApprovato==="function"&&profiloB2bApprovato())?"business":"privato";}catch(e){return "privato";}}
 function posaMelgariV134(){var p=attivo();return !!(p&&p.extra&&p.extra.posaScelta==="melgari");}
 function scontoClienteV134(ruolo){var imp=impostazioniV134();return ruolo==="business"?percentualeV134(imp&&imp.sconto_business_percentuale,40):percentualeV134(imp&&imp.sconto_privati_percentuale,37);}
-function scontoCostoBeniV133(){var imp=impostazioniV134();return percentualeV134(imp&&imp.sconto_costo_beni_percentuale,40);}
+function scontoCostoBeniV133(){var imp=impostazioniV134();return percentualeV134(imp&&imp.sconto_costo_beni_percentuale,60);}
 function arrotondaV134(n){return Math.round((Number(n)||0)*100)/100;}
 function scontoCorrenteV134(){
  var listino=0;try{if(typeof totaleCantiere==="function")listino=totaleCantiere();}catch(e){}
@@ -10760,7 +10821,7 @@ function calcolaDa(c,beniIn,altriIn,contesto){
    agevolata=true;
    var quotaBeni10=Math.min(beni,altri),eccedenza=beni-quotaBeni10;
    titolo=eccedenza>0.004?"IVA mista 10% / 22% — beni significativi":"IVA 10% su tutto l'importo";
-   note.push("IVA mista solo Privato con Posa Melgari. Costo beni significativi "+euro(beni)+" (listino serramenti meno sconto costo Admin, default 40%); ricarico residuo nella prestazione/altri costi già scontati. Beni al 10% fino a "+euro(quotaBeni10)+" (pari agli altri costi); eccedenza "+euro(eccedenza)+" al 22%.");
+   note.push("IVA mista solo Privato con Posa Melgari. Costo beni significativi "+euro(beni)+" (listino serramenti meno sconto costo Admin, default 60%); ricarico residuo nella prestazione/altri costi già scontati. Beni al 10% fino a "+euro(quotaBeni10)+" (pari agli altri costi); eccedenza "+euro(eccedenza)+" al 22%.");
    riga(10,altri+quotaBeni10);riga(22,eccedenza);
  }
  var iva=Math.round(righe.reduce(function(a,r){return a+r.iva;},0)*100)/100;
