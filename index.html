@@ -141,6 +141,7 @@ body.modifica-serramento #btn-annulla-modifica-stepper{display:block}
 .container{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
 .box{background:#fff;border:1px solid var(--bordo);border-radius:var(--raggio);padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .box,.sezione-cantiere,#pagina-riepilogo{scroll-margin-top:148px}
+#stepper-configuratore,#configuratore-serramenti{scroll-margin-top:12px}
 .box h2{margin:0 0 6px;font-size:18px}
 .box .sottotitolo{color:var(--grigio);font-size:14px;margin:0 0 16px}
 .preview{max-width:100%;display:flex;justify-content:center;align-items:center;border:1px solid var(--bordo);border-radius:12px;background:#fff;min-height:320px;padding:8px}
@@ -596,7 +597,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=96" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=97" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -982,7 +983,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=96" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=97" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -1099,7 +1100,7 @@ document.getElementById("btn-annulla-modifica-stepper").addEventListener("click"
 });
 window.impostaModalitaModificaStepper = impostaModalitaModificaStepper;
 window.impostaCaricamentoModificaStepper = impostaCaricamentoModificaStepper;
-function vaiStep(n) {
+function vaiStep(n, opzioni) {
   n = Math.max(1, Math.min(TOT_STEP, Number(n) || 1));
   if (n > 1 && (configurazioneIniziata || modificaBarraInCorso || !preventivoBarraHaSerramenti)) { mostraBarraPrezzo(); }
   if (n === 3 || n === 4 || n === 5) {
@@ -1119,8 +1120,10 @@ function vaiStep(n) {
   const barra = document.getElementById("barra-progresso");
   if (barra) barra.style.width = (n / TOT_STEP * 100) + "%";
   aggiornaTestoBarraStep();
-  const box = document.querySelector(".box:not(.col-sx)");
-  if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!(opzioni && opzioni.senzaScroll)) {
+    const box = document.querySelector(".box:not(.col-sx)");
+    if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 // Limiti misure del modello corrente, letti dalla griglia prezzi nel
 // database (vedi caricaLimitiMisure nel secondo script). Finche' non
@@ -6901,11 +6904,31 @@ async function apriModificaSerramento(indice, bottone) {
     const cn = document.getElementById("nome-serramento");
     if (cn) { cn.value = f.nome || ""; }
 
-    vaiStep(1);
-    const configuratore = document.getElementById("stepper-configuratore") ||
-      document.getElementById("configuratore-serramenti");
-    if (configuratore) {
-      configuratore.scrollIntoView({ behavior: "smooth", block: "start" });
+    // v97: navigazione immediata e non ambigua al configuratore iniziale.
+    // Prima vaiStep(1) e un secondo scrollIntoView smooth sullo stepper
+    // sticky si annullavano a vicenda sul live: la pagina restava sulla
+    // card preventivo. Ora un solo scroll assoluto istantaneo, dopo aver
+    // reso visibili stepper e configuratore e chiuso il riepilogo.
+    vaiStep(1, { senzaScroll: true });
+    const vaiAlConfiguratoreIniziale = function () {
+      const stepper = document.getElementById("stepper-configuratore");
+      const configuratore = document.getElementById("configuratore-serramenti");
+      [stepper, configuratore].forEach(function (elemento) {
+        if (elemento) { elemento.hidden = false; }
+      });
+      const bersaglio = stepper || configuratore;
+      if (!bersaglio) { return; }
+      const y = bersaglio.getBoundingClientRect().top + window.scrollY - 12;
+      window.scrollTo({ top: Math.max(0, y), behavior: "auto" });
+    };
+    vaiAlConfiguratoreIniziale();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(vaiAlConfiguratoreIniziale);
+    });
+    setTimeout(vaiAlConfiguratoreIniziale, 80);
+    const menuModelloFocus = document.getElementById("modello");
+    if (menuModelloFocus) {
+      try { menuModelloFocus.focus({ preventScroll: true }); } catch (e) {}
     }
 
     await caricaNelModulo(f);
@@ -6916,6 +6939,9 @@ async function apriModificaSerramento(indice, bottone) {
     if (indiceInModifica === indice) {
       if (window.impostaCaricamentoModificaStepper) { window.impostaCaricamentoModificaStepper(false); }
       aggiornaBarraPreventivo(sincronizzaPreventivoAttivo());
+      if (typeof stepCorrente !== "undefined" && stepCorrente === 1) {
+        vaiAlConfiguratoreIniziale();
+      }
     }
     return true;
   } catch (errore) {
