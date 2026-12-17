@@ -787,7 +787,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=131" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=132" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1181,6 +1181,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <div class="sinistra"><b>Totale preventivo (IVA esclusa)</b><span id="totale-dettaglio">0 serramenti · somma dei serramenti qui sopra</span><div class="badge-prezzo-v125" data-badge-prezzo-v125 aria-live="polite"></div><div class="riga-applica-iva-v129"><button type="button" class="btn-applica-iva-v129" data-applica-iva-v129 title="Calcola l'IVA stimata in base a intervento, edificio e prestazione">🧾 Applica IVA →</button><span class="hint-iva-v129">Totale senza IVA: calcolala qui</span></div></div>
     <div class="importo" id="totale-importo">€ 0,00</div>
   </div>
+  <div id="totale-iva-v130" aria-live="polite" style="display:none;margin-top:10px;padding:16px 18px;border-radius:12px;background:#14532d;color:#fff;text-align:right"></div>
   <button id="btn-conferma" disabled class="btn-disattivo">Vedi riepilogo e richiedi preventivo →</button>
   <p class="nota" id="nota-conferma">Aggiungi almeno un serramento per vedere il riepilogo.</p>
 </section>
@@ -1283,7 +1284,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=131" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=132" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -10605,7 +10606,7 @@ collegaKit();
 </script>
 
 
-<!-- v130 Applica IVA al preventivo: scelte persistite per preventivo, totale IVA inclusa in preventivo/riepilogo/stampa, stima da validare in amministrazione -->
+<!-- v132 Applica IVA visibile: box statico sotto totale, chiusura immediata modale, scroll al totale IVA inclusa. v130 Applica IVA al preventivo: scelte persistite per preventivo, totale IVA inclusa in preventivo/riepilogo/stampa, stima da validare in amministrazione -->
 <style>
 .link-applica-iva-v128{background:none;border:0;padding:0;color:#0066cc;font:inherit;font-weight:800;cursor:pointer;text-decoration:underline}
 .modale-iva-v128{max-width:760px;max-height:92vh;overflow:auto;text-align:left}
@@ -10703,7 +10704,7 @@ var $=function(id){return document.getElementById(id);};
 function euro(n){return (Number(n)||0).toLocaleString("it-IT",{style:"currency",currency:"EUR"});}
 function scelta(nome){var e=document.querySelector('input[name="'+nome+'"]:checked');return e?e.value:"";}
 function testoScelta(nome){var e=document.querySelector('input[name="'+nome+'"]:checked');return e?e.parentNode.textContent.trim():"";}
-function attivo(){try{return (typeof preventivoAttivo!=="undefined"&&preventivoAttivo)?preventivoAttivo:null;}catch(e){return null;}}
+function attivo(){try{if(typeof preventivoAttivo!=="undefined"&&preventivoAttivo)return preventivoAttivo;if(typeof sincronizzaPreventivoAttivo==="function")return sincronizzaPreventivoAttivo();}catch(e){}return null;}
 function importiCorrenti(){
  var beni=0; try{beni=(typeof cantiere!=="undefined"&&Array.isArray(cantiere))?cantiere.reduce(function(a,f){return a+(Number(f&&f.prezzo)||0);},0):0;}catch(e){}
  var totale=beni; try{if(typeof totaleCantiere==="function")totale=totaleCantiere();}catch(e){}
@@ -10794,8 +10795,8 @@ function renderIvaV130(){
    if(!box){box=document.createElement("div");box.id="totale-iva-v130";
      box.style.cssText="margin-top:10px;padding:16px 18px;border-radius:12px;background:#14532d;color:#fff;text-align:right";
      totaleBox.parentNode.insertBefore(box,totaleBox.nextSibling);}
-   box.innerHTML=boxIvaHtml(esito,true); box.hidden=false;
- }else if(box){box.hidden=true;}
+   box.innerHTML=boxIvaHtml(esito,true); box.hidden=false; box.style.display="block";
+ }else if(box){box.hidden=true;box.style.display="none";}
  // Pulsanti: stato applicata
  document.querySelectorAll("[data-applica-iva-v129]").forEach(function(b){
    b.textContent=esito?"🧾 IVA applicata · modifica →":"🧾 Applica IVA →";});
@@ -10814,8 +10815,8 @@ function renderIvaV130(){
  }
  // Riepilogo totale
  var tot=$("riepilogo-totale");
- if(tot&&esito&&tot.textContent.indexOf("Totale IVA inclusa")===-1){
-   tot.innerHTML=tot.textContent.replace(/</g,"&lt;")+"<div style='margin-top:10px;border-top:1px solid rgba(255,255,255,.35);padding-top:10px'>"+boxIvaHtml(esito,true)+"</div>";
+ if(tot&&esito){
+   tot.innerHTML="Totale imponibile IVA esclusa: "+euro(esito.totale)+"<div style='margin-top:10px;border-top:1px solid rgba(255,255,255,.35);padding-top:10px'>"+boxIvaHtml(esito,true)+"</div>";
  }
  return esito;
 }
@@ -10887,7 +10888,7 @@ async function persistiIva(){
  return "salvata nella bozza ospite su questo dispositivo";
 }
 $("btn-salva-iva-v128").addEventListener("click",async function(){
- if(!$("iva-conferma").checked){$("stato-iva-v128").textContent="Spunta prima la conferma di validazione amministrazione.";return;}
+ if(!$("iva-conferma").checked){$("stato-iva-v128").textContent="⚠ Spunta prima la conferma di validazione amministrazione qui sopra: senza spunta l'IVA NON viene applicata.";$("iva-conferma").scrollIntoView({behavior:"smooth",block:"center"});$("iva-conferma").focus();try{if(typeof messaggioUtente==="function")messaggioUtente("Spunta la conferma IVA nella finestra: senza spunta non viene applicata.",true);}catch(e){}return;}
  var p=attivo(); if(!p){$("stato-iva-v128").textContent="Nessun preventivo attivo.";return;}
  var esito=calcola(),correnti=importiCorrenti();
  var manuali=Math.abs(esito.beni-correnti.beni)>0.01||Math.abs(esito.altri-correnti.altri)>0.01;
@@ -10898,12 +10899,17 @@ $("btn-salva-iva-v128").addEventListener("click",async function(){
  dati.salvatoIl=new Date().toISOString();
  p.iva=dati;
  try{localStorage.setItem("melgari-iva-v128",JSON.stringify(dati));}catch(e){}
+ chiudi();
+ try{if(typeof mostraCantiere==="function")mostraCantiere();}catch(e){}
  renderIvaV130();
  try{if(typeof disegnaRiepilogo==="function"&&$("pagina-riepilogo")&&$("pagina-riepilogo").style.display!=="none")disegnaRiepilogo();}catch(e){}
+ renderIvaV130();
+ var box=$("totale-iva-v130");
+ if(box){box.scrollIntoView({behavior:"smooth",block:"center"});box.style.outline="4px solid #f59e0b";setTimeout(function(){box.style.outline="";},1800);}
+ try{if(typeof messaggioUtente==="function")messaggioUtente("✓ IVA applicata: totale IVA inclusa "+euro(esito.totaleIvaInclusa)+" ("+etichettaAliquota(esito)+").");}catch(e){}
  var dove=await persistiIva();
+ renderIvaV130();
  $("stato-iva-v128").textContent="✓ IVA applicata al preventivo: totale IVA inclusa "+euro(esito.totaleIvaInclusa)+" ("+etichettaAliquota(esito)+"), "+dove+". Aliquota da validare in amministrazione.";
- try{if(typeof messaggioUtente==="function")messaggioUtente("✓ IVA applicata: totale IVA inclusa "+euro(esito.totaleIvaInclusa)+".");}catch(e){}
- setTimeout(chiudi,900);
 });
 $("btn-rimuovi-iva-v130").addEventListener("click",async function(){
  var p=attivo(); if(p)p.iva=null;
@@ -10911,7 +10917,7 @@ $("btn-rimuovi-iva-v130").addEventListener("click",async function(){
  try{if(typeof disegnaRiepilogo==="function"&&$("pagina-riepilogo")&&$("pagina-riepilogo").style.display!=="none")disegnaRiepilogo();}catch(e){}
  var dove=await persistiIva();
  $("stato-iva-v128").textContent="IVA rimossa dal preventivo, "+dove+".";
- setTimeout(chiudi,700);
+ chiudi();try{if(typeof mostraCantiere==="function")mostraCantiere();}catch(e){}renderIvaV130();
 });
 $("btn-stampa-dichiarazione-v128").addEventListener("click",function(){
  var w=window.open("","_blank");if(!w)return;
@@ -10919,7 +10925,7 @@ $("btn-stampa-dichiarazione-v128").addEventListener("click",function(){
  w.document.close();w.focus();w.print();
 });
 window.calcolaIvaV128=calcola;
-renderIvaV130();
+renderIvaV130();setTimeout(renderIvaV130,600);setTimeout(renderIvaV130,1800);
 })();
 </script>
 
