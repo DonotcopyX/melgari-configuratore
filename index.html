@@ -86,10 +86,10 @@ a{color:var(--blu)}
 .preventivi-profilo-testa{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .preventivi-profilo-testa h3{margin:0;font-size:17px}
 .preventivi-profilo-testa p{margin:3px 0 0;color:var(--grigio);font-size:13px;line-height:1.4}
-.preventivi-profilo-anchor{display:inline-flex;align-items:center;min-height:44px;padding:9px 14px;border:1px solid var(--blu);border-radius:9px;color:var(--blu);font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap}
+.preventivi-profilo-anchor{cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:9px 14px;border:1px solid var(--blu);border-radius:9px;color:var(--blu);font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap}
 .preventivi-profilo-anchor:hover{background:#eef5ff}
 .lista-preventivi-profilo{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}
-.riga-preventivo-profilo{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:64px;padding:11px 13px;border:1px solid var(--bordo);border-radius:11px;background:#fbfcfe;color:var(--inchiostro);text-decoration:none}
+.riga-preventivo-profilo{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:64px;padding:11px 13px;border:1px solid var(--bordo);border-radius:11px;background:#fbfcfe;color:var(--inchiostro);text-decoration:none}
 .riga-preventivo-profilo:hover{border-color:var(--blu);background:#f4f9ff}
 .riga-preventivo-profilo.attivo{border-color:var(--blu);box-shadow:0 0 0 2px #dbeafe;background:#fff}
 .riga-preventivo-profilo .dati{min-width:0}
@@ -620,7 +620,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=107" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=109" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -702,7 +702,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
         <h3 id="titolo-preventivi-profilo">I tuoi preventivi</h3>
         <p>Quelli salvati nel tuo account: tocca un preventivo per aprirlo.</p>
       </div>
-      <a class="preventivi-profilo-anchor" href="#preventivi-multipli">Vai ai preventivi ↓</a>
+      <a class="preventivi-profilo-anchor" id="btn-vai-preventivi-profilo" href="#sezione-cantiere">Vai ai preventivi ↓</a>
     </div>
     <div class="lista-preventivi-profilo" id="lista-preventivi-profilo" aria-live="polite"></div>
   </section>
@@ -1006,7 +1006,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=107" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=109" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -2314,6 +2314,7 @@ const MANIGLIE_RISERVA = [
     "nome": "SCHÜCO Euro Standard Bianca",
     "marca": "SCHÜCO",
     "modello": "Euro Standard",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Bianca",
     "codice_articolo": "",
     "descrizione": "Maniglia Euro per serramenti PVC Schüco LivIng.",
@@ -2332,6 +2333,7 @@ const MANIGLIE_RISERVA = [
     "nome": "SCHÜCO Euro Standard Avorio",
     "marca": "SCHÜCO",
     "modello": "Euro Standard",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Avorio",
     "codice_articolo": "",
     "descrizione": "Maniglia Euro per serramenti PVC Schüco LivIng.",
@@ -2350,6 +2352,7 @@ const MANIGLIE_RISERVA = [
     "nome": "SCHÜCO Euro Standard Nera",
     "marca": "SCHÜCO",
     "modello": "Euro Standard",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Nera",
     "codice_articolo": "",
     "descrizione": "Maniglia Euro per serramenti PVC Schüco LivIng.",
@@ -2368,6 +2371,7 @@ const MANIGLIE_RISERVA = [
     "nome": "SCHÜCO Euro Standard Inox F9",
     "marca": "SCHÜCO",
     "modello": "Euro Standard",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Inox F9",
     "codice_articolo": "23463400",
     "descrizione": "Maniglia Euro per serramenti PVC Schüco LivIng.",
@@ -2386,6 +2390,7 @@ const MANIGLIE_RISERVA = [
     "nome": "SCHÜCO Euro Standard Ottone",
     "marca": "SCHÜCO",
     "modello": "Euro Standard",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Ottone",
     "codice_articolo": "",
     "descrizione": "Maniglia Euro per serramenti PVC Schüco LivIng.",
@@ -2404,6 +2409,7 @@ const MANIGLIE_RISERVA = [
     "nome": "SCHÜCO Euro con pulsante Bianca",
     "marca": "SCHÜCO",
     "modello": "Euro con pulsante",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Bianca",
     "codice_articolo": "",
     "descrizione": "Pulsante di blocco: più sicurezza, apertura con pressione del pulsante.",
@@ -2422,6 +2428,7 @@ const MANIGLIE_RISERVA = [
     "nome": "SCHÜCO Euro con pulsante Nera",
     "marca": "SCHÜCO",
     "modello": "Euro con pulsante",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Nera",
     "codice_articolo": "",
     "descrizione": "Pulsante di blocco: più sicurezza, apertura con pressione del pulsante.",
@@ -2440,6 +2447,7 @@ const MANIGLIE_RISERVA = [
     "nome": "SCHÜCO Euro con pulsante Inox",
     "marca": "SCHÜCO",
     "modello": "Euro con pulsante",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Inox",
     "codice_articolo": "",
     "descrizione": "Pulsante di blocco: più sicurezza, apertura con pressione del pulsante.",
@@ -2458,6 +2466,7 @@ const MANIGLIE_RISERVA = [
     "nome": "SCHÜCO Euro con chiave Bianca",
     "marca": "SCHÜCO",
     "modello": "Euro con chiave",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Bianca",
     "codice_articolo": "",
     "descrizione": "Maniglia chiudibile a chiave, utile per bambini e sicurezza.",
@@ -2476,6 +2485,7 @@ const MANIGLIE_RISERVA = [
     "nome": "SCHÜCO Euro con chiave Nera",
     "marca": "SCHÜCO",
     "modello": "Euro con chiave",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Nera",
     "codice_articolo": "",
     "descrizione": "Maniglia chiudibile a chiave, utile per bambini e sicurezza.",
@@ -2494,6 +2504,7 @@ const MANIGLIE_RISERVA = [
     "nome": "SCHÜCO Euro con chiave Inox",
     "marca": "SCHÜCO",
     "modello": "Euro con chiave",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Inox",
     "codice_articolo": "",
     "descrizione": "Maniglia chiudibile a chiave, utile per bambini e sicurezza.",
@@ -2512,6 +2523,7 @@ const MANIGLIE_RISERVA = [
     "nome": "SCHÜCO Euro con chiave Ottone",
     "marca": "SCHÜCO",
     "modello": "Euro con chiave",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Ottone",
     "codice_articolo": "",
     "descrizione": "Maniglia chiudibile a chiave, utile per bambini e sicurezza.",
@@ -2530,6 +2542,7 @@ const MANIGLIE_RISERVA = [
     "nome": "SCHÜCO Design",
     "marca": "SCHÜCO",
     "modello": "Design",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Da confermare",
     "codice_articolo": "",
     "descrizione": "Linea Design Schüco: finitura e prezzo da confermare con Melgari.",
@@ -2548,6 +2561,7 @@ const MANIGLIE_RISERVA = [
     "nome": "SCHÜCO Design con pulsante",
     "marca": "SCHÜCO",
     "modello": "Design con pulsante",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Da confermare",
     "codice_articolo": "",
     "descrizione": "Linea Design Schüco: finitura e prezzo da confermare con Melgari.",
@@ -2566,6 +2580,7 @@ const MANIGLIE_RISERVA = [
     "nome": "SCHÜCO Design con chiave",
     "marca": "SCHÜCO",
     "modello": "Design con chiave",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Da confermare",
     "codice_articolo": "",
     "descrizione": "Linea Design Schüco: finitura e prezzo da confermare con Melgari.",
@@ -2584,6 +2599,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Maniglia estraibile con rosetta copriforo",
     "marca": "",
     "modello": "Estraibile con rosetta copriforo",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Da confermare",
     "codice_articolo": "",
     "descrizione": "Maniglia estraibile con rosetta copriforo.",
@@ -2602,6 +2618,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Nessuna (maniglia esclusa)",
     "marca": "",
     "modello": "Nessuna",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "—",
     "codice_articolo": "",
     "descrizione": "Serramento senza maniglia.",
@@ -2620,6 +2637,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Colombo Robot Cromo lucido",
     "marca": "Colombo Design",
     "modello": "Robot",
+    "tipo_maniglia": "entrambe",
     "finitura": "Cromo lucido",
     "codice_articolo": "CD41 R/RY",
     "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
@@ -2638,6 +2656,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Colombo Robot Cromat satinato",
     "marca": "Colombo Design",
     "modello": "Robot",
+    "tipo_maniglia": "entrambe",
     "finitura": "Cromat satinato",
     "codice_articolo": "CD41 R/RY",
     "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
@@ -2656,6 +2675,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Colombo Robot Oroplus ottone lucido",
     "marca": "Colombo Design",
     "modello": "Robot",
+    "tipo_maniglia": "entrambe",
     "finitura": "Oroplus ottone lucido",
     "codice_articolo": "CD41 R/RY",
     "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
@@ -2674,6 +2694,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Colombo Robodue Cromo lucido",
     "marca": "Colombo Design",
     "modello": "Robodue",
+    "tipo_maniglia": "entrambe",
     "finitura": "Cromo lucido",
     "codice_articolo": "CD51 R/RY",
     "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
@@ -2692,6 +2713,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Colombo Robodue Cromat satinato",
     "marca": "Colombo Design",
     "modello": "Robodue",
+    "tipo_maniglia": "entrambe",
     "finitura": "Cromat satinato",
     "codice_articolo": "CD51 R/RY",
     "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
@@ -2710,6 +2732,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Colombo Robodue Oroplus ottone lucido",
     "marca": "Colombo Design",
     "modello": "Robodue",
+    "tipo_maniglia": "entrambe",
     "finitura": "Oroplus ottone lucido",
     "codice_articolo": "CD51 R/RY",
     "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
@@ -2728,6 +2751,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Colombo Robotre Cromo lucido",
     "marca": "Colombo Design",
     "modello": "Robotre",
+    "tipo_maniglia": "entrambe",
     "finitura": "Cromo lucido",
     "codice_articolo": "CD91 R/RY",
     "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
@@ -2746,6 +2770,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Colombo Robotre Cromat satinato",
     "marca": "Colombo Design",
     "modello": "Robotre",
+    "tipo_maniglia": "entrambe",
     "finitura": "Cromat satinato",
     "codice_articolo": "CD91 R/RY",
     "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
@@ -2764,6 +2789,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Colombo Robotre Oroplus ottone lucido",
     "marca": "Colombo Design",
     "modello": "Robotre",
+    "tipo_maniglia": "entrambe",
     "finitura": "Oroplus ottone lucido",
     "codice_articolo": "CD91 R/RY",
     "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
@@ -2782,6 +2808,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Colombo Robotre Oromat ottone satinato",
     "marca": "Colombo Design",
     "modello": "Robotre",
+    "tipo_maniglia": "entrambe",
     "finitura": "Oromat ottone satinato",
     "codice_articolo": "CD91 R/RY",
     "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
@@ -2800,6 +2827,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Colombo Roboquattro Cromo lucido",
     "marca": "Colombo Design",
     "modello": "Roboquattro",
+    "tipo_maniglia": "entrambe",
     "finitura": "Cromo lucido",
     "codice_articolo": "ID41 R/RY",
     "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
@@ -2818,6 +2846,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Colombo Roboquattro Cromat satinato",
     "marca": "Colombo Design",
     "modello": "Roboquattro",
+    "tipo_maniglia": "entrambe",
     "finitura": "Cromat satinato",
     "codice_articolo": "ID41 R/RY",
     "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
@@ -2836,6 +2865,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Colombo Roboquattro Oroplus ottone lucido",
     "marca": "Colombo Design",
     "modello": "Roboquattro",
+    "tipo_maniglia": "entrambe",
     "finitura": "Oroplus ottone lucido",
     "codice_articolo": "ID41 R/RY",
     "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
@@ -2854,6 +2884,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Colombo Roboquattro Oromat ottone satinato",
     "marca": "Colombo Design",
     "modello": "Roboquattro",
+    "tipo_maniglia": "entrambe",
     "finitura": "Oromat ottone satinato",
     "codice_articolo": "ID41 R/RY",
     "descrizione": "Design italiano essenziale. Prezzo versione finestra da confermare: i prezzi pubblici trovati riguardano coppie per porta e non sono usati come supplemento.",
@@ -2872,6 +2903,7 @@ const MANIGLIE_RISERVA = [
     "nome": "HOPPE Atlanta F1 Argento",
     "marca": "HOPPE",
     "modello": "Atlanta",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "F1 Argento",
     "codice_articolo": "0530/US952",
     "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
@@ -2890,6 +2922,7 @@ const MANIGLIE_RISERVA = [
     "nome": "HOPPE Atlanta F4 Bronzo",
     "marca": "HOPPE",
     "modello": "Atlanta",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "F4 Bronzo",
     "codice_articolo": "0530/US952",
     "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
@@ -2908,6 +2941,7 @@ const MANIGLIE_RISERVA = [
     "nome": "HOPPE Atlanta F9016 Bianco",
     "marca": "HOPPE",
     "modello": "Atlanta",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "F9016 Bianco",
     "codice_articolo": "0530/US952",
     "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
@@ -2926,6 +2960,7 @@ const MANIGLIE_RISERVA = [
     "nome": "HOPPE Atlanta F9 Effetto inox",
     "marca": "HOPPE",
     "modello": "Atlanta",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "F9 Effetto inox",
     "codice_articolo": "0530/US952",
     "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
@@ -2944,6 +2979,7 @@ const MANIGLIE_RISERVA = [
     "nome": "HOPPE Atlanta Nero opaco",
     "marca": "HOPPE",
     "modello": "Atlanta",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Nero opaco",
     "codice_articolo": "0530/US952",
     "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
@@ -2962,6 +2998,7 @@ const MANIGLIE_RISERVA = [
     "nome": "HOPPE New York F1 Argento",
     "marca": "HOPPE",
     "modello": "New York",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "F1 Argento",
     "codice_articolo": "0810/US10",
     "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
@@ -2980,6 +3017,7 @@ const MANIGLIE_RISERVA = [
     "nome": "HOPPE New York F4 Bronzo",
     "marca": "HOPPE",
     "modello": "New York",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "F4 Bronzo",
     "codice_articolo": "0810/US10",
     "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
@@ -2998,6 +3036,7 @@ const MANIGLIE_RISERVA = [
     "nome": "HOPPE Tokyo F1 Argento",
     "marca": "HOPPE",
     "modello": "Tokyo",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "F1 Argento",
     "codice_articolo": "0710/U26",
     "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
@@ -3016,6 +3055,7 @@ const MANIGLIE_RISERVA = [
     "nome": "HOPPE Tokyo F4 Bronzo",
     "marca": "HOPPE",
     "modello": "Tokyo",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "F4 Bronzo",
     "codice_articolo": "0710/U26",
     "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
@@ -3034,6 +3074,7 @@ const MANIGLIE_RISERVA = [
     "nome": "HOPPE Tokyo F9010 Bianco",
     "marca": "HOPPE",
     "modello": "Tokyo",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "F9010 Bianco",
     "codice_articolo": "0710/U26",
     "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
@@ -3052,6 +3093,7 @@ const MANIGLIE_RISERVA = [
     "nome": "HOPPE Toulon F1 Argento",
     "marca": "HOPPE",
     "modello": "Toulon",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "F1 Argento",
     "codice_articolo": "0737/US947",
     "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
@@ -3070,6 +3112,7 @@ const MANIGLIE_RISERVA = [
     "nome": "HOPPE Toulon Nero opaco",
     "marca": "HOPPE",
     "modello": "Toulon",
+    "tipo_maniglia": "finestra_dk",
     "finitura": "Nero opaco",
     "codice_articolo": "0737/US947",
     "descrizione": "Maniglia finestra DK in alluminio, linea essenziale.",
@@ -3088,6 +3131,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Forme Element Lucido",
     "marca": "Forme",
     "modello": "Element",
+    "tipo_maniglia": "entrambe",
     "finitura": "Lucido",
     "codice_articolo": "",
     "descrizione": "Maniglia finestra DK, linea essenziale economica.",
@@ -3106,6 +3150,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Forme Element Cromo satinato",
     "marca": "Forme",
     "modello": "Element",
+    "tipo_maniglia": "entrambe",
     "finitura": "Cromo satinato",
     "codice_articolo": "",
     "descrizione": "Maniglia finestra DK, linea essenziale economica.",
@@ -3124,6 +3169,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Forme Goccia Ottone lucido",
     "marca": "Forme",
     "modello": "Goccia",
+    "tipo_maniglia": "entrambe",
     "finitura": "Ottone lucido",
     "codice_articolo": "",
     "descrizione": "Maniglia finestra DK, linea essenziale economica.",
@@ -3142,6 +3188,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Forme Goccia Cromo satinato",
     "marca": "Forme",
     "modello": "Goccia",
+    "tipo_maniglia": "entrambe",
     "finitura": "Cromo satinato",
     "codice_articolo": "",
     "descrizione": "Maniglia finestra DK, linea essenziale economica.",
@@ -3160,6 +3207,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Forme Round Argento satinato",
     "marca": "Forme",
     "modello": "Round",
+    "tipo_maniglia": "entrambe",
     "finitura": "Argento satinato",
     "codice_articolo": "",
     "descrizione": "Maniglia finestra DK in zama con rosetta ovale.",
@@ -3178,6 +3226,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Forme Round Grafite",
     "marca": "Forme",
     "modello": "Round",
+    "tipo_maniglia": "entrambe",
     "finitura": "Grafite",
     "codice_articolo": "",
     "descrizione": "Maniglia finestra DK in zama con rosetta ovale.",
@@ -3196,6 +3245,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Forme Round Nichel perla",
     "marca": "Forme",
     "modello": "Round",
+    "tipo_maniglia": "entrambe",
     "finitura": "Nichel perla",
     "codice_articolo": "",
     "descrizione": "Maniglia finestra DK in zama con rosetta ovale.",
@@ -3214,6 +3264,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Forme Round Nero opaco",
     "marca": "Forme",
     "modello": "Round",
+    "tipo_maniglia": "entrambe",
     "finitura": "Nero opaco",
     "codice_articolo": "",
     "descrizione": "Maniglia finestra DK in zama con rosetta ovale.",
@@ -3232,6 +3283,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Ghidini Serie 7900 F1 Argento",
     "marca": "Ghidini",
     "modello": "Serie 7900",
+    "tipo_maniglia": "entrambe",
     "finitura": "F1 Argento",
     "codice_articolo": "7900 DK",
     "descrizione": "Maniglia finestra DK Serie 7900.",
@@ -3250,6 +3302,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Ghidini Serie 7900 Bianca",
     "marca": "Ghidini",
     "modello": "Serie 7900",
+    "tipo_maniglia": "entrambe",
     "finitura": "Bianca",
     "codice_articolo": "7900 DK",
     "descrizione": "Maniglia finestra DK Serie 7900.",
@@ -3268,6 +3321,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Ghidini Serie 7900 Nera",
     "marca": "Ghidini",
     "modello": "Serie 7900",
+    "tipo_maniglia": "entrambe",
     "finitura": "Nera",
     "codice_articolo": "7900 DK",
     "descrizione": "Maniglia finestra DK Serie 7900.",
@@ -3286,6 +3340,7 @@ const MANIGLIE_RISERVA = [
     "nome": "Ghidini Serie 7900 Mercury cromo opaco",
     "marca": "Ghidini",
     "modello": "Serie 7900",
+    "tipo_maniglia": "entrambe",
     "finitura": "Mercury cromo opaco",
     "codice_articolo": "7900 DK",
     "descrizione": "Maniglia finestra DK Serie 7900.",
@@ -3304,13 +3359,24 @@ let catalogoManiglie = MANIGLIE_RISERVA.slice();
 let manigliaSceltaCodice = "SCHUCO-EURO-STANDARD-INOX-F9-23463400";
 let manigliaDaRipristinare = null; // v95: maniglia del serramento in modifica
 let filtroManigliaMarca = "", filtroManigliaFinitura = "";
+// v109: separazione martelline DK finestra / maniglie porta. Le famiglie
+// Colombo, Forme e Ghidini esistono in entrambe le versioni: "entrambe"
+// significa che il modello in catalogo e' la versione DK e la stessa
+// linea esiste anche per porta. Nel configuratore entrano solo DK.
+function tipoManiglia(m) {
+  const t = String((m && m.tipo_maniglia) || "").toLowerCase();
+  if (t === "porta" || t === "entrambe" || t === "finestra_dk") return t;
+  return ["Colombo Design","Forme","Ghidini"].indexOf(m && m.marca) !== -1 ? "entrambe" : "finestra_dk";
+}
+function eMartellinaFinestra(m) { return tipoManiglia(m) !== "porta"; }
 function prezzoManiglia(m) {
   if (!m || m.prezzo === null || m.prezzo === undefined || m.prezzo === "") return null;
   const n = Number(m.prezzo); return isFinite(n) && n >= 0 ? n : null;
 }
 function manigliaScelta() {
-  return catalogoManiglie.find(function(m){ return m.codice === manigliaSceltaCodice; }) ||
-    catalogoManiglie.find(function(m){ return m.predefinita; }) || catalogoManiglie[0] || null;
+  return catalogoManiglie.find(function(m){ return m.codice === manigliaSceltaCodice && m.attivo !== false && eMartellinaFinestra(m); }) ||
+    catalogoManiglie.find(function(m){ return m.predefinita && m.attivo !== false && eMartellinaFinestra(m); }) ||
+    catalogoManiglie.find(function(m){ return m.attivo !== false && eMartellinaFinestra(m); }) || null;
 }
 function supplementoManiglia() {
   const p = prezzoManiglia(manigliaScelta()); return p === null ? 0 : p;
@@ -3337,7 +3403,7 @@ function valoriFiltroManiglie(campo) {
   const altroCampo = campo === "marca" ? "finitura" : "marca";
   const altroValore = campo === "marca" ? filtroManigliaFinitura : filtroManigliaMarca;
   return [...new Set(catalogoManiglie.filter(function(m){
-    return m.attivo !== false && m[campo] && (!altroValore || m[altroCampo] === altroValore);
+    return m.attivo !== false && eMartellinaFinestra(m) && m[campo] && (!altroValore || m[altroCampo] === altroValore);
   }).map(function(m){ return m[campo]; }))].sort(function(a,b){ return a.localeCompare(b,"it"); });
 }
 function popolaFiltriManiglie() {
@@ -3366,7 +3432,7 @@ function popolaFiltriManiglie() {
 }
 function maniglieVisibili() {
   return catalogoManiglie.filter(function(m){
-    return m.attivo !== false &&
+    return m.attivo !== false && eMartellinaFinestra(m) &&
       (!filtroManigliaMarca || m.marca === filtroManigliaMarca) &&
       (!filtroManigliaFinitura || m.finitura === filtroManigliaFinitura);
   });
@@ -3427,7 +3493,7 @@ function disegnaManiglie() {
   if(!menu) return;
   if(!catalogoManiglie.length) catalogoManiglie=MANIGLIE_RISERVA.slice();
   popolaFiltriManiglie();
-  const attive=catalogoManiglie.filter(function(m){return m.attivo!==false;});
+  const attive=catalogoManiglie.filter(function(m){return m.attivo!==false && eMartellinaFinestra(m);});
   const visibili=maniglieVisibili();
   const scelta=manigliaScelta();
   menu.innerHTML="";
@@ -3441,7 +3507,7 @@ function disegnaManiglie() {
   }
   if(!visibili.length){
     const o=document.createElement("option");o.value=scelta?scelta.codice:"";
-    o.textContent="Nessun modello con questi filtri";o.disabled=true;menu.appendChild(o);
+    o.textContent=attive.length?"Nessun modello con questi filtri":"Nessuna martellina DK attiva";o.disabled=true;menu.appendChild(o);
   }
   [...new Set(visibili.map(function(m){return m.marca||"Altre marche";}))].forEach(function(marca){
     const g=document.createElement("optgroup");g.label=marca;
@@ -3505,7 +3571,7 @@ function creaControlloManiglia(onChange) {
   notaManigliaCorrente=nota;
 
   function sincronizza(){
-    if(catalogoManiglie.some(function(m){return m.codice===menu.value;})) manigliaSceltaCodice=menu.value;
+    if(catalogoManiglie.some(function(m){return m.codice===menu.value && m.attivo!==false && eMartellinaFinestra(m);})) manigliaSceltaCodice=menu.value;
     aggiornaDettaglioManiglia();
     if(onChange) onChange();
     aggiornaTotale();
@@ -3559,8 +3625,10 @@ function aggiungiFerramentaManiglia(contenitore) {
 }
 async function caricaManiglieDb() {
   try {
+    // v109: leggere anche le disattivate, altrimenti "Disattiva tutto"
+    // in Admin non spegneva i modelli di riserva nel configuratore.
     const { data, error } = await supabaseClient.from("maniglie").select("*")
-      .eq("attivo", true).order("ordine", { ascending:true }).order("id", { ascending:true });
+      .order("ordine", { ascending:true }).order("id", { ascending:true });
     if (!error && data && data.length) {
       const daDb = {}; data.forEach(function(m){ daDb[m.codice]=m; });
       catalogoManiglie = MANIGLIE_RISERVA.map(function(m){
@@ -3570,9 +3638,10 @@ async function caricaManiglieDb() {
       })
         .concat(data.filter(function(m){ return !MANIGLIE_RISERVA.some(function(r){ return r.codice===m.codice; }); }))
         .sort(function(a,b){ return (a.ordine||0)-(b.ordine||0); });
-      if (!catalogoManiglie.some(function(m){ return m.codice === manigliaSceltaCodice; })) {
-        const pre = catalogoManiglie.find(function(m){ return m.predefinita; }) || catalogoManiglie[0];
-        manigliaSceltaCodice = pre.codice;
+      if (!catalogoManiglie.some(function(m){ return m.codice === manigliaSceltaCodice && m.attivo !== false && eMartellinaFinestra(m); })) {
+        const pre = catalogoManiglie.find(function(m){ return m.predefinita && m.attivo !== false && eMartellinaFinestra(m); }) ||
+          catalogoManiglie.find(function(m){ return m.attivo !== false && eMartellinaFinestra(m); });
+        if (pre) manigliaSceltaCodice = pre.codice;
       }
     }
   } catch (e) { /* tabella non ancora creata: restano i modelli Opera di riserva */ }
@@ -3581,7 +3650,7 @@ async function caricaManiglieDb() {
 function fotografiaManiglia() {
   const m = manigliaScelta(); if (!m) return null;
   return { id:m.id || null, codice:m.codice, nome:m.nome, marca:m.marca || "", modello:m.modello || "",
-    codice_articolo:m.codice_articolo || "", finitura:m.finitura || "", immagine_url:m.immagine_url || null,
+    codice_articolo:m.codice_articolo || "", finitura:m.finitura || "", tipo_maniglia:tipoManiglia(m), immagine_url:m.immagine_url || null,
     prezzo:prezzoManiglia(m), descrizione:m.descrizione || "" };
 }
 
@@ -6395,6 +6464,42 @@ function aggiornaDettagliPreventivoUI(forza) {
     ultimoPreventivoDettagliId = chiave;
   }
 }
+// v108: "Vai ai preventivi" e "Vai/Apri" nel profilo devono sempre
+// portare alla sezione preventivo. L'anchor nativo poteva restare
+// inattivo se l'hash era gia' quello, se la categoria Accessori/Altro
+// teneva nascosta la sezione o se lo smooth scroll veniva annullato.
+// Qui il click e' esplicito: categoria Serramenti riaperta, uscita
+// dalla modifica guidata, scroll assoluto con fallback istantaneo.
+function vaiAllaSezionePreventivo(idDestinazione) {
+  if (typeof applicaCategoria === "function") { applicaCategoria("serramenti", false); }
+  uscitaDallaModificaSePresente();
+  const sezione = document.getElementById("sezione-cantiere");
+  const destinazione = document.getElementById(idDestinazione || "sezione-cantiere") || sezione;
+  if (!sezione || !destinazione) { return false; }
+  sezione.hidden = false;
+  if (window.history && history.replaceState) {
+    history.replaceState(null, "", "#sezione-cantiere");
+  }
+  const scorri = function (comportamento) {
+    const stepper = document.getElementById("stepper-configuratore");
+    const margine = stepper ? stepper.offsetHeight + 24 : 148;
+    const y = destinazione.getBoundingClientRect().top + window.scrollY - margine;
+    window.scrollTo({ top: Math.max(0, y), behavior: comportamento });
+  };
+  scorri("smooth");
+  setTimeout(function () {
+    const stepper = document.getElementById("stepper-configuratore");
+    const limite = (stepper ? stepper.offsetHeight : 124) + 90;
+    if (Math.abs(destinazione.getBoundingClientRect().top - (limite - 66)) > 90) {
+      scorri("auto");
+    }
+  }, 500);
+  return true;
+}
+document.getElementById("btn-vai-preventivi-profilo").addEventListener("click", function (evento) {
+  evento.preventDefault();
+  vaiAllaSezionePreventivo("preventivi-multipli");
+});
 function mostraPreventiviProfilo(attivo) {
   const blocco = document.getElementById("preventivi-profilo");
   const lista = document.getElementById("lista-preventivi-profilo");
@@ -6445,8 +6550,7 @@ function mostraPreventiviProfilo(attivo) {
     riga.addEventListener("click", async function (evento) {
       evento.preventDefault();
       if (preventivo !== preventivoAttivo) { await apriPreventivo(preventivo); }
-      if (window.history && history.replaceState) { history.replaceState(null, "", "#sezione-cantiere"); }
-      document.getElementById("sezione-cantiere").scrollIntoView({ behavior: "smooth", block: "start" });
+      vaiAllaSezionePreventivo("sezione-cantiere");
     });
     lista.appendChild(riga);
   });
