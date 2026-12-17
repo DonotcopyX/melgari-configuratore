@@ -341,23 +341,23 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .pie-stampa{margin-top:auto;text-align:center;font-size:10.5px;color:#667180;border-top:1px solid #ddd;padding-top:8px}
 @page{size:A4;margin:12mm}
 @media print{
-  /* v119: foglio 268mm e footer a 3mm dal fondo: mai tagliato al bordo.
-     v118: footer MAI position:fixed. In stampa Chrome ripete gli
-     elementi fixed su ogni pagina e con bottom negativo il pie' di
-     pagina finiva sovrapposto all'intestazione della pagina
-     successiva (v116/v117). Ora ogni foglio e' una pagina stampabile
-     (A4 297mm - margini 12+12mm = 273mm; 271mm per sicurezza di
-     arrotondamento), con padding inferiore riservato e footer
-     assoluto in fondo al foglio: sempre in fondo, mai ripetuto,
-     mai sovrapposto, nessuna pagina vuota. Contenuti compattati
-     per stare nel foglio; overflow hidden impedisce a un contenuto
-     eccezionalmente lungo di coprire intestazione/footer successivi. */
+  /* v123: footer NEL FLUSSO, mai assoluto/fixed. Causa v119-v122:
+     foglio height fissa + padding-bottom + footer absolute: il
+     padding NON ferma il contenuto in overflow (si dipinge fino al
+     bordo del foglio), quindi la nota LivIng finiva sotto la linea
+     del footer. Ora foglio flex in colonna, min-height 268mm,
+     footer statico dopo un wrapper flex:1: spazio reale,
+     sta in fondo se c'e' spazio, scorre dopo il contenuto se il
+     foglio e' lungo (riepilogo multipagina) senza mai sovrapporsi
+     e senza pagine vuote da altezza fissa. */
   body{margin:0;padding:0;background:#fff}
   body>*:not(#area-stampa){display:none !important}
   #area-stampa{display:block !important}
-  .foglio-stampa{position:relative;box-sizing:border-box;height:268mm;overflow:hidden;max-width:none;margin:0;padding:0 0 16mm;break-after:page;page-break-after:always}
+  .foglio-stampa{display:flex;flex-direction:column;box-sizing:border-box;min-height:268mm;max-width:none;margin:0;padding:0;break-after:page;page-break-after:always}
+  .foglio-stampa>*{flex:0 0 auto}
+  .contenuto-foglio{flex:1 1 auto;min-height:0}
   .foglio-stampa:last-child{break-after:auto;page-break-after:auto}
-  .pie-stampa{position:absolute;left:0;right:0;bottom:3mm;margin:0;border-top:1px solid #cbd5e1;padding-top:6px;padding-bottom:1mm;background:#fff;line-height:1.35;break-inside:avoid;page-break-inside:avoid}
+  .pie-stampa{position:static;margin-top:14px;border-top:1px solid #cbd5e1;padding-top:6px;background:#fff;line-height:1.35;break-inside:avoid;page-break-inside:avoid}
   .testa-stampa{padding-bottom:7px;margin-bottom:10px;break-inside:avoid;page-break-inside:avoid}
   .testa-stampa .logo-scheda{width:96px}
   .testa-stampa .logo-azienda-stampa{max-height:64px}
@@ -375,11 +375,15 @@ button:disabled{opacity:.55;cursor:not-allowed}
   .foglio-stampa tr{break-inside:avoid;page-break-inside:avoid}
   .colonne-stampa{break-inside:avoid;page-break-inside:avoid}
   /* Scheda LivIng compattata per stare in una pagina col footer. */
-  .scheda-living{font-size:11.2px;line-height:1.35}
-  .scheda-living h3{margin:9px 0 3px;font-size:13px}
-  .scheda-living li{margin:1px 0}
-  .scheda-living table{font-size:11.5px;margin-top:6px}
-  .scheda-living td{padding:2.5px 8px}
+  .foglio-living .testa-stampa{padding-bottom:5px;margin-bottom:7px}
+  .foglio-living .titolo-serramento{font-size:18px}
+  .foglio-living .sotto-titolo-serramento{margin:1px 0 6px;font-size:12px}
+  .scheda-living{font-size:10.8px;line-height:1.3}
+  .scheda-living h3{margin:7px 0 2px;font-size:12.5px}
+  .scheda-living li{margin:0}
+  .scheda-living table{font-size:11px;margin-top:5px}
+  .scheda-living td{padding:2px 8px}
+  .scheda-living .nota-stampa{margin-top:7px}
 }
 .riepilogo-voce td.incluso{text-align:right;white-space:nowrap;color:#888}
 .azioni-voce{display:flex;gap:10px;margin-top:14px}
@@ -716,7 +720,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=122" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=123" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1164,7 +1168,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=122" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=123" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -8496,6 +8500,19 @@ async function stampaFogli(indici, conTotale) {
   if (conTotale) {
     area.appendChild(foglioSchedaLiving(riferimento));
   }
+  // v123: contenuto in un wrapper flex:1 tra testata e footer:
+  // il footer (statico, nel flusso) resta in fondo al foglio e lo
+  // spazio e' riservato davvero, senza sovrapposizioni.
+  area.querySelectorAll(".foglio-stampa").forEach(function (foglio) {
+    const pie = foglio.querySelector(".pie-stampa");
+    const testa = foglio.querySelector(".testa-stampa");
+    const contenuto = document.createElement("div");
+    contenuto.className = "contenuto-foglio";
+    Array.from(foglio.children).forEach(function (figlio) {
+      if (figlio !== testa && figlio !== pie) { contenuto.appendChild(figlio); }
+    });
+    foglio.insertBefore(contenuto, pie);
+  });
   // Aspetta che logo e disegni siano decodificati prima di stampare
   const immagini = Array.from(area.querySelectorAll("img"));
   await Promise.race([
@@ -8586,7 +8603,7 @@ function contenutoSchedaLiving() {
 
 function foglioSchedaLiving(riferimento) {
   const foglio = document.createElement("div");
-  foglio.className = "foglio-stampa";
+  foglio.className = "foglio-stampa foglio-living";
   foglio.appendChild(intestazioneStampa(riferimento, "Scheda informativa"));
   const titolo = document.createElement("h2");
   titolo.className = "titolo-serramento";
