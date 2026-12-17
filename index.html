@@ -135,6 +135,15 @@ body.modifica-serramento .nav-step button[data-avanti]:disabled{background:#fdba
 body.caricamento-modifica .stepper li{pointer-events:none}
 #btn-annulla-modifica-stepper{display:none;width:auto;margin:10px 0 0 auto;padding:8px 13px;background:#fff;color:#9a3412;border:1px solid #fdba74;font-size:13px}
 body.modifica-serramento #btn-annulla-modifica-stepper{display:block}
+/* v98: durante la modifica guidata il preventivo (con accessori e posa)
+   sparisce: resta solo il configuratore, cosi' il contenuto dello step
+   corrente e' subito sotto lo stepper e non si resta sulla card. */
+body.modifica-serramento #sezione-cantiere,
+body.modifica-serramento #sezione-accessori,
+body.modifica-serramento #sezione-altro,
+body.modifica-serramento #pagina-riepilogo{display:none!important}
+body.modifica-serramento #stepper-configuratore{display:block}
+body.modifica-serramento #configuratore-serramenti{display:grid}
 .progress{height:6px;background:#eef2f6;border-radius:99px;margin-top:12px;overflow:hidden}
 .progress i{display:block;height:100%;width:20%;background:var(--blu);border-radius:99px;transition:width .3s}
 /* Layout */
@@ -597,7 +606,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=97" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=98" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -983,7 +992,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=97" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=98" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -6904,11 +6913,14 @@ async function apriModificaSerramento(indice, bottone) {
     const cn = document.getElementById("nome-serramento");
     if (cn) { cn.value = f.nome || ""; }
 
-    // v97: navigazione immediata e non ambigua al configuratore iniziale.
-    // Prima vaiStep(1) e un secondo scrollIntoView smooth sullo stepper
-    // sticky si annullavano a vicenda sul live: la pagina restava sulla
-    // card preventivo. Ora un solo scroll assoluto istantaneo, dopo aver
-    // reso visibili stepper e configuratore e chiuso il riepilogo.
+    // v98: navigazione immediata al contenuto dello step 1.
+    // v97 calcolava lo scroll dalla posizione dello stepper, ma lo
+    // stepper e' sticky: quando e' agganciato in alto il suo rect dice
+    // "sei gia' qui" e lo scroll restava fermo sulla card preventivo
+    // (stepper arancione in alto, preventivo sotto, step non visibile).
+    // Ora: preventivo/accessori/posa nascosti via CSS durante la
+    // modifica e scroll calcolato sul contenitore del configuratore
+    // (non sticky), lasciando spazio allo stepper agganciato in alto.
     vaiStep(1, { senzaScroll: true });
     const vaiAlConfiguratoreIniziale = function () {
       const stepper = document.getElementById("stepper-configuratore");
@@ -6916,9 +6928,10 @@ async function apriModificaSerramento(indice, bottone) {
       [stepper, configuratore].forEach(function (elemento) {
         if (elemento) { elemento.hidden = false; }
       });
-      const bersaglio = stepper || configuratore;
-      if (!bersaglio) { return; }
-      const y = bersaglio.getBoundingClientRect().top + window.scrollY - 12;
+      if (!configuratore) { return; }
+      const altezzaStepper = stepper ? stepper.offsetHeight : 0;
+      const y = configuratore.getBoundingClientRect().top + window.scrollY
+        - altezzaStepper - 30;
       window.scrollTo({ top: Math.max(0, y), behavior: "auto" });
     };
     vaiAlConfiguratoreIniziale();
