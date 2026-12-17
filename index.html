@@ -738,6 +738,35 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
 .modale-migrazione-v125 .azioni-migrazione button{width:100%}
 .modale-migrazione-v125 .nota-limite-migrazione{color:#7a1020;font-weight:700}
 .obbligatorio-v125{color:#b00020;font-weight:800}
+/* v126: percorso Privato semplice, glossario e dettagli installatore */
+.solo-privato-v126{display:none}
+body.modalita-privato .solo-privato-v126{display:block}
+.intro-semplice-v126{border:1px solid #bcd7f5;background:#eef5ff;border-radius:12px;padding:13px 15px;margin:0 0 14px;color:#123d66;font-size:14px;line-height:1.5}
+.intro-semplice-v126 b{color:#0b2f52}
+.glossario-v126{border-color:#d7e5f2;background:#fbfdff}
+.glossario-v126 dl{margin:10px 0 2px;display:grid;gap:9px}
+.glossario-v126 dt{font-weight:800;color:#16324a}
+.glossario-v126 dd{margin:1px 0 0;color:#3d4a57;font-size:13.5px;line-height:1.45}
+.dettagli-installatore-v126{border:1px dashed #b6c4d2;background:#f8fafc}
+.dettagli-installatore-v126>summary{color:#334155}
+.dettagli-installatore-v126 .nota-installatore-v126{color:#667180;font-size:13px;line-height:1.45;margin:6px 0 12px}
+.dettagli-installatore-v126>details{margin-left:4px;margin-right:4px}
+.aiuto-opzione-v126{margin:-1px 0 8px;color:#5b6b7a;font-size:13px;line-height:1.45}
+.benefici-vetro-v126{margin:11px 0 0;padding:11px 12px;border:1px solid #cfe3d4;border-radius:11px;background:#f2fbf4;color:#23402c;font-size:13.5px;line-height:1.5}
+.benefici-vetro-v126 b{display:block;margin-bottom:3px;color:#14532d}
+.benefici-vetro-v126 ul{margin:5px 0 0;padding-left:18px}
+.ricerca-tinte-v126{margin:10px 0 4px}
+.ricerca-tinte-v126 label{margin-top:0}
+.ricerca-tinte-v126 input{margin-bottom:2px}
+.ricerca-tinte-v126 .nota{margin-top:2px}
+.campione-tinta .nome-originale-tinta{display:block;margin-top:1px;font-size:9.5px;line-height:1.2;color:#8a95a3;overflow-wrap:break-word}
+.nessuna-tinta-v126{flex-basis:100%;padding:12px;border:1px dashed #cbd5e1;border-radius:10px;color:#667180;font-size:13.5px;background:#fbfcfe}
+.badge-prezzo-v125 .nota-iva-v126{flex-basis:100%;color:#6b4e00;font-size:12px;line-height:1.4}
+.stepper li .stato-step-v126{display:block;font-size:11px;color:#8a95a3;font-weight:600}
+.stepper li.completato .stato-step-v126{color:#16703a}
+.stepper li.attivo .stato-step-v126{color:var(--blu)}
+@media(max-width:700px){.stepper li .stato-step-v126{display:none}}
+
 </style>
 </head>
 
@@ -752,7 +781,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=125" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=127" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1012,6 +1041,11 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
       <div id="blocco-tinta" style="display:none">
         <label for="tinta">Tinta del rivestimento</label>
         <select id="tinta"></select>
+        <div class="ricerca-tinte-v126">
+          <label for="cerca-tinta-v126">Cerca un colore</label>
+          <input type="search" id="cerca-tinta-v126" placeholder="Es. antracite, rovere, grigio, noce…" autocomplete="off">
+          <p class="nota">Puoi cercare in italiano o con il nome Schüco originale, mostrato piccolo sotto ogni colore.</p>
+        </div>
         <div id="tinta-scelta" class="tinta-scelta"></div>
         <div id="griglia-tinte"></div>
       </div>
@@ -1025,6 +1059,19 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <section class="step" data-step="4">
       <h2 id="titolo-opzioni">4 · Opzioni facoltative</h2>
       <p class="sottotitolo" id="sottotitolo-opzioni">Puoi lasciare le scelte consigliate già impostate e andare avanti: non devi cambiare nulla.</p>
+      <div class="intro-semplice-v126 solo-privato-v126"><b>Per te, solo l’essenziale.</b> Le scelte consigliate sono già impostate: puoi andare avanti senza toccare nulla. Maniglia e sicurezza restano qui sotto; profili, battute e altri dettagli tecnici sono raccolti in fondo, chiusi, per l’installatore.</div>
+      <details class="glossario-v126 solo-privato-v126">
+        <summary>Parole tecniche, in parole semplici</summary>
+        <dl>
+          <dt>Anta</dt><dd>La parte mobile della finestra, quella che si apre. L’altra parte, fissa nel muro, è il telaio.</dd>
+          <dt>Telaio a L o a Z</dt><dd>È la forma del profilo fisso che si appoggia al muro. La Z ha un’aletta che copre di più il bordo del foro. Non devi scegliere: resta quello consigliato, l’installatore verifica in rilievo.</dd>
+          <dt>Battuta e rifilatura</dt><dd>La battuta è l’aletta del telaio che appoggia sul muro. Rifilarla significa accorciarla per adattare la finestra al foro esistente: è una scelta da rilievo, non da catalogo.</dd>
+          <dt>RC — classe di resistenza all’effrazione</dt><dd>Indica quanto la finestra è protetta contro i tentativi di scasso. “Base” è la protezione standard; RC2 è un livello rafforzato.</dd>
+          <dt>Snapper</dt><dd>Componente tecnico di aggancio/fissaggio del profilo. Non cambia l’uso quotidiano della finestra: resta l’impostazione consigliata.</dd>
+          <dt>Microventilazione</dt><dd>Una piccola apertura controllata per far entrare un filo d’aria senza aprire l’anta del tutto: utile per ricambiare aria con più sicurezza.</dd>
+          <dt>Ribalta</dt><dd>L’anta si inclina dall’alto per arieggiare, oltre ad aprirsi normalmente a battente.</dd>
+        </dl>
+      </details>
       <div id="opzioni">Caricamento opzioni...</div>
       <div class="nav-step">
         <button type="button" class="btn-secondario-pagina indietro" data-indietro="3">← Indietro</button>
@@ -1047,7 +1094,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
         <button type="button" data-nome="Studio">Studio</button>
       </div>
       <div class="riepilogo">
-        <h3>Prezzo di questa finestra</h3>
+        <h3>Prezzo di questa finestra <small>(IVA esclusa)</small></h3>
         <div class="prezzo" id="prezzo">Caricamento...</div>
         <div class="nota" id="dettaglio-prezzo"></div>
         <div class="badge-prezzo-v125" data-badge-prezzo-v125 aria-live="polite"></div>
@@ -1123,7 +1170,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   <div id="lista-finestre"></div>
   <div id="blocco-posa-extra"></div>
   <div class="totale-cantiere" id="totale-preventivo">
-    <div class="sinistra"><b>Totale preventivo</b><span id="totale-dettaglio">0 serramenti · somma dei serramenti qui sopra</span><div class="badge-prezzo-v125" data-badge-prezzo-v125 aria-live="polite"></div></div>
+    <div class="sinistra"><b>Totale preventivo (IVA esclusa)</b><span id="totale-dettaglio">0 serramenti · somma dei serramenti qui sopra</span><div class="badge-prezzo-v125" data-badge-prezzo-v125 aria-live="polite"></div></div>
     <div class="importo" id="totale-importo">€ 0,00</div>
   </div>
   <button id="btn-conferma" disabled class="btn-disattivo">Vedi riepilogo e richiedi preventivo →</button>
@@ -1227,7 +1274,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=125" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=127" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -1344,8 +1391,19 @@ document.getElementById("btn-annulla-modifica-stepper").addEventListener("click"
 });
 window.impostaModalitaModificaStepper = impostaModalitaModificaStepper;
 window.impostaCaricamentoModificaStepper = impostaCaricamentoModificaStepper;
+// v126: uno step si spunta solo quando viene confermato con Avanti.
+// Saltare avanti dalla barra non conferma nulla: si arriva al primo
+// step non ancora confermato. I valori preimpostati restano "da controllare".
+const stepConfermatiV126 = new Set();
+window.stepConfermatiV126 = stepConfermatiV126;
+function primoStepNonConfermatoV126() {
+  for (let k = 1; k < TOT_STEP; k++) { if (!stepConfermatiV126.has(k)) { return k; } }
+  return TOT_STEP;
+}
+window.primoStepNonConfermatoV126 = primoStepNonConfermatoV126;
 function vaiStep(n, opzioni) {
   n = Math.max(1, Math.min(TOT_STEP, Number(n) || 1));
+  if (opzioni && opzioni.confermaStep) { stepConfermatiV126.add(Number(opzioni.confermaStep)); }
   if (n > 1 && (configurazioneIniziata || modificaBarraInCorso || !preventivoBarraHaSerramenti)) { mostraBarraPrezzo(); }
   if (n === 3 || n === 4 || n === 5) {
     // le misure devono essere valide prima di andare avanti
@@ -1355,11 +1413,20 @@ function vaiStep(n, opzioni) {
   document.querySelectorAll(".step").forEach(function(s){ s.classList.toggle("attivo", Number(s.dataset.step) === n); });
   document.querySelectorAll("#lista-step li").forEach(function(li){
     const k = Number(li.dataset.step);
+    const confermato = stepConfermatiV126.has(k);
     li.classList.toggle("attivo", k === n);
-    li.classList.toggle("completato", k < n);
+    li.classList.toggle("completato", confermato && k !== n);
     if (k === n) { li.setAttribute("aria-current", "step"); }
     else { li.removeAttribute("aria-current"); }
-    li.querySelector(".n").textContent = k < n ? "✓" : String(k);
+    li.querySelector(".n").textContent = confermato && k !== n ? "✓" : String(k);
+    let statoStep = li.querySelector(".stato-step-v126");
+    if (!statoStep) {
+      statoStep = document.createElement("span");
+      statoStep.className = "stato-step-v126";
+      li.querySelector("span:last-child").appendChild(statoStep);
+    }
+    statoStep.textContent = k === n ? "sei qui" : (confermato ? "confermato" : "da controllare");
+    li.title = confermato ? "Step confermato" : "Valori preimpostati: controllali e conferma con Avanti";
   });
   const barra = document.getElementById("barra-progresso");
   if (barra) barra.style.width = (n / TOT_STEP * 100) + "%";
@@ -1382,7 +1449,9 @@ function misureValide() {
   return l >= 100 && l <= 6000 && a >= 100 && a <= 6000;
 }
 document.querySelectorAll("[data-avanti]").forEach(function(b){
-  b.addEventListener("click", function(){ vaiStep(Number(b.dataset.avanti)); });
+  b.addEventListener("click", function(){
+    vaiStep(Number(b.dataset.avanti), { confermaStep: Number(b.dataset.avanti) - 1 });
+  });
 });
 document.querySelectorAll("[data-indietro]").forEach(function(b){
   b.addEventListener("click", function(){ vaiStep(Number(b.dataset.indietro)); });
@@ -1393,12 +1462,20 @@ document.querySelectorAll("#lista-step li").forEach(function(li){
     // In modifica si avanza solo confermando il passaggio corrente:
     // dalla barra in alto si puo' tornare indietro, non saltare avanti.
     if (inModificaSerramento() && destinazione > stepCorrente) { return; }
+    // v126: dalla barra si torna indietro liberamente, ma in avanti si
+    // arriva solo al primo step non confermato: niente salti al riepilogo.
+    if (destinazione > stepCorrente) {
+      destinazione = Math.min(destinazione, primoStepNonConfermatoV126() + (stepConfermatiV126.has(primoStepNonConfermatoV126()) ? 1 : 0));
+      if (destinazione <= stepCorrente) { destinazione = Math.min(TOT_STEP, stepCorrente + 1); }
+      // Se lo step corrente non e' confermato, il salto avanti resta qui.
+      if (!stepConfermatiV126.has(stepCorrente) && destinazione > stepCorrente) { destinazione = stepCorrente; }
+    }
     vaiStep(destinazione);
   });
 });
 document.getElementById("btn-avanti-barra").addEventListener("click", function(){
   if (stepCorrente >= TOT_STEP) { document.getElementById("btn-aggiungi").click(); }
-  else { vaiStep(stepCorrente + 1); }
+  else { vaiStep(stepCorrente + 1, { confermaStep: stepCorrente }); }
 });
 document.getElementById("btn-inizia-prima").addEventListener("click", function(){
   mostraBarraPrezzo();
@@ -1943,6 +2020,38 @@ function opzioneVisibileAlProfilo(opzione) {
   if (/apertura|colore|vetro|finitura/i.test(testo)) { return true; }
   return false;
 }
+
+// v126: diciture semplici per il Privato. Solo visualizzazione: nome e
+// codice salvati nel preventivo restano quelli originali del database.
+function dicituraSempliceV126(testo) {
+  let t = dicituraVetroTesto(testo);
+  if (profiloB2bApprovato()) { return t; }
+  t = t.replace(/classe\s+resistenza\s+effrazione/gi, "Sicurezza antieffrazione (RC)");
+  t = t.replace(/\bRC2\b/gi, "RC2 · protezione rafforzata");
+  t = t.replace(/\bRC1\b/gi, "RC1 · protezione di base rafforzata");
+  if (/^base$/i.test(t.trim())) { t = "Base · protezione standard"; }
+  t = t.replace(/microventilazione/gi, "Microventilazione · filo d’aria controllato");
+  t = t.replace(/\bsnapper\b/gi, "Snapper (aggancio tecnico)");
+  t = t.replace(/telaio\s+a\s+l\s*$/i, "Telaio a L · consigliato");
+  t = t.replace(/anta\s+standard\s*$/i, "Anta standard · consigliata");
+  t = t.replace(/battuta\s+non\s+rifilata/gi, "Battuta intera (non rifilata) · consigliata");
+  return t;
+}
+function aiutoOpzioneV126(opzione) {
+  if (profiloB2bApprovato()) { return ""; }
+  const testo = testoOpzione(opzione);
+  if (/microventilazione/i.test(testo)) { return "Fa entrare un filo d’aria senza aprire l’anta del tutto."; }
+  if (/classe\s+resistenza|effrazione|\bRC\d?\b|sicurezza/i.test(testo)) {
+    return "Protezione contro i tentativi di scasso: Base è lo standard, RC2 è rafforzata.";
+  }
+  if (/sensore|allarme/i.test(testo)) { return "Segnala l’apertura della finestra, ad esempio a un impianto d’allarme."; }
+  if (/telaio/i.test(testo)) { return "Parte fissa nel muro: lascia il consigliato, l’installatore lo verifica in rilievo."; }
+  if (/tipo\s*anta/i.test(testo)) { return "Parte mobile che si apre: l’anta standard è la scelta normale."; }
+  if (/battuta|rifil/i.test(testo)) { return "Adattamento al muro esistente: lo decide l’installatore in rilievo."; }
+  if (/snapper/i.test(testo)) { return "Aggancio tecnico del profilo: resta l’impostazione consigliata."; }
+  if (/maniglia/i.test(testo)) { return "Scegli la forma e la finitura che preferisci: la foto ti aiuta."; }
+  return "";
+}
 function valoreVisibileAlProfilo(opzione, valore) {
   if (profiloB2bApprovato()) { return true; }
   const dichiarata = visibilitaDichiarata(valore);
@@ -2143,13 +2252,13 @@ function aggiornaBadgeProfilo() {
       : "Business in verifica · intanto usi il percorso Privato.";
     if (stato) { stato.textContent = "In verifica presso Melgari."; }
     if (sottotitolo) {
-      sottotitolo.textContent = "Opzioni facoltative: puoi lasciare le scelte consigliate già impostate e andare avanti.";
+      sottotitolo.textContent = "Opzioni facoltative: lascia pure le scelte consigliate e vai avanti. I dettagli tecnici sono chiusi in fondo, per l’installatore.";
     }
   } else if (profiloCorrente.tipo_account === "professionale" && profiloCorrente.stato_b2b === "rifiutato") {
     nota.textContent = "Business non approvato · correggi i dati o continua Privato.";
     if (stato) { stato.textContent = "Richiesta non approvata."; }
     if (sottotitolo) {
-      sottotitolo.textContent = "Opzioni facoltative: puoi lasciare le scelte consigliate già impostate e andare avanti.";
+      sottotitolo.textContent = "Opzioni facoltative: lascia pure le scelte consigliate e vai avanti. I dettagli tecnici sono chiusi in fondo, per l’installatore.";
     }
   } else {
     nota.textContent = modalitaSelezionata() === "business"
@@ -2157,7 +2266,7 @@ function aggiornaBadgeProfilo() {
       : "Privato selezionato: inizia pure, senza registrarti. L’account serve solo per salvare o inviare il preventivo.";
     if (stato) { stato.textContent = profiloCorrente.tipo_account === "professionale" ? "" : "Account privato."; }
     if (sottotitolo) {
-      sottotitolo.textContent = "Opzioni facoltative: puoi lasciare le scelte consigliate già impostate e andare avanti.";
+      sottotitolo.textContent = "Opzioni facoltative: lascia pure le scelte consigliate e vai avanti. I dettagli tecnici sono chiusi in fondo, per l’installatore.";
     }
   }
   const titoloOpzioni = document.getElementById("titolo-opzioni");
@@ -2251,9 +2360,10 @@ function riferimentoDeltaScelte(scelte) {
   if (!scelte || !scelte.length) { return 0; }
   return Math.min.apply(null, scelte.map(function (v) { return Number(v.sovrapprezzo) || 0; }));
 }
-// v125: badge sempre visibili su IVA, posa e prezzi da confermare.
-// L'IVA non viene dichiarata inclusa/esclusa finche' Melgari non la
-// imposta: il badge dice onestamente che e' da confermare.
+// v125-v127: badge sempre visibili su IVA, posa e prezzi da confermare.
+// v127 (Alberto, 17 dic 2026): i prezzi sono attualmente indicati
+// SENZA IVA. Badge e nota lo dichiarano ovunque; nessuna aliquota
+// inventata: l'IVA si calcola nel preventivo definitivo.
 function aggiornaBadgePrezzoV125() {
   const contenitori = document.querySelectorAll("[data-badge-prezzo-v125]");
   if (!contenitori.length) { return; }
@@ -2267,7 +2377,7 @@ function aggiornaBadgePrezzoV125() {
   try { parziale = !!(window.totaleParzialeV125 && window.totaleParzialeV125()); } catch (e) {}
   if (!parziale && typeof manigliaPrezzoMancante === "function" && manigliaPrezzoMancante()) { parziale = true; }
   if (!parziale && window.misuraNonStandardCorrente) { parziale = true; }
-  const badge = [["IVA da confermare con Melgari", "avviso"]];
+  const badge = [["Prezzi IVA esclusa", "avviso"]];
   if (posa.scelta === "autogestione") {
     badge.push(["Posa a carico del cliente · esclusa dal totale", "ok"]);
   } else if (posa.scelta === "melgari" && Number(posa.mancanti) > 0) {
@@ -2286,8 +2396,15 @@ function aggiornaBadgePrezzoV125() {
       const span = document.createElement("span");
       span.className = voce[1];
       span.textContent = voce[0];
+      if (/^IVA/.test(voce[0])) {
+        span.title = "Tutti i prezzi e i totali mostrati sono IVA esclusa: l’IVA sarà calcolata nel preventivo definitivo secondo l’aliquota applicabile.";
+      }
       contenitore.appendChild(span);
     });
+    const notaIva = document.createElement("div");
+    notaIva.className = "nota-iva-v126";
+    notaIva.textContent = "IVA esclusa: tutti i prezzi e i totali mostrati sono senza IVA. L’IVA sarà calcolata nel preventivo definitivo secondo l’aliquota applicabile.";
+    contenitore.appendChild(notaIva);
   });
 }
 window.aggiornaBadgePrezzoV125 = aggiornaBadgePrezzoV125;
@@ -2533,7 +2650,14 @@ function ricostruisciMenuVetro() {
           : " · " + formatoDeltaEuro(deltaMq) + "/mq rispetto al vetro doppio";
       }
     }
-    voce.textContent = dicituraVetro(v) + dettaglioPrezzoVetro;
+    const beneficioBreveVetro = {
+      singolo: " · equilibrato, consigliato",
+      doppio_acustico: " · più silenzio",
+      doppio_satinato: " · privacy",
+      triplo: " · più isolamento",
+      triplo_eclaz: " · isolamento e più luce"
+    }[v.codice] || "";
+    voce.textContent = dicituraVetro(v) + beneficioBreveVetro + dettaglioPrezzoVetro;
     if (v.temporanea) { voce.dataset.temporanea = "true"; }
     voce.disabled = !v.temporanea && !vetroPrezzabile(finitura, v.codice);
     menu.appendChild(voce);
@@ -2679,6 +2803,36 @@ function iconaSchedaVetro(scheda, titolo) {
 
 // Scheda sotto il selettore: cambia subito con la scelta, anche quando
 // il menu viene ricostruito per profilo/finitura o da un preventivo salvato.
+
+// v126: benefici del vetro in parole semplici, prima dei dati tecnici.
+// Valori coerenti con le schede esistenti (Ug/Rw/luce), nessun dato nuovo.
+const BENEFICI_VETRO_V126 = {
+  singolo: {
+    titolo: "In parole semplici: la scelta equilibrata",
+    punti: ["Buon isolamento e buona luce per la maggior parte delle stanze.", "È la scelta consigliata se non hai esigenze particolari di freddo, rumore o privacy."],
+    ideale: "Ideale per: soggiorno, camere e cucina in condizioni normali."
+  },
+  doppio_acustico: {
+    titolo: "In parole semplici: più silenzio",
+    punti: ["Pensato per ridurre di più il rumore che arriva da fuori.", "Utile se la stanza affaccia su strada trafficata o zona rumorosa."],
+    ideale: "Ideale per: camere e soggiorni esposti al rumore."
+  },
+  doppio_satinato: {
+    titolo: "In parole semplici: luce senza essere visti",
+    punti: ["Lascia entrare la luce, ma non si vede attraverso il vetro.", "Privacy senza tende sempre chiuse."],
+    ideale: "Ideale per: bagno, piano terra e finestre molto esposte."
+  },
+  triplo: {
+    titolo: "In parole semplici: più isolamento, un po’ meno luce",
+    punti: ["Isola di più dal freddo rispetto al vetro doppio (Ug 0,6 contro 1,0: più basso è, meglio isola).", "Aiuta anche contro il rumore, ma lascia passare meno luce ed è più pesante."],
+    ideale: "Ideale per: case molto esposte al freddo, stanze a nord, chi cerca il massimo isolamento."
+  },
+  triplo_eclaz: {
+    titolo: "In parole semplici: isolamento da triplo, più luce",
+    punti: ["Stesso forte isolamento del triplo, con più luce naturale in stanza.", "La scelta premium quando non vuoi rinunciare alla luminosità."],
+    ideale: "Ideale per: soggiorni luminosi e grandi vetrate."
+  }
+};
 function aggiornaSchedaVetro() {
   const box = document.getElementById("scheda-vetro");
   const menu = document.getElementById("vetro");
@@ -2717,6 +2871,11 @@ function aggiornaSchedaVetro() {
     '<div class="scheda-vetro-icona">' + iconaSchedaVetro(scheda, titolo) + '</div>' +
     '<div><h3>' + titolo + '</h3>' +
     '<p class="scheda-vetro-descrizione">' + scheda.descrizione + '</p>' +
+    (BENEFICI_VETRO_V126[codice]
+      ? '<div class="benefici-vetro-v126"><b>' + BENEFICI_VETRO_V126[codice].titolo + '</b><ul>' +
+        BENEFICI_VETRO_V126[codice].punti.map(function (punto) { return '<li>' + punto + '</li>'; }).join("") +
+        '</ul><div>' + BENEFICI_VETRO_V126[codice].ideale + '</div></div>'
+      : "") +
     (scheda.composizione
       ? '<p class="scheda-vetro-composizione"><b>Composizione:</b> ' +
         scheda.composizione + '</p>' : "") +
@@ -4915,10 +5074,16 @@ function antaAnteprima(testo) {
   chiavi.forEach(function (chiave) {
 
     const dettagli = document.createElement("details");
+    dettagli.dataset.capitolo = chiave;
     dettagli.open = CAPITOLI_CHIUSI.indexOf(chiave) === -1;
+    if (!profiloB2bApprovato() && ["PROF", "RIF", "SNAPPER"].indexOf(chiave) !== -1) {
+      dettagli.open = false; // v126: tecnici chiusi, dentro Dettagli installatore
+    }
 
     const titolo = document.createElement("summary");
-    titolo.textContent = NOMI_CAPITOLI[chiave] || "Altre opzioni";
+    titolo.textContent = !profiloB2bApprovato()
+      ? ({ CREM: "Maniglia e apertura", PROF: "Profili: telaio e anta", RIF: "Battute e rifilature", SICUREZZA: "Sicurezza (protezione dai tentativi di scasso)", SNAPPER: "Snapper (agganci tecnici)" }[chiave] || "Altre opzioni")
+      : (NOMI_CAPITOLI[chiave] || "Altre opzioni");
     dettagli.appendChild(titolo);
     if (chiave === "RIF") {
       dettagli.className = "capitolo-rifilature";
@@ -4958,7 +5123,7 @@ function antaAnteprima(testo) {
 
       const etichetta = document.createElement("label");
       etichetta.className = "etichetta-opzione";
-      etichetta.textContent = eManigliaTipo ? "Tipo maniglia" : dicituraVetroTesto(opzione.descrizione);
+      etichetta.textContent = eManigliaTipo ? "Tipo maniglia" : dicituraSempliceV126(opzione.descrizione);
 
       let menu = document.createElement("select");
       menu.dataset.opzioneId = opzione.id;
@@ -4976,7 +5141,7 @@ function antaAnteprima(testo) {
         // scelta "altezza maniglia variabile": serve un campo per scrivere il valore
         voce.dataset.variabile =
           (/maniglia/i.test(opzione.descrizione + " " + v.descrizione) && /variabil/i.test(v.descrizione)) ? "1" : "";
-        voce.textContent = dicituraVetroTesto(v.descrizione) + " · " +
+        voce.textContent = dicituraSempliceV126(v.descrizione) + " · " +
           testoDeltaOpzione(extra, riferimentoOpzione, !!v.standard);
 
         if (v.standard) {
@@ -5230,7 +5395,16 @@ function antaAnteprima(testo) {
         }, 250);
       }
 
-      if (!eManigliaTipo) dettagli.appendChild(etichetta);
+      if (!eManigliaTipo) {
+        dettagli.appendChild(etichetta);
+        const aiutoV126 = aiutoOpzioneV126(opzione);
+        if (aiutoV126) {
+          const aiuto = document.createElement("div");
+          aiuto.className = "aiuto-opzione-v126";
+          aiuto.textContent = aiutoV126;
+          dettagli.appendChild(aiuto);
+        }
+      }
       dettagli.appendChild(controlloManigliaWrap || rigaAnta || rigaProfilo || menu);
       if (stepperBattuta) { dettagli.appendChild(stepperBattuta); menu.style.display = "none"; }
       if (boxAnteprimaTelaio) { dettagli.appendChild(boxAnteprimaTelaio); }
@@ -5244,9 +5418,35 @@ function antaAnteprima(testo) {
     }
   });
 
+  // v126: per il Privato i capitoli tecnici (profili, battute, snapper)
+  // finiscono chiusi in "Dettagli per l'installatore": restano modificabili
+  // e conteggiati, ma non ingombrano il percorso semplice.
+  if (!profiloB2bApprovato()) {
+    const tecnici = Array.from(contenitore.querySelectorAll(":scope > details")).filter(function (d) {
+      return ["PROF", "RIF", "SNAPPER"].indexOf(d.dataset.capitolo || "") !== -1;
+    });
+    if (tecnici.length) {
+      const installatore = document.createElement("details");
+      installatore.className = "dettagli-installatore-v126";
+      installatore.open = false;
+      const titoloInstallatore = document.createElement("summary");
+      titoloInstallatore.textContent = "Dettagli per l’installatore (facoltativo)";
+      installatore.appendChild(titoloInstallatore);
+      const notaInstallatore = document.createElement("p");
+      notaInstallatore.className = "nota-installatore-v126";
+      notaInstallatore.textContent = "Qui dentro ci sono telaio, anta, battute e agganci tecnici, già impostati sui valori consigliati. Non serve aprirlo: se hai dubbi, li verifica Melgari in fase di rilievo.";
+      installatore.appendChild(notaInstallatore);
+      tecnici.forEach(function (d) { installatore.appendChild(d); });
+      contenitore.appendChild(installatore);
+    }
+  }
+
   if (!manigliaMenuGiaCreato) {
     aggiungiFerramentaManiglia(contenitore);
     manigliaMenuGiaCreato = true;
+    // La maniglia resta nel percorso semplice, prima dei dettagli tecnici.
+    const installatoreV126 = contenitore.querySelector(":scope > .dettagli-installatore-v126");
+    if (installatoreV126) { contenitore.appendChild(installatoreV126); }
   }
   if (!contenitore.querySelector("select") && !document.getElementById("blocco-tipo-apertura").querySelector("option")) {
     const notaVuota = document.createElement("p");
@@ -6172,6 +6372,90 @@ function mostraTinte() {
 // Il click imposta il menu #tinta (nascosto) e scatena gli aggiornamenti
 // esistenti; se la tinta arriva dal database, immagine e gruppo si
 // recuperano dal catalogo Schüco per nome.
+
+// v126: nomi tinta in italiano per la scelta, nome Schüco originale
+// sempre visibile piccolo e cercabile. Il valore salvato resta l'originale.
+const NOMI_TINTE_IT_V126 = {
+  "ACHATGRAU GLATT": "Grigio agata liscio",
+  "ANTEAK": "Effetto teak",
+  "ALUMINIUM GEBÜRSTET": "Alluminio spazzolato",
+  "ANTHRAZITGRAU": "Grigio antracite",
+  "ASTEICHE": "Rovere nodoso",
+  "CANADIAN": "Canadian · effetto legno",
+  "BERGKIEFER": "Pino di montagna",
+  "CREMEWEISS": "Bianco crema",
+  "DOUGLASIE": "Douglas · effetto legno",
+  "HELLELFENBEIN": "Avorio chiaro",
+  "GOLDEN OAK": "Rovere dorato",
+  "INDIAN": "Indian · effetto legno",
+  "LICHTGRAU GLATT": "Grigio chiaro liscio",
+  "MOOSGRÜN": "Verde muschio",
+  "MAHAGONI": "Mogano",
+  "NUSSBAUM": "Noce",
+  "REINWEISS": "Bianco puro",
+  "SCHWARZGRAU GLATT": "Grigio nero liscio",
+  "ROT": "Rosso",
+  "SHEFFIELD OAK LIGHT": "Rovere Sheffield chiaro",
+  "SILBERGRAU GEPRÄGT": "Grigio argento goffrato",
+  "SILBERGRAU GLATT": "Grigio argento liscio",
+  "WINCHESTER XA": "Winchester XA · effetto legno",
+  "ROVERE CHIA": "Rovere chiaro"
+};
+function nomeTintaItalianoV126(nome) {
+  const originale = String(nome || "").trim();
+  return NOMI_TINTE_IT_V126[originale.toUpperCase().replace(/ß/g, "SS")] || originale;
+}
+function normalizzaRicercaV126(testo) {
+  return String(testo || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/ß/g, "ss").trim();
+}
+function testoRicercaTintaV126(t) {
+  const originale = String((t && t.nome) || "");
+  const italiano = nomeTintaItalianoV126(originale);
+  const sinonimi = [];
+  if (/rovere|oak|eiche/i.test(originale + " " + italiano)) { sinonimi.push("rovere legno"); }
+  if (/noce|nussbaum/i.test(originale + " " + italiano)) { sinonimi.push("noce legno"); }
+  if (/grigio|grau|anthrazit|antracite/i.test(originale + " " + italiano)) { sinonimi.push("grigio antracite"); }
+  if (/bianco|weiss|weiß/i.test(originale + " " + italiano)) { sinonimi.push("bianco"); }
+  if (/nero|schwarz/i.test(originale + " " + italiano)) { sinonimi.push("nero"); }
+  if (/legno|teak|pino|mogano|douglas|canadian|indian|winchester/i.test(italiano)) { sinonimi.push("legno effetto legno"); }
+  return normalizzaRicercaV126([originale, italiano, (t && t.gruppo) || ""].concat(sinonimi).join(" "));
+}
+function filtraTinteV126() {
+  const campo = document.getElementById("cerca-tinta-v126");
+  const g = document.getElementById("griglia-tinte");
+  if (!campo || !g) { return; }
+  const query = normalizzaRicercaV126(campo.value);
+  let visibili = 0;
+  g.querySelectorAll(".campione-tinta").forEach(function (b) {
+    const mostra = !query || (b.dataset.ricerca || "").indexOf(query) !== -1;
+    b.style.display = mostra ? "" : "none";
+    if (mostra) { visibili++; }
+  });
+  // Nasconde i titoli gruppo rimasti senza colori visibili sotto.
+  let titoloGruppo = null, gruppoHaVisibili = false;
+  Array.from(g.children).forEach(function (el) {
+    if (el.classList.contains("gruppo-tinte")) {
+      if (titoloGruppo) { titoloGruppo.style.display = gruppoHaVisibili ? "" : "none"; }
+      titoloGruppo = el; gruppoHaVisibili = false;
+    } else if (el.classList.contains("campione-tinta") && el.style.display !== "none") {
+      gruppoHaVisibili = true;
+    }
+  });
+  if (titoloGruppo) { titoloGruppo.style.display = gruppoHaVisibili ? "" : "none"; }
+  let vuota = g.querySelector(".nessuna-tinta-v126");
+  if (!visibili) {
+    if (!vuota) {
+      vuota = document.createElement("div");
+      vuota.className = "nessuna-tinta-v126";
+      g.appendChild(vuota);
+    }
+    vuota.textContent = "Nessun colore trovato per “" + campo.value.trim() + "”. Prova con: antracite, rovere, grigio, noce, bianco.";
+    vuota.style.display = "";
+  } else if (vuota) {
+    vuota.style.display = "none";
+  }
+}
 function costruisciGrigliaTinte() {
   const g = document.getElementById("griglia-tinte");
   if (!g) { return; }
@@ -6191,12 +6475,13 @@ function costruisciGrigliaTinte() {
     b.type = "button";
     b.className = "campione-tinta";
     b.dataset.indice = i;
-    b.title = t.nome;
+    b.dataset.ricerca = testoRicercaTintaV126(t);
+    b.title = nomeTintaItalianoV126(t.nome) + " (" + t.nome + ")";
     const img = t.img || sc.img;
     if (img) {
       const im = document.createElement("img");
       im.src = img;
-      im.alt = t.nome;
+      im.alt = nomeTintaItalianoV126(t.nome);
       b.appendChild(im);
     } else {
       const c = document.createElement("span");
@@ -6206,8 +6491,14 @@ function costruisciGrigliaTinte() {
     }
     const n = document.createElement("span");
     n.className = "nome-tinta";
-    n.textContent = t.nome;
+    n.textContent = nomeTintaItalianoV126(t.nome);
     b.appendChild(n);
+    if (nomeTintaItalianoV126(t.nome) !== t.nome) {
+      const originale = document.createElement("span");
+      originale.className = "nome-originale-tinta";
+      originale.textContent = t.nome;
+      b.appendChild(originale);
+    }
     b.addEventListener("click", function () {
       const menu = document.getElementById("tinta");
       menu.selectedIndex = i;
@@ -6216,6 +6507,7 @@ function costruisciGrigliaTinte() {
     g.appendChild(b);
   });
   aggiornaSelezioneTinta();
+  filtraTinteV126();
 }
 
 function aggiornaSelezioneTinta() {
@@ -6229,7 +6521,10 @@ function aggiornaSelezioneTinta() {
   });
   if (et) {
     const t = RIVESTIMENTI[idx];
-    et.textContent = t ? "Colore scelto: " + t.nome : "";
+    et.textContent = t
+      ? "Colore scelto: " + nomeTintaItalianoV126(t.nome) +
+        (nomeTintaItalianoV126(t.nome) !== t.nome ? " (nome Schüco: " + t.nome + ")" : "")
+      : "";
   }
 }
 
@@ -6239,6 +6534,14 @@ RIVESTIMENTI.forEach(function (t) {
   document.getElementById("tinta").appendChild(voce);
 });
 costruisciGrigliaTinte();
+(function collegaRicercaTinteV126() {
+  const campo = document.getElementById("cerca-tinta-v126");
+  if (campo && !campo.dataset.collegatoV126) {
+    campo.dataset.collegatoV126 = "1";
+    campo.addEventListener("input", filtraTinteV126);
+    campo.addEventListener("search", filtraTinteV126);
+  }
+})();
 
 document.getElementById("finitura").addEventListener("change", function () {
   aggiornaMenu();
@@ -7293,6 +7596,7 @@ function snapshotBozzaConfigurazioneV125() {
     versione: 125,
     salvataIl: new Date().toISOString(),
     step: typeof stepCorrente !== "undefined" ? stepCorrente : 1,
+    stepConfermati: window.stepConfermatiV126 ? Array.from(window.stepConfermatiV126) : [],
     modelloId: Number(valore("modello")) || listinoId || null,
     larghezza: Number(valore("larghezza")) || null,
     altezza: Number(valore("altezza")) || null,
@@ -7353,6 +7657,11 @@ async function ripristinaBozzaConfigurazioneV125() {
     await caricaNelModulo(bozza);
     const campoNome = document.getElementById("nome-serramento");
     if (campoNome) { campoNome.value = bozza.nome || ""; }
+    if (window.stepConfermatiV126) {
+      window.stepConfermatiV126.clear();
+      (Array.isArray(bozza.stepConfermati) ? bozza.stepConfermati : [])
+        .forEach(function (k) { const n = Number(k); if (n >= 1 && n < 5) { window.stepConfermatiV126.add(n); } });
+    }
     vaiStep(Math.max(1, Math.min(5, Number(bozza.step) || 1)), { senzaScroll: true });
     if (window.mostraBarraPrezzo) { window.mostraBarraPrezzo(); }
     const ora = isFinite(quando)
@@ -8735,6 +9044,7 @@ function continuaAltroSerramento() {
   // v87: finche' non modifica davvero una scelta, niente barra footer:
   // se torna a guardare il preventivo non deve ricomparire la cifra.
   nascondiBarraPrezzo();
+  if (window.stepConfermatiV126) { window.stepConfermatiV126.clear(); }
   vaiStep(1);
   salvaBozzaConfigurazioneV125(true);
 }
@@ -9109,7 +9419,7 @@ function foglioRiepilogoStampa(riferimento) {
 
   const nonStandard = cantiere.some(function (f) { return f.misuraNonStandard; });
   foglio.appendChild(totaleEvidenza(
-    "Totale progetto" + (nonStandard ? " (esclusi i serramenti con misura non standard)" : ""),
+    "Totale progetto IVA esclusa" + (nonStandard ? " (esclusi i serramenti con misura non standard)" : ""),
     formatoEuro(totaleCantiere())
   ));
 
@@ -9183,7 +9493,7 @@ async function stampaFogli(indici, conTotale) {
     const foglio = foglioStampa(f, riferimento, pos, indici.length);
     if (conTotale && !conRiepilogo && pos === indici.length - 1) {
       const pie = foglio.querySelector(".pie-stampa");
-      foglio.insertBefore(totaleEvidenza("Totale progetto", formatoEuro(totaleCantiere())), pie);
+      foglio.insertBefore(totaleEvidenza("Totale progetto IVA esclusa", formatoEuro(totaleCantiere())), pie);
       const rec = recapitiStampa();
       if (rec) { foglio.insertBefore(rec, pie); }
     }
@@ -9438,7 +9748,7 @@ function creaDatiScheda(f) {
 
     const prezzo = document.createElement("div");
     prezzo.style.cssText = "margin-top:6px;font-size:20px;font-weight:700;";
-    prezzo.textContent = "Totale serramento: " +
+    prezzo.textContent = "Totale serramento IVA esclusa: " +
       (f.misuraNonStandard ? "su richiesta" : formatoEuro(Number(f.prezzo) || 0));
     dati.appendChild(prezzo);
   return dati;
@@ -9529,7 +9839,7 @@ function disegnaRiepilogo() {
     contenitore.appendChild(voce);
   });
 
-  document.getElementById("riepilogo-totale").textContent = "Totale: " + formatoEuro(totaleCantiere()) +
+  document.getElementById("riepilogo-totale").textContent = "Totale IVA esclusa: " + formatoEuro(totaleCantiere()) +
     (cantiere.some(function (f) { return f.misuraNonStandard; })
       ? " (esclusi i serramenti con misura non standard)" : "");
   document.getElementById("riepilogo-nota").textContent = utenteCorrente
@@ -10179,7 +10489,7 @@ function aggiornaExtraUI(){
   collegaKit();
   const parziale=totaleParziale();
   const titoloTot=document.querySelector("#totale-preventivo .sinistra b");
-  if(titoloTot)titoloTot.textContent=parziale?"Totale parziale preventivo":"Totale preventivo";
+  if(titoloTot)titoloTot.textContent=parziale?"Totale parziale preventivo (IVA esclusa)":"Totale preventivo (IVA esclusa)";
   const tot=document.getElementById("totale-importo");
   if(tot){tot.textContent=formatoEuro(totaleCantiere());tot.classList.toggle("totale-parziale-v81",parziale);}
   const det=document.getElementById("totale-dettaglio");
@@ -10206,7 +10516,7 @@ disegnaRiepilogo=function(){riepilogoOrig();
   const cont=document.getElementById("riepilogo-extra");
   if(cont){cont.innerHTML=bloccoPosaHtml()+accessoriRaggruppatiHtml();collegaExtra(cont);}
   const tot=document.getElementById("riepilogo-totale");
-  if(tot)tot.textContent=(totaleParziale()?"Totale parziale: ":"Totale: ")+formatoEuro(totaleCantiere())+
+  if(tot)tot.textContent=(totaleParziale()?"Totale parziale IVA esclusa: ":"Totale IVA esclusa: ")+formatoEuro(totaleCantiere())+
     (totaleParziale()?" (mancano alcuni prezzi da confermare con Melgari)":"");
 };
 /* Stampa/PDF: foglio extra prima della scheda LivIng */
@@ -10225,7 +10535,7 @@ foglioRiepilogoStampa=function(riferimento){
   if(e.posaScelta==="melgari")cantiere.forEach(function(f,i){righe.push(["Posa Melgari",nomeFinestraPosa(f,i),1,costoPosaFinestra(f)]);});
   else if(e.posaScelta)righe.push(["Posa","Posa a carico del cliente",1,0]);
   const notaBadge=document.createElement("div");notaBadge.className="nota-stampa";
-  notaBadge.textContent="IVA da confermare con Melgari · "+
+  notaBadge.textContent="Prezzi IVA esclusa: tutti gli importi di questo documento sono senza IVA; l’IVA sarà calcolata nel preventivo definitivo secondo l’aliquota applicabile · "+
     (e.posaScelta==="melgari"?"Posa Melgari inclusa se quotata in tabella, altrimenti da confermare":
      e.posaScelta==="autogestione"?"Posa a carico del cliente, esclusa dal totale":
      "Posa da scegliere, non inclusa nel totale")+
@@ -10248,7 +10558,8 @@ foglioStampa=function(f,riferimento,indice,totale){
     raggruppaVoci(e.altro).forEach(function(v){righe.push("Altro · "+v.nome+" · Qtà "+v.quantita+" "+(v.unita||"pz")+" · "+(prezzoAccessorio(v)===null?"prezzo da confermare":formatoEuro(v.quantita*prezzoAccessorio(v))));});
     raggruppaVoci(tutteVociAccessori()).forEach(function(v){righe.push("Accessori di montaggio · "+(v.categoria==="fissaggio"?"Fissaggio":"Sigillatura")+" · "+v.nome+" · Qtà "+v.quantita+" "+(v.unita||"pz")+" · "+(prezzoAccessorio(v)===null?"prezzo da confermare":formatoEuro(v.quantita*prezzoAccessorio(v))));});
     if(e.posaScelta){const cp=costoPosaFinestra(f);righe.push("Posa · "+(e.posaScelta==="melgari"?"Posa Melgari "+(cp!==null?formatoEuro(cp):"da confermare"):"Posa a carico del cliente, nessun costo posa Melgari"));}
-    if(righe.length){const d=document.createElement("div");d.className="nota-stampa";d.style.whiteSpace="pre-line";d.textContent=righe.join("\n");
+    righe.push("Prezzi IVA esclusa: tutti gli importi sono senza IVA; l’IVA sarà calcolata nel preventivo definitivo secondo l’aliquota applicabile.");
+    {const d=document.createElement("div");d.className="nota-stampa";d.style.whiteSpace="pre-line";d.textContent=righe.join("\n");
       foglio.insertBefore(d,foglio.querySelector(".pie-stampa"));} }
   return foglio;
 };
