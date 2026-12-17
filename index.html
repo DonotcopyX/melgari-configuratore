@@ -716,7 +716,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=121" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=122" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1164,7 +1164,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=121" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=122" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -6803,7 +6803,7 @@ function leggiBackupMetaPreventivi() {
 }
 function salvaBackupMetaPreventivo(preventivo, verificato) {
   const chiave = chiaveBackupMetaPreventivi();
-  if (!chiave || !preventivo || !preventivo.id) { return; }
+  if (!chiave || !preventivo || !preventivo.id || preventivoEliminato(preventivo)) { return; }
   try {
     const tutti = leggiBackupMetaPreventivi();
     const precedente = tutti[String(preventivo.id)] || {};
@@ -6827,6 +6827,48 @@ function segnaMetaPreventivoModificata(preventivo) {
   if (!preventivo) { return; }
   preventivo._metaRevision = Number(preventivo._metaRevision || 0) + 1;
   salvaBackupMetaPreventivo(preventivo, false);
+}
+// v122: tombstone locale delle eliminazioni. Il delete senza .select()
+// poteva aggiornare zero righe (RLS/proprietario legacy) senza errore:
+// in pagina spariva, con F5 tornava. Ora l'id eliminato resta marcato
+// su questo dispositivo, il backup meta viene cancellato e nessun
+// salvataggio in coda puo' ricreare/risalvare quel preventivo.
+function chiaveTombstonePreventivi() {
+  return utenteCorrente ? "melgari-preventivi-eliminati-v122:" + utenteCorrente.id : null;
+}
+function leggiTombstonePreventivi() {
+  const chiave = chiaveTombstonePreventivi();
+  if (!chiave) { return {}; }
+  try { return JSON.parse(localStorage.getItem(chiave) || "{}") || {}; } catch (e) { return {}; }
+}
+function preventivoEliminato(preventivoOId) {
+  const id = preventivoOId && typeof preventivoOId === "object" ? preventivoOId.id : preventivoOId;
+  if (preventivoOId && typeof preventivoOId === "object" && preventivoOId._eliminato) { return true; }
+  return !!(id && leggiTombstonePreventivi()[String(id)]);
+}
+function segnaTombstonePreventivo(preventivo, verificato) {
+  if (!preventivo) { return; }
+  preventivo._eliminato = true;
+  const chiave = chiaveTombstonePreventivi();
+  if (chiave && preventivo.id) {
+    try {
+      const tutti = leggiTombstonePreventivi();
+      tutti[String(preventivo.id)] = {
+        nome: preventivo.nome || "", eliminatoIl: new Date().toISOString(),
+        verificato: !!verificato
+      };
+      localStorage.setItem(chiave, JSON.stringify(tutti));
+    } catch (e) {}
+  }
+  // Il backup nome/cliente non deve mai far risorgere un eliminato.
+  const chiaveBackup = chiaveBackupMetaPreventivi();
+  if (chiaveBackup && preventivo.id) {
+    try {
+      const backup = leggiBackupMetaPreventivi();
+      delete backup[String(preventivo.id)];
+      localStorage.setItem(chiaveBackup, JSON.stringify(backup));
+    } catch (e) {}
+  }
 }
 
 function copiaProfonda(valore) {
@@ -7197,6 +7239,28 @@ async function duplicaPreventivo(preventivo) {
   mostraCantiere();
   messaggioUtente("Preventivo duplicato: " + copia.nome + ".");
 }
+async function eliminaRigaPreventivoDatabase(preventivo) {
+  // Ritorna true solo se la riga risulta davvero assente/verificata.
+  if (!utenteCorrente || !preventivo || !preventivo.id) { return true; }
+  let deleteConRiga = false;
+  try {
+    const rpc = await supabaseClient.rpc("elimina_preventivo_melgari", { p_id: String(preventivo.id) });
+    if (!rpc.error && rpc.data === true) { deleteConRiga = true; }
+    else if (rpc.error) { console.log("RPC elimina_preventivo_melgari non disponibile, fallback diretto", rpc.error); }
+  } catch (e) { console.log("RPC elimina_preventivo_melgari non disponibile, fallback diretto", e); }
+  if (!deleteConRiga) {
+    const diretto = await supabaseClient.from("cantieri").delete()
+      .eq("id", preventivo.id).select("id");
+    if (!diretto.error && diretto.data && diretto.data.length > 0) { deleteConRiga = true; }
+    else if (diretto.error) { console.error(diretto.error); }
+  }
+  // Verifica di assenza: se la riga si rilegge ancora, non e' eliminata
+  // in archivio (delete a zero righe), anche se in pagina e' nascosta.
+  const controllo = await supabaseClient.from("cantieri")
+    .select("id").eq("id", preventivo.id).maybeSingle();
+  if (!controllo.error && controllo.data) { return false; }
+  return deleteConRiga || (!controllo.error && !controllo.data);
+}
 async function eliminaPreventivo(preventivo) {
   const configurazione = preventivo === preventivoAttivo ? cantiere : preventivo.configurazione;
   const n = Array.isArray(configurazione) ? configurazione.length : 0;
@@ -7206,19 +7270,19 @@ async function eliminaPreventivo(preventivo) {
     : "Eliminare il preventivo \"" + preventivo.nome + "\" con " + n + " serramenti? L'operazione non si può annullare.";
   if (!confirm(testo)) { return; }
   uscitaDallaModificaSePresente();
-  if (utenteCorrente) {
-    await codaSalvataggiPreventivi;
-  }
+  const nomeEliminato = preventivo.nome;
+  messaggioUtente("Eliminazione in corso: " + nomeEliminato + "…");
+  if (utenteCorrente) { await codaSalvataggiPreventivi; }
+  // Tombstone prima del delete: blocca salvataggi in coda/automatici e
+  // impedisce che F5 lo faccia ricomparire da backup locale.
+  segnaTombstonePreventivo(preventivo, false);
+  let verificato = true;
   if (utenteCorrente && preventivo.id) {
-    const { error } = await supabaseClient.from("cantieri").delete().eq("id", preventivo.id);
-    if (error) {
-      console.error(error);
-      messaggioUtente("Non sono riuscito a eliminare il preventivo. Riprova.", true);
-      return;
-    }
+    verificato = await eliminaRigaPreventivoDatabase(preventivo);
+    segnaTombstonePreventivo(preventivo, verificato);
   }
   const eraAttivo = preventivo === preventivoAttivo;
-  preventivi = preventivi.filter(function (p) { return p !== preventivo; });
+  preventivi = preventivi.filter(function (p) { return p !== preventivo && !preventivoEliminato(p); });
   if (preventivi.length === 0) {
     const vuoto = normalizzaPreventivo({ nome: "Preventivo 1", configurazione: [] }, 0);
     preventivi = [vuoto];
@@ -7231,7 +7295,11 @@ async function eliminaPreventivo(preventivo) {
     await attivaPreventivo(ordinati[0]);
   }
   mostraCantiere();
-  messaggioUtente("Preventivo eliminato.");
+  if (verificato) {
+    messaggioUtente("✓ Preventivo eliminato e verificato in archivio: " + nomeEliminato + ". Con F5 non ricompare.");
+  } else {
+    messaggioUtente("Preventivo nascosto su questo dispositivo, ma eliminazione in archivio non confermata: esegui supabase-elimina-preventivi-v122.sql e premi F5, riprovo automaticamente. Non viene ricreato dal backup locale.", true);
+  }
 }
 function mostraStatoSalvataggioDettagli(testo, tipo) {
   const box = document.getElementById("stato-salvataggio-dettagli");
@@ -7639,6 +7707,7 @@ function payloadPreventivo(preventivo, configurazione, livello, conProprietario)
   return payload;
 }
 async function scriviPreventivo(preventivo, configurazione) {
+  if (preventivoEliminato(preventivo)) { return false; }
   // v120: prima RPC transazionale (SQL v120): aggiorna la riga esistente
   // anche se user_id legacy e' NULL, la assegna all'utente corrente e
   // restituisce la riga. Senza RPC, fallback diretto con user_id esplicito:
@@ -7724,7 +7793,7 @@ async function verificaSalvataggioPreventivo(preventivo) {
   return false;
 }
 function salvaPreventivo(preventivo) {
-  if (!utenteCorrente || !preventivo) { return Promise.resolve(false); }
+  if (!utenteCorrente || !preventivo || preventivoEliminato(preventivo)) { return Promise.resolve(false); }
   if (preventivo === preventivoAttivo) { sincronizzaPreventivoAttivo(); }
   // Fotografia immediata: se l'utente cambia preventivo mentre una
   // scrittura e' in corso, la coda salva comunque la riga giusta.
@@ -7733,6 +7802,7 @@ function salvaPreventivo(preventivo) {
     // v120: snapshot al momento dell'esecuzione, non alla chiamata:
     // una scrittura automatica accodata prima della modifica nome/cliente
     // non puo' piu' riscrivere i vecchi dati sopra quelli nuovi.
+    if (preventivoEliminato(preventivo)) { return false; }
     if (preventivo === preventivoAttivo) { sincronizzaPreventivoAttivo(); }
     return scriviPreventivo(preventivo, copiaProfonda(preventivo.configurazione));
   });
@@ -7784,6 +7854,18 @@ async function caricaCantiere() {
   }
   if (!utenteCorrente || utenteCorrente.id !== utenteId) { return; }
   const daAggiungere = cantiere.slice();
+  // v122: righe con tombstone non rientrano in lista; se sono ancora
+  // nel DB (delete precedente non confermato) riprova a eliminarle.
+  const tombstone = leggiTombstonePreventivi();
+  const righeEliminate = righe.filter(function (riga) { return riga.id && tombstone[String(riga.id)]; });
+  if (righeEliminate.length) {
+    righe = righe.filter(function (riga) { return !(riga.id && tombstone[String(riga.id)]); });
+    for (const riga of righeEliminate) {
+      const fantasma = normalizzaPreventivo(riga, 0);
+      const ok = await eliminaRigaPreventivoDatabase(fantasma);
+      segnaTombstonePreventivo(fantasma, ok);
+    }
+  }
   const backupMeta = leggiBackupMetaPreventivi();
   const daRisalvare = [];
   if (righe.length > 0) {
