@@ -715,6 +715,29 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
 .stato-salvataggio-dettagli.avviso{background:#fff8e6;border:1px solid #ecd28a;color:#6b4e00}
 .stato-salvataggio-dettagli.errore{background:#fdf0f0;border:1px solid #e5a3a3;color:#7a1020}
 .stato-salvataggio-dettagli.in-corso{background:#eef5ff;border:1px solid #bcd7f5;color:#155a9e}
+
+/* v125 P0: migrazione esplicita, undo, badge prezzo, autosave */
+.link-admin-v125[hidden]{display:none!important}
+.badge-prezzo-v125{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.badge-prezzo-v125 span{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:12px;font-weight:700;line-height:1.25}
+.badge-prezzo-v125 .avviso{border-color:#ecd28a;background:#fff8e6;color:#6b4e00}
+.badge-prezzo-v125 .ok{border-color:#86c79a;background:#ecfdf5;color:#14532d}
+#badge-barra-v125{margin-top:4px}
+#badge-barra-v125 span{font-size:11px;padding:2px 7px}
+.avviso-bozza-v125{max-width:1240px;margin:12px auto;padding:12px 16px;border:1px solid #bcd7f5;background:#eef5ff;color:#123d66;border-radius:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.avviso-bozza-v125[hidden]{display:none!important}
+.avviso-bozza-v125 button{width:auto;padding:8px 14px}
+.toast-undo-v125{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:10050;max-width:min(92vw,620px);background:#1d2733;color:#fff;border-radius:12px;padding:13px 16px;box-shadow:0 14px 38px rgba(0,0,0,.28);display:flex;gap:14px;align-items:center;justify-content:space-between}
+.toast-undo-v125[hidden]{display:none!important}
+.toast-undo-v125 button{width:auto;flex:0 0 auto;padding:9px 16px;background:#fff;color:#123d66}
+.modale-migrazione-v125{max-width:620px!important}
+.modale-migrazione-v125 .riepilogo-migrazione{background:#f8fafc;border:1px solid #dbe4ee;border-radius:12px;padding:14px;margin:14px 0;line-height:1.5}
+.modale-migrazione-v125 label{display:block;font-weight:700;margin:12px 0 6px}
+.modale-migrazione-v125 select{width:100%;padding:12px;border:1px solid #b9c6d4;border-radius:9px;font-size:15px;background:#fff}
+.modale-migrazione-v125 .azioni-migrazione{display:grid;gap:10px;margin-top:18px}
+.modale-migrazione-v125 .azioni-migrazione button{width:100%}
+.modale-migrazione-v125 .nota-limite-migrazione{color:#7a1020;font-weight:700}
+.obbligatorio-v125{color:#b00020;font-weight:800}
 </style>
 </head>
 
@@ -729,7 +752,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=124" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=125" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -883,6 +906,10 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   <div id="catalogo-altro"><p class="nota">Caricamento prodotti…</p></div>
 </section>
 
+<div id="avviso-bozza-v125" class="avviso-bozza-v125" role="status" aria-live="polite" hidden>
+  <span id="testo-bozza-v125"></span>
+  <button type="button" id="btn-scarta-bozza-v125" class="btn-secondario-pagina">Scarta bozza</button>
+</div>
 <nav class="stepper" id="stepper-configuratore" aria-label="Passi del configuratore">
   <ol id="lista-step">
     <li data-step="1" class="attivo"><span class="n">1</span><span><b>Modello</b><span>Finestra o porta finestra</span></span></li>
@@ -1009,8 +1036,8 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <section class="step" data-step="5">
       <h2>5 · Riepilogo e aggiungi</h2>
       <p class="sottotitolo">Dai un nome a questo serramento, controlla il prezzo e aggiungilo al preventivo.</p>
-      <label for="nome-serramento">Nome serramento <span class="hint">— es. Cucina, Bagno, Soggiorno</span></label>
-      <input type="text" id="nome-serramento" placeholder="es. Soggiorno" maxlength="60" autocomplete="off">
+      <label for="nome-serramento">Nome serramento <span class="obbligatorio-v125" aria-hidden="true">*</span> <span class="hint">— obbligatorio, es. Cucina, Bagno, Soggiorno</span></label>
+      <input type="text" id="nome-serramento" placeholder="es. Soggiorno" maxlength="60" autocomplete="off" required aria-required="true">
       <p class="errore" id="errore-nome">Scrivi un nome per il serramento, così lo ritrovi nel preventivo.</p>
       <div class="suggerimenti" id="suggerimenti-nome">
         <button type="button" data-nome="Cucina">Cucina</button>
@@ -1023,6 +1050,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
         <h3>Prezzo di questa finestra</h3>
         <div class="prezzo" id="prezzo">Caricamento...</div>
         <div class="nota" id="dettaglio-prezzo"></div>
+        <div class="badge-prezzo-v125" data-badge-prezzo-v125 aria-live="polite"></div>
         <ul class="elenco" id="elenco-opzioni"></ul>
       </div>
       <button id="btn-aggiungi">Aggiungi al preventivo</button>
@@ -1095,7 +1123,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   <div id="lista-finestre"></div>
   <div id="blocco-posa-extra"></div>
   <div class="totale-cantiere" id="totale-preventivo">
-    <div class="sinistra"><b>Totale preventivo</b><span id="totale-dettaglio">0 serramenti · somma dei serramenti qui sopra</span></div>
+    <div class="sinistra"><b>Totale preventivo</b><span id="totale-dettaglio">0 serramenti · somma dei serramenti qui sopra</span><div class="badge-prezzo-v125" data-badge-prezzo-v125 aria-live="polite"></div></div>
     <div class="importo" id="totale-importo">€ 0,00</div>
   </div>
   <button id="btn-conferma" disabled class="btn-disattivo">Vedi riepilogo e richiedi preventivo →</button>
@@ -1104,7 +1132,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
 
 <div class="barra-prezzo" id="barra-prezzo">
   <div class="interno">
-    <div class="tot"><small id="etichetta-barra-preventivo">Preventivo 1</small>Finestra in configurazione<b><span id="prezzo-barra">—</span></b></div>
+    <div class="tot"><small id="etichetta-barra-preventivo">Preventivo 1</small>Finestra in configurazione<b><span id="prezzo-barra">—</span></b><div class="badge-prezzo-v125" id="badge-barra-v125" data-badge-prezzo-v125 aria-live="polite"></div></div>
     <button type="button" id="btn-avanti-barra">Avanti →</button>
   </div>
 </div>
@@ -1114,13 +1142,14 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   <div id="riepilogo-voci"></div>
   <div id="riepilogo-extra"></div>
   <div id="riepilogo-totale" style="background:#1d2733;color:white;border-radius:12px;padding:20px;font-size:24px;font-weight:700;text-align:right;"></div>
+  <div class="badge-prezzo-v125" data-badge-prezzo-v125 aria-live="polite"></div>
   <button type="button" id="btn-accessori-fine-progetto" class="btn-secondario-pagina btn-accessori-fine-progetto" data-accessori-fine-progetto="1">Ordina accessori di montaggio a fine progetto</button>
   <div class="box" style="margin-top:20px;">
     <h3 style="margin-top:0;">I tuoi recapiti (facoltativi)</h3>
     <input type="text" id="richiesta-nome" placeholder="Nome e cognome (per l'intestazione della stampa)" maxlength="80" autocomplete="name">
     <input type="tel" id="richiesta-telefono" placeholder="Telefono, se vuoi essere richiamato" maxlength="40" autocomplete="tel">
     <textarea id="richiesta-note" placeholder="Note per Melgari (indirizzo del cantiere, tempi, richieste particolari...)" maxlength="2000" rows="3" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:14px;font-family:inherit;"></textarea>
-    <div class="nota">Riceverai la conferma all'email con cui hai effettuato l'accesso.</div>
+    <div class="nota" id="nota-conferma-riepilogo-v125">Accedi o registrati: la conferma arriverà all’email del tuo account.</div>
   </div>
   <section id="scelta-intestazione-stampa" class="scelta-intestazione-stampa" hidden aria-labelledby="titolo-scelta-intestazione">
     <span class="etichetta-sezione-v116 etichetta-intestazione">Intestazione azienda</span>
@@ -1177,7 +1206,28 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=124" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+
+<!-- v125: scelta esplicita migrazione ospite -> account -->
+<div id="modale-migrazione-v125" class="modale-scheda" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="titolo-migrazione-v125">
+  <div class="modale-scheda-contenuto modale-migrazione-v125">
+    <h3 id="titolo-migrazione-v125" style="margin:0 0 8px;">Hai serramenti preparati da ospite</h3>
+    <p style="margin:0;color:var(--grigio);line-height:1.55;">Non li aggiungiamo da soli a un preventivo esistente. Scegli tu dove devono andare: finché non scegli, restano separati dai preventivi del tuo account.</p>
+    <div class="riepilogo-migrazione" id="riepilogo-migrazione-v125"></div>
+    <label for="destinazione-migrazione-v125">Se li aggiungi a un preventivo esistente, scegli quale</label>
+    <select id="destinazione-migrazione-v125"></select>
+    <p class="nota-limite-migrazione" id="nota-limite-migrazione-v125" hidden></p>
+    <div class="azioni-migrazione">
+      <button type="button" id="btn-migrazione-nuovo-v125">Crea un nuovo preventivo con questi serramenti</button>
+      <button type="button" id="btn-migrazione-aggiungi-v125" class="btn-secondario-pagina">Aggiungi al preventivo selezionato</button>
+      <button type="button" id="btn-migrazione-scarti-v125" class="btn-pericolo">Scarta i serramenti preparati da ospite</button>
+    </div>
+  </div>
+</div>
+<div id="toast-undo-v125" class="toast-undo-v125" role="status" aria-live="polite" hidden>
+  <span id="testo-undo-v125"></span>
+  <button type="button" id="btn-undo-v125">Annulla</button>
+</div>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=125" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -1719,6 +1769,28 @@ function aggiornaBottoniModalita() {
   }
 }
 let profiloCaricato = false; // finche' e' false non applicare limiti preventivi
+let utenteAdminVerificato = false; // v125: link Admin solo dopo verifica RPC
+let verificaAdminToken = 0;
+function aggiornaLinkAdminV125() {
+  document.querySelectorAll(".link-admin-v125").forEach(function (link) {
+    link.hidden = !utenteAdminVerificato;
+  });
+}
+async function verificaAdminV125(utente) {
+  const token = ++verificaAdminToken;
+  utenteAdminVerificato = false;
+  aggiornaLinkAdminV125();
+  if (!utente) { return false; }
+  try {
+    const risposta = await supabaseClient.rpc("sono_admin_configuratore");
+    if (token !== verificaAdminToken) { return false; }
+    utenteAdminVerificato = !risposta.error && risposta.data === true;
+  } catch (e) {
+    if (token === verificaAdminToken) { utenteAdminVerificato = false; }
+  }
+  aggiornaLinkAdminV125();
+  return utenteAdminVerificato;
+}
 let modalitaOpzioniCaricate = "privato";
 
 function profiloB2bApprovato() {
@@ -2017,7 +2089,8 @@ function aggiornaVisibilitaProfilo() {
   const approvato = profiloB2bApprovato();
   const etichetta = document.getElementById("etichetta-account");
   if (etichetta) {
-    etichetta.textContent = approvato ? "Business"
+    etichetta.textContent = (collegato && !profiloCaricato) ? "Verifica account…"
+      : approvato ? "Business"
       : (profiloCorrente.tipo_account === "professionale" &&
           profiloCorrente.stato_b2b === "in_verifica") ? "Business in verifica"
       : (profiloCorrente.tipo_account === "professionale" &&
@@ -2051,6 +2124,13 @@ function aggiornaBadgeProfilo() {
   const stato = document.getElementById("profilo-stato");
   const sottotitolo = document.getElementById("sottotitolo-opzioni");
   if (!nota) { return; }
+  if (typeof utenteCorrente !== "undefined" && utenteCorrente && !profiloCaricato) {
+    nota.textContent = "Accesso eseguito · verifica del profilo in corso…";
+    if (stato) { stato.textContent = "Verifica account in corso…"; }
+    aggiornaVisibilitaProfilo();
+    aggiornaBottoniModalita();
+    return;
+  }
   if (profiloB2bApprovato()) {
     nota.textContent = "Business attiva: configuratore completo.";
     if (stato) { stato.textContent = "Account professionale approvato."; }
@@ -2140,6 +2220,77 @@ function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){retur
 function formatoEuro(numero) {
   return Number(numero).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
 }
+// v125: delta esplicito rispetto alla scelta consigliata. Il sovrapprezzo
+// assoluto resta quello conteggiato nel totale: qui si spiega soltanto
+// quanto cambia scegliendo un'alternativa, senza toccare i prezzi.
+function formatoDeltaEuro(delta) {
+  const n = Math.round((Number(delta) || 0) * 100) / 100;
+  if (n === 0) { return "€ 0,00"; }
+  return (n > 0 ? "+ " : "− ") + formatoEuro(Math.abs(n));
+}
+function testoDeltaOpzione(extra, riferimento, consigliata) {
+  const e = Number(extra) || 0;
+  const r = Number(riferimento) || 0;
+  if (consigliata) {
+    return e > 0
+      ? "scelta consigliata · + " + formatoEuro(e) + " nel totale"
+      : "scelta consigliata · inclusa";
+  }
+  const delta = Math.round((e - r) * 100) / 100;
+  if (delta === 0) {
+    return e > 0
+      ? "stesso prezzo della consigliata · + " + formatoEuro(e) + " nel totale"
+      : "stesso prezzo della consigliata · inclusa";
+  }
+  return formatoDeltaEuro(delta) + " rispetto alla consigliata" +
+    (e > 0 ? " · + " + formatoEuro(e) + " nel totale" : " · inclusa");
+}
+function riferimentoDeltaScelte(scelte) {
+  const standard = (scelte || []).find(function (v) { return !!v.standard; });
+  if (standard) { return Number(standard.sovrapprezzo) || 0; }
+  if (!scelte || !scelte.length) { return 0; }
+  return Math.min.apply(null, scelte.map(function (v) { return Number(v.sovrapprezzo) || 0; }));
+}
+// v125: badge sempre visibili su IVA, posa e prezzi da confermare.
+// L'IVA non viene dichiarata inclusa/esclusa finche' Melgari non la
+// imposta: il badge dice onestamente che e' da confermare.
+function aggiornaBadgePrezzoV125() {
+  const contenitori = document.querySelectorAll("[data-badge-prezzo-v125]");
+  if (!contenitori.length) { return; }
+  let posa = null;
+  try { posa = window.statoPosaV125 ? window.statoPosaV125() : null; } catch (e) {}
+  if (!posa) {
+    const extraPreventivo = (typeof preventivoAttivo !== "undefined" && preventivoAttivo && preventivoAttivo.extra) || {};
+    posa = { scelta: extraPreventivo.posaScelta || null, mancanti: 0 };
+  }
+  let parziale = false;
+  try { parziale = !!(window.totaleParzialeV125 && window.totaleParzialeV125()); } catch (e) {}
+  if (!parziale && typeof manigliaPrezzoMancante === "function" && manigliaPrezzoMancante()) { parziale = true; }
+  if (!parziale && window.misuraNonStandardCorrente) { parziale = true; }
+  const badge = [["IVA da confermare con Melgari", "avviso"]];
+  if (posa.scelta === "autogestione") {
+    badge.push(["Posa a carico del cliente · esclusa dal totale", "ok"]);
+  } else if (posa.scelta === "melgari" && Number(posa.mancanti) > 0) {
+    badge.push(["Posa Melgari da confermare · totale parziale", "avviso"]);
+  } else if (posa.scelta === "melgari") {
+    badge.push(["Posa Melgari inclusa nel totale", "ok"]);
+  } else {
+    badge.push(["Posa da scegliere · non inclusa nel totale", "avviso"]);
+  }
+  badge.push(parziale
+    ? ["Prezzi da confermare · totale parziale", "avviso"]
+    : ["Prezzi completi", "ok"]);
+  contenitori.forEach(function (contenitore) {
+    contenitore.innerHTML = "";
+    badge.forEach(function (voce) {
+      const span = document.createElement("span");
+      span.className = voce[1];
+      span.textContent = voce[0];
+      contenitore.appendChild(span);
+    });
+  });
+}
+window.aggiornaBadgePrezzoV125 = aggiornaBadgePrezzoV125;
 
 // --- Codici, diciture e prezzo dei vetri (v53) ---
 
@@ -2369,7 +2520,20 @@ function ricostruisciMenuVetro() {
   visibili.forEach(function (v) {
     const voce = document.createElement("option");
     voce.value = v.codice;
-    voce.textContent = dicituraVetro(v);
+    let dettaglioPrezzoVetro = "";
+    if (!v.temporanea && variantiCaricate) {
+      if (varianteCombinata(finitura, v.codice)) {
+        dettaglioPrezzoVetro = " · prezzo da griglia finitura+vetro";
+      } else if (prezzoMqVetro(v) === null) {
+        dettaglioPrezzoVetro = " · prezzo da confermare";
+      } else {
+        const deltaMq = Math.round((prezzoMqVetro(v) - prezzoVetroSingolo()) * 100) / 100;
+        dettaglioPrezzoVetro = deltaMq === 0
+          ? " · incluso nel prezzo base"
+          : " · " + formatoDeltaEuro(deltaMq) + "/mq rispetto al vetro doppio";
+      }
+    }
+    voce.textContent = dicituraVetro(v) + dettaglioPrezzoVetro;
     if (v.temporanea) { voce.dataset.temporanea = "true"; }
     voce.disabled = !v.temporanea && !vetroPrezzabile(finitura, v.codice);
     menu.appendChild(voce);
@@ -3686,7 +3850,18 @@ function manigliaPrezzoMancante() { return prezzoManiglia(manigliaScelta()) === 
 function testoPrezzoManiglia(m) {
   const p = prezzoManiglia(m);
   if (p === null) return "Prezzo da confermare";
-  return p === 0 ? "Inclusa" : "+ " + formatoEuro(p) + (m.prezzo_indicativo ? " indicativo" : "");
+  const base = p === 0 ? "Inclusa" : "+ " + formatoEuro(p) + (m.prezzo_indicativo ? " indicativo" : "");
+  const consigliata = (catalogoManiglie || []).find(function (x) {
+    return x.predefinita && x.attivo !== false && eMartellinaFinestra(x);
+  });
+  if (!consigliata) { return base; }
+  if (m.codice === consigliata.codice) { return base + " · scelta consigliata"; }
+  const prezzoConsigliata = prezzoManiglia(consigliata);
+  if (prezzoConsigliata === null) { return base; }
+  const delta = Math.round((p - prezzoConsigliata) * 100) / 100;
+  return base + (delta === 0
+    ? " · stesso prezzo della consigliata"
+    : " · " + formatoDeltaEuro(delta) + " rispetto alla consigliata");
 }
 let menuManigliaCorrente = null;
 let schedaManigliaCorrente = null;
@@ -4014,6 +4189,7 @@ function aggiornaTotale() {
       ? "Prezzo definito con un consulente Melgari" : "";
     const barraNull = document.getElementById("prezzo-barra");
     if (barraNull) { barraNull.textContent = prezzoEl.innerText; }
+    aggiornaBadgePrezzoV125();
     return;
   }
 
@@ -4026,6 +4202,7 @@ function aggiornaTotale() {
   dettaglioEl.innerText = "Serramento " + formatoEuro(prezzoBase) + " + opzioni " + formatoEuro(extra) + (manigliaPrezzoMancante() ? " · totale parziale: prezzo maniglia da confermare" : "");
   const barra = document.getElementById("prezzo-barra");
   if (barra) { barra.textContent = prezzoEl.innerText; }
+  aggiornaBadgePrezzoV125();
 }
 
 async function calcolaPrezzo() {
@@ -4620,6 +4797,7 @@ async function caricaOpzioni() {
     const menuAp = document.getElementById("tipo-apertura");
     menuAp.innerHTML = "";
 
+    const riferimentoApertura = riferimentoDeltaScelte(scelteAp);
     scelteAp.forEach(function (v) {
       const voce = document.createElement("option");
       const extra = Number(v.sovrapprezzo) || 0;
@@ -4630,7 +4808,8 @@ async function caricaOpzioni() {
       voce.dataset.sovrapprezzo = extra;
       voce.dataset.nome = v.descrizione;
       voce.dataset.ribalta = ribalta ? "1" : "";
-      voce.textContent = dicituraVetroTesto(v.descrizione) + (extra > 0 ? " (+ " + formatoEuro(extra) + ")" : "");
+      voce.textContent = dicituraVetroTesto(v.descrizione) + " · " +
+        testoDeltaOpzione(extra, riferimentoApertura, !!v.standard);
       if (v.standard) { voce.selected = true; }
       menuAp.appendChild(voce);
     });
@@ -4785,6 +4964,7 @@ function antaAnteprima(testo) {
       menu.dataset.opzioneId = opzione.id;
       menu.dataset.descrizione = opzione.descrizione || "";
 
+      const riferimentoOpzione = riferimentoDeltaScelte(scelte);
       scelte.forEach(function (v) {
         const voce = document.createElement("option");
         const extra = Number(v.sovrapprezzo) || 0;
@@ -4796,7 +4976,8 @@ function antaAnteprima(testo) {
         // scelta "altezza maniglia variabile": serve un campo per scrivere il valore
         voce.dataset.variabile =
           (/maniglia/i.test(opzione.descrizione + " " + v.descrizione) && /variabil/i.test(v.descrizione)) ? "1" : "";
-        voce.textContent = dicituraVetroTesto(v.descrizione) + (extra > 0 ? " (+ " + formatoEuro(extra) + ")" : "");
+        voce.textContent = dicituraVetroTesto(v.descrizione) + " · " +
+          testoDeltaOpzione(extra, riferimentoOpzione, !!v.standard);
 
         if (v.standard) {
           voce.selected = true;
@@ -6123,6 +6304,8 @@ async function caricaVetriDb() {
 
 // ---------- ACCOUNT CLIENTE (accesso e registrazione) ----------
 let utenteCorrente = null;
+let autenticazioneInizialeRisoltaV125 = false;
+let promessaProfiloV125 = null;
 
 function messaggioUtente(testo, errore) {
   const el = document.getElementById("messaggio-utente");
@@ -6199,7 +6382,9 @@ function impostaTabAccesso(registrazione){
   ba.style.display=registrazione?"none":"";br.style.display=registrazione?"":"none";
   br.classList.toggle("btn-secondario",false);
   document.getElementById("utente-password").autocomplete=registrazione?"new-password":"current-password";
-  messaggioUtente(registrazione?"Crea l’account con email e password (almeno 6 caratteri).":"Accedi con email e password del tuo account.");
+  if (!utenteCorrente) {
+    messaggioUtente(registrazione?"Crea l’account con email e password (almeno 6 caratteri).":"Accedi con email e password del tuo account.");
+  }
 }
 document.getElementById("tab-accedi").addEventListener("click",function(){impostaTabAccesso(false);});
 document.getElementById("tab-registrati").addEventListener("click",function(){impostaTabAccesso(true);});
@@ -6302,6 +6487,8 @@ function mostraUtente(utente) {
   if (sezioneSceltaIngresso) { sezioneSceltaIngresso.hidden = !!utente; }
   aggiornaBarraUtente();
   document.getElementById("utente-nome").textContent = utente ? utente.email : "";
+  if (utente) { messaggioUtente(""); }
+  verificaAdminV125(utente);
 }
 
 
@@ -6334,6 +6521,12 @@ function applicaProfilo(profilo, ricaricaSeCambiaModalita) {
   }
   aggiornaCampiProfilo();
   try { if (typeof mostraPreventivi === "function") { mostraPreventivi(); } } catch (e) {}
+  try {
+    if (typeof migrazioneOspitePendenteV125 !== "undefined" && migrazioneOspitePendenteV125 &&
+        typeof aggiornaModaleMigrazioneV125 === "function") {
+      aggiornaModaleMigrazioneV125();
+    }
+  } catch (e) {}
   if (ricaricaSeCambiaModalita && modalitaProfilo() !== modalitaOpzioniCaricate) {
     ricaricaOpzioniPerProfilo();
   }
@@ -6754,17 +6947,20 @@ document.getElementById("btn-salva-password").addEventListener("click", async fu
 let ultimoUtenteId = null;
 function utenteCambiato(utente) {
   const nuovoId = utente ? utente.id : null;
-  if (nuovoId === ultimoUtenteId) { return; }
+  if (nuovoId === ultimoUtenteId && autenticazioneInizialeRisoltaV125) { return; }
+  const primaRispostaAutenticazione = !autenticazioneInizialeRisoltaV125;
+  autenticazioneInizialeRisoltaV125 = true;
   ultimoUtenteId = nuovoId;
   mostraUtente(utente);
   if (document.getElementById("pagina-riepilogo").style.display !== "none") { disegnaRiepilogo(); }
   if (utente) {
     // setTimeout: Supabase non vuole richieste dentro la funzione di ascolto
     setTimeout(function () {
-      caricaProfilo(utente);
+      promessaProfiloV125 = caricaProfilo(utente);
       caricaCantiere();
     }, 0);
   } else {
+    promessaProfiloV125 = null;
     profiloCaricato = false;
     applicaProfilo(null, true);
     if (typeof reimpostaPreventiviOspite === "function") {
@@ -6772,6 +6968,11 @@ function utenteCambiato(utente) {
     } else {
       cantiere = [];
       cantiereId = null;
+    }
+    // Solo alla prima risposta senza sessione ripristiniamo la bozza
+    // ospite del dispositivo. Dopo un logout non ricicliamo dati account.
+    if (primaRispostaAutenticazione && typeof ripristinaBozzaOspiteV125 === "function") {
+      ripristinaBozzaOspiteV125();
     }
     mostraCantiere();
   }
@@ -6803,6 +7004,395 @@ let preventiviCaricatiPerUtente = null;
 let codaSalvataggiPreventivi = Promise.resolve();
 let ultimoPreventivoDettagliId = "__mai__";
 let modificheDettagliNonSalvate = false;
+
+// ---------- v125 P0: autosave bozza, bozza ospite, migrazione esplicita ----------
+const CHIAVE_BOZZA_CONFIGURAZIONE_V125 = "melgari-bozza-configurazione-v125";
+const CHIAVE_BOZZA_OSPITE_V125 = "melgari-bozza-ospite-v125";
+let migrazioneOspitePendenteV125 = null;
+let migrazioneApplicataInMemoriaV125 = false;
+let migrazioneInCorsoV125 = false;
+let ripristinoBozzaConfigurazioneInCorsoV125 = false;
+let timerBozzaConfigurazioneV125 = null;
+function leggiJsonLocaleV125(chiave) {
+  try { return JSON.parse(localStorage.getItem(chiave) || "null"); } catch (e) { return null; }
+}
+function scriviJsonLocaleV125(chiave, valore) {
+  try { localStorage.setItem(chiave, JSON.stringify(valore)); return true; } catch (e) { return false; }
+}
+function rimuoviLocaleV125(chiave) {
+  try { localStorage.removeItem(chiave); } catch (e) {}
+}
+function extraHaVociV125(extra) {
+  return !!(extra && ((extra.altro || []).length || (extra.accessori || []).length || extra.posaScelta));
+}
+function unisciExtraV125(base, aggiunta) {
+  const out = copiaProfonda(base || { altro: [], accessori: [], posaScelta: null, posaProdotti: null });
+  const extraAggiunta = aggiunta || {};
+  out.altro = (out.altro || []).concat(copiaProfonda(extraAggiunta.altro || []));
+  out.accessori = (out.accessori || []).concat(copiaProfonda(extraAggiunta.accessori || []));
+  if (!out.posaScelta && extraAggiunta.posaScelta) {
+    out.posaScelta = extraAggiunta.posaScelta;
+    out.posaProdotti = extraAggiunta.posaProdotti || null;
+  }
+  return out;
+}
+function salvaBozzaOspiteV125() {
+  if (utenteCorrente) { return false; }
+  const attivo = sincronizzaPreventivoAttivo();
+  if (!cantiere.length && !extraHaVociV125(attivo.extra)) {
+    rimuoviLocaleV125(CHIAVE_BOZZA_OSPITE_V125);
+    return true;
+  }
+  return scriviJsonLocaleV125(CHIAVE_BOZZA_OSPITE_V125, {
+    versione: 125,
+    salvataIl: new Date().toISOString(),
+    nome: attivo.nome || "Preventivo 1",
+    cliente: attivo.cliente || "",
+    note: attivo.note || "",
+    configurazione: copiaProfonda(cantiere),
+    extra: copiaProfonda(attivo.extra || null)
+  });
+}
+function leggiBozzaOspiteV125() {
+  const bozza = leggiJsonLocaleV125(CHIAVE_BOZZA_OSPITE_V125);
+  if (!bozza || !Array.isArray(bozza.configurazione) || !bozza.configurazione.length) { return null; }
+  const quando = Date.parse(bozza.salvataIl || "");
+  if (isFinite(quando) && Date.now() - quando > 30 * 24 * 60 * 60 * 1000) {
+    rimuoviLocaleV125(CHIAVE_BOZZA_OSPITE_V125);
+    return null;
+  }
+  return bozza;
+}
+function ripristinaBozzaOspiteV125() {
+  if (utenteCorrente || cantiere.length) { return false; }
+  const bozza = leggiBozzaOspiteV125();
+  if (!bozza) { return false; }
+  preventivoAttivo = normalizzaPreventivo({
+    nome: bozza.nome || "Preventivo 1",
+    cliente: bozza.cliente || "",
+    note: bozza.note || "",
+    configurazione: copiaProfonda(bozza.configurazione),
+    extra: copiaProfonda(bozza.extra || null)
+  }, 0);
+  preventivi = [preventivoAttivo];
+  cantiere = preventivoAttivo.configurazione;
+  cantiereId = null;
+  ultimoPreventivoDettagliId = "__mai__";
+  messaggioUtente("Bozza ospite ripristinata da questo dispositivo: non è ancora salvata nel tuo account.");
+  return true;
+}
+function cancellaBozzaOspiteV125() { rimuoviLocaleV125(CHIAVE_BOZZA_OSPITE_V125); }
+function chiaveMigrazioneV125(utenteId) {
+  return "melgari-migrazione-ospite-v125:" + utenteId;
+}
+function preparaMigrazioneOspiteV125(utenteId) {
+  if (!utenteId) { return null; }
+  const chiave = chiaveMigrazioneV125(utenteId);
+  let pendente = leggiJsonLocaleV125(chiave);
+  const pendenteGiaEsistente = !!(pendente && Array.isArray(pendente.configurazione) && pendente.configurazione.length);
+  let sorgenteCorrente = null;
+  if (preventiviCaricatiPerUtente !== utenteId && cantiere.length) {
+    const attivo = sincronizzaPreventivoAttivo();
+    sorgenteCorrente = {
+      nome: attivo.nome || "Preventivo 1",
+      cliente: attivo.cliente || "",
+      note: attivo.note || "",
+      configurazione: copiaProfonda(cantiere),
+      extra: copiaProfonda(attivo.extra || null)
+    };
+  } else if (!pendenteGiaEsistente) {
+    const bozza = leggiBozzaOspiteV125();
+    if (bozza) {
+      sorgenteCorrente = {
+        nome: bozza.nome || "Preventivo 1",
+        cliente: bozza.cliente || "",
+        note: bozza.note || "",
+        configurazione: copiaProfonda(bozza.configurazione),
+        extra: copiaProfonda(bozza.extra || null)
+      };
+    }
+  }
+  if (pendenteGiaEsistente && sorgenteCorrente) {
+    // Pending non risolta + nuova bozza ospite creata dopo un logout:
+    // le teniamo insieme nella stessa scelta, sempre fuori dai preventivi.
+    pendente.configurazione = pendente.configurazione.concat(sorgenteCorrente.configurazione);
+    pendente.extra = unisciExtraV125(pendente.extra, sorgenteCorrente.extra);
+    pendente.salvataIl = new Date().toISOString();
+  } else if (!pendenteGiaEsistente && sorgenteCorrente) {
+    pendente = Object.assign({ versione: 125, salvataIl: new Date().toISOString() }, sorgenteCorrente);
+  } else if (!pendenteGiaEsistente) {
+    pendente = null;
+  }
+  migrazioneOspitePendenteV125 = pendente;
+  migrazioneApplicataInMemoriaV125 = !!(pendente && pendente.applicataInMemoria);
+  if (pendente) {
+    scriviJsonLocaleV125(chiave, pendente);
+    cancellaBozzaOspiteV125();
+  }
+  return pendente;
+}
+function aggiornaModaleMigrazioneV125() {
+  const pendente = migrazioneOspitePendenteV125;
+  const modale = document.getElementById("modale-migrazione-v125");
+  if (!pendente || !modale) { return false; }
+  const configurazione = Array.isArray(pendente.configurazione) ? pendente.configurazione : [];
+  const totale = configurazione.reduce(function (somma, f) { return somma + (Number(f && f.prezzo) || 0); }, 0);
+  const nomi = configurazione.map(function (f) { return String((f && f.nome) || "Serramento"); });
+  const riepilogo = document.getElementById("riepilogo-migrazione-v125");
+  if (riepilogo) {
+    riepilogo.textContent = configurazione.length +
+      (configurazione.length === 1 ? " serramento" : " serramenti") +
+      " da ospite (" + nomi.slice(0, 5).join(", ") + (nomi.length > 5 ? ", …" : "") +
+      ") · totale serramenti " + formatoEuro(totale) +
+      (extraHaVociV125(pendente.extra) ? " · include anche accessori/posa scelti da ospite" : "") + ".";
+  }
+  const destinazione = document.getElementById("destinazione-migrazione-v125");
+  if (destinazione) {
+    const valorePrima = destinazione.value;
+    destinazione.innerHTML = "";
+    preventivi.forEach(function (preventivo, indice) {
+      const opzione = document.createElement("option");
+      opzione.value = String(indice);
+      const n = preventivo === preventivoAttivo ? cantiere.length :
+        (Array.isArray(preventivo.configurazione) ? preventivo.configurazione.length : 0);
+      opzione.textContent = preventivo.nome + " · " + n + (n === 1 ? " serramento" : " serramenti") +
+        (preventivo === preventivoAttivo ? " · attivo" : "");
+      destinazione.appendChild(opzione);
+    });
+    const indiceAttivo = Math.max(0, preventivi.indexOf(preventivoAttivo));
+    destinazione.value = valorePrima && destinazione.options[Number(valorePrima)] ? valorePrima : String(indiceAttivo);
+  }
+  const segnaposto = preventivi.some(function (p) { return !!p._segnapostoVuotoV125; });
+  const conteggioReale = preventivi.filter(function (p) { return !p._segnapostoVuotoV125; }).length;
+  const limite = limitePreventivi();
+  const nuovoConsentito = segnaposto || conteggioReale < limite;
+  const btnNuovo = document.getElementById("btn-migrazione-nuovo-v125");
+  const btnAggiungi = document.getElementById("btn-migrazione-aggiungi-v125");
+  const notaLimite = document.getElementById("nota-limite-migrazione-v125");
+  if (btnNuovo) {
+    btnNuovo.disabled = !nuovoConsentito || migrazioneInCorsoV125;
+    btnNuovo.className = nuovoConsentito ? "" : "btn-disattivo";
+  }
+  if (btnAggiungi) {
+    btnAggiungi.disabled = !preventivi.length || migrazioneInCorsoV125;
+    btnAggiungi.className = preventivi.length ? "btn-secondario-pagina" : "btn-disattivo";
+  }
+  if (notaLimite) {
+    notaLimite.hidden = nuovoConsentito;
+    notaLimite.textContent = nuovoConsentito ? "" :
+      "Hai raggiunto il limite di preventivi del tuo account: aggiungi i serramenti a un preventivo esistente oppure scartali.";
+  }
+  modale.style.display = "flex";
+  return true;
+}
+function mostraModaleMigrazioneV125() { return aggiornaModaleMigrazioneV125(); }
+function chiudiMigrazioneV125() {
+  if (utenteCorrente) { rimuoviLocaleV125(chiaveMigrazioneV125(utenteCorrente.id)); }
+  cancellaBozzaOspiteV125();
+  migrazioneOspitePendenteV125 = null;
+  migrazioneApplicataInMemoriaV125 = false;
+  const modale = document.getElementById("modale-migrazione-v125");
+  if (modale) { modale.style.display = "none"; }
+}
+async function applicaMigrazioneOspiteV125(scelta) {
+  const pendente = migrazioneOspitePendenteV125;
+  if (!utenteCorrente || !pendente || migrazioneInCorsoV125) { return false; }
+  if (scelta === "scarta") {
+    chiudiMigrazioneV125();
+    mostraCantiere();
+    messaggioUtente("Serramenti preparati da ospite scartati. I preventivi del tuo account non sono stati modificati.");
+    return true;
+  }
+  migrazioneInCorsoV125 = true;
+  aggiornaModaleMigrazioneV125();
+  try {
+    let destinazione = null;
+    if (!migrazioneApplicataInMemoriaV125) {
+      const configurazione = copiaProfonda(pendente.configurazione || []);
+      if (scelta === "nuovo") {
+        const segnaposto = preventivi.find(function (p) { return !!p._segnapostoVuotoV125; });
+        const nome = pendente.nome && pendente.nome !== "Preventivo 1"
+          ? pendente.nome : "Preventivo importato da ospite";
+        destinazione = normalizzaPreventivo({
+          nome: nome,
+          cliente: pendente.cliente || "",
+          note: pendente.note || "",
+          configurazione: configurazione,
+          extra: copiaProfonda(pendente.extra || null)
+        }, preventivi.length);
+        if (segnaposto) {
+          preventivi = preventivi.filter(function (p) { return p !== segnaposto; });
+        }
+        preventivi.unshift(destinazione);
+      } else {
+        const select = document.getElementById("destinazione-migrazione-v125");
+        destinazione = preventivi[Number(select && select.value)] || preventivoAttivo;
+        if (!destinazione) { throw new Error("Preventivo di destinazione non trovato"); }
+        if (destinazione._segnapostoVuotoV125) {
+          destinazione.nome = pendente.nome && pendente.nome !== "Preventivo 1"
+            ? pendente.nome : "Preventivo importato da ospite";
+          destinazione.cliente = pendente.cliente || "";
+          destinazione.note = pendente.note || "";
+          delete destinazione._segnapostoVuotoV125;
+        }
+        const base = destinazione === preventivoAttivo ? cantiere :
+          (Array.isArray(destinazione.configurazione) ? destinazione.configurazione : []);
+        destinazione.configurazione = base.concat(configurazione);
+        destinazione.extra = unisciExtraV125(destinazione.extra, pendente.extra);
+      }
+      migrazioneApplicataInMemoriaV125 = true;
+      pendente.applicataInMemoria = true;
+      pendente.destinazioneNome = destinazione.nome;
+      scriviJsonLocaleV125(chiaveMigrazioneV125(utenteCorrente.id), pendente);
+      await attivaPreventivo(destinazione);
+    } else {
+      destinazione = preventivoAttivo;
+    }
+    const salvato = await salvaCantiere();
+    if (!salvato) {
+      messaggioUtente("Serramenti ospite aggiunti in pagina, ma salvataggio in archivio non confermato: premi di nuovo la scelta per riprovare, senza duplicarli.", true);
+      return false;
+    }
+    const nomeDestinazione = destinazione ? destinazione.nome : "preventivo";
+    chiudiMigrazioneV125();
+    mostraCantiere();
+    messaggioUtente("✓ Serramenti preparati da ospite salvati in “" + nomeDestinazione + "”.");
+    return true;
+  } catch (errore) {
+    console.error("Migrazione ospite non riuscita", errore);
+    messaggioUtente("Non sono riuscito a completare la scelta: i serramenti ospite restano separati e puoi riprovare.", true);
+    return false;
+  } finally {
+    migrazioneInCorsoV125 = false;
+    if (migrazioneOspitePendenteV125) { aggiornaModaleMigrazioneV125(); }
+  }
+}
+document.getElementById("btn-migrazione-nuovo-v125").addEventListener("click", function () {
+  applicaMigrazioneOspiteV125("nuovo");
+});
+document.getElementById("btn-migrazione-aggiungi-v125").addEventListener("click", function () {
+  applicaMigrazioneOspiteV125("aggiungi");
+});
+document.getElementById("btn-migrazione-scarti-v125").addEventListener("click", function () {
+  applicaMigrazioneOspiteV125("scarta");
+});
+function snapshotBozzaConfigurazioneV125() {
+  if (typeof indiceInModifica !== "undefined" && indiceInModifica !== null) { return null; }
+  const valore = function (id) {
+    const el = document.getElementById(id);
+    return el ? el.value : "";
+  };
+  const scelte = {};
+  document.querySelectorAll("#tipo-apertura, #opzioni select").forEach(function (menu) {
+    const opzioneId = menu.dataset.opzioneId;
+    const scelta = menu.options && menu.options[menu.selectedIndex];
+    if (opzioneId && scelta) { scelte[opzioneId] = scelta.dataset.nome || scelta.value; }
+  });
+  const tinta = document.getElementById("tinta");
+  return {
+    versione: 125,
+    salvataIl: new Date().toISOString(),
+    step: typeof stepCorrente !== "undefined" ? stepCorrente : 1,
+    modelloId: Number(valore("modello")) || listinoId || null,
+    larghezza: Number(valore("larghezza")) || null,
+    altezza: Number(valore("altezza")) || null,
+    coloreCodice: valore("finitura") || "bianco",
+    tinta: tinta && tinta.options[tinta.selectedIndex] ? tinta.options[tinta.selectedIndex].text : null,
+    vetroCodice: valore("vetro") || "singolo",
+    apertura: valore("apertura") || "DX",
+    nome: valore("nome-serramento"),
+    scelte: scelte,
+    maniglia: typeof manigliaSceltaCodice !== "undefined" && manigliaSceltaCodice
+      ? { codice: manigliaSceltaCodice } : null,
+    manigliaMm: typeof manigliaMm !== "undefined" ? manigliaMm : null
+  };
+}
+function salvaBozzaConfigurazioneV125(immediata) {
+  if (ripristinoBozzaConfigurazioneInCorsoV125) { return false; }
+  const scrivi = function () {
+    const snapshot = snapshotBozzaConfigurazioneV125();
+    if (!snapshot || !snapshot.modelloId) { return false; }
+    return scriviJsonLocaleV125(CHIAVE_BOZZA_CONFIGURAZIONE_V125, snapshot);
+  };
+  if (immediata) { return scrivi(); }
+  if (timerBozzaConfigurazioneV125) { clearTimeout(timerBozzaConfigurazioneV125); }
+  timerBozzaConfigurazioneV125 = setTimeout(scrivi, 250);
+  return true;
+}
+function mostraAvvisoBozzaV125(testo) {
+  const avviso = document.getElementById("avviso-bozza-v125");
+  const contenuto = document.getElementById("testo-bozza-v125");
+  if (contenuto) { contenuto.textContent = testo || ""; }
+  if (avviso) { avviso.hidden = !testo; }
+}
+function cancellaBozzaConfigurazioneV125() {
+  rimuoviLocaleV125(CHIAVE_BOZZA_CONFIGURAZIONE_V125);
+  mostraAvvisoBozzaV125("");
+}
+async function ripristinaBozzaConfigurazioneV125() {
+  const bozza = leggiJsonLocaleV125(CHIAVE_BOZZA_CONFIGURAZIONE_V125);
+  if (!bozza || !bozza.modelloId) { return false; }
+  const quando = Date.parse(bozza.salvataIl || "");
+  if (isFinite(quando) && Date.now() - quando > 7 * 24 * 60 * 60 * 1000) {
+    cancellaBozzaConfigurazioneV125();
+    return false;
+  }
+  const parametri = new URLSearchParams(window.location.search);
+  if (parametri.get("larghezza") || parametri.get("altezza") || parametri.get("telaio")) {
+    return false; // le misure dalla guida hanno precedenza sulla bozza
+  }
+  for (let tentativo = 0; tentativo < 100; tentativo++) {
+    const menuModello = document.getElementById("modello");
+    if (modelli.length && menuModello && menuModello.options.length > 1 &&
+        document.querySelector("#opzioni select")) { break; }
+    await new Promise(function (risolvi) { setTimeout(risolvi, 100); });
+  }
+  if (!modelli.some(function (m) { return Number(m.id) === Number(bozza.modelloId); })) { return false; }
+  ripristinoBozzaConfigurazioneInCorsoV125 = true;
+  try {
+    await caricaNelModulo(bozza);
+    const campoNome = document.getElementById("nome-serramento");
+    if (campoNome) { campoNome.value = bozza.nome || ""; }
+    vaiStep(Math.max(1, Math.min(5, Number(bozza.step) || 1)), { senzaScroll: true });
+    if (window.mostraBarraPrezzo) { window.mostraBarraPrezzo(); }
+    const ora = isFinite(quando)
+      ? new Date(quando).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+      : "";
+    mostraAvvisoBozzaV125("Bozza di configurazione ripristinata automaticamente" +
+      (ora ? " (salvata " + ora + ")" : "") +
+      ". Continua pure: ogni modifica viene salvata su questo dispositivo.");
+    return true;
+  } catch (errore) {
+    console.error("Ripristino bozza configurazione non riuscito", errore);
+    return false;
+  } finally {
+    ripristinoBozzaConfigurazioneInCorsoV125 = false;
+  }
+}
+document.getElementById("btn-scarta-bozza-v125").addEventListener("click", function () {
+  cancellaBozzaConfigurazioneV125();
+  messaggioUtente("Bozza di configurazione scartata. La configurazione in pagina resta com’è finché non la cambi.");
+});
+(function collegaAutosaveBozzaV125() {
+  const contenitore = document.getElementById("configuratore-serramenti");
+  if (!contenitore) { return; }
+  ["input", "change"].forEach(function (tipo) {
+    contenitore.addEventListener(tipo, function (evento) {
+      if (evento.isTrusted) { salvaBozzaConfigurazioneV125(false); }
+    }, true);
+  });
+  contenitore.addEventListener("click", function (evento) {
+    if (!evento.isTrusted) { return; }
+    if (evento.target.closest("[data-avanti], [data-indietro], #suggerimenti-nome button, .miniatura-modello")) {
+      setTimeout(function () { salvaBozzaConfigurazioneV125(true); }, 0);
+    }
+  }, true);
+  window.addEventListener("beforeunload", function () {
+    salvaBozzaConfigurazioneV125(true);
+    if (!utenteCorrente && autenticazioneInizialeRisoltaV125) { salvaBozzaOspiteV125(); }
+  });
+})();
+
 // v119: copia locale dei metadati (nome/cliente/anagrafica/note) per
 // preventivo e utente. Se la scrittura Supabase fallisce o aggiorna
 // zero righe, al rientro i dati vengono ripristinati e risalvati.
@@ -6906,7 +7496,7 @@ function puoCrearePreventivo() {
 }
 function messaggioLimitePreventivi() {
   if (!utenteCorrente) {
-    return "Come ospite puoi preparare un preventivo temporaneo. Accedi o registrati per salvarlo e crearne altri.";
+    return "Come ospite la bozza resta salvata su questo dispositivo, non nell’account. Accedi o registrati per salvarla nel tuo archivio e creare altri preventivi.";
   }
   if (!profiloCaricato) {
     return "Sto leggendo il tuo profilo: intanto puoi continuare a lavorare.";
@@ -7131,7 +7721,7 @@ function mostraPreventivi() {
     meta.textContent = (preventivo.cliente ? "Cliente: " + preventivo.cliente + " · " : "") +
       (profiloB2bApprovato() && preventivo.sito_cantiere ? "Cantiere: " + preventivo.sito_cantiere + " · " : "") +
       n + (n === 1 ? " serramento" : " serramenti") + " · " + dataPreventivoTesto(preventivo) +
-      (!utenteCorrente ? " · temporaneo, non salvato" : (!preventivo.id ? " · salvataggio da completare" : ""));
+      (!utenteCorrente ? " · bozza su questo dispositivo, non nell’account" : (!preventivo.id ? " · salvataggio da completare" : ""));
     scheda.appendChild(meta);
     const totale = document.createElement("div");
     totale.className = "totale";
@@ -7343,8 +7933,9 @@ async function salvaDettagliPreventivo() {
   ultimoPreventivoDettagliId = "__mai__";
   mostraCantiere();
   if (!utenteCorrente) {
-    mostraStatoSalvataggioDettagli("Dati inseriti in questa pagina, ma non ancora in archivio: accedi o registrati e premi di nuovo Salva per conservarli nel tuo account.", "avviso");
-    messaggioUtente("Nome e dettagli restano in questa pagina: accedi o registrati per salvarli nel tuo account.");
+    salvaBozzaOspiteV125();
+    mostraStatoSalvataggioDettagli("Dati salvati nella bozza ospite su questo dispositivo, non ancora nell’account: accedi o registrati per conservarli in archivio.", "avviso");
+    messaggioUtente("Nome e dettagli salvati nella bozza ospite su questo dispositivo.");
     return;
   }
   if (bottone) { bottone.disabled = true; bottone.textContent = "Salvataggio in corso…"; }
@@ -7398,6 +7989,85 @@ function disegnoCorrente() {
   const testo = new XMLSerializer().serializeToString(copia);
   return testo.length > 300000 ? null : testo;
 }
+
+// v125: rimozione immediata con Annulla. Niente confirm(): nei browser
+// automatizzati e su alcuni dispositivi il dialogo poteva restare senza
+// effetto visibile. La rimozione si vede subito, si salva e si puo'
+// annullare dal toast o dal messaggio di stato.
+let ultimoSerramentoRimossoV125 = null;
+let timerUndoV125 = null;
+function nascondiUndoV125() {
+  const toast = document.getElementById("toast-undo-v125");
+  if (toast) { toast.hidden = true; }
+  if (timerUndoV125) { clearTimeout(timerUndoV125); timerUndoV125 = null; }
+}
+async function rimuoviSerramentoV125(indice, origine) {
+  const serramento = cantiere[indice];
+  if (!serramento) {
+    messaggioUtente("Serramento non trovato: ricarica la pagina e riprova.", true);
+    return false;
+  }
+  uscitaDallaModificaSePresente();
+  const rimosso = cantiere.splice(indice, 1)[0];
+  ultimoSerramentoRimossoV125 = {
+    serramento: rimosso,
+    indice: indice,
+    preventivo: preventivoAttivo,
+    origine: origine || "preventivo"
+  };
+  mostraCantiere();
+  if (document.getElementById("pagina-riepilogo").style.display !== "none") { disegnaRiepilogo(); }
+  const toast = document.getElementById("toast-undo-v125");
+  const testo = document.getElementById("testo-undo-v125");
+  if (testo) {
+    testo.textContent = "Serramento “" + String(rimosso.nome || "senza nome") + "” rimosso.";
+  }
+  if (toast) { toast.hidden = false; }
+  if (timerUndoV125) { clearTimeout(timerUndoV125); }
+  timerUndoV125 = setTimeout(nascondiUndoV125, 15000);
+  if (utenteCorrente) {
+    messaggioUtente("Serramento rimosso: salvataggio in corso… Puoi annullare dal pulsante Annulla.");
+    const salvato = await salvaCantiere();
+    messaggioUtente(salvato
+      ? "✓ Serramento rimosso e preventivo aggiornato in archivio. Puoi annullare entro 15 secondi."
+      : "Serramento rimosso in pagina, ma salvataggio in archivio non confermato. Puoi annullare dal pulsante Annulla.", !salvato);
+  } else {
+    if (typeof salvaBozzaOspiteV125 === "function") { salvaBozzaOspiteV125(); }
+    messaggioUtente("✓ Serramento rimosso dalla bozza ospite su questo dispositivo. Puoi annullare entro 15 secondi.");
+  }
+  return true;
+}
+async function annullaRimozioneSerramentoV125() {
+  const snapshot = ultimoSerramentoRimossoV125;
+  if (!snapshot) { nascondiUndoV125(); return false; }
+  ultimoSerramentoRimossoV125 = null;
+  nascondiUndoV125();
+  const preventivo = snapshot.preventivo || preventivoAttivo;
+  const configurazione = preventivo === preventivoAttivo
+    ? cantiere
+    : (Array.isArray(preventivo.configurazione) ? preventivo.configurazione : []);
+  configurazione.splice(Math.min(snapshot.indice, configurazione.length), 0, snapshot.serramento);
+  preventivo.configurazione = configurazione;
+  if (preventivo === preventivoAttivo) {
+    cantiere = configurazione;
+    mostraCantiere();
+    if (document.getElementById("pagina-riepilogo").style.display !== "none") { disegnaRiepilogo(); }
+  }
+  if (utenteCorrente) {
+    messaggioUtente("Ripristino in corso…");
+    const salvato = preventivo === preventivoAttivo
+      ? await salvaCantiere()
+      : await salvaPreventivo(preventivo);
+    messaggioUtente(salvato
+      ? "✓ Rimozione annullata: serramento ripristinato e salvato."
+      : "Serramento ripristinato in pagina, ma salvataggio in archivio non confermato.", !salvato);
+  } else {
+    if (typeof salvaBozzaOspiteV125 === "function") { salvaBozzaOspiteV125(); }
+    messaggioUtente("✓ Rimozione annullata: serramento ripristinato nella bozza ospite.");
+  }
+  return true;
+}
+document.getElementById("btn-undo-v125").addEventListener("click", annullaRimozioneSerramentoV125);
 
 function mostraCantiere() {
   sincronizzaPreventivoAttivo();
@@ -7556,13 +8226,10 @@ function mostraCantiere() {
     rimuovi.type = "button";
     rimuovi.textContent = "Rimuovi";
     rimuovi.className = "btn-pericolo";
-    rimuovi.addEventListener("click", function () {
-      if (!confirm("Eliminare il serramento \"" + String(f.nome || "") + "\"?")) { return; }
-      uscitaDallaModificaSePresente();
-      cantiere.splice(indice, 1);
-      mostraCantiere();
-      salvaCantiere();
-    });
+    rimuovi.dataset.azione = "rimuovi-serramento";
+    rimuovi.dataset.indice = String(indice);
+    rimuovi.setAttribute("aria-label", "Rimuovi " + String(f.nome || "serramento " + (indice + 1)));
+    rimuovi.addEventListener("click", function () { rimuoviSerramentoV125(indice, "preventivo"); });
     azioni.appendChild(rimuovi);
     testo.appendChild(azioni);
 
@@ -7583,7 +8250,9 @@ function mostraCantiere() {
 
   document.getElementById("nota-cantiere").textContent = utenteCorrente
     ? (n ? "Preventivo attivo salvato nel tuo account: lo ritrovi anche se chiudi la pagina." : "Questo preventivo è vuoto: aggiungi il primo serramento.")
-    : (n ? "Accedi o registrati in alto per non perdere queste finestre se chiudi la pagina." : "");
+    : (n ? "Bozza ospite salvata su questo dispositivo. Accedi o registrati per salvarla nel tuo account: ti chiederemo dove metterla, senza unirla da soli a un preventivo esistente." : "");
+  aggiornaBadgePrezzoV125();
+  if (!utenteCorrente && autenticazioneInizialeRisoltaV125) { salvaBozzaOspiteV125(); }
   mostraPreventivi();
 }
 
@@ -7855,8 +8524,19 @@ async function leggiPreventiviDatabase() {
 // nel primo preventivo creato se l'account non ne aveva ancora.
 async function caricaCantiere() {
   if (!utenteCorrente) { return; }
-  if (preventiviCaricatiPerUtente === utenteCorrente.id) { return; }
+  if (preventiviCaricatiPerUtente === utenteCorrente.id) {
+    if (preparaMigrazioneOspiteV125(utenteCorrente.id)) { mostraModaleMigrazioneV125(); }
+    return;
+  }
   const utenteId = utenteCorrente.id;
+  // v125 P0: la bozza ospite viene messa da parte PRIMA di leggere i
+  // preventivi account. Non entra in nessun preventivo finche' l'utente
+  // non sceglie nuovo / aggiungi a / scarta nella modale.
+  preparaMigrazioneOspiteV125(utenteId);
+  if (promessaProfiloV125) {
+    try { await promessaProfiloV125; } catch (e) {}
+  }
+  if (!utenteCorrente || utenteCorrente.id !== utenteId) { return; }
   let righe;
   try {
     righe = await leggiPreventiviDatabase();
@@ -7866,7 +8546,6 @@ async function caricaCantiere() {
     return;
   }
   if (!utenteCorrente || utenteCorrente.id !== utenteId) { return; }
-  const daAggiungere = cantiere.slice();
   // v122: righe con tombstone non rientrano in lista; se sono ancora
   // nel DB (delete precedente non confermato) riprova a eliminarle.
   const tombstone = leggiTombstonePreventivi();
@@ -7903,15 +8582,12 @@ async function caricaCantiere() {
     // La vecchia singola riga diventa semplicemente il primo preventivo.
     preventivoAttivo = preventivi[0];
     cantiere = preventivoAttivo.configurazione;
-    if (daAggiungere.length > 0) {
-      cantiere = cantiere.concat(daAggiungere);
-      preventivoAttivo.configurazione = cantiere;
-    }
   } else {
     preventivoAttivo = normalizzaPreventivo({
       nome: "Preventivo 1",
-      configurazione: daAggiungere
+      configurazione: []
     }, 0);
+    preventivoAttivo._segnapostoVuotoV125 = true;
     preventivi = [preventivoAttivo];
     cantiere = preventivoAttivo.configurazione;
   }
@@ -7923,8 +8599,13 @@ async function caricaCantiere() {
   if (daRisalvare.length) {
     messaggioUtente("Ho ripristinato e risalvato in archivio nome/cliente dell'ultimo salvataggio.");
   }
-  if (daAggiungere.length > 0 || !cantiereId) { await salvaCantiere(); mostraCantiere(); }
+  if (!cantiereId && !migrazioneOspitePendenteV125) {
+    await salvaCantiere();
+    if (preventivoAttivo) { delete preventivoAttivo._segnapostoVuotoV125; }
+    mostraCantiere();
+  }
   if (document.getElementById("pagina-riepilogo").style.display !== "none") { disegnaRiepilogo(); }
+  if (migrazioneOspitePendenteV125) { mostraModaleMigrazioneV125(); }
 }
 
 document.getElementById("btn-nuovo-preventivo").addEventListener("click", nuovoPreventivo);
@@ -8020,6 +8701,7 @@ document.getElementById("btn-aggiungi").addEventListener("click", function () {
     if (cn) { cn.value = ""; }
   }
 
+  cancellaBozzaConfigurazioneV125();
   mostraCantiere();
   salvaCantiere();
   nascondiBarraPrezzo();
@@ -8054,6 +8736,7 @@ function continuaAltroSerramento() {
   // se torna a guardare il preventivo non deve ricomparire la cifra.
   nascondiBarraPrezzo();
   vaiStep(1);
+  salvaBozzaConfigurazioneV125(true);
 }
 document.getElementById("btn-vai-accessori-posa").addEventListener("click", function () {
   document.getElementById("modale-aggiunto").style.display = "none";
@@ -8831,16 +9514,13 @@ function disegnaRiepilogo() {
     }
 
     const elimina = document.createElement("button");
+    elimina.type = "button";
     elimina.textContent = "Elimina serramento";
     elimina.className = "btn-pericolo";
-    elimina.addEventListener("click", function () {
-      if (!confirm("Eliminare il serramento \"" + String(f.nome || "") + "\"?")) { return; }
-      cantiere.splice(indice, 1);
-      uscitaDallaModifica();
-      mostraCantiere();
-      salvaCantiere();
-      disegnaRiepilogo();
-    });
+    elimina.dataset.azione = "rimuovi-serramento";
+    elimina.dataset.indice = String(indice);
+    elimina.setAttribute("aria-label", "Elimina " + String(f.nome || "serramento " + (indice + 1)));
+    elimina.addEventListener("click", function () { rimuoviSerramentoV125(indice, "riepilogo"); });
     azioni.appendChild(elimina);
 
     dati.appendChild(azioni);
@@ -8863,6 +9543,13 @@ function disegnaRiepilogo() {
   bottoneRichiesta.textContent = "Richiedi preventivo a Melgari";
   const bottoneAccedi = document.getElementById("btn-accedi-riepilogo");
   if (bottoneAccedi) { bottoneAccedi.style.display = (!utenteCorrente && cantiere.length > 0) ? "block" : "none"; }
+  const notaConferma = document.getElementById("nota-conferma-riepilogo-v125");
+  if (notaConferma) {
+    notaConferma.textContent = utenteCorrente
+      ? "Riceverai la conferma all’email del tuo account."
+      : "Accedi o registrati: la conferma arriverà all’email del tuo account.";
+  }
+  aggiornaBadgePrezzoV125();
   const bottonePdf = document.getElementById("btn-salva-pdf");
   if (bottonePdf) {
     bottonePdf.disabled = cantiere.length === 0;
@@ -8949,6 +9636,7 @@ document.getElementById("btn-torna-configuratore").addEventListener("click", chi
 mostraCantiere();
 
 caricaVetriDb().then(caricaModelli);
+ripristinaBozzaConfigurazioneV125();
 disegnaManiglie();
 caricaManiglieDb();
 
@@ -9032,6 +9720,8 @@ function totaleParziale(){const e=extra();return vociPrezzoMancante(e.altro)||vo
   cantiere.some(function(f){return f.misuraNonStandard||(f.maniglia&&(f.maniglia.prezzo===null||f.maniglia.prezzo===undefined))||vociPrezzoMancante(f.kitAccessoriAccettato||[]);})||
   (e.posaScelta==="melgari"&&posaMancanti()>0);}
 window.totaleExtraV64=totaleExtra;
+window.totaleParzialeV125=totaleParziale;
+window.statoPosaV125=function(){const e=extra();return {scelta:e.posaScelta||null,mancanti:e.posaScelta==="melgari"?posaMancanti():0,totale:totalePosa()};};
 function prezzoAccessorio(p){ if(!p||p.prezzo===null||p.prezzo===undefined||p.prezzo==="")return null; const n=Number(p.prezzo); return isFinite(n)&&n>=0?n:null; }
 function testoPrezzoAccessorio(p){ const n=prezzoAccessorio(p); return n===null?"Prezzo da confermare":formatoEuro(n); }
 /* v99 nastri a rotolo: schede ufficiali Würth VKP PLUS 20 mm fuga 4-7 = rotolo 8 m;
@@ -9495,6 +10185,7 @@ function aggiornaExtraUI(){
   const det=document.getElementById("totale-dettaglio");
   if(det&&totaleExtra()>0)det.textContent+=" · inclusi Altro/accessori di montaggio/posa "+formatoEuro(totaleExtra());
   if(det&&parziale)det.textContent+=" · mancano alcuni prezzi da confermare con Melgari";
+  if(window.aggiornaBadgePrezzoV125)window.aggiornaBadgePrezzoV125();
   const conf=document.getElementById("btn-conferma");
   if(conf&&(cantiere.length||extra().altro.length||extra().accessori.length)){conf.disabled=false;conf.className="";}
 }
@@ -9533,6 +10224,13 @@ foglioRiepilogoStampa=function(riferimento){
   raggruppaVoci(tutteVociAccessori()).forEach(function(v){righe.push(["Accessori di montaggio · "+(v.categoria==="fissaggio"?"Fissaggio":"Sigillatura"),v.nome,v.quantita,v.prezzo,v.unita]);});
   if(e.posaScelta==="melgari")cantiere.forEach(function(f,i){righe.push(["Posa Melgari",nomeFinestraPosa(f,i),1,costoPosaFinestra(f)]);});
   else if(e.posaScelta)righe.push(["Posa","Posa a carico del cliente",1,0]);
+  const notaBadge=document.createElement("div");notaBadge.className="nota-stampa";
+  notaBadge.textContent="IVA da confermare con Melgari · "+
+    (e.posaScelta==="melgari"?"Posa Melgari inclusa se quotata in tabella, altrimenti da confermare":
+     e.posaScelta==="autogestione"?"Posa a carico del cliente, esclusa dal totale":
+     "Posa da scegliere, non inclusa nel totale")+
+    (totaleParziale()?" · Totale parziale: alcuni prezzi sono da confermare.":"");
+  foglio.insertBefore(notaBadge,foglio.querySelector(".pie-stampa"));
   if(righe.length){
     const tab=document.createElement("table");tab.className="tabella-riepilogo";
     righe.forEach(function(r){const tr=document.createElement("tr");
