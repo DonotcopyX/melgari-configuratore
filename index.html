@@ -339,7 +339,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .scheda-living td{padding:6px 10px;border-bottom:1px solid #e2e8f0;vertical-align:top}
 .scheda-living td:first-child{font-weight:700;width:46%}
 .pie-stampa{margin-top:auto;text-align:center;font-size:10.5px;color:#667180;border-top:1px solid #ddd;padding-top:8px}
-@page{size:A4;margin:12mm}
+@page{size:A4;margin:12mm 12mm 20mm}
 @media print{
   /* v115: niente pagina vuota per la riga di footer. La scheda era
      piu' alta dell'area stampabile (min-height 255mm + margini
@@ -351,7 +351,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
      totale) e blocchi finali tenuti insieme al footer. */
   body>*:not(#area-stampa){display:none !important}
   #area-stampa{display:block !important}
-  .foglio-stampa{break-after:page;page-break-after:always;break-inside:auto;page-break-inside:auto;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;min-height:258mm}
+  .foglio-stampa{break-after:page;page-break-after:always;break-inside:auto;page-break-inside:auto;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;min-height:250mm}
   .foglio-stampa:last-child{break-after:auto;page-break-after:auto}
   .testa-stampa{padding-bottom:7px;margin-bottom:10px}
   .testa-stampa .logo-scheda{width:96px}
@@ -366,7 +366,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
   .totale-evidenza .importo{font-size:23px}
   .foglio-stampa .recapiti-scheda{margin-top:10px;break-inside:avoid;page-break-inside:avoid}
   .foglio-stampa .nota-stampa{margin-top:9px;break-inside:avoid;page-break-inside:avoid}
-  .pie-stampa{break-before:avoid;page-break-before:avoid;break-inside:avoid;page-break-inside:avoid;padding-top:6px}
+  .pie-stampa{position:fixed;left:0;right:0;bottom:0;transform:translateY(12mm);border-top:1px solid #cbd5e1;padding-top:6px;background:#fff}
+  .foglio-stampa:not(:first-child) .pie-stampa{display:none}
   .foglio-stampa tr{break-inside:avoid;page-break-inside:avoid}
   .colonne-stampa{break-inside:avoid;page-break-inside:avoid}
 }
@@ -662,6 +663,35 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
 .scheda-prodotto-accessorio-v107 .icona-prodotto-v107{width:104px;height:118px}
 @media(max-width:700px){.layout-prodotto-v107{grid-template-columns:88px minmax(0,1fr);gap:12px}.icona-prodotto-v107{width:88px;height:104px}.scheda-prodotto-accessorio-v107 .layout-prodotto-v107{grid-template-columns:80px minmax(0,1fr)}.scheda-prodotto-accessorio-v107 .icona-prodotto-v107{width:80px;height:96px}.gruppo-accessori .corpo-gruppo{padding:12px 14px 14px}}
 
+
+/* v116: codice colori elegante per sezione: linea sinistra, titolo, etichetta */
+:root{--col-configurazione:#2f80ed;--col-materiali:#b7791f;--col-intestazione:#1d2733;--col-posa:#1a7f37;--col-business:#7c3aed}
+.etichetta-sezione-v116{display:inline-block;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:850;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}
+.etichetta-configurazione{background:#e8f2fe;color:#155a9e}.etichetta-materiali{background:#fdf3e0;color:#8a5a00}
+.etichetta-intestazione{background:#eef1f4;color:#1d2733}.etichetta-posa{background:#e9f7ee;color:#145c2b}.etichetta-business{background:#f1eafd;color:#5b21b6}
+#stepper-configuratore{border-left:4px solid var(--col-configurazione)}
+#configuratore-serramenti .box{border-left:4px solid var(--col-configurazione)}
+#configuratore-serramenti .box h2{color:#155a9e}
+#sezione-accessori{border-left:4px solid var(--col-materiali)}
+#sezione-accessori #titolo-accessori{color:#8a5a00}
+#sezione-accessori .etichetta-categoria{background:#fdf3e0;color:#8a5a00}
+#lista-finestre .scheda-accessori-v103{border-top:2px solid #e3c07a}
+#lista-finestre .titolo-accessori-montaggio{color:#8a5a00}
+#intestazione-azienda,.scelta-intestazione-stampa{border-left:4px solid var(--col-intestazione)}
+#intestazione-azienda h3,.scelta-intestazione-stampa h3{color:var(--col-intestazione)}
+.blocco-extra{border-left:4px solid var(--col-posa);padding-left:14px}
+.blocco-extra>h3{color:#145c2b}
+.anagrafica-cliente-v111{border-left:4px solid var(--col-business);background:#faf8ff}
+.anagrafica-cliente-v111 legend{color:#5b21b6}
+#sezione-altro{border-left:4px solid var(--col-business)}
+#sezione-altro #titolo-altro{color:#5b21b6}
+#sezione-altro .etichetta-categoria{background:#f1eafd;color:#5b21b6}
+.stato-salvataggio-dettagli{grid-column:1/-1;margin-top:10px;padding:11px 14px;border-radius:10px;font-size:14px;line-height:1.45;display:none}
+.stato-salvataggio-dettagli.visibile{display:block}
+.stato-salvataggio-dettagli.ok{background:#ecfdf5;border:1px solid #86c79a;color:#14532d}
+.stato-salvataggio-dettagli.avviso{background:#fff8e6;border:1px solid #ecd28a;color:#6b4e00}
+.stato-salvataggio-dettagli.errore{background:#fdf0f0;border:1px solid #e5a3a3;color:#7a1020}
+.stato-salvataggio-dettagli.in-corso{background:#eef5ff;border:1px solid #bcd7f5;color:#155a9e}
 </style>
 </head>
 
@@ -676,7 +706,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=115" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=116" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -752,6 +782,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     </div>
     <p class="profilo-nota"><b>Modalità Business:</b> inserisci ragione sociale e Partita IVA, poi premi “Salva profilo”. Dopo la verifica e l’approvazione Melgari sblocchiamo tutte le opzioni, gli accessori e le informazioni tecniche. Fino all’approvazione puoi continuare a configurare in Modalità Privato.</p>
     <section id="intestazione-azienda" hidden aria-labelledby="titolo-intestazione-azienda">
+      <span class="etichetta-sezione-v116 etichetta-intestazione">Intestazione azienda</span>
       <h3 id="titolo-intestazione-azienda">Intestazione della tua azienda</h3>
       <p class="nota-intestazione">Per il preventivo da consegnare al tuo cliente finale: nome, logo e contatti della tua azienda. In stampa/PDF potrai scegliere tra intestazione Melgari e intestazione della tua azienda.</p>
       <div class="griglia-intestazione">
@@ -843,6 +874,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
 
 <div id="mini-anteprima" aria-hidden="true"><div id="mini-anteprima-svg"></div><span id="mini-anteprima-testo"></span></div>
 
+<div style="max-width:1240px;margin:0 auto"><span class="etichetta-sezione-v116 etichetta-configurazione">Configurazione serramento</span></div>
 <div class="container" id="configuratore-serramenti">
 
   <div class="box col-sx">
@@ -1008,7 +1040,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
         <input type="text" id="preventivo-cliente" maxlength="120" placeholder="Es. Mario Rossi" autocomplete="off">
       </label>
       <fieldset class="anagrafica-cliente-v111" id="anagrafica-cliente-business" hidden>
-        <legend>Anagrafica cliente · Business</legend>
+        <legend><span class="etichetta-sezione-v116 etichetta-business" style="margin:0 6px 0 0">Business</span>Anagrafica cliente</legend>
         <div class="nota-anagrafica">Dati collegati a questo preventivo: restano salvati con il preventivo e compaiono in riepilogo e stampa.</div>
         <label class="campo-largo">Indirizzo cliente
           <input type="text" id="preventivo-cliente-indirizzo" maxlength="240" placeholder="Via, numero civico, CAP, città (provincia)" autocomplete="off">
@@ -1027,6 +1059,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
         <textarea id="preventivo-note" maxlength="2000" rows="2" placeholder="Tempi, richieste particolari..."></textarea>
       </label>
       <button type="button" id="btn-salva-dettagli-preventivo" class="btn-secondario-pagina">Salva nome e dettagli</button>
+      <div id="stato-salvataggio-dettagli" class="stato-salvataggio-dettagli" role="status" aria-live="polite"></div>
     </div>
   </div>
   <div id="nota-cantiere" class="nota" style="margin-top:12px;"></div>
@@ -1067,6 +1100,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <div class="nota">Riceverai la conferma all'email con cui hai effettuato l'accesso.</div>
   </div>
   <section id="scelta-intestazione-stampa" class="scelta-intestazione-stampa" hidden aria-labelledby="titolo-scelta-intestazione">
+    <span class="etichetta-sezione-v116 etichetta-intestazione">Intestazione azienda</span>
     <h3 id="titolo-scelta-intestazione">Intestazione stampa / PDF</h3>
     <div>Scegli con quale intestazione generare il documento.</div>
     <div class="opzioni-intestazione">
@@ -1120,7 +1154,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=115" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=116" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -7115,13 +7149,21 @@ async function eliminaPreventivo(preventivo) {
   mostraCantiere();
   messaggioUtente("Preventivo eliminato.");
 }
+function mostraStatoSalvataggioDettagli(testo, tipo) {
+  const box = document.getElementById("stato-salvataggio-dettagli");
+  if (!box) { return; }
+  box.textContent = testo;
+  box.className = "stato-salvataggio-dettagli visibile " + (tipo || "ok");
+}
 async function salvaDettagliPreventivo() {
+  const bottone = document.getElementById("btn-salva-dettagli-preventivo");
   const attivo = sincronizzaPreventivoAttivo();
   attivo.nome = nomePreventivoValido(document.getElementById("preventivo-nome").value, preventivi.indexOf(attivo));
   attivo.cliente = document.getElementById("preventivo-cliente").value.trim().slice(0, 120);
   if (profiloB2bApprovato()) {
     const emailCliente = document.getElementById("preventivo-cliente-email").value.trim().slice(0, 160);
     if (emailCliente && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCliente)) {
+      mostraStatoSalvataggioDettagli("Controlla l'email del cliente: sembra incompleta. Dati non salvati.", "errore");
       messaggioUtente("Controlla l'email del cliente: sembra incompleta.", true);
       document.getElementById("preventivo-cliente-email").focus();
       return;
@@ -7135,13 +7177,34 @@ async function salvaDettagliPreventivo() {
   ultimoPreventivoDettagliId = "__mai__";
   mostraCantiere();
   if (!utenteCorrente) {
+    mostraStatoSalvataggioDettagli("Dati inseriti in questa pagina, ma non ancora in archivio: accedi o registrati e premi di nuovo Salva per conservarli nel tuo account.", "avviso");
     messaggioUtente("Nome e dettagli restano in questa pagina: accedi o registrati per salvarli nel tuo account.");
     return;
   }
-  const salvato = await salvaCantiere();
-  mostraCantiere();
-  if (salvato) { messaggioUtente("Preventivo salvato: " + attivo.nome + "."); }
+  if (bottone) { bottone.disabled = true; bottone.textContent = "Salvataggio in corso…"; }
+  mostraStatoSalvataggioDettagli("Salvataggio in corso…", "in-corso");
+  try {
+    const salvato = await salvaCantiere();
+    mostraCantiere();
+    if (salvato) {
+      const ora = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+      mostraStatoSalvataggioDettagli("✓ Dati cliente salvati in archivio nel preventivo “" + attivo.nome + "” alle " + ora + ". Li ritrovi riaprendo questo preventivo dal tuo account.", "ok");
+      messaggioUtente("Preventivo salvato: " + attivo.nome + ".");
+    } else {
+      mostraStatoSalvataggioDettagli("Salvataggio non riuscito: i dati sono ancora in pagina, riprova tra poco.", "errore");
+    }
+  } catch (e) {
+    mostraStatoSalvataggioDettagli("Salvataggio non riuscito: i dati sono ancora in pagina, riprova tra poco.", "errore");
+  } finally {
+    if (bottone) { bottone.disabled = false; bottone.textContent = "Salva nome e dettagli"; }
+  }
 }
+["preventivo-nome","preventivo-cliente","preventivo-cliente-indirizzo","preventivo-cliente-telefono","preventivo-cliente-email","preventivo-sito-cantiere","preventivo-note"].forEach(function (id) {
+  const campo = document.getElementById(id);
+  if (campo) { campo.addEventListener("input", function () {
+    mostraStatoSalvataggioDettagli("Modifiche non ancora salvate: premi “Salva nome e dettagli” per metterle in archivio.", "avviso");
+  }); }
+});
 
 function uscitaDallaModificaSePresente() {
   if (typeof uscitaDallaModifica === "function") { uscitaDallaModifica(); }
@@ -8907,7 +8970,7 @@ function nomeFinestraPosa(f,i){return (f.nome||("Serramento "+(i+1)))+" · "+(f.
 function bloccoPosaHtml(){
   const e=extra();
   if(!cantiere.length&&!e.altro.length&&!e.accessori.length)return "";
-  let h="<div class='blocco-extra'><h3 style='margin-top:0'>Posa</h3><div class='scelte-posa'>";
+  let h="<div class='blocco-extra'><span class='etichetta-sezione-v116 etichetta-posa'>Posa e normativa</span><h3 style='margin-top:0'>Posa</h3><div class='scelte-posa'>";
   h+="<div class='scelta-posa scelta-posa-cliente-v84"+(e.posaScelta==="autogestione"?" attiva":"")+"'>"+
     "<button type='button' aria-pressed='"+(e.posaScelta==="autogestione")+"' class='posa-main-v84' data-posa='autogestione'>"+
     (e.posaScelta==="autogestione"?"<span class='badge-selezionato-v81'>✓ Selezionato</span><br>":"")+
