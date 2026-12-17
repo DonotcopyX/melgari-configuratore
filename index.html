@@ -585,6 +585,27 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
  #lista-finestre .scheda-accessori-v103 .btn-accessori-v80{width:auto}
 }
 
+/* v107 accessori: sezione separata, titolo prodotto, icona sinistra descrizione destra */
+.gruppo-accessori>summary{font-size:20px;line-height:1.25;padding:17px 18px;background:#f8fbff;color:var(--inchiostro)}
+.gruppo-accessori[open]>summary{border-bottom:1px solid var(--bordo)}
+.gruppo-accessori .corpo-gruppo{padding:14px 18px 16px}
+.prodotto-accessorio-v107{padding:16px 0;border-bottom:1px solid #eef2f7}
+.prodotto-accessorio-v107:last-child{border-bottom:0}
+.prodotto-accessorio-v107.scelta-attiva{background:#f7fbff;border-radius:10px;padding-left:12px;padding-right:12px}
+.titolo-prodotto-v107{margin:0 0 12px;font-size:16.5px;line-height:1.35;color:var(--inchiostro);overflow-wrap:anywhere}
+.layout-prodotto-v107{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:start}
+.icona-prodotto-v107{width:132px;height:132px;box-sizing:border-box;border:1px solid var(--bordo);border-radius:10px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#8aa0b4}
+.icona-prodotto-v107 img{width:100%;height:100%;object-fit:contain;display:block}
+.icona-prodotto-v107 svg{width:64px;height:64px;display:block}
+.descrizione-prodotto-v107{min-width:0;font-size:14px;line-height:1.5;color:#435468;overflow-wrap:anywhere}
+.descrizione-prodotto-v107 .meta-prodotto-v107{font-weight:750;color:var(--inchiostro)}
+.descrizione-prodotto-v107 p{margin:6px 0 0}
+.prodotto-accessorio-v107 .controlli-accessorio{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.scheda-prodotto-accessorio-v107 .titolo-prodotto-v107{font-size:16px}
+.scheda-prodotto-accessorio-v107 .layout-prodotto-v107{grid-template-columns:104px minmax(0,1fr);gap:12px}
+.scheda-prodotto-accessorio-v107 .icona-prodotto-v107{width:104px;height:118px}
+@media(max-width:700px){.layout-prodotto-v107{grid-template-columns:88px minmax(0,1fr);gap:12px}.icona-prodotto-v107{width:88px;height:104px}.scheda-prodotto-accessorio-v107 .layout-prodotto-v107{grid-template-columns:80px minmax(0,1fr)}.scheda-prodotto-accessorio-v107 .icona-prodotto-v107{width:80px;height:96px}.gruppo-accessori .corpo-gruppo{padding:12px 14px 14px}}
+
 </style>
 </head>
 
@@ -599,7 +620,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=106" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=107" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -985,7 +1006,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=106" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=107" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -8179,14 +8200,17 @@ async function caricaCataloghi(){
   cataloghiCaricati=true; disegnaCataloghi(); aggiornaExtraUI();
 }
 function schedaCatalogo(p,tipo){
-  const d=document.createElement("div");d.className="scheda-prodotto";
+  const d=document.createElement("div");d.className="scheda-prodotto"+(tipo==="accessori"?" scheda-prodotto-accessorio-v107":"");
   const prezzo=prezzoAccessorio(p);
-  d.innerHTML="<div class='img-prodotto'>"+(p.immagine_url?'<img alt="'+esc(p.nome)+'" src="'+esc(p.immagine_url)+'">':"<span class='img-placeholder' aria-hidden='true'>▦</span>")+"</div>"+
-    "<h3>"+esc(p.nome)+"</h3><div class='meta'>"+esc(tipo==="accessori"?(categoriaAccessorio(p)==="fissaggio"?"Fissaggio":"Sigillatura"):(p.tipologia||""))+"<br>"+esc(p.regola_descrizione||"")+
+  const iconaProdotto="<div class='icona-prodotto-v107'>"+(p.immagine_url?'<img alt="'+esc(p.nome)+'" src="'+esc(p.immagine_url)+'">':"<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='3' aria-hidden='true'><path d='M10 22 32 10l22 12v22L32 56 10 44Z'/><path d='M10 22l22 12 22-12M32 34v22'/></svg>")+"</div>";
+  const descrizioneProdotto="<div class='meta'>"+esc(tipo==="accessori"?(categoriaAccessorio(p)==="fissaggio"?"Fissaggio":"Sigillatura"):(p.tipologia||""))+"<br>"+esc(p.regola_descrizione||"")+
     (p.codice?" · Art. "+esc(p.codice):"")+(p.unita?" · "+esc(p.unita):"")+"</div>"+
     (p.link_prodotto?"<div class='meta'><a href='"+esc(p.link_prodotto)+"' target='_blank' rel='noopener noreferrer'>Scheda prodotto ↗</a></div>":"")+
     "<div class='prezzo-prodotto'>"+testoPrezzoAccessorio(p)+(prezzo!==null&&p.unita?" / "+esc(p.unita):"")+"</div>"+
     (prezzo===null?"<div class='nota-prezzo'>Prezzo da confermare: Melgari te lo confermerà. Puoi già segnare la quantità; finché manca, il totale è parziale.</div>":"");
+  d.innerHTML=tipo==="accessori"
+    ? "<h3 class='titolo-prodotto-v107'>"+esc(p.nome)+"</h3><div class='layout-prodotto-v107'>"+iconaProdotto+"<div class='descrizione-prodotto-v107'>"+descrizioneProdotto+"</div></div>"
+    : "<div class='img-prodotto'>"+(p.immagine_url?'<img alt="'+esc(p.nome)+'" src="'+esc(p.immagine_url)+'">':"<span class='img-placeholder' aria-hidden='true'>▦</span>")+"</div><h3>"+esc(p.nome)+"</h3>"+descrizioneProdotto;
   const riga=document.createElement("div");riga.className="riga-qta";
   const lab=document.createElement("label");lab.textContent="Quantità";
   const q=document.createElement("input");q.type="number";q.min="0";q.step="1";q.value=tipo==="accessori"?0:Math.max(1,Number(p.quantita_predefinita)||1);q.setAttribute("aria-label","Quantità "+p.nome);
@@ -8326,17 +8350,18 @@ function kitHtml(f,i,perSerramento){
       const qta=scelto?salvata.quantita:0;
       const isViti=v.tipoVoce==="viti";
       const gruppo=(v.codice==="MEL-MS-BIANCO"||v.codice==="MEL-MS-NERO")?" data-gruppo-alternativa='ms-polimero-"+i+"'":"";
-      h+="<div class='riga-extra riga-accessorio-scelta"+(scelto?" scelta-attiva":"")+"'><span>"+(v.immagine_url&&(v.tipoVoce==="schiuma_perimetro"||v.tipoVoce==="viti")?"<img class='miniatura-accessorio"+(v.tipoVoce==="viti"?" miniatura-vite":"")+"' alt='"+esc(v.nome)+"' src='"+esc(v.immagine_url)+"'>":"")+esc(v.nome)+(v.codice?" · Art. "+esc(v.codice):"")+" — "+testoPrezzoAccessorio(v)+
-        (prezzoAccessorio(v)!==null?" / "+esc(v.unita):"")+
-        (v.regola?"<br><span class='nota'>"+esc(v.regola)+"</span>":"")+
-        (v.quantita>0?"<br><span class='nota'>Quantità suggerita (solo indicazione): "+esc(v.quantita)+" "+esc(v.unita)+"</span>":"")+
-        (v.link_prodotto?" · <a href='"+esc(v.link_prodotto)+"' target='_blank' rel='noopener noreferrer'>Scheda ↗</a>":"")+
-        (isViti&&vitiCatalogo.length>1?"<br><label>Lunghezza vite <select data-kit-vite-lunghezza='"+i+"'>"+
+      const iconaKit="<div class='icona-prodotto-v107'>"+(v.immagine_url?"<img alt='"+esc(v.nome)+"' src='"+esc(v.immagine_url)+"'>":"<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='3' aria-hidden='true'><path d='M10 22 32 10l22 12v22L32 56 10 44Z'/><path d='M10 22l22 12 22-12M32 34v22'/></svg>")+"</div>";
+      h+="<article class='prodotto-accessorio-v107 riga-accessorio-scelta"+(scelto?" scelta-attiva":"")+"'><h4 class='titolo-prodotto-v107'>"+esc(v.nome)+"</h4><div class='layout-prodotto-v107'>"+iconaKit+"<div class='descrizione-prodotto-v107'><p class='meta-prodotto-v107'>"+(v.codice?"Art. "+esc(v.codice)+" · ":"")+testoPrezzoAccessorio(v)+
+        (prezzoAccessorio(v)!==null?" / "+esc(v.unita):"")+"</p>"+
+        (v.regola?"<p>"+esc(v.regola)+"</p>":"")+
+        (v.quantita>0?"<p>Quantità suggerita (solo indicazione): "+esc(v.quantita)+" "+esc(v.unita)+"</p>":"")+
+        (v.link_prodotto?"<p><a href='"+esc(v.link_prodotto)+"' target='_blank' rel='noopener noreferrer'>Scheda ↗</a></p>":"")+
+        (isViti&&vitiCatalogo.length>1?"<p><label>Lunghezza vite <select data-kit-vite-lunghezza='"+i+"'>"+
           vitiCatalogo.map(function(a){return "<option value='"+esc(a.lunghezza_mm)+"'"+(Number(a.lunghezza_mm)===Number(v.lunghezza_mm)?" selected":"")+">7,5 × "+esc(a.lunghezza_mm)+" mm</option>";}).join("")+
-          "</select></label>":"")+"</span>"+
-      "<span class='controlli-accessorio'><label class='scelta-prodotto' style='margin:0'><input type='checkbox' data-kit-scelto-i='"+i+"' data-kit-scelto-j='"+j+"' data-kit-suggerita='"+esc(Math.max(1,Number(v.quantita)||1))+"'"+gruppo+(scelto?" checked":"")+"><span>Voglio questo prodotto</span></label>"+
+          "</select></label></p>":"")+"</div></div>"+
+      "<div class='controlli-accessorio'><label class='scelta-prodotto' style='margin:0'><input type='checkbox' data-kit-scelto-i='"+i+"' data-kit-scelto-j='"+j+"' data-kit-suggerita='"+esc(Math.max(1,Number(v.quantita)||1))+"'"+gruppo+(scelto?" checked":"")+"><span>Voglio questo prodotto</span></label>"+
       "<label>Quantità <input type='number' min='0' step='1' value='"+esc(qta)+"' data-kit-i='"+i+"' data-kit-j='"+j+"'"+(scelto?"":" disabled")+"></label> <b data-kit-totale>"+
-      (prezzoAccessorio(v)===null?(scelto?"da confermare":"—"):formatoEuro(qta*prezzoAccessorio(v)))+"</b></span></div>"; });
+      (prezzoAccessorio(v)===null?(scelto?"da confermare":"—"):formatoEuro(qta*prezzoAccessorio(v)))+"</b></div></article>"; });
     h+="</div></details>"; });
   const prezzoMancante=suggerito.some(function(v){return prezzoAccessorio(v)===null;});
   if(prezzoMancante)h+="<div class='nota'>Alcuni prezzi sono da confermare con Melgari: puoi comunque spuntare e segnare le quantità. Finché mancano, il totale è parziale.</div>";
