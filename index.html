@@ -75,13 +75,7 @@ a{color:var(--blu)}
 .sezione-categoria.business .etichetta-categoria{background:#eef8f0;color:#145c2b}
 .sezione-categoria h2{font-size:25px;line-height:1.2;margin:0 0 10px;letter-spacing:-.02em}
 .sezione-categoria p{color:var(--grigio);font-size:15.5px;line-height:1.6;margin:0 0 14px;max-width:820px}
-.azioni-categoria{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.azioni-categoria a{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:10px;font-weight:750;text-decoration:none;border:1px solid var(--blu)}
-.azioni-categoria .cta-principale{background:var(--blu);color:#fff}
-.azioni-categoria .cta-principale:hover{background:var(--blu-scuro)}
-.azioni-categoria .cta-secondaria{background:#fff;color:var(--blu)}
-.azioni-categoria .cta-secondaria:hover{background:#eef5ff}
-@media(max-width:760px){.menu-categorie{padding:14px}.bottoni-categorie,.bottoni-categorie.senza-altro{grid-template-columns:1fr}.bottoni-categorie button{min-height:68px}.sezione-categoria{padding:21px}.azioni-categoria a{flex:1 1 100%}}
+@media(max-width:760px){.menu-categorie{padding:14px}.bottoni-categorie,.bottoni-categorie.senza-altro{grid-template-columns:1fr}.bottoni-categorie button{min-height:68px}.sezione-categoria{padding:21px}}
 #profilo-account{flex-basis:100%;border-top:1px solid var(--bordo);padding-top:14px}
 #profilo-account .profilo-campi{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 #profilo-account select{width:220px;margin:0;padding:10px 12px}
@@ -249,7 +243,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .suggerimenti button{width:auto;padding:8px 12px;font-size:13px;background:#fff;color:var(--inchiostro);border:1px solid var(--bordo)}
 .suggerimenti button:hover{border-color:var(--blu);color:var(--blu);background:#eef5ff}
 /* Cantiere sotto anteprima */
-#lista-finestre .scheda-cantiere{border:1px solid #ddd;border-radius:10px;padding:14px;margin-top:10px;background:#fff;display:flex;gap:14px;align-items:flex-start}
 #totale-preventivo{margin-top:16px;padding:18px;border-radius:12px;background:var(--inchiostro);color:#fff;font-size:22px;font-weight:700;text-align:right}
 #mini-anteprima{display:none}
 #mini-anteprima-svg{flex:0 0 auto;width:150px;height:96px;display:flex;align-items:center;justify-content:center}
@@ -370,7 +363,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .cantiere-vuoto b{display:block;font-size:16px;margin-bottom:4px}
 .cantiere-vuoto p{margin:0;color:var(--grigio);font-size:14px}
 .cantiere-vuoto button{width:auto;margin-top:14px;padding:11px 18px;font-size:14px}
-.scheda-cantiere{border:1px solid var(--bordo);border-radius:12px;padding:16px;margin-top:14px;background:#fff;display:flex;gap:16px;align-items:flex-start}
+.scheda-cantiere{border:1px solid #ddd;border-radius:10px;padding:14px;margin-top:10px;background:#fff}
 .scheda-cantiere .numero{flex:none;width:30px;height:30px;border-radius:50%;background:#eef5ff;color:var(--blu);display:grid;place-items:center;font-weight:800;font-size:14px;margin-top:2px}
 .scheda-cantiere .riquadro{width:120px;height:120px;flex:none;border:1px solid var(--bordo);border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}
 .scheda-cantiere .riquadro img{max-width:110px;max-height:110px}
@@ -414,12 +407,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .dettagli-preventivo input,.dettagli-preventivo textarea{width:100%;box-sizing:border-box;margin-top:5px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:14px}
 .dettagli-preventivo .note-campo{grid-column:1/-1}.dettagli-preventivo button{width:auto;padding:10px 16px;font-size:14px}
 @media(max-width:700px){.dettagli-preventivo{grid-template-columns:1fr}.preventivi-multipli{padding:14px}}
-@media (max-width:700px){.scheda-cantiere{flex-wrap:wrap}.scheda-cantiere .riquadro{width:100%;height:180px}.scheda-cantiere .riquadro img{max-height:170px}}
 /* v64 Altro/accessori/posa/kit */
 .griglia-prodotti{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin:16px 0}
 .scheda-prodotto{border:1px solid var(--bordo);border-radius:12px;padding:14px;background:#fff}
 .scheda-prodotto img{width:100%;height:130px;object-fit:contain;border-radius:8px;background:#f8fafc}
-.scheda-prodotto img.img-schiuma{height:220px;background:#fff}
 .miniatura-accessorio{width:42px;height:112px;object-fit:contain;vertical-align:middle;margin-right:10px;background:#fff;border-radius:6px}
 .miniatura-accessorio.miniatura-vite{width:150px;height:42px;object-fit:contain}
 .scheda-prodotto h3{margin:10px 0 4px;font-size:16px}.scheda-prodotto .meta{font-size:13px;color:var(--grigio);line-height:1.45}
@@ -430,7 +421,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .scelta-posa.attiva{border-color:var(--blu);background:#eff6ff}.scelta-posa:disabled{opacity:.55}
 .riga-extra{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #eef2f7;align-items:center;flex-wrap:wrap}
 .riga-extra input{width:70px;padding:7px;border:1px solid #cbd5e1;border-radius:7px}
-.kit-accessori{margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:10px;font-size:14px}
+.kit-accessori{margin-top:16px;border:1px solid var(--bordo);border-radius:14px;padding:18px;background:#fbfdff;box-shadow:0 1px 3px rgba(15,42,67,.06);font-size:14px}
 .gruppo-accessori{border:1px solid var(--bordo);border-radius:12px;margin:12px 0;background:#fff;overflow:hidden}
 .gruppo-accessori>summary{cursor:pointer;padding:15px 17px;font-size:17px;font-weight:850;list-style:none}
 .gruppo-accessori>summary::-webkit-details-marker{display:none}
@@ -438,36 +429,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .gruppo-accessori[open]>summary:after{content:"−"}
 .gruppo-accessori .corpo-gruppo{padding:0 17px 14px}
 .gruppo-accessori .nota-gruppo{color:var(--grigio);font-size:13.5px;line-height:1.45;margin:0 0 8px}
-/* v71 card preventivo: accessori sotto i dati, mai in colonna laterale */
-.scheda-cantiere{display:grid;grid-template-columns:30px 120px minmax(0,1fr);align-items:start}
-.scheda-cantiere .numero{grid-column:1}.scheda-cantiere .riquadro{grid-column:2}.scheda-cantiere .testo{grid-column:3;min-width:0;overflow-wrap:anywhere}
-.scheda-cantiere>.kit-accessori{grid-column:1/-1;width:100%;box-sizing:border-box;min-width:0;clear:both}
+/* Card preventivo: testata e accessori blocchi fratelli (vedi scheda-preventivo) */
 .chips-serramento{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips-serramento .chip{margin:0;max-width:100%;box-sizing:border-box;line-height:1.35;overflow-wrap:anywhere}
 .scheda-cantiere .extra div{flex-wrap:wrap}.scheda-cantiere .extra div span{min-width:0;overflow-wrap:anywhere}
 .kit-accessori .riga-extra>span{min-width:0;overflow-wrap:anywhere}
-@media(max-width:700px){
- .scheda-cantiere{grid-template-columns:30px minmax(0,1fr);padding:14px}
- .scheda-cantiere .numero{grid-column:1;grid-row:1}
- .scheda-cantiere .riquadro{grid-column:2;grid-row:1;width:120px;height:120px;justify-self:start}
- .scheda-cantiere .testo{grid-column:1/-1;grid-row:2}
- .scheda-cantiere>.kit-accessori{grid-column:1/-1;grid-row:3}
-}
-/* v73 card preventivo robusta: specificita alta, dati mai schiacciati */
-#lista-finestre .scheda-cantiere{display:grid;grid-template-columns:30px 120px minmax(280px,1fr);gap:16px;align-items:start;width:100%;box-sizing:border-box}
-#lista-finestre .scheda-cantiere .numero{grid-column:1;grid-row:1}
-#lista-finestre .scheda-cantiere .riquadro{grid-column:2;grid-row:1;width:120px;height:120px}
-#lista-finestre .scheda-cantiere .testo{grid-column:3;grid-row:1;min-width:280px;width:100%}
-#lista-finestre .scheda-cantiere>.kit-accessori{grid-column:1/-1;grid-row:2;width:100%;min-width:0;box-sizing:border-box}
-#lista-finestre .scheda-cantiere .titolo,#lista-finestre .scheda-cantiere .misure{overflow-wrap:normal;word-break:normal}
-@media(max-width:820px){
- #lista-finestre .scheda-cantiere{grid-template-columns:30px minmax(0,1fr);gap:12px;padding:14px}
- #lista-finestre .scheda-cantiere .numero{grid-column:1;grid-row:1}
- #lista-finestre .scheda-cantiere .riquadro{grid-column:2;grid-row:1;width:120px;height:120px;justify-self:start}
- #lista-finestre .scheda-cantiere .testo{grid-column:1/-1;grid-row:2;min-width:0}
- #lista-finestre .scheda-cantiere>.kit-accessori{grid-column:1/-1;grid-row:3}
-}
-/* v74 card preventivo ristrutturata: testata e accessori sono blocchi fratelli, mai colonne concorrenti */
+/* Card preventivo: testata e accessori blocchi fratelli, mai colonne concorrenti */
 #lista-finestre .scheda-preventivo-v74{display:block;width:100%;box-sizing:border-box}
 #lista-finestre .scheda-preventivo-v74__testata{display:grid;grid-template-columns:30px 120px minmax(0,1fr);gap:16px;align-items:start;width:100%;box-sizing:border-box}
 #lista-finestre .scheda-preventivo-v74__testata>.numero{grid-column:1;grid-row:1}
@@ -475,7 +442,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
 #lista-finestre .scheda-preventivo-v74__testata>.testo{grid-column:3;grid-row:1;min-width:0;width:auto;overflow-wrap:break-word}
 #lista-finestre .scheda-preventivo-v74__testata .titolo,#lista-finestre .scheda-preventivo-v74__testata .misure{overflow-wrap:break-word;word-break:normal}
 #lista-finestre .scheda-preventivo-v74__accessori{display:block;width:100%;box-sizing:border-box;min-width:0;margin-top:14px}
-#lista-finestre .scheda-preventivo-v74__accessori>.kit-accessori{display:block;width:100%;box-sizing:border-box;min-width:0}
 @media(max-width:700px){
  #lista-finestre .scheda-preventivo-v74__testata{grid-template-columns:30px minmax(0,1fr);gap:12px}
  #lista-finestre .scheda-preventivo-v74__testata>.numero{grid-column:1;grid-row:1}
@@ -510,12 +476,9 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
 .etichetta-specs{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--grigio);margin-top:10px}
 @media(max-width:700px){#nota-modalita{white-space:normal}.tab-accesso{width:100%}.tab-accesso button{flex:1}}
 /* v76 posa per serramento + link accessori */
-.link-accessori{color:var(--blu);font-weight:800;text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;font:inherit}
 .posa-dettaglio{margin-top:12px;border:1px solid var(--bordo);border-radius:12px;padding:14px;background:#fbfdff}
 .posa-riga{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #e5edf5;flex-wrap:wrap}
 .posa-riga:last-child{border-bottom:0}.posa-riga input{width:130px;padding:9px;border:1px solid #b9c9d8;border-radius:8px;font-size:16px}
-.posa-calce{margin-top:10px;padding:11px 13px;border-radius:10px;background:#eef6ff;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
-.posa-calce input{width:120px;padding:8px;border:1px solid #b9c9d8;border-radius:8px}
 /* v77 accessori: scelta esplicita, nulla preselezionato */
 .scelta-prodotto{display:flex;gap:9px;align-items:flex-start;margin-top:12px;padding:11px 12px;border:1px solid var(--bordo);border-radius:10px;background:#fbfdff;font-size:14px;font-weight:750;cursor:pointer}
 .scelta-prodotto input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--blu)}
@@ -526,7 +489,6 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
 .riga-accessorio-scelta .controlli-accessorio{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .riga-accessorio-scelta.scelta-attiva{background:#f7fbff;border-radius:10px;padding-left:10px;padding-right:10px}
 /* v79 accessori scheda a se + posa pulita */
-.kit-accessori{margin-top:16px;border:1px solid var(--bordo);border-radius:14px;padding:18px;background:#fbfdff;box-shadow:0 1px 3px rgba(15,42,67,.06)}
 .kit-accessori .titolo-accessori-montaggio{margin:0 0 8px;font-size:21px;line-height:1.25;color:var(--inchiostro);text-align:left}
 .scelta-posa{color:var(--inchiostro)}
 .scelta-posa:hover{background:#f7fbff;color:var(--inchiostro)}
@@ -537,7 +499,6 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
 /* v80 card accessori snella + editor per serramento + riepilogo */
 .scheda-accessori-v80{display:flex;align-items:center;justify-content:space-between;gap:18px}
 .scheda-accessori-v80 .testo-accessori-v80{min-width:0}
-.scheda-accessori-v80 .stato-accessori-v80{margin:0;color:#435468;font-size:14px;line-height:1.45}
 .scheda-accessori-v80 .btn-accessori-v80{flex:none;width:auto;padding:11px 18px;white-space:nowrap}
 .riferimento-accessori-v80{border:1px solid #bcd7f5;background:#eff6ff;border-radius:12px;padding:14px 16px;margin:14px 0;color:var(--inchiostro)}
 .riferimento-accessori-v80 b{font-size:16px}
@@ -556,7 +517,7 @@ body.barra-prezzo-nascosta .barra-prezzo{display:none!important}
 .conversione-cm-v81{font-size:14px;color:#435468;margin-top:5px;min-height:20px}
 .btn-converti-cm-v81{width:auto;padding:8px 12px;margin-top:6px;font-size:14px}
 .badge-selezionato-v81{display:inline-block;background:#167a3a;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin-bottom:8px}
-.totale-parziale-v81{color:#8a5a00!important}
+.totale-parziale-v81{color:#8a5a00}
 /* v86: barra prezzo solo dopo inizio configurazione */
 body.barra-prezzo-nascosta{padding-bottom:28px}
 /* v84 anchor preventivo + prodotti posa SI/NO */
@@ -596,12 +557,12 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
 .dettaglio-maniglia-v91 .badge-maniglia{display:inline-block;padding:3px 9px;border-radius:999px;background:#e8f3ff;color:#0056ad;font-size:12px;font-weight:800;margin-bottom:6px}
 @media(max-width:560px){.riga-maniglia-v91{grid-template-columns:minmax(0,1fr) 68px}.miniatura-maniglia-v91{width:68px}.filtri-maniglie{grid-template-columns:1fr 1fr}.filtri-maniglie .conteggio-maniglie{grid-column:1/-1;padding:0}.dettaglio-maniglia-v91{grid-template-columns:118px minmax(0,1fr);gap:12px}.dettaglio-maniglia-v91 .foto-grande{height:128px}}
 
-/* v103 card preventivo unificata: accessori parte integrante del serramento */
+/* Card preventivo unificata: accessori parte integrante del serramento, icona sotto miniatura e titolo allineato al nome */
 #lista-finestre .scheda-preventivo-v74__accessori{margin-top:14px}
 #lista-finestre .scheda-accessori-v103{display:grid;grid-template-columns:30px 120px minmax(0,1fr);gap:16px;align-items:start;width:100%;box-sizing:border-box;margin:0;padding:14px 0 0;border:0;border-top:1px solid var(--bordo);border-radius:0;background:transparent;box-shadow:none}
-#lista-finestre .scheda-accessori-v103 .icona-accessori-v103{grid-column:2;width:120px;min-height:84px;border:1px solid var(--bordo);border-radius:8px;background:#fbfdff;color:var(--blu);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
-#lista-finestre .scheda-accessori-v103 .icona-accessori-v103 svg{width:54px;height:54px;display:block}
-#lista-finestre .scheda-accessori-v103 .testo-accessori-v103{grid-column:3;min-width:0}
+#lista-finestre .scheda-accessori-v103 .icona-accessori-v103{grid-column:2;grid-row:1;width:120px;height:120px;min-height:120px;padding:10px;box-sizing:border-box;border:1px solid var(--bordo);border-radius:8px;background:#fbfdff;color:var(--blu);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+#lista-finestre .scheda-accessori-v103 .icona-accessori-v103 svg{width:100%;height:100%;max-width:100px;max-height:100px;display:block}
+#lista-finestre .scheda-accessori-v103 .testo-accessori-v103{grid-column:3;grid-row:1;min-width:0;width:auto}
 #lista-finestre .scheda-accessori-v103 .titolo-accessori-montaggio{margin:0;font-size:17px;line-height:1.3;font-weight:800;color:var(--inchiostro)}
 #lista-finestre .scheda-accessori-v103 .righe-accessori-v103{margin-top:8px;font-size:13px;color:var(--inchiostro)}
 #lista-finestre .scheda-accessori-v103 .riga-accessorio-v103{padding:3px 0;border-bottom:1px dotted #e2e8f0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -618,23 +579,12 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
 #lista-finestre .totale-card-v103 .nota-totale-v103{margin:4px 0 0;font-size:12.5px;color:#7a5200;line-height:1.4}
 @media(max-width:700px){
  #lista-finestre .scheda-accessori-v103{grid-template-columns:72px minmax(0,1fr);gap:12px}
- #lista-finestre .scheda-accessori-v103 .icona-accessori-v103{grid-column:1;width:72px;min-height:72px}
- #lista-finestre .scheda-accessori-v103 .icona-accessori-v103 svg{width:40px;height:40px}
- #lista-finestre .scheda-accessori-v103 .testo-accessori-v103{grid-column:2}
+ #lista-finestre .scheda-accessori-v103 .icona-accessori-v103{grid-column:1;grid-row:1;width:72px;height:72px;min-height:72px;padding:6px}
+ #lista-finestre .scheda-accessori-v103 .testo-accessori-v103{grid-column:2;grid-row:1}
+ #lista-finestre .scheda-accessori-v103 .titolo-accessori-montaggio{font-size:16px}
  #lista-finestre .scheda-accessori-v103 .btn-accessori-v80{width:auto}
 }
 
-/* v104 accessori allineati: griglia identica alla testata serramento (icona sotto miniatura, titolo/prodotti allineati al nome) */
-#lista-finestre .scheda-preventivo-v74__accessori>.kit-accessori.scheda-accessori-v103{display:grid!important;grid-template-columns:30px 120px minmax(0,1fr);gap:16px;align-items:start}
-#lista-finestre .scheda-accessori-v103>.icona-accessori-v103{grid-column:2;grid-row:1;width:120px;height:120px;min-height:120px;padding:10px}
-#lista-finestre .scheda-accessori-v103>.icona-accessori-v103 svg{width:100%;height:100%;max-width:100px;max-height:100px}
-#lista-finestre .scheda-accessori-v103>.testo-accessori-v103{grid-column:3;grid-row:1;min-width:0;width:auto}
-@media(max-width:700px){
- #lista-finestre .scheda-preventivo-v74__accessori>.kit-accessori.scheda-accessori-v103{grid-template-columns:72px minmax(0,1fr);gap:12px}
- #lista-finestre .scheda-accessori-v103>.icona-accessori-v103{grid-column:1;grid-row:1;width:72px;height:72px;min-height:72px;padding:6px}
- #lista-finestre .scheda-accessori-v103>.testo-accessori-v103{grid-column:2;grid-row:1}
- #lista-finestre .scheda-accessori-v103 .titolo-accessori-montaggio{font-size:16px}
-}
 </style>
 </head>
 
@@ -649,7 +599,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=104" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=105" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1035,7 +985,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=104" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=105" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -3460,7 +3410,7 @@ function disegnaManiglie() {
   const visibili=maniglieVisibili();
   const scelta=manigliaScelta();
   menu.innerHTML="";
-  function aggiungiVoce(gruppo,m){
+  function aggiungiOpzioneManiglia(gruppo,m){
     const o=document.createElement("option");
     o.value=m.codice; o.dataset.nome=m.nome||"Maniglia"; o.dataset.codice=m.codice;
     o.dataset.sovrapprezzo="0"; // prezzo catalogo aggiunto una sola volta da supplementoManiglia()
@@ -3474,7 +3424,7 @@ function disegnaManiglie() {
   }
   [...new Set(visibili.map(function(m){return m.marca||"Altre marche";}))].forEach(function(marca){
     const g=document.createElement("optgroup");g.label=marca;
-    visibili.filter(function(m){return (m.marca||"Altre marche")===marca;}).forEach(function(m){aggiungiVoce(g,m);});
+    visibili.filter(function(m){return (m.marca||"Altre marche")===marca;}).forEach(function(m){aggiungiOpzioneManiglia(g,m);});
     menu.appendChild(g);
   });
   if(scelta){ menu.value=scelta.codice; if(menu.selectedIndex<0) menu.selectedIndex=0; }
@@ -4843,11 +4793,6 @@ function disegnaFisso(W, H, spessoreTelaio) {
   return s;
 }
 
-function esc(testo) {
-  return String(testo).replace(/[&<>"]/g, function (c) {
-    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
-  });
-}
 
 function rc(x, y, w, h, fill, rx) {
   return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx || 0) + '" fill="' + fill + '" ' + LINEA + '/>';
