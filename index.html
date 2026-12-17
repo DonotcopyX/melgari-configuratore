@@ -716,7 +716,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=120" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=121" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1164,7 +1164,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=120" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=121" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -2478,7 +2478,7 @@ function dicituraVetroSalvato(f) {
 // due o tre lastre con distanziali, satinato reso opalescente.
 function iconaSchedaVetro(scheda, titolo) {
   if (scheda.icona) {
-    return '<img src="' + scheda.icona + '" alt="' + titolo + '">';
+    return '<img src="' + esc(scheda.icona) + '" alt="' + esc(titolo) + '">';
   }
   const strati = scheda.strati === 3 ? 3 : 2;
   const xs = strati === 3 ? [28, 62, 96] : [38, 88];
@@ -2507,13 +2507,23 @@ function aggiornaSchedaVetro() {
   const menu = document.getElementById("vetro");
   if (!box || !menu) { return; }
   const codice = codiceVetroCanonico(menu.value) || menu.value;
-  const scheda = SCHEDE_VETRO[codice] || {
+  const vetroDb = vetroDaCodice(codice) || {};
+  const schedaBase = SCHEDE_VETRO[codice] || {
     descrizione: "Scheda tecnica in preparazione.",
     composizione: "",
     strati: 2,
     dati: [],
     nota: ""
   };
+  const datiDb = String(vetroDb.dati_tecnici || "").split(/\n+/).map(function(riga){
+    const p = riga.split(/:\s*/); return p.length > 1 ? [p[0].trim(), p.slice(1).join(": ").trim()] : null;
+  }).filter(Boolean);
+  const scheda = Object.assign({}, schedaBase, {
+    descrizione: vetroDb.descrizione || schedaBase.descrizione,
+    composizione: vetroDb.composizione || schedaBase.composizione,
+    dati: datiDb.length ? datiDb : schedaBase.dati,
+    icona: vetroDb.immagine_url || schedaBase.icona
+  });
   const titolo = dicituraVetro(vetroDaCodice(codice)) || "Vetro";
   const avvisoPrivacy = document.getElementById("avviso-privacy-vetro");
   if (avvisoPrivacy) {
