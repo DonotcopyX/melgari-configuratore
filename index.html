@@ -103,6 +103,11 @@ a{color:var(--blu)}
 .testa-stampa .azienda-stampa{flex:0 1 46%;font-size:12.5px;line-height:1.55;color:#44515f;min-width:0}
 .testa-stampa .azienda-stampa b{font-size:19px;color:#1d2733}
 .testa-stampa .logo-azienda-stampa{display:block;max-width:190px;max-height:82px;width:auto;height:auto;object-fit:contain;margin-bottom:6px}
+/* v114: destinatario cliente finale prima della linea blu, solo intestazione azienda */
+.testa-stampa{flex-wrap:wrap}
+.testa-stampa .destinatario-stampa{flex:1 1 100%;margin-top:4px;font-size:12.5px;line-height:1.55;color:#44515f}
+.testa-stampa .destinatario-stampa .offerta-riservata{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blu)}
+.testa-stampa .destinatario-stampa .sig-cliente{font-size:15px;font-weight:800;color:#1d2733}
 @media(max-width:700px){.griglia-intestazione,.scelta-intestazione-stampa .opzioni-intestazione{grid-template-columns:1fr}.anteprima-intestazione{flex-direction:column}}
 /* v85: preventivi salvati subito sotto il profilo */
 #preventivi-profilo{flex-basis:100%;border-top:1px solid var(--bordo);padding-top:14px;margin-top:2px}
@@ -647,7 +652,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=113" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=114" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1091,7 +1096,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=113" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=114" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -7894,6 +7899,38 @@ function datiClienteStampa() {
   };
 }
 
+function destinatarioClienteFinaleStampa() {
+  if (!usaIntestazioneAzienda()) { return null; }
+  const attivo = (typeof preventivoAttivo !== "undefined" && preventivoAttivo) ? preventivoAttivo : {};
+  const richiesta = datiClienteStampa();
+  const nome = String(attivo.cliente || richiesta.nome || "").trim();
+  const indirizzo = String(attivo.cliente_indirizzo || "").trim();
+  const telefono = String(attivo.cliente_telefono || richiesta.telefono || "").trim();
+  const email = String(attivo.cliente_email || "").trim();
+  const sitoCantiere = String(attivo.sito_cantiere || "").trim();
+  if (!nome && !indirizzo && !telefono && !email && !sitoCantiere) { return null; }
+  const blocco = document.createElement("div");
+  blocco.className = "destinatario-stampa";
+  const offerta = document.createElement("div");
+  offerta.className = "offerta-riservata";
+  offerta.textContent = "Offerta a lei riservata";
+  blocco.appendChild(offerta);
+  if (nome) {
+    const sig = document.createElement("div");
+    sig.className = "sig-cliente";
+    sig.textContent = /^(sig\.?|sig\.ra|signor|signora|ditta|spett\.?le)\b/i.test(nome) ? nome : "Sig. " + nome;
+    blocco.appendChild(sig);
+  }
+  [indirizzo,
+   [telefono ? "Tel. " + telefono : "", email].filter(Boolean).join(" · "),
+   sitoCantiere ? "Sito cantiere: " + sitoCantiere : ""].filter(Boolean).forEach(function (riga) {
+    const div = document.createElement("div");
+    div.textContent = riga;
+    blocco.appendChild(div);
+  });
+  return blocco;
+}
+
 function intestazioneStampa(riferimento, titoloDoc) {
   const cliente = datiClienteStampa();
   const testa = document.createElement("div");
@@ -7936,19 +7973,23 @@ function intestazioneStampa(riferimento, titoloDoc) {
   ];
   if (typeof preventivoAttivo !== "undefined" && preventivoAttivo) {
     righe.push("Preventivo: " + preventivoAttivo.nome);
-    if (preventivoAttivo.cliente) { righe.push("Cliente: " + preventivoAttivo.cliente); }
-    if (preventivoAttivo.cliente_indirizzo) { righe.push("Indirizzo cliente: " + preventivoAttivo.cliente_indirizzo); }
-    if (preventivoAttivo.cliente_telefono) { righe.push("Telefono cliente: " + preventivoAttivo.cliente_telefono); }
-    if (preventivoAttivo.cliente_email) { righe.push("Email cliente: " + preventivoAttivo.cliente_email); }
-    if (preventivoAttivo.sito_cantiere) { righe.push("Sito cantiere: " + preventivoAttivo.sito_cantiere); }
+    if (!usaIntestazioneAzienda()) {
+      if (preventivoAttivo.cliente) { righe.push("Cliente: " + preventivoAttivo.cliente); }
+      if (preventivoAttivo.cliente_indirizzo) { righe.push("Indirizzo cliente: " + preventivoAttivo.cliente_indirizzo); }
+      if (preventivoAttivo.cliente_telefono) { righe.push("Telefono cliente: " + preventivoAttivo.cliente_telefono); }
+      if (preventivoAttivo.cliente_email) { righe.push("Email cliente: " + preventivoAttivo.cliente_email); }
+      if (preventivoAttivo.sito_cantiere) { righe.push("Sito cantiere: " + preventivoAttivo.sito_cantiere); }
+    }
   }
-  if (cliente.nome && !(preventivoAttivo && preventivoAttivo.cliente)) { righe.push("Cliente: " + cliente.nome); }
+  if (!usaIntestazioneAzienda() && cliente.nome && !(preventivoAttivo && preventivoAttivo.cliente)) { righe.push("Cliente: " + cliente.nome); }
   righe.forEach(function (riga) {
     const div = document.createElement("div");
     div.textContent = riga;
     dati.appendChild(div);
   });
   testa.appendChild(dati);
+  const destinatario = destinatarioClienteFinaleStampa();
+  if (destinatario) { testa.appendChild(destinatario); }
   return testa;
 }
 
@@ -7982,6 +8023,15 @@ function totaleEvidenza(etichetta, importoTesto) {
 }
 
 function recapitiStampa() {
+  if (usaIntestazioneAzienda()) {
+    if (preventivoAttivo && preventivoAttivo.note) {
+      const recNote = document.createElement("div");
+      recNote.className = "recapiti-scheda";
+      recNote.textContent = "Note preventivo: " + preventivoAttivo.note;
+      return recNote;
+    }
+    return null;
+  }
   const cliente = datiClienteStampa();
   const righe = [];
   if (preventivoAttivo && (preventivoAttivo.cliente || preventivoAttivo.cliente_indirizzo || preventivoAttivo.sito_cantiere)) {
