@@ -568,6 +568,15 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
 .riga-accessorio-scelta{align-items:flex-start}
 .riga-accessorio-scelta .controlli-accessorio{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .riga-accessorio-scelta.scelta-attiva{background:#f7fbff;border-radius:10px;padding-left:10px;padding-right:10px}
+/* v139: blocco posa/materiali sempre visibile, disabilitato a preventivo vuoto */
+.avviso-vuoto-v139{margin:0 0 14px;padding:13px 15px;border:2px dashed #94a3b8;border-radius:12px;background:#f8fafc;color:#334155;line-height:1.55}
+.scelta-posa.disabilitata-v139{opacity:.62;background:#f8fafc}
+.scelta-posa button:disabled,.posa-si-no-v84 button:disabled{cursor:not-allowed;opacity:.65}
+.materiali-vuoto-v139{margin-top:16px;border:1px solid var(--col-materiali);border-radius:12px;padding:16px;background:#fffdf7}
+.materiali-vuoto-v139 h3{margin:0 0 6px;color:#8a5a00}
+.materiali-vuoto-v139 .gruppi-materiali-v139{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.materiali-vuoto-v139 .gruppi-materiali-v139 span{border:1px solid #e7cf9a;background:#fdf3e0;color:#7a5200;border-radius:999px;padding:7px 12px;font-weight:750}
+.materiali-vuoto-v139 button:disabled{cursor:not-allowed;opacity:.6}
 /* v79 accessori scheda a se + posa pulita */
 .kit-accessori .titolo-accessori-montaggio{margin:0 0 8px;font-size:21px;line-height:1.25;color:var(--inchiostro);text-align:left}
 .scelta-posa{color:var(--inchiostro)}
@@ -787,7 +796,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=138" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=139" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1284,7 +1293,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=138" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=139" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -2390,7 +2399,15 @@ function aggiornaBadgePrezzoV125() {
   if (!parziale && typeof manigliaPrezzoMancante === "function" && manigliaPrezzoMancante()) { parziale = true; }
   if (!parziale && window.misuraNonStandardCorrente) { parziale = true; }
   const badge = [["Prezzi IVA esclusa", "avviso"]];
-  if (posa.scelta === "autogestione") {
+  let preventivoVuotoV139 = false;
+  try { preventivoVuotoV139 = !(typeof cantiere !== "undefined" && cantiere && cantiere.length); } catch (e) { preventivoVuotoV139 = true; }
+  if (preventivoVuotoV139 && posa.scelta === "autogestione") {
+    badge.push(["Posa a carico del cliente · attiva dopo il primo serramento", "avviso"]);
+  } else if (preventivoVuotoV139 && posa.scelta === "melgari") {
+    badge.push(["Posa Melgari scelta · costo dopo il primo serramento", "avviso"]);
+  } else if (preventivoVuotoV139) {
+    badge.push(["Posa da scegliere dopo il primo serramento · non inclusa nel totale", "avviso"]);
+  } else if (posa.scelta === "autogestione") {
     badge.push(["Posa a carico del cliente · esclusa dal totale", "ok"]);
   } else if (posa.scelta === "melgari" && Number(posa.mancanti) > 0) {
     badge.push(["Posa Melgari da confermare · totale parziale", "avviso"]);
@@ -10312,29 +10329,49 @@ function righeVoci(titolo,lista,tipo){
 function nomeFinestraPosa(f,i){return (f.nome||("Serramento "+(i+1)))+" · "+(f.modello||"")+" "+f.larghezza+"×"+f.altezza+" mm";}
 function bloccoPosaHtml(){
   const e=extra();
-  if(!cantiere.length&&!e.altro.length&&!e.accessori.length)return "";
-  let h="<div class='blocco-extra'><span class='etichetta-sezione-v116 etichetta-posa'>Posa e normativa</span><h3 style='margin-top:0'>Posa</h3><div class='scelte-posa'>";
-  h+="<div class='scelta-posa scelta-posa-cliente-v84"+(e.posaScelta==="autogestione"?" attiva":"")+"'>"+
-    "<button type='button' aria-pressed='"+(e.posaScelta==="autogestione")+"' class='posa-main-v84' data-posa='autogestione'>"+
+  const vuoto=!cantiere.length;
+  const dis=vuoto?" disabled aria-disabled='true'":"";
+  let h="<div class='blocco-extra'><span class='etichetta-sezione-v116 etichetta-posa'>Posa e normativa</span><h3 style='margin-top:0'>Posa</h3>";
+  if(vuoto){
+    h+="<div class='avviso-vuoto-v139' role='note'><b>Preventivo ancora vuoto.</b> Qui sotto vedi già le scelte di posa e i materiali di montaggio, ma sono <b>disabilitati</b>: aggiungi almeno un serramento al preventivo e si attivano subito. Nessun costo di posa o materiale è incluso nel totale finché il preventivo è vuoto.</div>";
+  }
+  h+="<div class='scelte-posa'>";
+  h+="<div class='scelta-posa scelta-posa-cliente-v84"+(e.posaScelta==="autogestione"?" attiva":"")+(vuoto?" disabilitata-v139":"")+"'>"+
+    "<button type='button'"+dis+" aria-pressed='"+(e.posaScelta==="autogestione")+"' class='posa-main-v84' data-posa='autogestione'>"+
     (e.posaScelta==="autogestione"?"<span class='badge-selezionato-v81'>✓ Selezionato</span><br>":"")+
-    "<b>Posa a carico del cliente</b><br><span class='nota'>Nessun costo di posa Melgari.</span>"+
-    "<span class='posa-domanda-v84'>Vuoi anche i prodotti per la posa?</span></button>"+
-    "<div class='posa-si-no-v84' role='group' aria-label='Vuoi anche i prodotti per la posa?'>"+
-    "<button type='button' aria-pressed='"+(e.posaProdotti==="si")+"' class='"+(e.posaProdotti==="si"?"attivo":"")+"' data-posa-prodotti='si'>SÌ</button>"+
-    "<button type='button' aria-pressed='"+(e.posaProdotti==="no")+"' class='"+(e.posaProdotti==="no"?"attivo":"")+"' data-posa-prodotti='no'>NO</button>"+
-    "</div></div>";
-  const mancantiPosa=posaMancanti(), totalePosaCard=cantiere.reduce(function(a,f){const c=costoPosaFinestra(f);return a+(c===null?0:c);},0);
-  const sintesiPosa=!cantiere.length?"<span class='costo-posa-card-v131'>Aggiungi un serramento per vedere il costo.</span>":(mancantiPosa?"<span class='costo-posa-card-v131 mancante'>⚠ Costo posa non impostato in Admin: il totale non cambia finché Melgari non lo inserisce.</span>":"<span class='costo-posa-card-v131'>+ "+formatoEuro(totalePosaCard)+" nel totale ("+cantiere.length+" serrament"+(cantiere.length===1?"o":"i")+")</span>");
-  h+="<button type='button' aria-pressed='"+(e.posaScelta==="melgari")+"' class='scelta-posa"+(e.posaScelta==="melgari"?" attiva":"")+"' data-posa='melgari'>"+(e.posaScelta==="melgari"?"<span class='badge-selezionato-v81'>✓ Selezionato</span><br>":"")+"<b>Posa Melgari</b><br><span class='nota'>Costo diverso per ogni serramento: una piccola finestra non costa come una portafinestra a tre ante.</span>"+sintesiPosa+"</button>";
+    "<b>Posa a carico del cliente</b><br><span class='nota'>Nessun costo di posa Melgari: installi tu o il tuo installatore.</span>"+
+    (e.posaScelta==="autogestione"?"<span class='posa-domanda-v84'>Vuoi anche i prodotti per la posa?</span>":"<span class='posa-domanda-v84'>Se la scegli, ti chiederemo se vuoi anche i prodotti per la posa.</span>")+"</button>";
+  /* v139: SÌ/NO solo con posa a carico del cliente selezionata */
+  if(e.posaScelta==="autogestione"){
+    h+="<div class='posa-si-no-v84' role='group' aria-label='Vuoi anche i prodotti per la posa?'>"+
+    "<button type='button'"+dis+" aria-pressed='"+(e.posaProdotti==="si")+"' class='"+(e.posaProdotti==="si"?"attivo":"")+"' data-posa-prodotti='si'>SÌ</button>"+
+    "<button type='button'"+dis+" aria-pressed='"+(e.posaProdotti==="no")+"' class='"+(e.posaProdotti==="no"?"attivo":"")+"' data-posa-prodotti='no'>NO</button>"+
+    "</div>";
+  }
   h+="</div>";
-  if(e.posaScelta==="melgari"){
+  const mancantiPosa=posaMancanti(), totalePosaCard=cantiere.reduce(function(a,f){const c=costoPosaFinestra(f);return a+(c===null?0:c);},0);
+  const sintesiPosa=vuoto?"<span class='costo-posa-card-v131'>Si attiva dopo il primo serramento: il costo dipende da tipologia e numero di serramenti.</span>":(mancantiPosa?"<span class='costo-posa-card-v131 mancante'>⚠ Costo posa non impostato in Admin: il totale non cambia finché Melgari non lo inserisce.</span>":"<span class='costo-posa-card-v131'>+ "+formatoEuro(totalePosaCard)+" nel totale ("+cantiere.length+" serrament"+(cantiere.length===1?"o":"i")+")</span>");
+  h+="<button type='button'"+dis+" aria-pressed='"+(e.posaScelta==="melgari")+"' class='scelta-posa"+(e.posaScelta==="melgari"?" attiva":"")+(vuoto?" disabilitata-v139":"")+"' data-posa='melgari'>"+(e.posaScelta==="melgari"?"<span class='badge-selezionato-v81'>✓ Selezionato</span><br>":"")+"<b>Posa Melgari</b><br><span class='nota'>Costo diverso per ogni serramento: una piccola finestra non costa come una portafinestra a tre ante.</span>"+sintesiPosa+"</button>";
+  h+="</div>";
+  if(e.posaScelta==="melgari"&&!vuoto){
     h+="<div class='posa-dettaglio'><b>Costi di posa Melgari</b><p class='nota'>Un costo per ogni serramento, impostato da Melgari secondo la tipologia. Compare qui sotto e nel consuntivo totale.</p>";
     cantiere.forEach(function(f,i){const c=costoPosaFinestra(f);
       h+="<div class='posa-riga'><span>"+esc(nomeFinestraPosa(f,i))+"</span><b>"+(c===null?"Costo posa da confermare":formatoEuro(c))+"</b></div>";});
     if(posaMancanti())h+="<div class='avviso-posa-v131' role='alert'><b>⚠ Posa Melgari selezionata, ma il totale non è cambiato:</b> manca il costo in Admin per "+posaMancanti()+" serrament"+(posaMancanti()===1?"o":"i")+". Il totale resta parziale e non include la posa. In <b>Admin → Catalogo e posa → Posa Melgari</b> inserisci almeno il costo generico (oppure finestra / portafinestra / tre ante), salva e ricarica il configuratore."+(erroreImpostazioniPosa?"<br><span class='nota'>Diagnosi: "+esc(erroreImpostazioniPosa)+". Se serve, esegui supabase-posa-v131.sql.</span>":"")+"</div>";
     h+="<div class='riga-extra'><span><b>Totale posa Melgari</b></span><b>"+formatoEuro(totalePosa())+"</b></div></div>";
   }
-  h+=righeVoci("Altro",e.altro,"altro")+righeVoci("Accessori di montaggio",e.accessori,"accessori");
+  h+=righeVoci("Altro",e.altro,"altro");
+  if(e.accessori.length){
+    h+=righeVoci("Accessori di montaggio",e.accessori,"accessori");
+  }else{
+    h+="<div class='materiali-vuoto-v139'><span class='etichetta-sezione-v116' style='background:#fdf3e0;color:#8a5a00'>Materiali di posa</span>"+
+      "<h3>Accessori di montaggio</h3>"+
+      "<p class='nota' style='margin:0'>"+(vuoto?"Schiuma, nastri, siliconi, adesivo MS e viti turbo: li sceglierai per ogni serramento, con quantità suggerite su perimetro e fissaggi. <b>Prima aggiungi un serramento</b>: senza misure non possiamo suggerire quantità sensate.":"Nessun prodotto selezionato. Scegli i materiali per ogni serramento: quantità suggerite su perimetro e fissaggi, nessun prodotto preselezionato.")+"</p>"+
+      "<div class='gruppi-materiali-v139'><span>Sigillatura</span><span>Fissaggio</span></div>"+
+      (vuoto?"<button type='button' class='btn-secondario-pagina' disabled aria-disabled='true' style='width:auto;padding:11px 18px'>Accessori di montaggio → (dopo il primo serramento)</button>"
+             :"<button type='button' class='btn-secondario-pagina' data-vai-accessori='1' style='width:auto;padding:11px 18px'>Accessori di montaggio →</button>")+
+      "</div>";
+  }
   return h+"</div>";
 }
 function collegaExtra(cont){
@@ -10671,7 +10708,7 @@ collegaKit();
 </script>
 
 
-<!-- v137 elimina preventivo vuoto Privato: conferma in pagina senza confirm(), segnaposto vuoto dopo eliminazione ultimo preventivo NON salvato in archivio (prima ricompariva identico), account senza righe non crea preventivo vuoto salvato. v136 correzione Alberto: costo beni significativi = listino serramenti -60% (default Admin sconto costo beni 60%, costo = 40% del listino), ricarico residuo in prestazione/altri costi. v134 IVA mista solo Privato con Posa Melgari, altrimenti 22%; Business sempre 22% senza autocertificazione; sconto finale Admin Privati 37% / Business 40% in preventivo, riepilogo e stampa. v133 costo beni significativi = prezzo vendita serramenti meno sconto Admin, ricarico in prestazione/altri costi. v132 Applica IVA visibile: box statico sotto totale, chiusura immediata modale, scroll al totale IVA inclusa. v130 Applica IVA al preventivo: scelte persistite per preventivo, totale IVA inclusa in preventivo/riepilogo/stampa, stima da validare in amministrazione -->
+<!-- v139 blocco posa/materiali sempre visibile anche a preventivo vuoto Privato/guest/Business: scelte disabilitate ed esplicative finché non c'è un serramento, badge posa coerente (niente 'inclusa' a vuoto), SÌ/NO prodotti solo con posa a carico del cliente selezionata. v137 elimina preventivo vuoto Privato: conferma in pagina senza confirm(), segnaposto vuoto dopo eliminazione ultimo preventivo NON salvato in archivio (prima ricompariva identico), account senza righe non crea preventivo vuoto salvato. v136 correzione Alberto: costo beni significativi = listino serramenti -60% (default Admin sconto costo beni 60%, costo = 40% del listino), ricarico residuo in prestazione/altri costi. v134 IVA mista solo Privato con Posa Melgari, altrimenti 22%; Business sempre 22% senza autocertificazione; sconto finale Admin Privati 37% / Business 40% in preventivo, riepilogo e stampa. v133 costo beni significativi = prezzo vendita serramenti meno sconto Admin, ricarico in prestazione/altri costi. v132 Applica IVA visibile: box statico sotto totale, chiusura immediata modale, scroll al totale IVA inclusa. v130 Applica IVA al preventivo: scelte persistite per preventivo, totale IVA inclusa in preventivo/riepilogo/stampa, stima da validare in amministrazione -->
 <style>
 .link-applica-iva-v128{background:none;border:0;padding:0;color:#0066cc;font:inherit;font-weight:800;cursor:pointer;text-decoration:underline}
 .modale-iva-v128{max-width:760px;max-height:92vh;overflow:auto;text-align:left}
