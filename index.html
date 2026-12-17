@@ -558,7 +558,7 @@ body.modalita-privato .scheda-vetro-dato:nth-child(n+3){display:none}
 /* v76 posa per serramento + link accessori */
 .posa-dettaglio{margin-top:12px;border:1px solid var(--bordo);border-radius:12px;padding:14px;background:#fbfdff}
 .posa-riga{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #e5edf5;flex-wrap:wrap}
-.posa-riga:last-child{border-bottom:0}.posa-riga input{width:130px;padding:9px;border:1px solid #b9c9d8;border-radius:8px;font-size:16px}
+.posa-riga:last-child{border-bottom:0}.avviso-posa-v131{margin-top:12px;padding:13px 15px;border:2px solid #d97706;border-radius:12px;background:#fff7e0;color:#713f12;line-height:1.5}.costo-posa-card-v131{display:block;margin-top:10px;font-weight:850}.costo-posa-card-v131.mancante{color:#b45309}.posa-riga input{width:130px;padding:9px;border:1px solid #b9c9d8;border-radius:8px;font-size:16px}
 /* v77 accessori: scelta esplicita, nulla preselezionato */
 .scelta-prodotto{display:flex;gap:9px;align-items:flex-start;margin-top:12px;padding:11px 12px;border:1px solid var(--bordo);border-radius:10px;background:#fbfdff;font-size:14px;font-weight:750;cursor:pointer}
 .scelta-prodotto input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--blu)}
@@ -787,7 +787,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=129" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=131" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1283,7 +1283,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=129" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=131" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -7362,7 +7362,8 @@ function salvaBozzaOspiteV125() {
     cliente: attivo.cliente || "",
     note: attivo.note || "",
     configurazione: copiaProfonda(cantiere),
-    extra: copiaProfonda(attivo.extra || null)
+    extra: copiaProfonda(attivo.extra || null),
+    iva: copiaProfonda(attivo.iva || null)
   });
 }
 function leggiBozzaOspiteV125() {
@@ -7384,7 +7385,8 @@ function ripristinaBozzaOspiteV125() {
     cliente: bozza.cliente || "",
     note: bozza.note || "",
     configurazione: copiaProfonda(bozza.configurazione),
-    extra: copiaProfonda(bozza.extra || null)
+    extra: copiaProfonda(bozza.extra || null),
+    iva: copiaProfonda(bozza.iva || null)
   }, 0);
   preventivi = [preventivoAttivo];
   cantiere = preventivoAttivo.configurazione;
@@ -7410,7 +7412,8 @@ function preparaMigrazioneOspiteV125(utenteId) {
       cliente: attivo.cliente || "",
       note: attivo.note || "",
       configurazione: copiaProfonda(cantiere),
-      extra: copiaProfonda(attivo.extra || null)
+      extra: copiaProfonda(attivo.extra || null),
+      iva: copiaProfonda(attivo.iva || null)
     };
   } else if (!pendenteGiaEsistente) {
     const bozza = leggiBozzaOspiteV125();
@@ -7420,7 +7423,8 @@ function preparaMigrazioneOspiteV125(utenteId) {
         cliente: bozza.cliente || "",
         note: bozza.note || "",
         configurazione: copiaProfonda(bozza.configurazione),
-        extra: copiaProfonda(bozza.extra || null)
+        extra: copiaProfonda(bozza.extra || null),
+        iva: copiaProfonda(bozza.iva || null)
       };
     }
   }
@@ -7530,7 +7534,8 @@ async function applicaMigrazioneOspiteV125(scelta) {
           cliente: pendente.cliente || "",
           note: pendente.note || "",
           configurazione: configurazione,
-          extra: copiaProfonda(pendente.extra || null)
+          extra: copiaProfonda(pendente.extra || null),
+          iva: copiaProfonda(pendente.iva || null)
         }, preventivi.length);
         if (segnaposto) {
           preventivi = preventivi.filter(function (p) { return p !== segnaposto; });
@@ -7551,6 +7556,7 @@ async function applicaMigrazioneOspiteV125(scelta) {
           (Array.isArray(destinazione.configurazione) ? destinazione.configurazione : []);
         destinazione.configurazione = base.concat(configurazione);
         destinazione.extra = unisciExtraV125(destinazione.extra, pendente.extra);
+        if (!destinazione.iva && pendente.iva) { destinazione.iva = copiaProfonda(pendente.iva); }
       }
       migrazioneApplicataInMemoriaV125 = true;
       pendente.applicataInMemoria = true;
@@ -7840,6 +7846,9 @@ function normalizzaPreventivo(riga, indice) {
       (r.configurazione && Array.isArray(r.configurazione.serramenti) ? r.configurazione.serramenti : []),
     extra: (r.extra && typeof r.extra === "object") ? r.extra :
       (r.configurazione && !Array.isArray(r.configurazione) && r.configurazione.extra ? r.configurazione.extra : null),
+    iva: (r.iva_scelte && typeof r.iva_scelte === "object") ? r.iva_scelte :
+      (r.iva && typeof r.iva === "object" ? r.iva :
+      (r.configurazione && !Array.isArray(r.configurazione) && r.configurazione.iva ? r.configurazione.iva : null)),
     created_at: r.created_at || null,
     updated_at: r.updated_at || r.created_at || null
   };
@@ -8152,7 +8161,8 @@ async function duplicaPreventivo(preventivo) {
     note: preventivo.note,
     stato: "bozza",
     configurazione: copiaProfonda(preventivo === preventivoAttivo ? cantiere : preventivo.configurazione),
-    extra: copiaProfonda(preventivo.extra || null)
+    extra: copiaProfonda(preventivo.extra || null),
+    iva: copiaProfonda(preventivo.iva || null)
   }, preventivi.length);
   preventivi.unshift(copia);
   await attivaPreventivo(copia);
@@ -8689,7 +8699,8 @@ function payloadPreventivo(preventivo, configurazione, livello, conProprietario)
       telefono: preventivo.cliente_telefono || "", email: preventivo.cliente_email || "",
       sitoCantiere: preventivo.sito_cantiere || "" },
     metaPreventivo: { nome: preventivo.nome || "", cliente: preventivo.cliente || "",
-      note: preventivo.note || "" } } };
+      note: preventivo.note || "" },
+    iva: copiaProfonda(preventivo.iva || null) } };
   if (livello >= 1) { payload.nome = preventivo.nome; }
   if (livello >= 2) {
     payload.cliente = preventivo.cliente || null;
@@ -8698,6 +8709,7 @@ function payloadPreventivo(preventivo, configurazione, livello, conProprietario)
   }
   if (livello >= 3) { payload.updated_at = new Date().toISOString(); }
   if (conProprietario && utenteCorrente) { payload.user_id = utenteCorrente.id; }
+  if (livello >= 5) { payload.iva_scelte = copiaProfonda(preventivo.iva || null); }
   if (livello >= 4) {
     payload.cliente_indirizzo = preventivo.cliente_indirizzo || null;
     payload.cliente_telefono = preventivo.cliente_telefono || null;
@@ -8713,7 +8725,7 @@ async function scriviPreventivo(preventivo, configurazione) {
   // restituisce la riga. Senza RPC, fallback diretto con user_id esplicito:
   // prima il payload non lo includeva, quindi insert/claim potevano fallire
   // per RLS/default e F5 ritrovava le vecchie righe.
-  const payloadCompleto = payloadPreventivo(preventivo, configurazione, 4, true);
+  const payloadCompleto = payloadPreventivo(preventivo, configurazione, 5, true);
   try {
     const rpc = await supabaseClient.rpc("salva_preventivo_melgari", {
       p_id: preventivo.id || null,
@@ -8734,7 +8746,7 @@ async function scriviPreventivo(preventivo, configurazione) {
   let ultimoErrore = null;
   let aggiornamentoVuoto = false;
   for (const conProprietario of [true, false]) {
-    for (let livello = 4; livello >= 0; livello--) {
+    for (let livello = 5; livello >= 0; livello--) {
       const payload = payloadPreventivo(preventivo, configurazione, livello, conProprietario);
       let risultato;
       if (preventivo.id && !aggiornamentoVuoto) {
@@ -8816,6 +8828,7 @@ async function salvaCantiere() {
 
 async function leggiPreventiviDatabase() {
   const tentativi = [
+    { colonne: "id, configurazione, nome, cliente, cliente_indirizzo, cliente_telefono, cliente_email, sito_cantiere, note, stato, iva_scelte, created_at, updated_at", ordine: "updated_at" },
     { colonne: "id, configurazione, nome, cliente, cliente_indirizzo, cliente_telefono, cliente_email, sito_cantiere, note, stato, created_at, updated_at", ordine: "updated_at" },
     { colonne: "id, configurazione, nome, cliente, note, stato, created_at, updated_at", ordine: "updated_at" },
     { colonne: "id, configurazione, nome, cliente, note, stato, created_at", ordine: "created_at" },
@@ -10012,12 +10025,12 @@ caricaManiglieDb();
 /* ===== v64-v67: Altro Business, accessori sigillatura/fissaggio, posa, viti Würth ===== */
 (function(){
 "use strict";
-let catalogoAltro=[], catalogoAccessori=[], impostazioniPosa=null, cataloghiCaricati=false;
+let catalogoAltro=[], catalogoAccessori=[], impostazioniPosa=null, cataloghiCaricati=false, erroreImpostazioniPosa=null;
 function extraVuoto(){return {altro:[],accessori:[],posaScelta:null,posaProdotti:null};}
 function extra(){ const p=sincronizzaPreventivoAttivo(); if(!p.extra||typeof p.extra!=="object")p.extra=extraVuoto();
   if(!Array.isArray(p.extra.altro))p.extra.altro=[]; if(!Array.isArray(p.extra.accessori))p.extra.accessori=[]; return p.extra; }
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function numeroPosa(v){ if(v===null||v===undefined||v==="")return null; const n=Number(v); return isFinite(n)&&n>=0?n:null; }
+function numeroPosa(v){ if(v===null||v===undefined||v==="")return null; const n=Number(String(v).trim().replace(/\s/g,"").replace(",",".")); return isFinite(n)&&n>=0?n:null; }
 function prezzoPosa(){ return impostazioniPosa?numeroPosa(impostazioniPosa.prezzo_posa_serramento):null; }
 function costoPosaPredefinito(f){ if(!impostazioniPosa)return null;
   const ante=anteFinestra(f), porta=[13,18,19].indexOf(Number(f.modelloId))!==-1;
@@ -10040,7 +10053,7 @@ function totaleParziale(){const e=extra();return vociPrezzoMancante(e.altro)||vo
   (e.posaScelta==="melgari"&&posaMancanti()>0);}
 window.totaleExtraV64=totaleExtra;
 window.totaleParzialeV125=totaleParziale;
-window.statoPosaV125=function(){const e=extra();return {scelta:e.posaScelta||null,mancanti:e.posaScelta==="melgari"?posaMancanti():0,totale:totalePosa()};};
+window.statoPosaV125=function(){const e=extra();return {scelta:e.posaScelta||null,mancanti:e.posaScelta==="melgari"?posaMancanti():0,totale:totalePosa(),impostazioniCaricate:!!impostazioniPosa,erroreImpostazioni:erroreImpostazioniPosa};};
 function prezzoAccessorio(p){ if(!p||p.prezzo===null||p.prezzo===undefined||p.prezzo==="")return null; const n=Number(p.prezzo); return isFinite(n)&&n>=0?n:null; }
 function testoPrezzoAccessorio(p){ const n=prezzoAccessorio(p); return n===null?"Prezzo da confermare":formatoEuro(n); }
 /* v99 nastri a rotolo: schede ufficiali Würth VKP PLUS 20 mm fuga 4-7 = rotolo 8 m;
@@ -10151,8 +10164,8 @@ async function caricaCataloghi(){
       supabaseClient.from("accessori_montaggio").select("*").eq("attivo",true).order("ordine").order("id"),
       supabaseClient.from("impostazioni_posa").select("*").eq("id",1).maybeSingle()]);
     catalogoAltro=a.error?[]:(a.data||[]); catalogoAccessori=b.error?[]:(b.data||[]).map(arricchisciAccessorio);
-    impostazioniPosa=c.error?null:c.data;
-  }catch(e){catalogoAltro=[];catalogoAccessori=[];impostazioniPosa=null;}
+    impostazioniPosa=c.error?null:c.data; erroreImpostazioniPosa=c.error?(c.error.message||c.error.code||"impostazioni posa non leggibili"):null; if(!c.error&&!c.data)erroreImpostazioniPosa="riga costi posa (id 1) assente in Admin";
+  }catch(e){catalogoAltro=[];catalogoAccessori=[];impostazioniPosa=null;erroreImpostazioniPosa=(e&&e.message)||"impostazioni posa non leggibili";}
   cataloghiCaricati=true; disegnaCataloghi(); aggiornaExtraUI();
 }
 function schedaCatalogo(p,tipo){
@@ -10246,13 +10259,15 @@ function bloccoPosaHtml(){
     "<button type='button' aria-pressed='"+(e.posaProdotti==="si")+"' class='"+(e.posaProdotti==="si"?"attivo":"")+"' data-posa-prodotti='si'>SÌ</button>"+
     "<button type='button' aria-pressed='"+(e.posaProdotti==="no")+"' class='"+(e.posaProdotti==="no"?"attivo":"")+"' data-posa-prodotti='no'>NO</button>"+
     "</div></div>";
-  h+="<button type='button' aria-pressed='"+(e.posaScelta==="melgari")+"' class='scelta-posa"+(e.posaScelta==="melgari"?" attiva":"")+"' data-posa='melgari'>"+(e.posaScelta==="melgari"?"<span class='badge-selezionato-v81'>✓ Selezionato</span><br>":"")+"<b>Posa Melgari</b><br><span class='nota'>Costo diverso per ogni serramento: una piccola finestra non costa come una portafinestra a tre ante.</span></button>";
+  const mancantiPosa=posaMancanti(), totalePosaCard=cantiere.reduce(function(a,f){const c=costoPosaFinestra(f);return a+(c===null?0:c);},0);
+  const sintesiPosa=!cantiere.length?"<span class='costo-posa-card-v131'>Aggiungi un serramento per vedere il costo.</span>":(mancantiPosa?"<span class='costo-posa-card-v131 mancante'>⚠ Costo posa non impostato in Admin: il totale non cambia finché Melgari non lo inserisce.</span>":"<span class='costo-posa-card-v131'>+ "+formatoEuro(totalePosaCard)+" nel totale ("+cantiere.length+" serrament"+(cantiere.length===1?"o":"i")+")</span>");
+  h+="<button type='button' aria-pressed='"+(e.posaScelta==="melgari")+"' class='scelta-posa"+(e.posaScelta==="melgari"?" attiva":"")+"' data-posa='melgari'>"+(e.posaScelta==="melgari"?"<span class='badge-selezionato-v81'>✓ Selezionato</span><br>":"")+"<b>Posa Melgari</b><br><span class='nota'>Costo diverso per ogni serramento: una piccola finestra non costa come una portafinestra a tre ante.</span>"+sintesiPosa+"</button>";
   h+="</div>";
   if(e.posaScelta==="melgari"){
     h+="<div class='posa-dettaglio'><b>Costi di posa Melgari</b><p class='nota'>Un costo per ogni serramento, impostato da Melgari secondo la tipologia. Compare qui sotto e nel consuntivo totale.</p>";
     cantiere.forEach(function(f,i){const c=costoPosaFinestra(f);
       h+="<div class='posa-riga'><span>"+esc(nomeFinestraPosa(f,i))+"</span><b>"+(c===null?"Costo posa da confermare":formatoEuro(c))+"</b></div>";});
-    if(posaMancanti())h+="<p class='nota'>"+posaMancanti()+" costo/i posa da confermare: finché mancano, il totale è parziale.</p>";
+    if(posaMancanti())h+="<div class='avviso-posa-v131' role='alert'><b>⚠ Posa Melgari selezionata, ma il totale non è cambiato:</b> manca il costo in Admin per "+posaMancanti()+" serrament"+(posaMancanti()===1?"o":"i")+". Il totale resta parziale e non include la posa. In <b>Admin → Catalogo e posa → Posa Melgari</b> inserisci almeno il costo generico (oppure finestra / portafinestra / tre ante), salva e ricarica il configuratore."+(erroreImpostazioniPosa?"<br><span class='nota'>Diagnosi: "+esc(erroreImpostazioniPosa)+". Se serve, esegui supabase-posa-v131.sql.</span>":"")+"</div>";
     h+="<div class='riga-extra'><span><b>Totale posa Melgari</b></span><b>"+formatoEuro(totalePosa())+"</b></div></div>";
   }
   h+=righeVoci("Altro",e.altro,"altro")+righeVoci("Accessori di montaggio",e.accessori,"accessori");
@@ -10266,7 +10281,12 @@ function collegaExtra(cont){
   cont.querySelectorAll("[data-posa]").forEach(function(b){b.addEventListener("click",function(){
     extra().posaScelta=b.dataset.posa; if(b.dataset.posa==="melgari")extra().posaProdotti=null;
     salvaCantiere(); mostraCantiere();
-    if(document.getElementById("pagina-riepilogo").style.display!=="none")disegnaRiepilogo(); });});
+    if(window.renderIvaV130)window.renderIvaV130();
+    if(document.getElementById("pagina-riepilogo").style.display!=="none")disegnaRiepilogo();
+    if(b.dataset.posa==="melgari"){
+      if(posaMancanti())messaggioUtente("⚠ Posa Melgari selezionata, ma costo non impostato in Admin: totale invariato e parziale. Inserisci il costo posa in Admin → Catalogo e posa → Posa Melgari.",true);
+      else messaggioUtente("✓ Posa Melgari inclusa nel totale: +"+formatoEuro(totalePosa())+". Totale preventivo "+formatoEuro(totaleCantiere())+" IVA esclusa"+(window.ivaApplicataV130&&window.ivaApplicataV130()?" · totale IVA inclusa aggiornato":"")+".");
+    }else messaggioUtente("Posa a carico del cliente selezionata: nessun costo di posa Melgari nel totale."); });});
   cont.querySelectorAll("[data-posa-prodotti]").forEach(function(b){b.addEventListener("click",function(ev){
     ev.stopPropagation();
     const e=extra(); e.posaScelta="autogestione"; e.posaProdotti=b.dataset.posaProdotti;
@@ -10585,12 +10605,18 @@ collegaKit();
 </script>
 
 
-<!-- v128 Applica IVA: wizard fiscale esplorativo, stima da validare in amministrazione -->
+<!-- v130 Applica IVA al preventivo: scelte persistite per preventivo, totale IVA inclusa in preventivo/riepilogo/stampa, stima da validare in amministrazione -->
 <style>
 .link-applica-iva-v128{background:none;border:0;padding:0;color:#0066cc;font:inherit;font-weight:800;cursor:pointer;text-decoration:underline}
 .modale-iva-v128{max-width:760px;max-height:92vh;overflow:auto;text-align:left}
 .modale-iva-v128 h2{margin:0 36px 6px 0}.modale-iva-v128 fieldset{border:1px solid #dbe3ee;border-radius:12px;margin:14px 0;padding:12px 14px}
-.modale-iva-v128 legend{font-weight:800;padding:0 6px}.modale-iva-v128 label{display:block;margin:7px 0;line-height:1.35;cursor:pointer}
+.modale-iva-v128 legend{font-weight:800;padding:0 6px}
+.modale-iva-v128 label{display:flex;align-items:flex-start;gap:9px;margin:8px 0;line-height:1.35;cursor:pointer;text-align:left}
+.modale-iva-v128 label input[type=radio],.modale-iva-v128 label input[type=checkbox]{flex:0 0 auto;width:18px;height:18px;min-width:18px;margin:1px 0 0 0;padding:0;accent-color:#0066cc}
+.modale-iva-v128 .aiuto-iva-v130{display:block;font-size:13px;color:#5b6b7f;font-weight:400;margin-top:3px;line-height:1.4}
+.modale-iva-v128 .spiega-importi-v130{background:#f4f8ff;border:1px solid #d7e6f7;border-radius:12px;padding:12px 14px;margin:0 0 12px;line-height:1.5;text-align:left}
+.modale-iva-v128 .spiega-importi-v130 p{margin:0 0 8px}.modale-iva-v128 .spiega-importi-v130 p:last-child{margin-bottom:0}
+.modale-iva-v128 label:has(>input[type=number]),.modale-iva-v128 label:has(>input[type=text]){display:block}
 .modale-iva-v128 input[type=number],.modale-iva-v128 input[type=text]{width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px}
 .modale-iva-v128 .griglia-iva{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.modale-iva-v128 .griglia-iva{grid-template-columns:1fr}}
 .modale-iva-v128 table{width:100%;border-collapse:collapse;margin:10px 0}.modale-iva-v128 td,.modale-iva-v128 th{border-bottom:1px solid #e2e8f0;padding:7px;text-align:right}.modale-iva-v128 td:first-child,.modale-iva-v128 th:first-child{text-align:left}
@@ -10639,11 +10665,17 @@ collegaKit();
     <label><input type="radio" name="iva-detrazione" value="superbonus"> Superbonus</label>
    </fieldset>
    <fieldset><legend>Importi IVA esclusa</legend>
-    <div class="griglia-iva">
-     <label>Beni significativi — serramenti (€)<input type="number" id="iva-beni" min="0" step="0.01"></label>
-     <label>Altri costi — posa, accessori, altro (€)<input type="number" id="iva-altri" min="0" step="0.01"></label>
+    <div class="spiega-importi-v130">
+     <p><b>In parole semplici:</b> la legge divide il totale in due parti.</p>
+     <p><b>Beni significativi</b> = le finestre e porte-finestre vere e proprie, cioè i serramenti del preventivo. Sono “significativi” perché valgono molto rispetto al lavoro di posa.</p>
+     <p><b>Altri costi</b> = tutto il resto: posa in opera, accessori di montaggio e altri prodotti/servizi del preventivo.</p>
+     <p>Perché conta? Nella manutenzione di un'abitazione l'IVA agevolata al 10% vale per tutti gli altri costi e per una parte dei serramenti pari agli altri costi; la parte di serramenti che supera quel valore va al 22%. Esempio: serramenti 7.000 € + posa/altri 3.000 € → 6.000 € al 10% e 4.000 € al 22%.</p>
     </div>
-    <p>Valori precompilati dal preventivo e modificabili. Il valore del bene significativo va validato dall'amministrazione.</p>
+    <div class="griglia-iva">
+     <label>Beni significativi — serramenti (€)<span class="aiuto-iva-v130">Solo il valore delle finestre/porte-finestre, senza posa.</span><input type="number" id="iva-beni" min="0" step="0.01"></label>
+     <label>Altri costi — posa, accessori, altro (€)<span class="aiuto-iva-v130">Posa Melgari, accessori di montaggio e altro, senza i serramenti.</span><input type="number" id="iva-altri" min="0" step="0.01"></label>
+    </div>
+    <p>Valori già compilati dal preventivo: normalmente non devi toccarli. Modificali solo se l'amministrazione ti indica un valore diverso dei beni significativi.</p>
    </fieldset>
   </form>
   <div class="esito-iva-v128" id="esito-iva-v128" aria-live="polite"></div>
@@ -10656,7 +10688,8 @@ collegaKit();
   <label><input type="checkbox" id="iva-conferma"> Confermo che le scelte sopra sono quelle dichiarate dal cliente e che l'aliquota va validata dall'amministrazione prima della fattura.</label>
   <div class="avviso-iva-v128">Stima esplorativa basata sulle scelte dichiarate. Se la dichiarazione è incoerente o mancano i documenti, Melgari deve applicare l'aliquota ordinaria o sospendere l'agevolazione finché l'amministrazione non valida il caso.</div>
   <div class="azioni-iva-v128">
-   <button type="button" id="btn-salva-iva-v128">Salva scelte IVA</button>
+   <button type="button" id="btn-salva-iva-v128">Applica IVA al preventivo</button>
+   <button type="button" class="secondario" id="btn-rimuovi-iva-v130" hidden>Rimuovi IVA applicata</button>
    <button type="button" class="secondario" id="btn-stampa-dichiarazione-v128">Stampa dichiarazione</button>
    <button type="button" class="secondario" id="btn-chiudi-iva-v128-2">Chiudi</button>
   </div>
@@ -10670,15 +10703,21 @@ var $=function(id){return document.getElementById(id);};
 function euro(n){return (Number(n)||0).toLocaleString("it-IT",{style:"currency",currency:"EUR"});}
 function scelta(nome){var e=document.querySelector('input[name="'+nome+'"]:checked');return e?e.value:"";}
 function testoScelta(nome){var e=document.querySelector('input[name="'+nome+'"]:checked');return e?e.parentNode.textContent.trim():"";}
-function calcola(){
- var intervento=scelta("iva-intervento"),edificio=scelta("iva-edificio"),prestazione=scelta("iva-prestazione"),cliente=scelta("iva-cliente");
- var beni=Math.max(0,Number($("iva-beni").value)||0),altri=Math.max(0,Number($("iva-altri").value)||0);
+function attivo(){try{return (typeof preventivoAttivo!=="undefined"&&preventivoAttivo)?preventivoAttivo:null;}catch(e){return null;}}
+function importiCorrenti(){
+ var beni=0; try{beni=(typeof cantiere!=="undefined"&&Array.isArray(cantiere))?cantiere.reduce(function(a,f){return a+(Number(f&&f.prezzo)||0);},0):0;}catch(e){}
+ var totale=beni; try{if(typeof totaleCantiere==="function")totale=totaleCantiere();}catch(e){}
+ return {beni:Math.round(beni*100)/100,altri:Math.round(Math.max(0,totale-beni)*100)/100,totale:Math.round(totale*100)/100};
+}
+function calcolaDa(c,beniIn,altriIn){
+ var intervento=c.intervento,edificio=c.edificio,prestazione=c.prestazione,cliente=c.cliente;
+ var beni=Math.max(0,Number(beniIn)||0),altri=Math.max(0,Number(altriIn)||0);
  if(prestazione==="sola-fornitura")altri=0;
  if(prestazione==="sola-posa"){altri=altri+beni;beni=0;}
- var totale=beni+altri,righe=[],titolo="",note=[];
- function riga(aliquota,base){if(base>0.004)righe.push({aliquota:aliquota,base:base,iva:base*aliquota/100});}
+ var totale=beni+altri,righe=[],titolo="",note=[],daValidare=false;
+ function riga(aliquota,base){if(base>0.004)righe.push({aliquota:aliquota,base:Math.round(base*100)/100,iva:Math.round(base*aliquota)/100});}
  if(cliente==="impresa"||intervento==="altro"){
-   titolo="Da validare in amministrazione";note.push("Possibile reverse charge o caso non standard: nessuna aliquota definitiva senza validazione.");
+   titolo="Da validare in amministrazione";daValidare=true;note.push("Possibile reverse charge o caso non standard: nessuna aliquota definitiva senza validazione. Stima prudenziale al 22%.");
    riga(22,totale);
  }else if(prestazione==="sola-fornitura"||edificio==="nonabitativo"||edificio==="lusso"){
    titolo="IVA 22%";note.push(prestazione==="sola-fornitura"?"Sola fornitura fuori contratto di appalto: aliquota ordinaria.":"Edificio/caso fuori agevolazione: aliquota ordinaria.");riga(22,totale);
@@ -10687,25 +10726,31 @@ function calcola(){
    else{titolo="IVA 10% — nuova costruzione abitativa";riga(10,totale);}
  }else if("cdf".indexOf(intervento)>=0){
    titolo="IVA 10% su tutto l'importo";note.push("Restauro/ristrutturazione: nessun limite beni significativi.");riga(10,totale);
- }else{ // a/b manutenzione abitativa: beni significativi
+ }else{
    var quotaBeni10=Math.min(beni,altri),eccedenza=beni-quotaBeni10;
    titolo=eccedenza>0.004?"IVA mista 10% / 22% — beni significativi":"IVA 10% su tutto l'importo";
    note.push("Beni significativi al 10% fino a "+euro(quotaBeni10)+" (pari agli altri costi); eccedenza "+euro(eccedenza)+" al 22%.");
    riga(10,altri+quotaBeni10);riga(22,eccedenza);
  }
- var iva=righe.reduce(function(a,r){return a+r.iva;},0);
- var html="<h3 style='margin-top:0'>"+titolo+"</h3><table><tr><th>Aliquota</th><th>Imponibile</th><th>IVA</th></tr>";
- righe.forEach(function(r){html+="<tr><td>"+r.aliquota+"%</td><td>"+euro(r.base)+"</td><td>"+euro(r.iva)+"</td></tr>";});
- html+="</table><p>Imponibile IVA esclusa: <b>"+euro(totale)+"</b><br>IVA stimata: <b>"+euro(iva)+"</b><br>Totale stimato IVA inclusa: <b>"+euro(totale+iva)+"</b></p>";
- note.forEach(function(n){html+="<p>"+n+"</p>";});
+ var iva=Math.round(righe.reduce(function(a,r){return a+r.iva;},0)*100)/100;
+ return {titolo:titolo,beni:beni,altri:altri,totale:Math.round(totale*100)/100,iva:iva,totaleIvaInclusa:Math.round((totale+iva)*100)/100,righe:righe,note:note,daValidare:daValidare};
+}
+function scelteForm(){return {intervento:scelta("iva-intervento"),edificio:scelta("iva-edificio"),prestazione:scelta("iva-prestazione"),cliente:scelta("iva-cliente"),detrazione:scelta("iva-detrazione")};}
+function calcola(){
+ var c=scelteForm();
+ var esito=calcolaDa(c,$("iva-beni").value,$("iva-altri").value);
+ var html="<h3 style='margin-top:0'>"+esito.titolo+"</h3><table><tr><th>Aliquota</th><th>Imponibile</th><th>IVA</th></tr>";
+ esito.righe.forEach(function(r){html+="<tr><td>"+r.aliquota+"%</td><td>"+euro(r.base)+"</td><td>"+euro(r.iva)+"</td></tr>";});
+ html+="</table><p>Imponibile IVA esclusa: <b>"+euro(esito.totale)+"</b><br>IVA stimata: <b>"+euro(esito.iva)+"</b><br>Totale stimato IVA inclusa: <b>"+euro(esito.totaleIvaInclusa)+"</b></p>";
+ esito.note.forEach(function(n){html+="<p>"+n+"</p>";});
  $("esito-iva-v128").innerHTML=html;
  var docs=["Documento di identità e codice fiscale del cliente"];
- if(intervento==="a")docs.push("Visura catastale o documento da cui risulti la prevalente destinazione abitativa privata");
- if(intervento==="b")docs.push("Visura catastale","Copia CILA/SCIA/Super-SCIA con lettera b) art. 3, comma 1, DPR 380/2001");
- if("cdf".indexOf(intervento)>=0)docs.push("Copia del titolo abilitativo con la lettera dell'intervento dichiarato");
- if(intervento==="e"&&edificio==="prima")docs.push("Autodichiarazione requisiti prima casa","Permesso di costruire / titolo abilitativo");
- if(intervento==="e"&&edificio!=="prima")docs.push("Permesso di costruire / titolo abilitativo");
- if(scelta("iva-detrazione")!=="nessuna")docs.push("Documentazione detrazione dichiarata (titolo, pagamenti tracciabili, ENEA se prevista) — da verificare");
+ if(c.intervento==="a")docs.push("Visura catastale o documento da cui risulti la prevalente destinazione abitativa privata");
+ if(c.intervento==="b")docs.push("Visura catastale","Copia CILA/SCIA/Super-SCIA con lettera b) art. 3, comma 1, DPR 380/2001");
+ if("cdf".indexOf(c.intervento)>=0)docs.push("Copia del titolo abilitativo con la lettera dell'intervento dichiarato");
+ if(c.intervento==="e"&&c.edificio==="prima")docs.push("Autodichiarazione requisiti prima casa","Permesso di costruire / titolo abilitativo");
+ if(c.intervento==="e"&&c.edificio!=="prima")docs.push("Permesso di costruire / titolo abilitativo");
+ if(c.detrazione!=="nessuna")docs.push("Documentazione detrazione dichiarata (titolo, pagamenti tracciabili, ENEA se prevista) — da verificare");
  docs.push("Dichiarazione firmata qui sotto, conservata con data e documenti");
  $("documenti-iva-v128").innerHTML=docs.map(function(d){return "<li>"+d+"</li>";}).join("");
  var nome=$("iva-dichiarante").value.trim()||"____________________";
@@ -10715,21 +10760,110 @@ function calcola(){
  "edificio: "+testoScelta("iva-edificio")+"; prestazione: "+testoScelta("iva-prestazione")+"; cliente: "+testoScelta("iva-cliente")+"; detrazione: "+testoScelta("iva-detrazione")+".\n"+
  "Si impegna a fornire la documentazione richiesta e a comunicare ogni variazione. L'aliquota IVA applicata in fattura resta soggetta a validazione dell'amministrazione Melgari.\n\n"+
  "Luogo e data: ____________________    Firma: ____________________\nAllegare copia del documento di identita'.";
- return {titolo:titolo,beni:beni,altri:altri,totale:totale,iva:iva,righe:righe};
+ return esito;
 }
+// v130: IVA applicata al preventivo attivo, ricalcolata sui totali correnti
+// (salvo importi manuali espliciti salvati nella modale).
+function ivaApplicata(){
+ var p=attivo(); if(!p||!p.iva||!p.iva.intervento)return null;
+ var imp=p.iva.importiManuali?{beni:p.iva.beni,altri:p.iva.altri}:importiCorrenti();
+ var esito=calcolaDa(p.iva,imp.beni,imp.altri);
+ esito.scelte=p.iva; esito.manuali=!!p.iva.importiManuali;
+ return esito;
+}
+window.ivaApplicataV130=ivaApplicata;
+function etichettaAliquota(esito){
+ if(!esito)return "";
+ if(esito.daValidare)return "IVA da validare (stima 22%)";
+ var a=esito.righe.map(function(r){return r.aliquota+"%";});
+ return "IVA "+a.join(" / ");
+}
+function boxIvaHtml(esito,scuro){
+ var righe=esito.righe.map(function(r){return "Imponibile "+r.aliquota+"%: "+euro(r.base)+" · IVA "+euro(r.iva);}).join("<br>");
+ return "<div style='font-size:15px;font-weight:600;opacity:.92'>"+etichettaAliquota(esito)+" stimata: "+euro(esito.iva)+
+  " <span style='font-weight:400;font-size:13px'>(da validare in amministrazione"+(esito.manuali?"; importi manuali":"")+ ")</span></div>"+
+  "<div style='font-size:13px;font-weight:400;opacity:.85;margin-top:2px'>"+righe+"</div>"+
+  "<div style='font-size:24px;font-weight:800;margin-top:6px'>Totale IVA inclusa: "+euro(esito.totaleIvaInclusa)+"</div>";
+}
+function renderIvaV130(){
+ var esito=ivaApplicata();
+ // Box sotto il totale preventivo
+ var totaleBox=$("totale-preventivo");
+ var box=$("totale-iva-v130");
+ if(esito&&totaleBox){
+   if(!box){box=document.createElement("div");box.id="totale-iva-v130";
+     box.style.cssText="margin-top:10px;padding:16px 18px;border-radius:12px;background:#14532d;color:#fff;text-align:right";
+     totaleBox.parentNode.insertBefore(box,totaleBox.nextSibling);}
+   box.innerHTML=boxIvaHtml(esito,true); box.hidden=false;
+ }else if(box){box.hidden=true;}
+ // Pulsanti: stato applicata
+ document.querySelectorAll("[data-applica-iva-v129]").forEach(function(b){
+   b.textContent=esito?"🧾 IVA applicata · modifica →":"🧾 Applica IVA →";});
+ document.querySelectorAll(".hint-iva-v129").forEach(function(h){
+   h.textContent=esito?("Totale IVA inclusa "+euro(esito.totaleIvaInclusa)+" · "+etichettaAliquota(esito)):"Totale senza IVA: calcolala qui";});
+ // Badge prezzo: primo badge diventa aliquota applicata
+ if(esito){
+   document.querySelectorAll("[data-badge-prezzo-v125]").forEach(function(cont){
+     var primo=cont.querySelector("span");
+     if(primo){primo.textContent=etichettaAliquota(esito)+" applicata · totale "+euro(esito.totaleIvaInclusa);
+       primo.className=esito.daValidare?"avviso":"ok";
+       primo.title="IVA stimata applicata a questo preventivo, da validare in amministrazione prima della fattura.";}
+     var nota=cont.querySelector(".nota-iva-v126");
+     if(nota)nota.textContent="Prezzi singoli IVA esclusa; IVA stimata "+euro(esito.iva)+" applicata al totale. Aliquota da validare in amministrazione.";
+   });
+ }
+ // Riepilogo totale
+ var tot=$("riepilogo-totale");
+ if(tot&&esito&&tot.textContent.indexOf("Totale IVA inclusa")===-1){
+   tot.innerHTML=tot.textContent.replace(/</g,"&lt;")+"<div style='margin-top:10px;border-top:1px solid rgba(255,255,255,.35);padding-top:10px'>"+boxIvaHtml(esito,true)+"</div>";
+ }
+ return esito;
+}
+window.renderIvaV130=renderIvaV130;
+// Hook di rendering: preventivo, riepilogo, badge, stampa
+try{
+ var mostraOrig130=mostraCantiere;
+ mostraCantiere=function(){var r=mostraOrig130.apply(this,arguments);renderIvaV130();return r;};
+}catch(e){}
+try{
+ var riepilogoOrig130=disegnaRiepilogo;
+ disegnaRiepilogo=function(){var r=riepilogoOrig130.apply(this,arguments);renderIvaV130();return r;};
+}catch(e){}
+try{
+ var badgeOrig130=window.aggiornaBadgePrezzoV125;
+ if(badgeOrig130){var badgeWrap=function(){var r=badgeOrig130.apply(this,arguments);renderIvaV130();return r;};
+   window.aggiornaBadgePrezzoV125=badgeWrap;
+   try{aggiornaBadgePrezzoV125=badgeWrap;}catch(e){}}
+}catch(e){}
+try{
+ var totaleEvOrig130=totaleEvidenza;
+ totaleEvidenza=function(etichetta,importoTesto){
+   var box=totaleEvOrig130(etichetta,importoTesto);
+   var esito=/^Totale progetto/.test(etichetta)?ivaApplicata():null;
+   if(!esito)return box;
+   var frag=document.createDocumentFragment(); frag.appendChild(box);
+   var div=document.createElement("div"); div.className="nota-stampa";
+   div.style.cssText="border:1px solid #14532d;border-radius:8px;padding:10px 12px;margin-top:8px";
+   div.innerHTML="<b>"+etichettaAliquota(esito)+" stimata: "+euro(esito.iva)+"</b> (da validare in amministrazione)<br>"+
+     esito.righe.map(function(r){return "Imponibile "+r.aliquota+"%: "+euro(r.base)+" · IVA "+euro(r.iva);}).join("<br>")+
+     "<br><b style='font-size:16px'>Totale progetto IVA inclusa: "+euro(esito.totaleIvaInclusa)+"</b>";
+   frag.appendChild(div);
+   return frag;
+ };
+}catch(e){}
 function precompila(){
- try{
-  var beni=(typeof totaleCantiere==="function")?totaleCantiere():0;
-  var altri=(window.totaleExtraV64)?window.totaleExtraV64():0;
-  if(!$("iva-beni").value)$("iva-beni").value=(Math.round(beni*100)/100).toFixed(2);
-  if(!$("iva-altri").value)$("iva-altri").value=(Math.round(altri*100)/100).toFixed(2);
- }catch(e){}
- try{
-  var salvato=JSON.parse(localStorage.getItem("melgari-iva-v128")||"null");
-  if(salvato){["intervento","edificio","prestazione","cliente","detrazione"].forEach(function(k){
-    var e=document.querySelector('input[name="iva-'+k+'"][value="'+salvato[k]+'"]');if(e)e.checked=true;});
-   if(salvato.dichiarante)$("iva-dichiarante").value=salvato.dichiarante;}
- }catch(e){}
+ var p=attivo(),salvato=(p&&p.iva)?p.iva:null;
+ if(!salvato){try{salvato=JSON.parse(localStorage.getItem("melgari-iva-v128")||"null");}catch(e){}}
+ if(salvato){["intervento","edificio","prestazione","cliente","detrazione"].forEach(function(k){
+   var e=document.querySelector('input[name="iva-'+k+'"][value="'+salvato[k]+'"]');if(e)e.checked=true;});
+  if(salvato.dichiarante)$("iva-dichiarante").value=salvato.dichiarante;
+  if(salvato.salvatoIl||salvato.intervento)$("iva-conferma").checked=true;}
+ var imp=(salvato&&salvato.importiManuali)?{beni:salvato.beni,altri:salvato.altri}:importiCorrenti();
+ $("iva-beni").value=(Math.round((Number(imp.beni)||0)*100)/100).toFixed(2);
+ $("iva-altri").value=(Math.round((Number(imp.altri)||0)*100)/100).toFixed(2);
+ $("btn-rimuovi-iva-v130").hidden=!(p&&p.iva);
+ $("stato-iva-v130")&&($("stato-iva-v130").textContent="");
+ $("stato-iva-v128").textContent=(p&&p.iva)?"IVA già applicata a questo preventivo: modifica e riapplica, oppure rimuovila.":"";
 }
 window.apriApplicaIvaV128=function(){precompila();calcola();$("modale-iva-v128").style.display="flex";};
 document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest("[data-applica-iva-v129]"):null;if(b){e.preventDefault();window.apriApplicaIvaV128();}});
@@ -10741,12 +10875,43 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")chiudi();});
 $("form-iva-v128").addEventListener("change",calcola);
 $("form-iva-v128").addEventListener("input",calcola);
 $("iva-dichiarante").addEventListener("input",calcola);
-$("btn-salva-iva-v128").addEventListener("click",function(){
+async function persistiIva(){
+ var p=attivo();
+ try{
+   if(typeof utenteCorrente!=="undefined"&&utenteCorrente&&typeof salvaCantiere==="function"){
+     var ok=await salvaCantiere();
+     return ok?"salvata nel tuo account, in questo preventivo":"applicata in pagina, ma salvataggio in archivio non confermato: riprova";
+   }
+ }catch(e){}
+ try{if(typeof salvaBozzaOspiteV125==="function")salvaBozzaOspiteV125();}catch(e){}
+ return "salvata nella bozza ospite su questo dispositivo";
+}
+$("btn-salva-iva-v128").addEventListener("click",async function(){
  if(!$("iva-conferma").checked){$("stato-iva-v128").textContent="Spunta prima la conferma di validazione amministrazione.";return;}
- var esito=calcola();
- var dati={intervento:scelta("iva-intervento"),edificio:scelta("iva-edificio"),prestazione:scelta("iva-prestazione"),cliente:scelta("iva-cliente"),detrazione:scelta("iva-detrazione"),dichiarante:$("iva-dichiarante").value.trim(),esito:esito,salvatoIl:new Date().toISOString()};
+ var p=attivo(); if(!p){$("stato-iva-v128").textContent="Nessun preventivo attivo.";return;}
+ var esito=calcola(),correnti=importiCorrenti();
+ var manuali=Math.abs(esito.beni-correnti.beni)>0.01||Math.abs(esito.altri-correnti.altri)>0.01;
+ var dati=scelteForm();
+ dati.dichiarante=$("iva-dichiarante").value.trim();
+ dati.beni=esito.beni; dati.altri=esito.altri; dati.importiManuali=manuali;
+ dati.esito={titolo:esito.titolo,iva:esito.iva,totale:esito.totale,totaleIvaInclusa:esito.totaleIvaInclusa,righe:esito.righe};
+ dati.salvatoIl=new Date().toISOString();
+ p.iva=dati;
  try{localStorage.setItem("melgari-iva-v128",JSON.stringify(dati));}catch(e){}
- $("stato-iva-v128").textContent="Scelte IVA salvate su questo dispositivo. Aliquota da validare in amministrazione prima della fattura.";
+ renderIvaV130();
+ try{if(typeof disegnaRiepilogo==="function"&&$("pagina-riepilogo")&&$("pagina-riepilogo").style.display!=="none")disegnaRiepilogo();}catch(e){}
+ var dove=await persistiIva();
+ $("stato-iva-v128").textContent="✓ IVA applicata al preventivo: totale IVA inclusa "+euro(esito.totaleIvaInclusa)+" ("+etichettaAliquota(esito)+"), "+dove+". Aliquota da validare in amministrazione.";
+ try{if(typeof messaggioUtente==="function")messaggioUtente("✓ IVA applicata: totale IVA inclusa "+euro(esito.totaleIvaInclusa)+".");}catch(e){}
+ setTimeout(chiudi,900);
+});
+$("btn-rimuovi-iva-v130").addEventListener("click",async function(){
+ var p=attivo(); if(p)p.iva=null;
+ renderIvaV130();
+ try{if(typeof disegnaRiepilogo==="function"&&$("pagina-riepilogo")&&$("pagina-riepilogo").style.display!=="none")disegnaRiepilogo();}catch(e){}
+ var dove=await persistiIva();
+ $("stato-iva-v128").textContent="IVA rimossa dal preventivo, "+dove+".";
+ setTimeout(chiudi,700);
 });
 $("btn-stampa-dichiarazione-v128").addEventListener("click",function(){
  var w=window.open("","_blank");if(!w)return;
@@ -10754,8 +10919,11 @@ $("btn-stampa-dichiarazione-v128").addEventListener("click",function(){
  w.document.close();w.focus();w.print();
 });
 window.calcolaIvaV128=calcola;
+renderIvaV130();
 })();
 </script>
+
+
 
 </body>
 </html>
