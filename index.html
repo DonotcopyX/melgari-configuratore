@@ -716,7 +716,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=119" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=120" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1164,7 +1164,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=119" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=120" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -6791,21 +6791,32 @@ function leggiBackupMetaPreventivi() {
   if (!chiave) { return {}; }
   try { return JSON.parse(localStorage.getItem(chiave) || "{}") || {}; } catch (e) { return {}; }
 }
-function salvaBackupMetaPreventivo(preventivo) {
+function salvaBackupMetaPreventivo(preventivo, verificato) {
   const chiave = chiaveBackupMetaPreventivi();
   if (!chiave || !preventivo || !preventivo.id) { return; }
   try {
     const tutti = leggiBackupMetaPreventivi();
+    const precedente = tutti[String(preventivo.id)] || {};
+    const revisione = Number(preventivo._metaRevision || 0);
+    // v120: un salvataggio automatico in coda con dati vecchi non deve
+    // sovrascrivere il backup dell'ultima modifica nome/cliente.
+    if (!verificato && precedente.daVerificare && Number(precedente.revisione || 0) > revisione) { return; }
     tutti[String(preventivo.id)] = {
       nome: preventivo.nome, cliente: preventivo.cliente,
       cliente_indirizzo: preventivo.cliente_indirizzo,
       cliente_telefono: preventivo.cliente_telefono,
       cliente_email: preventivo.cliente_email,
       sito_cantiere: preventivo.sito_cantiere,
-      note: preventivo.note, salvatoIl: new Date().toISOString()
+      note: preventivo.note, salvatoIl: new Date().toISOString(),
+      revisione: revisione, daVerificare: !verificato
     };
     localStorage.setItem(chiave, JSON.stringify(tutti));
   } catch (e) {}
+}
+function segnaMetaPreventivoModificata(preventivo) {
+  if (!preventivo) { return; }
+  preventivo._metaRevision = Number(preventivo._metaRevision || 0) + 1;
+  salvaBackupMetaPreventivo(preventivo, false);
 }
 
 function copiaProfonda(valore) {
@@ -7132,7 +7143,7 @@ async function rinominaPreventivo(preventivo) {
   const nuovoNome = prompt("Nome del preventivo", preventivo.nome);
   if (nuovoNome === null) { return; }
   preventivo.nome = nomePreventivoValido(nuovoNome, preventivi.indexOf(preventivo));
-  salvaBackupMetaPreventivo(preventivo);
+  segnaMetaPreventivoModificata(preventivo);
   if (preventivo === preventivoAttivo) { ultimoPreventivoDettagliId = "__mai__"; }
   mostraCantiere();
   if (utenteCorrente) {
@@ -7237,7 +7248,7 @@ async function salvaDettagliPreventivo() {
     attivo.sito_cantiere = document.getElementById("preventivo-sito-cantiere").value.trim().slice(0, 240);
   }
   attivo.note = document.getElementById("preventivo-note").value.slice(0, 2000);
-  salvaBackupMetaPreventivo(attivo);
+  segnaMetaPreventivoModificata(attivo);
   ultimoPreventivoDettagliId = "__mai__";
   mostraCantiere();
   if (!utenteCorrente) {
@@ -7593,7 +7604,7 @@ function modificaDaCantiere(indice, bottone) {
   return apriModificaSerramento(indice, bottone);
 }
 
-function payloadPreventivo(preventivo, configurazione, livello) {
+function payloadPreventivo(preventivo, configurazione, livello, conProprietario) {
   const payload = { configurazione: { versione: 2, serramenti: copiaProfonda(configurazione),
     extra: copiaProfonda(preventivo.extra || null),
     anagraficaCliente: { nome: preventivo.cliente || "", indirizzo: preventivo.cliente_indirizzo || "",
@@ -7608,6 +7619,7 @@ function payloadPreventivo(preventivo, configurazione, livello) {
     payload.stato = preventivo.stato || "bozza";
   }
   if (livello >= 3) { payload.updated_at = new Date().toISOString(); }
+  if (conProprietario && utenteCorrente) { payload.user_id = utenteCorrente.id; }
   if (livello >= 4) {
     payload.cliente_indirizzo = preventivo.cliente_indirizzo || null;
     payload.cliente_telefono = preventivo.cliente_telefono || null;
@@ -7617,41 +7629,62 @@ function payloadPreventivo(preventivo, configurazione, livello) {
   return payload;
 }
 async function scriviPreventivo(preventivo, configurazione) {
-  // Fallback progressivo colonne + verifica righe: un update Supabase
-  // senza .select() "riesce" anche aggiornando ZERO righe (id stale o
-  // RLS): era il salvataggio fantasma di nome/cliente. Ora chiediamo
-  // la riga indietro e, se non torna nulla, ricreiamo la riga.
+  // v120: prima RPC transazionale (SQL v120): aggiorna la riga esistente
+  // anche se user_id legacy e' NULL, la assegna all'utente corrente e
+  // restituisce la riga. Senza RPC, fallback diretto con user_id esplicito:
+  // prima il payload non lo includeva, quindi insert/claim potevano fallire
+  // per RLS/default e F5 ritrovava le vecchie righe.
+  const payloadCompleto = payloadPreventivo(preventivo, configurazione, 4, true);
+  try {
+    const rpc = await supabaseClient.rpc("salva_preventivo_melgari", {
+      p_id: preventivo.id || null,
+      p_payload: payloadCompleto
+    });
+    if (!rpc.error && rpc.data) {
+      const riga = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data;
+      if (riga && riga.id) {
+        preventivo.id = riga.id;
+        preventivo.updated_at = riga.updated_at || new Date().toISOString();
+        if (preventivo === preventivoAttivo) { cantiereId = preventivo.id; }
+        salvaBackupMetaPreventivo(preventivo, false);
+        return true;
+      }
+    }
+    if (rpc.error) { console.log("RPC salva_preventivo_melgari non disponibile, fallback diretto", rpc.error); }
+  } catch (e) { console.log("RPC salva_preventivo_melgari non disponibile, fallback diretto", e); }
   let ultimoErrore = null;
   let aggiornamentoVuoto = false;
-  for (let livello = 4; livello >= 0; livello--) {
-    const payload = payloadPreventivo(preventivo, configurazione, livello);
-    let risultato;
-    if (preventivo.id && !aggiornamentoVuoto) {
-      risultato = await supabaseClient.from("cantieri").update(payload)
-        .eq("id", preventivo.id).select("id");
-      if (!risultato.error && (!risultato.data || risultato.data.length === 0)) {
-        aggiornamentoVuoto = true;
-        ultimoErrore = new Error("Aggiornamento preventivo: nessuna riga modificata");
-        console.log("Salvataggio preventivo: update su id " + preventivo.id +
-          " ha modificato zero righe, ricreo la riga in archivio.");
-        continue;
+  for (const conProprietario of [true, false]) {
+    for (let livello = 4; livello >= 0; livello--) {
+      const payload = payloadPreventivo(preventivo, configurazione, livello, conProprietario);
+      let risultato;
+      if (preventivo.id && !aggiornamentoVuoto) {
+        risultato = await supabaseClient.from("cantieri").update(payload)
+          .eq("id", preventivo.id).select("id");
+        if (!risultato.error && (!risultato.data || risultato.data.length === 0)) {
+          aggiornamentoVuoto = true;
+          ultimoErrore = new Error("Aggiornamento preventivo: nessuna riga modificata");
+          continue;
+        }
+      } else {
+        risultato = await supabaseClient.from("cantieri").insert(payload).select("id").single();
       }
-    } else {
-      risultato = await supabaseClient.from("cantieri").insert(payload).select("id").single();
+      if (!risultato.error && risultato.data) {
+        const riga = Array.isArray(risultato.data) ? risultato.data[0] : risultato.data;
+        if (riga && riga.id) { preventivo.id = riga.id; }
+        preventivo.updated_at = new Date().toISOString();
+        if (preventivo === preventivoAttivo) { cantiereId = preventivo.id; }
+        salvaBackupMetaPreventivo(preventivo, false);
+        return true;
+      }
+      ultimoErrore = risultato.error;
+      console.log("Salvataggio preventivo, proprietario=" + conProprietario + " livello " + livello + " non riuscito", risultato.error);
+      // Se la colonna user_id non esiste, passa subito al giro senza.
+      if (conProprietario && risultato.error && /user_id/i.test(String(risultato.error.message || ""))) { break; }
     }
-    if (!risultato.error && risultato.data) {
-      const riga = Array.isArray(risultato.data) ? risultato.data[0] : risultato.data;
-      if (riga && riga.id) { preventivo.id = riga.id; }
-      preventivo.updated_at = new Date().toISOString();
-      if (preventivo === preventivoAttivo) { cantiereId = preventivo.id; }
-      salvaBackupMetaPreventivo(preventivo);
-      return true;
-    }
-    ultimoErrore = risultato.error;
-    console.log("Salvataggio preventivo, tentativo livello " + livello + " non riuscito", risultato.error);
   }
   console.error(ultimoErrore);
-  messaggioUtente("Non sono riuscito a salvare il preventivo in archivio. Riprova.", true);
+  messaggioUtente("Non sono riuscito a salvare il preventivo in archivio. Esegui supabase-persistenza-preventivi-v120.sql e riprova.", true);
   return false;
 }
 async function verificaSalvataggioPreventivo(preventivo) {
@@ -7668,13 +7701,15 @@ async function verificaSalvataggioPreventivo(preventivo) {
       .select(colonne).eq("id", preventivo.id).maybeSingle();
     if (error || !data) { continue; }
     const letto = normalizzaPreventivo(data, 0);
-    return letto.nome === preventivo.nome &&
+    const ok = letto.nome === preventivo.nome &&
       letto.cliente === (preventivo.cliente || "") &&
       letto.cliente_indirizzo === (preventivo.cliente_indirizzo || "") &&
       letto.cliente_telefono === (preventivo.cliente_telefono || "") &&
       letto.cliente_email === (preventivo.cliente_email || "") &&
       letto.sito_cantiere === (preventivo.sito_cantiere || "") &&
       letto.note === (preventivo.note || "");
+    if (ok) { salvaBackupMetaPreventivo(preventivo, true); }
+    return ok;
   }
   return false;
 }
@@ -7683,17 +7718,13 @@ function salvaPreventivo(preventivo) {
   if (preventivo === preventivoAttivo) { sincronizzaPreventivoAttivo(); }
   // Fotografia immediata: se l'utente cambia preventivo mentre una
   // scrittura e' in corso, la coda salva comunque la riga giusta.
-  const configurazione = copiaProfonda(preventivo.configurazione);
-  const copiaMeta = {
-    nome: preventivo.nome, cliente: preventivo.cliente,
-    cliente_indirizzo: preventivo.cliente_indirizzo, cliente_telefono: preventivo.cliente_telefono,
-    cliente_email: preventivo.cliente_email, sito_cantiere: preventivo.sito_cantiere,
-    note: preventivo.note, stato: preventivo.stato
-  };
-  salvaBackupMetaPreventivo(preventivo);
+  salvaBackupMetaPreventivo(preventivo, false);
   const operazione = codaSalvataggiPreventivi.then(function () {
-    Object.assign(preventivo, copiaMeta);
-    return scriviPreventivo(preventivo, configurazione);
+    // v120: snapshot al momento dell'esecuzione, non alla chiamata:
+    // una scrittura automatica accodata prima della modifica nome/cliente
+    // non puo' piu' riscrivere i vecchi dati sopra quelli nuovi.
+    if (preventivo === preventivoAttivo) { sincronizzaPreventivoAttivo(); }
+    return scriviPreventivo(preventivo, copiaProfonda(preventivo.configurazione));
   });
   codaSalvataggiPreventivi = operazione.catch(function () { return false; });
   return operazione;
@@ -7749,8 +7780,9 @@ async function caricaCantiere() {
     preventivi = righe.map(function (riga, indice) {
       const preventivo = normalizzaPreventivo(riga, indice);
       const copia = preventivo.id ? backupMeta[String(preventivo.id)] : null;
-      if (copia && copia.salvatoIl &&
-          String(copia.salvatoIl) > String(riga.updated_at || riga.created_at || "")) {
+      const copiaDiversa = copia && ["nome","cliente","cliente_indirizzo","cliente_telefono","cliente_email","sito_cantiere","note"]
+        .some(function (campo) { return typeof copia[campo] === "string" && copia[campo] !== String(preventivo[campo] || ""); });
+      if (copia && copiaDiversa && (copia.daVerificare || !copia.verificato)) {
         // Copia locale piu' recente della riga DB: la scrittura era
         // fallita o l'utente era uscito subito. Ripristina e risalva.
         ["nome","cliente","cliente_indirizzo","cliente_telefono","cliente_email","sito_cantiere","note"]
@@ -7758,6 +7790,7 @@ async function caricaCantiere() {
             if (typeof copia[campo] === "string") { preventivo[campo] = copia[campo]; }
           });
         preventivo.nome = nomePreventivoValido(preventivo.nome, indice);
+        preventivo._metaRevision = Number(copia.revisione || 0) + 1;
         daRisalvare.push(preventivo);
       }
       return preventivo;
