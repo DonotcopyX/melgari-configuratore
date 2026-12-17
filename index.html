@@ -81,6 +81,29 @@ a{color:var(--blu)}
 #profilo-account select{width:220px;margin:0;padding:10px 12px}
 #profilo-account input{width:240px}
 #profilo-account .profilo-nota{font-size:13px;color:var(--grigio);line-height:1.45;margin:10px 0 0;max-width:860px}
+/* v113: intestazione azienda Business per preventivo cliente finale */
+#intestazione-azienda{margin-top:16px;border:1px solid var(--bordo);border-radius:12px;padding:16px;background:#fbfdff}
+#intestazione-azienda h3{margin:0 0 4px;font-size:17px}
+#intestazione-azienda .nota-intestazione{font-size:13px;color:var(--grigio);line-height:1.5;margin:0 0 12px}
+.griglia-intestazione{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.griglia-intestazione label{font-size:13px;font-weight:700;color:#435468}
+.griglia-intestazione input{width:100%!important;box-sizing:border-box;margin-top:5px}
+.logo-azienda-riga{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.anteprima-logo-azienda{width:170px;height:92px;border:1px solid var(--bordo);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--grigio);font-size:13px;text-align:center;padding:8px;box-sizing:border-box}
+.anteprima-logo-azienda img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.anteprima-intestazione{margin-top:14px;border:1px solid #d7e3ef;border-radius:10px;background:#fff;padding:14px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.anteprima-intestazione .azienda{font-size:13px;line-height:1.55;color:#435468;min-width:0}
+.anteprima-intestazione .azienda b{font-size:18px;color:var(--inchiostro)}
+.anteprima-intestazione img{max-width:170px;max-height:78px;object-fit:contain;display:block}
+.scelta-intestazione-stampa{margin-top:20px;border:1px solid var(--bordo);border-radius:12px;padding:16px;background:#fbfdff}
+.scelta-intestazione-stampa h3{margin:0 0 6px}
+.scelta-intestazione-stampa .opzioni-intestazione{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.scelta-intestazione-stampa label{border:1px solid var(--bordo);border-radius:10px;padding:12px;background:#fff;cursor:pointer;font-weight:750}
+.scelta-intestazione-stampa label small{display:block;font-weight:400;color:var(--grigio);margin-top:4px;line-height:1.45}
+.testa-stampa .azienda-stampa{flex:0 1 46%;font-size:12.5px;line-height:1.55;color:#44515f;min-width:0}
+.testa-stampa .azienda-stampa b{font-size:19px;color:#1d2733}
+.testa-stampa .logo-azienda-stampa{display:block;max-width:190px;max-height:82px;width:auto;height:auto;object-fit:contain;margin-bottom:6px}
+@media(max-width:700px){.griglia-intestazione,.scelta-intestazione-stampa .opzioni-intestazione{grid-template-columns:1fr}.anteprima-intestazione{flex-direction:column}}
 /* v85: preventivi salvati subito sotto il profilo */
 #preventivi-profilo{flex-basis:100%;border-top:1px solid var(--bordo);padding-top:14px;margin-top:2px}
 .preventivi-profilo-testa{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -624,7 +647,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=111" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=113" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -699,6 +722,35 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
       <span id="profilo-stato"></span>
     </div>
     <p class="profilo-nota"><b>Modalità Business:</b> inserisci ragione sociale e Partita IVA, poi premi “Salva profilo”. Dopo la verifica e l’approvazione Melgari sblocchiamo tutte le opzioni, gli accessori e le informazioni tecniche. Fino all’approvazione puoi continuare a configurare in Modalità Privato.</p>
+    <section id="intestazione-azienda" hidden aria-labelledby="titolo-intestazione-azienda">
+      <h3 id="titolo-intestazione-azienda">Intestazione della tua azienda</h3>
+      <p class="nota-intestazione">Per il preventivo da consegnare al tuo cliente finale: nome, logo e contatti della tua azienda. In stampa/PDF potrai scegliere tra intestazione Melgari e intestazione della tua azienda.</p>
+      <div class="griglia-intestazione">
+        <label>Nome azienda<input type="text" id="intestazione-nome" maxlength="160" autocomplete="organization" placeholder="Es. Serramenti Rossi Srl"></label>
+        <label>Partita IVA<input type="text" id="intestazione-piva" maxlength="13" inputmode="numeric" autocomplete="off" placeholder="11 cifre"></label>
+        <label>Indirizzo<input type="text" id="intestazione-indirizzo" maxlength="220" autocomplete="street-address" placeholder="Via, CAP, città (provincia)"></label>
+        <label>Telefono<input type="tel" id="intestazione-telefono" maxlength="40" autocomplete="tel" placeholder="Telefono azienda"></label>
+        <label>Email<input type="email" id="intestazione-email" maxlength="120" autocomplete="email" placeholder="Email azienda"></label>
+        <label>Sito web<input type="text" id="intestazione-sito" maxlength="160" autocomplete="url" placeholder="www.tuaazienda.it"></label>
+      </div>
+      <div class="logo-azienda-riga">
+        <div class="anteprima-logo-azienda" id="anteprima-logo-azienda">Nessun logo caricato</div>
+        <div>
+          <label for="intestazione-logo-file"><b>Logo azienda</b></label><br>
+          <input type="file" id="intestazione-logo-file" accept="image/*,.svg">
+          <button type="button" id="btn-rimuovi-logo-azienda" class="btn-secondario">Rimuovi logo</button>
+          <div class="nota-intestazione">PNG o JPG consigliati; l’immagine viene ridimensionata automaticamente.</div>
+        </div>
+      </div>
+      <div class="anteprima-intestazione" aria-label="Anteprima intestazione azienda">
+        <div class="azienda" id="anteprima-intestazione-testo"></div>
+        <div id="anteprima-intestazione-logo"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px">
+        <button type="button" id="btn-salva-intestazione" class="btn-secondario">Salva intestazione azienda</button>
+        <span id="intestazione-stato" role="status" aria-live="polite"></span>
+      </div>
+    </section>
   </div>
   <section id="preventivi-profilo" aria-labelledby="titolo-preventivi-profilo" hidden>
     <div class="preventivi-profilo-testa">
@@ -985,6 +1037,19 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <textarea id="richiesta-note" placeholder="Note per Melgari (indirizzo del cantiere, tempi, richieste particolari...)" maxlength="2000" rows="3" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:14px;font-family:inherit;"></textarea>
     <div class="nota">Riceverai la conferma all'email con cui hai effettuato l'accesso.</div>
   </div>
+  <section id="scelta-intestazione-stampa" class="scelta-intestazione-stampa" hidden aria-labelledby="titolo-scelta-intestazione">
+    <h3 id="titolo-scelta-intestazione">Intestazione stampa / PDF</h3>
+    <div>Scegli con quale intestazione generare il documento.</div>
+    <div class="opzioni-intestazione">
+      <label><input type="radio" name="intestazione-stampa" value="melgari" checked> Intestazione Melgari<small>Preventivo Melgari per te, rivenditore.</small></label>
+      <label><input type="radio" name="intestazione-stampa" value="azienda"> Intestazione della mia azienda<small>Preventivo con nome, logo e contatti della tua azienda, per il cliente finale.</small></label>
+    </div>
+    <div class="anteprima-intestazione" aria-label="Anteprima intestazione scelta">
+      <div class="azienda" id="anteprima-scelta-testo"></div>
+      <div id="anteprima-scelta-logo"></div>
+    </div>
+    <button type="button" id="btn-modifica-intestazione" class="btn-secondario" style="margin-top:12px">Modifica nome, logo e contatti azienda</button>
+  </section>
   <div class="azioni-pagina">
     <button id="btn-richiedi-preventivo">Richiedi preventivo a Melgari</button>
     <button id="btn-ordina" class="btn-disattivo" disabled title="Disponibile prossimamente">Ordina direttamente (prossimamente)</button>
@@ -1026,7 +1091,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=111" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=113" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -1497,8 +1562,18 @@ let profiloCorrente = {
   tipo_account: "privato",
   ragione_sociale: "",
   partita_iva: "",
-  stato_b2b: "non_richiesto"
+  stato_b2b: "non_richiesto",
+  intestazione_nome: "",
+  intestazione_indirizzo: "",
+  intestazione_telefono: "",
+  intestazione_email: "",
+  intestazione_sito: "",
+  intestazione_piva: "",
+  intestazione_logo_url: ""
 };
+let logoAziendaCorrente = "";
+let sceltaIntestazioneStampa = "melgari";
+try { sceltaIntestazioneStampa = localStorage.getItem("melgari-intestazione-stampa") === "azienda" ? "azienda" : "melgari"; } catch (e) {}
 let profiloTabellaDisponibile = null; // null = non ancora verificata
 const CHIAVE_INTENZIONE_BUSINESS = "melgari-configuratore-intenzione-business";
 function intenzioneBusinessSalvata() {
@@ -1633,7 +1708,14 @@ function normalizzaProfilo(riga) {
     tipo_account: tipo,
     ragione_sociale: String(r.ragione_sociale || ""),
     partita_iva: String(r.partita_iva || "").replace(/\D/g, ""),
-    stato_b2b: stati.indexOf(r.stato_b2b) !== -1 ? r.stato_b2b : "non_richiesto"
+    stato_b2b: stati.indexOf(r.stato_b2b) !== -1 ? r.stato_b2b : "non_richiesto",
+    intestazione_nome: String(r.intestazione_nome || ""),
+    intestazione_indirizzo: String(r.intestazione_indirizzo || ""),
+    intestazione_telefono: String(r.intestazione_telefono || ""),
+    intestazione_email: String(r.intestazione_email || ""),
+    intestazione_sito: String(r.intestazione_sito || ""),
+    intestazione_piva: String(r.intestazione_piva || "").replace(/\D/g, ""),
+    intestazione_logo_url: String(r.intestazione_logo_url || "")
   };
 }
 
@@ -1748,6 +1830,102 @@ function filtraValoriPerProfilo(opzione, valori) {
 }
 
 let modificaProfiloAperta = false; // Business approvato: modulo chiuso, si riapre da "Modifica profilo"
+
+function datiIntestazioneAzienda() {
+  return {
+    nome: (profiloCorrente.intestazione_nome || profiloCorrente.ragione_sociale || "").trim(),
+    indirizzo: (profiloCorrente.intestazione_indirizzo || "").trim(),
+    telefono: (profiloCorrente.intestazione_telefono || "").trim(),
+    email: (profiloCorrente.intestazione_email || "").trim(),
+    sito: (profiloCorrente.intestazione_sito || "").trim(),
+    piva: (profiloCorrente.intestazione_piva || profiloCorrente.partita_iva || "").trim(),
+    logo: logoAziendaCorrente || profiloCorrente.intestazione_logo_url || ""
+  };
+}
+function usaIntestazioneAzienda() {
+  return profiloB2bApprovato() && sceltaIntestazioneStampa === "azienda";
+}
+function righeIntestazioneAzienda() {
+  const a = datiIntestazioneAzienda();
+  return [a.indirizzo,
+    a.telefono ? "Tel. " + a.telefono : "",
+    a.email,
+    a.sito,
+    a.piva ? "P. IVA " + a.piva : ""].filter(Boolean);
+}
+function disegnaAnteprimaIntestazione() {
+  const a = datiIntestazioneAzienda();
+  const boxLogo = document.getElementById("anteprima-logo-azienda");
+  if (boxLogo) {
+    boxLogo.innerHTML = "";
+    if (a.logo) {
+      const img = document.createElement("img"); img.src = a.logo; img.alt = "Logo azienda"; boxLogo.appendChild(img);
+    } else { boxLogo.textContent = "Nessun logo caricato"; }
+  }
+  const testo = document.getElementById("anteprima-intestazione-testo");
+  if (testo) {
+    testo.innerHTML = "";
+    const b = document.createElement("b"); b.textContent = a.nome || "Nome della tua azienda"; testo.appendChild(b);
+    righeIntestazioneAzienda().forEach(function (r) {
+      testo.appendChild(document.createElement("br")); testo.appendChild(document.createTextNode(r));
+    });
+  }
+  const logoBox = document.getElementById("anteprima-intestazione-logo");
+  if (logoBox) {
+    logoBox.innerHTML = "";
+    if (a.logo) { const img = document.createElement("img"); img.src = a.logo; img.alt = a.nome || "Logo azienda"; logoBox.appendChild(img); }
+  }
+  const sezione = document.getElementById("scelta-intestazione-stampa");
+  if (sezione) { sezione.hidden = !profiloB2bApprovato(); }
+  document.querySelectorAll('input[name="intestazione-stampa"]').forEach(function (radio) {
+    radio.checked = radio.value === sceltaIntestazioneStampa;
+  });
+  const sceltaTesto = document.getElementById("anteprima-scelta-testo");
+  const sceltaLogo = document.getElementById("anteprima-scelta-logo");
+  if (sceltaTesto && sceltaLogo) {
+    sceltaTesto.innerHTML = ""; sceltaLogo.innerHTML = "";
+    if (usaIntestazioneAzienda()) {
+      const b = document.createElement("b"); b.textContent = a.nome || "Nome della tua azienda"; sceltaTesto.appendChild(b);
+      righeIntestazioneAzienda().forEach(function (r) {
+        sceltaTesto.appendChild(document.createElement("br")); sceltaTesto.appendChild(document.createTextNode(r));
+      });
+      if (a.logo) { const img = document.createElement("img"); img.src = a.logo; img.alt = a.nome || "Logo azienda"; sceltaLogo.appendChild(img); }
+    } else {
+      const b = document.createElement("b"); b.textContent = "Melgari Srl"; sceltaTesto.appendChild(b);
+      sceltaTesto.appendChild(document.createElement("br"));
+      sceltaTesto.appendChild(document.createTextNode("Via Risorgimento 22, 26033 Pescarolo ed Uniti (CR) · Tel. 0372 835238 · info@melgari.com · P. IVA 00337260194"));
+      try { const img = document.createElement("img"); img.src = LOGO_MELGARI; img.alt = "Melgari"; sceltaLogo.appendChild(img); } catch (e) {}
+    }
+  }
+}
+function aggiornaCampiIntestazione() {
+  const sezione = document.getElementById("intestazione-azienda");
+  if (sezione) { sezione.hidden = profiloCorrente.tipo_account !== "professionale"; }
+  const valori = {
+    "intestazione-nome": profiloCorrente.intestazione_nome || profiloCorrente.ragione_sociale || "",
+    "intestazione-piva": profiloCorrente.intestazione_piva || profiloCorrente.partita_iva || "",
+    "intestazione-indirizzo": profiloCorrente.intestazione_indirizzo || "",
+    "intestazione-telefono": profiloCorrente.intestazione_telefono || "",
+    "intestazione-email": profiloCorrente.intestazione_email || "",
+    "intestazione-sito": profiloCorrente.intestazione_sito || ""
+  };
+  Object.keys(valori).forEach(function (id) {
+    const el = document.getElementById(id); if (el) { el.value = valori[id]; }
+  });
+  logoAziendaCorrente = profiloCorrente.intestazione_logo_url || "";
+  disegnaAnteprimaIntestazione();
+}
+function leggiCampiIntestazione() {
+  const v = function (id) { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+  profiloCorrente.intestazione_nome = v("intestazione-nome");
+  profiloCorrente.intestazione_piva = v("intestazione-piva").replace(/\D/g, "");
+  profiloCorrente.intestazione_indirizzo = v("intestazione-indirizzo");
+  profiloCorrente.intestazione_telefono = v("intestazione-telefono");
+  profiloCorrente.intestazione_email = v("intestazione-email");
+  profiloCorrente.intestazione_sito = v("intestazione-sito");
+  profiloCorrente.intestazione_logo_url = logoAziendaCorrente || "";
+  disegnaAnteprimaIntestazione();
+}
 function aggiornaVisibilitaProfilo() {
   const collegato = !!utenteCorrente;
   const approvato = profiloB2bApprovato();
@@ -1838,6 +2016,7 @@ function aggiornaCampiProfilo() {
   const professionale = tipo.value === "professionale";
   ragione.style.display = professionale ? "" : "none";
   piva.style.display = professionale ? "" : "none";
+  aggiornaCampiIntestazione();
   aggiornaBadgeProfilo();
 }
 
@@ -1866,6 +2045,12 @@ let manigliaMm = null;        // altezza maniglia scritta dall'utente (null = st
 let coloreProfili = "#ffffff";// colore dei profili nel disegno
 let ribaltaAttiva = true;     // scelta iniziale: true = anta a ribalta, false = anta a battente
 
+// v112: esc deve essere globale. In v105 la copia globale era stata
+// rimossa come "duplicata", ma quella rimasta vive dentro la IIFE
+// accessori: disegnaIcone() la chiamava e lanciava ReferenceError
+// quando c'erano icone tecniche (Business/rivestito/vetri), facendo
+// fallire caricaOpzioni e quindi Modifica.
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function formatoEuro(numero) {
   return Number(numero).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
 }
@@ -6038,7 +6223,19 @@ async function ricaricaOpzioniPerProfilo() {
 
 function applicaProfilo(profilo, ricaricaSeCambiaModalita) {
   const modalitaPrima = modalitaProfilo();
+  const intestazionePrima = {
+    intestazione_nome: profiloCorrente.intestazione_nome,
+    intestazione_indirizzo: profiloCorrente.intestazione_indirizzo,
+    intestazione_telefono: profiloCorrente.intestazione_telefono,
+    intestazione_email: profiloCorrente.intestazione_email,
+    intestazione_sito: profiloCorrente.intestazione_sito,
+    intestazione_piva: profiloCorrente.intestazione_piva,
+    intestazione_logo_url: profiloCorrente.intestazione_logo_url
+  };
   profiloCorrente = normalizzaProfilo(profilo);
+  if (profilo && profilo.tipo_account === "professionale" && !profilo.intestazione_nome && intestazionePrima.intestazione_nome) {
+    Object.assign(profiloCorrente, intestazionePrima);
+  }
   aggiornaCampiProfilo();
   try { if (typeof mostraPreventivi === "function") { mostraPreventivi(); } } catch (e) {}
   if (ricaricaSeCambiaModalita && modalitaProfilo() !== modalitaOpzioniCaricate) {
@@ -6098,12 +6295,28 @@ async function caricaProfilo(utente) {
   }
   profiloCaricato = false;
   try {
-    const { data, error } = await supabaseClient
+    let rispostaProfilo = await supabaseClient
       .from("profili")
-      .select("id, tipo_account, ragione_sociale, partita_iva, stato_b2b")
+      .select("id, tipo_account, ragione_sociale, partita_iva, stato_b2b, intestazione_nome, intestazione_indirizzo, intestazione_telefono, intestazione_email, intestazione_sito, intestazione_piva, intestazione_logo_url")
       .eq("id", utente.id)
       .maybeSingle();
+    if (rispostaProfilo.error) {
+      // SQL v113 non ancora eseguita: ripiega sulle colonne base.
+      rispostaProfilo = await supabaseClient
+        .from("profili")
+        .select("id, tipo_account, ragione_sociale, partita_iva, stato_b2b")
+        .eq("id", utente.id)
+        .maybeSingle();
+    }
+    const data = rispostaProfilo.data;
+    const error = rispostaProfilo.error;
     if (error) { throw error; }
+    if (data && !data.intestazione_nome) {
+      try {
+        const locale = JSON.parse(localStorage.getItem("melgari-intestazione-azienda-" + utente.id) || "null");
+        if (locale) { Object.assign(data, locale); }
+      } catch (e) {}
+    }
     profiloTabellaDisponibile = true;
     if (data) {
       applicaProfilo(data, true);
@@ -6145,6 +6358,8 @@ document.getElementById("profilo-tipo").addEventListener("change", function () {
   if (professionale) { salvaIntenzioneBusiness(); } else { rimuoviIntenzioneBusiness(); }
   document.getElementById("profilo-ragione-sociale").style.display = professionale ? "" : "none";
   document.getElementById("profilo-partita-iva").style.display = professionale ? "" : "none";
+  const sezioneIntestazione = document.getElementById("intestazione-azienda");
+  if (sezioneIntestazione) { sezioneIntestazione.hidden = !professionale; }
   aggiornaBadgeProfilo();
 });
 
@@ -6208,6 +6423,86 @@ document.getElementById("btn-salva-profilo").addEventListener("click", async fun
     : "Profilo privato salvato.");
 });
 
+
+["intestazione-nome","intestazione-piva","intestazione-indirizzo","intestazione-telefono","intestazione-email","intestazione-sito"].forEach(function (id) {
+  const el = document.getElementById(id);
+  if (el) { el.addEventListener("input", leggiCampiIntestazione); }
+});
+document.getElementById("intestazione-logo-file").addEventListener("change", function () {
+  const file = this.files && this.files[0];
+  const stato = document.getElementById("intestazione-stato");
+  if (!file) { return; }
+  if (file.size > 12 * 1024 * 1024) { stato.textContent = "Logo troppo grande: massimo 12 MB."; this.value = ""; return; }
+  const lettore = new FileReader();
+  lettore.onload = function () {
+    const sorgente = String(lettore.result || "");
+    if (/svg/i.test(file.type) || /\.svg$/i.test(file.name)) {
+      if (sorgente.length > 900000) { stato.textContent = "Logo SVG troppo pesante: usa PNG o JPG."; return; }
+      logoAziendaCorrente = sorgente; leggiCampiIntestazione(); stato.textContent = "Logo caricato: premi Salva intestazione azienda."; return;
+    }
+    const img = new Image();
+    img.onload = function () {
+      const scala = Math.min(1, 900 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.width * scala));
+      canvas.height = Math.max(1, Math.round(img.height * scala));
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      logoAziendaCorrente = canvas.toDataURL("image/png");
+      leggiCampiIntestazione();
+      stato.textContent = "Logo caricato: premi Salva intestazione azienda.";
+    };
+    img.onerror = function () { stato.textContent = "Non riesco a leggere questo logo: prova PNG o JPG."; };
+    img.src = sorgente;
+  };
+  lettore.readAsDataURL(file);
+});
+document.getElementById("btn-rimuovi-logo-azienda").addEventListener("click", function () {
+  logoAziendaCorrente = "";
+  document.getElementById("intestazione-logo-file").value = "";
+  leggiCampiIntestazione();
+});
+document.getElementById("btn-salva-intestazione").addEventListener("click", async function () {
+  const stato = document.getElementById("intestazione-stato");
+  if (!utenteCorrente) { stato.textContent = "Accedi per salvare l’intestazione."; return; }
+  leggiCampiIntestazione();
+  if (profiloCorrente.intestazione_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profiloCorrente.intestazione_email)) {
+    stato.textContent = "Controlla l’email azienda."; return;
+  }
+  if (profiloCorrente.intestazione_piva && !partitaIvaValida(profiloCorrente.intestazione_piva)) {
+    stato.textContent = "Controlla la Partita IVA dell’intestazione."; return;
+  }
+  const payload = {
+    intestazione_nome: profiloCorrente.intestazione_nome || null,
+    intestazione_indirizzo: profiloCorrente.intestazione_indirizzo || null,
+    intestazione_telefono: profiloCorrente.intestazione_telefono || null,
+    intestazione_email: profiloCorrente.intestazione_email || null,
+    intestazione_sito: profiloCorrente.intestazione_sito || null,
+    intestazione_piva: profiloCorrente.intestazione_piva || null,
+    intestazione_logo_url: profiloCorrente.intestazione_logo_url || null
+  };
+  try { localStorage.setItem("melgari-intestazione-azienda-" + utenteCorrente.id, JSON.stringify(payload)); } catch (e) {}
+  stato.textContent = "Salvataggio intestazione in corso...";
+  const { error } = await supabaseClient.from("profili").update(payload).eq("id", utenteCorrente.id);
+  if (error) {
+    stato.textContent = "Intestazione salvata su questo dispositivo. Per salvarla nell’account esegui supabase-intestazione-azienda-v113.sql.";
+    return;
+  }
+  stato.textContent = "Intestazione azienda salvata.";
+  disegnaAnteprimaIntestazione();
+});
+document.querySelectorAll('input[name="intestazione-stampa"]').forEach(function (radio) {
+  radio.addEventListener("change", function () {
+    sceltaIntestazioneStampa = this.value === "azienda" ? "azienda" : "melgari";
+    try { localStorage.setItem("melgari-intestazione-stampa", sceltaIntestazioneStampa); } catch (e) {}
+    disegnaAnteprimaIntestazione();
+  });
+});
+document.getElementById("btn-modifica-intestazione").addEventListener("click", function () {
+  modificaProfiloAperta = true;
+  aggiornaVisibilitaProfilo();
+  const sezione = document.getElementById("intestazione-azienda");
+  if (sezione) { sezione.hidden = false; sezione.scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
 function traduciErroreAccesso(errore) {
   const t = (errore && errore.message ? errore.message : "").toLowerCase();
   if (t.indexOf("invalid login") !== -1) return "Email o password non corrette.";
@@ -7536,9 +7831,20 @@ function intestazioneScheda(titolo) {
   const testa = document.createElement("div");
   const logo = document.createElement("img");
   logo.className = "logo-scheda";
-  logo.src = LOGO_MELGARI;
-  logo.alt = "Melgari";
-  testa.appendChild(logo);
+  if (usaIntestazioneAzienda() && datiIntestazioneAzienda().logo) {
+    logo.src = datiIntestazioneAzienda().logo;
+    logo.alt = datiIntestazioneAzienda().nome || "Logo azienda";
+    testa.appendChild(logo);
+  } else if (!usaIntestazioneAzienda()) {
+    logo.src = LOGO_MELGARI;
+    logo.alt = "Melgari";
+    testa.appendChild(logo);
+  } else {
+    const nome = document.createElement("div");
+    nome.style.cssText = "font-size:22px;font-weight:800;margin-bottom:8px;";
+    nome.textContent = datiIntestazioneAzienda().nome || "La tua azienda";
+    testa.appendChild(nome);
+  }
   const h = document.createElement("h2");
   h.textContent = titolo;
   testa.appendChild(h);
@@ -7577,7 +7883,7 @@ function riferimentoPreventivo() {
   const data = ora.getFullYear() +
     String(ora.getMonth() + 1).padStart(2, "0") +
     String(ora.getDate()).padStart(2, "0");
-  return "MG-" + data + "-" + String(Math.floor(1000 + Math.random() * 9000));
+  return (usaIntestazioneAzienda() ? "PRV-" : "MG-") + data + "-" + String(Math.floor(1000 + Math.random() * 9000));
 }
 
 function datiClienteStampa() {
@@ -7592,11 +7898,32 @@ function intestazioneStampa(riferimento, titoloDoc) {
   const cliente = datiClienteStampa();
   const testa = document.createElement("div");
   testa.className = "testa-stampa";
-  const logo = document.createElement("img");
-  logo.className = "logo-scheda";
-  logo.src = LOGO_MELGARI;
-  logo.alt = "Melgari";
-  testa.appendChild(logo);
+  if (usaIntestazioneAzienda()) {
+    const azienda = datiIntestazioneAzienda();
+    const blocco = document.createElement("div");
+    blocco.className = "azienda-stampa";
+    if (azienda.logo) {
+      const logoAzienda = document.createElement("img");
+      logoAzienda.className = "logo-azienda-stampa";
+      logoAzienda.src = azienda.logo;
+      logoAzienda.alt = azienda.nome || "Logo azienda";
+      blocco.appendChild(logoAzienda);
+    }
+    const nomeAzienda = document.createElement("b");
+    nomeAzienda.textContent = azienda.nome || profiloCorrente.ragione_sociale || "La tua azienda";
+    blocco.appendChild(nomeAzienda);
+    righeIntestazioneAzienda().forEach(function (riga) {
+      blocco.appendChild(document.createElement("br"));
+      blocco.appendChild(document.createTextNode(riga));
+    });
+    testa.appendChild(blocco);
+  } else {
+    const logo = document.createElement("img");
+    logo.className = "logo-scheda";
+    logo.src = LOGO_MELGARI;
+    logo.alt = "Melgari";
+    testa.appendChild(logo);
+  }
   const dati = document.createElement("div");
   dati.className = "dati-testata";
   const titolo = document.createElement("div");
@@ -7628,8 +7955,15 @@ function intestazioneStampa(riferimento, titoloDoc) {
 function piePaginaStampa() {
   const pie = document.createElement("div");
   pie.className = "pie-stampa";
-  pie.textContent = "Melgari Srl · Via Risorgimento 22, 26033 Pescarolo ed Uniti (CR) · " +
-    "Tel. 0372 835238 · info@melgari.com · www.melgari.com · P.IVA 00337260194";
+  if (usaIntestazioneAzienda()) {
+    const azienda = datiIntestazioneAzienda();
+    pie.textContent = [azienda.nome || profiloCorrente.ragione_sociale, azienda.indirizzo,
+      azienda.telefono ? "Tel. " + azienda.telefono : "", azienda.email, azienda.sito,
+      azienda.piva ? "P.IVA " + azienda.piva : ""].filter(Boolean).join(" · ");
+  } else {
+    pie.textContent = "Melgari Srl · Via Risorgimento 22, 26033 Pescarolo ed Uniti (CR) · " +
+      "Tel. 0372 835238 · info@melgari.com · www.melgari.com · P.IVA 00337260194";
+  }
   return pie;
 }
 
@@ -7720,9 +8054,11 @@ function foglioRiepilogoStampa(riferimento) {
 
   const nota = document.createElement("div");
   nota.className = "nota-stampa";
-  nota.textContent = "Preventivo indicativo generato dal configuratore online: " +
-    "misure, caratteristiche e prezzi sono da confermare con un consulente Melgari. " +
-    "Nelle pagine seguenti trovi la scheda dettagliata di ogni serramento.";
+  nota.textContent = usaIntestazioneAzienda()
+    ? "Preventivo indicativo: misure, caratteristiche e prezzi sono da confermare con un consulente della tua azienda. Nelle pagine seguenti trovi la scheda dettagliata di ogni serramento."
+    : "Preventivo indicativo generato dal configuratore online: " +
+      "misure, caratteristiche e prezzi sono da confermare con un consulente Melgari. " +
+      "Nelle pagine seguenti trovi la scheda dettagliata di ogni serramento.";
   foglio.appendChild(nota);
   foglio.appendChild(piePaginaStampa());
   return foglio;
@@ -7767,6 +8103,9 @@ function foglioStampa(f, riferimento, indice, totale) {
 (function () { const pre = new Image(); pre.src = LOGO_MELGARI; })();
 
 async function stampaFogli(indici, conTotale) {
+  if (usaIntestazioneAzienda() && datiIntestazioneAzienda().logo) {
+    try { const pre = new Image(); pre.src = datiIntestazioneAzienda().logo; await pre.decode(); } catch (e) {}
+  }
   const area = document.getElementById("area-stampa");
   area.innerHTML = "";
   const riferimento = riferimentoPreventivo();
@@ -7938,10 +8277,17 @@ window.addEventListener("afterprint", function () {
 });
 
 function mostraRiepilogo() {
-  document.querySelector(".container").style.display = "none";
-  document.getElementById("pagina-riepilogo").style.display = "block";
+  // v112: il riepilogo sta sotto il preventivo nel DOM: si mostra e ci
+  // si ancora scendendo, senza nascondere il configuratore e senza
+  // tornare in alto alla pagina.
+  const riepilogo = document.getElementById("pagina-riepilogo");
+  riepilogo.hidden = false;
+  riepilogo.style.display = "block";
+  disegnaAnteprimaIntestazione();
   disegnaRiepilogo();
-  window.scrollTo(0, 0);
+  requestAnimationFrame(function () {
+    riepilogo.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 }
 
 function chiudiRiepilogo() {
