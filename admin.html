@@ -73,11 +73,21 @@ button.rosso{background:#c62828;}
 .macro-voci small{display:block;font-weight:500;opacity:.9;margin-top:2px}
 .breadcrumb{font-size:14px;color:#5b6b7a;margin:4px 0 10px}.breadcrumb button{background:none;color:#0066cc;padding:0;font-weight:800}
 .chip-categorie{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.chip-categorie button{border-radius:999px;min-height:40px}
+/* v110: caricamento immagine con anteprima (Altro, accessori, maniglie) */
+.campo-immagine{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:start;border:1px solid #dbe7f3;border-radius:12px;padding:12px;background:#fff}
+.campo-immagine-anteprima{width:120px;height:120px;border:1px solid #dbe7f3;border-radius:10px;background:#f6f9fc;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#7a8a99;font-size:12px;text-align:center;padding:6px}
+.campo-immagine-anteprima img{width:100%;height:100%;object-fit:contain;display:block}
+.campo-immagine-controlli{display:grid;gap:8px;min-width:0}
+.campo-immagine-controlli input[type=file]{width:100%}
+.campo-immagine-url{display:flex;gap:8px;flex-wrap:wrap}.campo-immagine-url input{flex:1;min-width:180px}
+.campo-immagine-stato{font-size:13px;color:#526273;line-height:1.4}
+.campo-immagine-rimuovi{justify-self:start}
+@media(max-width:700px){.campo-immagine{grid-template-columns:84px minmax(0,1fr)}.campo-immagine-anteprima{width:84px;height:84px}}
 </style>
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=109" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><a href="index.html?v=110" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -158,19 +168,19 @@ const SEZIONI = [
     nuovo: [c("larghezza", "Larghezza", "number"), c("altezza", "Altezza", "number"), c("prezzo", "Prezzo", "number"), c("costo", "Costo", "number")] },
 
   { id: "maniglie", titolo: "Maniglie", tabella: "maniglie", ordine: ["ordine","id"], elimina: true,
-    info: "Martelline DK per finestra e maniglie per porta sono separate dal campo Tipo: nel configuratore entrano solo le DK (Finestra DK + Entrambe). Filtra per tipo e usa Attiva/Disattiva tutto sulle voci mostrate. Esegui supabase-maniglie-tipo-v109.sql per salvare il tipo nel database. Modelli di maniglia scelti dal cliente nel configuratore: carica nome, marca/modello, codice articolo, immagine e prezzo. Prezzo vuoto = da confermare; 0 = inclusa. Spunta Predefinita sulla maniglia consigliata. Esegui supabase-maniglie-catalogo-v90.sql per il catalogo espanso Colombo/HOPPE/Forme/Ghidini/Schüco. Prezzo indicativo = riferimento pubblico con fonte, da confermare prima del preventivo definitivo.",
-    colonne: [c("nome","Nome maniglia","nome"), c("marca","Marca","text"), c("modello","Modello","text"), c("tipo_maniglia","Tipo: finestra DK / porta","tipo_maniglia"), c("finitura","Finitura","text"), c("codice_articolo","Codice articolo","text"), c("codice","Codice interno","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("descrizione","Descrizione","textarea"), c("prezzo","Prezzo (€, vuoto=da confermare, 0=inclusa)","number"), c("prezzo_indicativo","Prezzo indicativo","check"), c("fonte_prezzo","Fonte prezzo / nota","textarea"), c("predefinita","Predefinita","check"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
-    nuovo: [c("nome","Nome maniglia","nome"), c("marca","Marca","text"), c("modello","Modello","text"), c("tipo_maniglia","Tipo: finestra DK / porta","tipo_maniglia"), c("finitura","Finitura","text"), c("codice_articolo","Codice articolo","text"), c("codice","Codice interno univoco","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("descrizione","Descrizione","textarea"), c("prezzo","Prezzo (€, vuoto=da confermare, 0=inclusa)","number"), c("prezzo_indicativo","Prezzo indicativo","check"), c("fonte_prezzo","Fonte prezzo / nota","textarea"), c("predefinita","Predefinita","check"), c("ordine","Ordine","number")] },
+    info: "Martelline DK per finestra e maniglie per porta sono separate dal campo Tipo: nel configuratore entrano solo le DK (Finestra DK + Entrambe). Filtra per tipo e usa Attiva/Disattiva tutto sulle voci mostrate. Esegui supabase-maniglie-tipo-v109.sql per salvare il tipo nel database. Modelli di maniglia scelti dal cliente nel configuratore: carica nome, marca/modello, codice articolo, immagine (file dal computer/telefono o URL, con anteprima) e prezzo. Prezzo vuoto = da confermare; 0 = inclusa. Spunta Predefinita sulla maniglia consigliata. Esegui supabase-maniglie-catalogo-v90.sql per il catalogo espanso Colombo/HOPPE/Forme/Ghidini/Schüco. Prezzo indicativo = riferimento pubblico con fonte, da confermare prima del preventivo definitivo.",
+    colonne: [c("nome","Nome maniglia","nome"), c("marca","Marca","text"), c("modello","Modello","text"), c("tipo_maniglia","Tipo: finestra DK / porta","tipo_maniglia"), c("finitura","Finitura","text"), c("codice_articolo","Codice articolo","text"), c("codice","Codice interno","text"), c("immagine_url","Immagine (carica file o incolla URL)","image"), c("link_prodotto","Link prodotto","text"), c("descrizione","Descrizione","textarea"), c("prezzo","Prezzo (€, vuoto=da confermare, 0=inclusa)","number"), c("prezzo_indicativo","Prezzo indicativo","check"), c("fonte_prezzo","Fonte prezzo / nota","textarea"), c("predefinita","Predefinita","check"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
+    nuovo: [c("nome","Nome maniglia","nome"), c("marca","Marca","text"), c("modello","Modello","text"), c("tipo_maniglia","Tipo: finestra DK / porta","tipo_maniglia"), c("finitura","Finitura","text"), c("codice_articolo","Codice articolo","text"), c("codice","Codice interno univoco","text"), c("immagine_url","Immagine (carica file o incolla URL)","image"), c("link_prodotto","Link prodotto","text"), c("descrizione","Descrizione","textarea"), c("prezzo","Prezzo (€, vuoto=da confermare, 0=inclusa)","number"), c("prezzo_indicativo","Prezzo indicativo","check"), c("fonte_prezzo","Fonte prezzo / nota","textarea"), c("predefinita","Predefinita","check"), c("ordine","Ordine","number")] },
 
   { id: "altro", titolo: "Altro (Business)", tabella: "prodotti_altro", ordine: ["ordine","id"], elimina: true,
-    info: "Prodotti liberi per clienti Business approvati: tipologia, nome, immagine (URL o caricamento), quantita' proposta e prezzo. Compaiono nella sezione Altro del configuratore.",
-    colonne: [c("nome","Nome prodotto","nome"), c("tipologia","Tipologia","text"), c("immagine_url","Immagine URL","text"), c("quantita_predefinita","Quantita'","number"), c("prezzo","Prezzo (€)","number"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
-    nuovo: [c("nome","Nome prodotto","nome"), c("tipologia","Tipologia","text"), c("immagine_url","Immagine (file)","image"), c("quantita_predefinita","Quantita'","number"), c("prezzo","Prezzo (€)","number")] },
+    info: "Prodotti liberi per clienti Business approvati: tipologia, nome, immagine (carica il file dal computer/telefono oppure incolla un URL; vedi anteprima e premi Salva), quantita' proposta e prezzo. Compaiono nella sezione Altro del configuratore.",
+    colonne: [c("nome","Nome prodotto","nome"), c("tipologia","Tipologia","text"), c("immagine_url","Immagine (carica file o incolla URL)","image"), c("quantita_predefinita","Quantita'","number"), c("prezzo","Prezzo (€)","number"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
+    nuovo: [c("nome","Nome prodotto","nome"), c("tipologia","Tipologia","text"), c("immagine_url","Immagine (carica file o incolla URL)","image"), c("quantita_predefinita","Quantita'","number"), c("prezzo","Prezzo (€)","number")] },
 
   { id: "accessori", titolo: "Accessori montaggio", tabella: "accessori_montaggio", ordine: ["ordine","id"], elimina: true,
-    info: "Catalogo accessori diviso in Sigillatura (schiuma Soudal Soudafoam Windows B2 750 ml, nastri, siliconi, adesivi) e Fissaggio (viti). Descrizione regola = testo libero visibile al cliente; la quantita' suggerita la calcola la Regola. Prezzo vuoto = da definire. Viti: 150 mm dallo spigolo interno, poi una ogni 600 mm; il cliente sceglie una sola lunghezza.",
-    colonne: [c("nome","Nome accessorio","nome"), c("categoria","Categoria","categoria_accessorio"), c("codice","Codice articolo","text"), c("immagine_url","Immagine URL","text"), c("link_prodotto","Link prodotto","text"), c("lunghezza_mm","Lunghezza mm","number"), c("unita","Unita'","text"), c("prezzo","Prezzo (€, vuoto=da definire)","number"), c("regola_tipo","Regola quantita'","regola"), c("regola_descrizione","Descrizione regola / dati tecnici (testo)","textarea"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
-    nuovo: [c("nome","Nome accessorio","nome"), c("categoria","Categoria","categoria_accessorio"), c("codice","Codice articolo","text"), c("immagine_url","Immagine (file)","image"), c("link_prodotto","Link prodotto","text"), c("lunghezza_mm","Lunghezza mm","number"), c("unita","Unita' (pz, bombola, m...)","text"), c("prezzo","Prezzo (€, vuoto=da definire)","number"), c("regola_tipo","Regola quantita'","regola"), c("regola_descrizione","Descrizione regola / dati tecnici (testo)","textarea")] },
+    info: "Immagine: carica il file dal computer/telefono oppure incolla un URL, vedi anteprima e premi Salva. Catalogo accessori diviso in Sigillatura (schiuma Soudal Soudafoam Windows B2 750 ml, nastri, siliconi, adesivi) e Fissaggio (viti). Descrizione regola = testo libero visibile al cliente; la quantita' suggerita la calcola la Regola. Prezzo vuoto = da definire. Viti: 150 mm dallo spigolo interno, poi una ogni 600 mm; il cliente sceglie una sola lunghezza.",
+    colonne: [c("nome","Nome accessorio","nome"), c("categoria","Categoria","categoria_accessorio"), c("codice","Codice articolo","text"), c("immagine_url","Immagine (carica file o incolla URL)","image"), c("link_prodotto","Link prodotto","text"), c("lunghezza_mm","Lunghezza mm","number"), c("unita","Unita'","text"), c("prezzo","Prezzo (€, vuoto=da definire)","number"), c("regola_tipo","Regola quantita'","regola"), c("regola_descrizione","Descrizione regola / dati tecnici (testo)","textarea"), c("ordine","Ordine","number"), c("attivo","Attivo","check")],
+    nuovo: [c("nome","Nome accessorio","nome"), c("categoria","Categoria","categoria_accessorio"), c("codice","Codice articolo","text"), c("immagine_url","Immagine (carica file o incolla URL)","image"), c("link_prodotto","Link prodotto","text"), c("lunghezza_mm","Lunghezza mm","number"), c("unita","Unita' (pz, bombola, m...)","text"), c("prezzo","Prezzo (€, vuoto=da definire)","number"), c("regola_tipo","Regola quantita'","regola"), c("regola_descrizione","Descrizione regola / dati tecnici (testo)","textarea")] },
 
   { id: "posa", titolo: "Posa Melgari", tabella: "impostazioni_posa", ordine: ["id"],
     info: "Costi posa predefiniti per tipologia: finestra, portafinestra e tre ante. Nel configuratore ogni serramento parte dal costo giusto e resta modificabile singolarmente. Esegui supabase-posa-per-serramento.sql per attivare i nuovi campi. Vuoto = da definire, nessun importo inventato.",
@@ -239,15 +249,92 @@ function campo(col, valore) {
     sel.value = valore === "fissaggio" ? "fissaggio" : "sigillatura"; return sel;
   }
   if (col.t === "image") {
-    const f = h("input", { type: "file", accept: "image/*" });
-    f.dataset.url = valore || "";
-    f.addEventListener("change", function(){
-      const file = f.files && f.files[0]; if (!file) { return; }
+    // v110: upload con anteprima per Altro/accessori/maniglie.
+    // Il valore salvato in immagine_url puo' essere un URL http(s) oppure
+    // una data URL (immagine ridimensionata incorporata): il configuratore
+    // la usa direttamente come src, senza bisogno di Storage/SQL.
+    const box = h("div", { className: "campo-immagine" });
+    box.dataset.url = valore || "";
+    const anteprima = h("div", { className: "campo-immagine-anteprima" });
+    const controlli = h("div", { className: "campo-immagine-controlli" });
+    const fileInput = h("input", { type: "file", accept: "image/*" });
+    const rigaUrl = h("div", { className: "campo-immagine-url" });
+    const urlInput = h("input", { type: "url", placeholder: "oppure incolla URL immagine https://…" });
+    const btnUrl = h("button", { type: "button", className: "grigio", textContent: "Usa URL" });
+    const stato = h("div", { className: "campo-immagine-stato" });
+    const rimuovi = h("button", { type: "button", className: "rosso campo-immagine-rimuovi", textContent: "Rimuovi immagine" });
+    function notifica(){ box.dispatchEvent(new Event("input", { bubbles: true })); }
+    function disegna(messaggio){
+      const url = box.dataset.url || "";
+      anteprima.innerHTML = "";
+      if (url) {
+        const img = h("img", { alt: "Anteprima immagine" });
+        img.addEventListener("error", function(){ anteprima.textContent = "Anteprima non caricabile"; });
+        img.src = url;
+        anteprima.appendChild(img);
+      } else { anteprima.textContent = "Nessuna immagine"; }
+      urlInput.value = /^https?:\/\//i.test(url) ? url : "";
+      rimuovi.style.display = url ? "" : "none";
+      stato.textContent = messaggio || (url
+        ? (/^data:/i.test(url) ? "Immagine caricata dal file: premi Salva per conservarla nel database." : "Immagine da URL: premi Salva per conservarla.")
+        : "Scegli un file immagine oppure incolla un URL, poi premi Salva.");
+    }
+    function imposta(url, messaggio){ box.dataset.url = url || ""; delete box.dataset.caricamento; disegna(messaggio); notifica(); }
+    fileInput.addEventListener("change", function(){
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) { return; }
+      if (!/^image\//.test(file.type || "")) { disegna("Il file scelto non è un’immagine: scegli JPG, PNG, WebP o SVG."); return; }
+      if (file.size > 12 * 1024 * 1024) { disegna("Immagine troppo grande (oltre 12 MB): riducila e riprova."); return; }
+      box.dataset.caricamento = "1";
+      stato.textContent = "Caricamento immagine… attendi prima di salvare.";
       const lettore = new FileReader();
-      lettore.onload = function(){ f.dataset.url = String(lettore.result || ""); };
+      lettore.onerror = function(){ delete box.dataset.caricamento; disegna("Non riesco a leggere il file: riprova."); };
+      lettore.onload = function(){
+        const originale = String(lettore.result || "");
+        if (/^data:image\/svg/i.test(originale)) {
+          if (originale.length > 400000) { delete box.dataset.caricamento; disegna("SVG troppo pesante: usa un file più leggero."); return; }
+          imposta(originale, "SVG caricato: premi Salva per conservarlo nel database.");
+          return;
+        }
+        const img = new Image();
+        img.onerror = function(){ delete box.dataset.caricamento; disegna("Immagine non leggibile: prova JPG o PNG."); };
+        img.onload = function(){
+          try {
+            const max = 900;
+            const scala = Math.min(1, max / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round((img.naturalWidth || 1) * scala));
+            canvas.height = Math.max(1, Math.round((img.naturalHeight || 1) * scala));
+            const ctx = canvas.getContext("2d");
+            if (!/png|webp|gif/i.test(file.type)) { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            let dataUrl = canvas.toDataURL("image/webp", 0.85);
+            if (!/^data:image\/webp/i.test(dataUrl)) {
+              dataUrl = /png|gif/i.test(file.type) ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", 0.85);
+            }
+            imposta(dataUrl, "Immagine caricata e ridimensionata (" + canvas.width + "×" + canvas.height + "): premi Salva per conservarla nel database.");
+          } catch (e) {
+            // Se il ridimensionamento non e' possibile, conserva l'originale.
+            imposta(originale, "Immagine caricata: premi Salva per conservarla nel database.");
+          }
+        };
+        img.src = originale;
+      };
       lettore.readAsDataURL(file);
     });
-    return f;
+    function usaUrl(){
+      const url = urlInput.value.trim();
+      if (!/^https?:\/\//i.test(url)) { disegna("Incolla un URL che inizia con http:// o https://, oppure carica un file."); return; }
+      imposta(url);
+    }
+    btnUrl.addEventListener("click", usaUrl);
+    urlInput.addEventListener("change", function(){ if (urlInput.value.trim()) usaUrl(); });
+    rimuovi.addEventListener("click", function(){ fileInput.value = ""; imposta("", "Immagine rimossa: premi Salva per confermare."); });
+    rigaUrl.appendChild(urlInput); rigaUrl.appendChild(btnUrl);
+    controlli.appendChild(fileInput); controlli.appendChild(rigaUrl); controlli.appendChild(stato); controlli.appendChild(rimuovi);
+    box.appendChild(anteprima); box.appendChild(controlli);
+    disegna();
+    return box;
   }
   if (col.t === "nome") { const t=h("textarea", { rows: 2, className: "campo-nome", title: valore || "" }); t.value=(valore===null||valore===undefined)?"":valore; return t; }
   if (col.t === "textarea") { const t=h("textarea", { rows: 5, style: "min-width:280px;max-width:420px;width:100%" }); t.value=(valore===null||valore===undefined)?"":valore; return t; }
@@ -850,6 +937,7 @@ async function mostra(s) {
 const bs = h("button", { textContent: "Salva" });
 
 bs.addEventListener("click", async function () {
+  if (Object.values(input).some(function(el){ return el && el.dataset && el.dataset.caricamento; })) { scrivi("Attendi il caricamento dell’immagine, poi premi Salva.", false); return; }
 
   const upd = {};
 
@@ -927,10 +1015,11 @@ bs.addEventListener("click", async function () {
     s.nuovo.forEach(function (col) {
       nuovi[col.k] = campo(col, col.t === "color" ? "#b8864b" : "");
       nuovi[col.k].placeholder = col.n;
-      const wrapNuovo=h("div",{className:"campo"+((col.t==="textarea"||col.t==="nome")?" largo":"")}); wrapNuovo.appendChild(h("label",{textContent:col.n})); wrapNuovo.appendChild(nuovi[col.k]); riga.appendChild(wrapNuovo);
+      const wrapNuovo=h("div",{className:"campo"+((col.t==="textarea"||col.t==="nome"||col.t==="image")?" largo":"")}); wrapNuovo.appendChild(h("label",{textContent:col.n})); wrapNuovo.appendChild(nuovi[col.k]); riga.appendChild(wrapNuovo);
     });
     const ba = h("button", { textContent: "Aggiungi" });
     ba.addEventListener("click", async function () {
+      if (Object.values(nuovi).some(function(el){ return el && el.dataset && el.dataset.caricamento; })) { scrivi("Attendi il caricamento dell’immagine, poi premi Aggiungi.", false); return; }
       const riga2 = {};
       s.nuovo.forEach(function (col) { riga2[col.k] = leggi(col, nuovi[col.k]); });
       if (s.id === "vetri") { riga2.codice = String(riga2.codice).toLowerCase().replace(/\s+/g, "-"); }
