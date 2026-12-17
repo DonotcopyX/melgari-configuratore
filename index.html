@@ -796,7 +796,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=142" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=143" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1293,7 +1293,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=142" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=143" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -1326,6 +1326,12 @@ function aggiornaPrezzoBarraV142() {
   if (prezzo && prezzo.innerText) { barra.textContent = prezzo.innerText; }
 }
 window.aggiornaPrezzoBarraV142 = aggiornaPrezzoBarraV142;
+// v143: la bozza autosalvata registra se una scelta vera ha gia'
+// acceso il prezzo. Al ripristino (F5) una bozza mai iniziata resta
+// a 0,00 €: il solo ripristino non e' un inizio di configurazione.
+window.prezzoBarraIniziatoV143 = function () {
+  return !!(prezzoBarraIniziatoV142 || modificaBarraInCorso);
+};
 function aggiornaEtichettaBarraPrezzo(nome) {
   const etichetta = document.getElementById("etichetta-barra-preventivo");
   const pulito = String(nome || "").trim();
@@ -1333,8 +1339,9 @@ function aggiornaEtichettaBarraPrezzo(nome) {
 }
 function mostraBarraPrezzo(opzioni) {
   configurazioneIniziata = true;
-  // Solo una scelta vera / conferma / modifica / bozza / guida accende
-  // il prezzo: la semplice navigazione mostra la barra a 0,00 €.
+  // Solo una scelta vera / conferma / modifica / guida accende il
+  // prezzo (v143: anche la bozza ripristinata solo se iniziata):
+  // la semplice navigazione mostra la barra a 0,00 €.
   if (opzioni && opzioni.iniziata) { prezzoBarraIniziatoV142 = true; }
   document.body.classList.remove("barra-prezzo-nascosta");
   aggiornaPrezzoBarraV142();
@@ -7650,6 +7657,10 @@ function snapshotBozzaConfigurazioneV125() {
   const tinta = document.getElementById("tinta");
   return {
     versione: 125,
+    // v143: true solo dopo una scelta vera / conferma step / guida.
+    // Una bozza salvata da semplice navigazione o da beforeunload
+    // resta false e al F5 la barra mostra 0,00 €.
+    iniziataV143: !!(window.prezzoBarraIniziatoV143 && window.prezzoBarraIniziatoV143()),
     salvataIl: new Date().toISOString(),
     step: typeof stepCorrente !== "undefined" ? stepCorrente : 1,
     stepConfermati: window.stepConfermatiV126 ? Array.from(window.stepConfermatiV126) : [],
@@ -7667,11 +7678,41 @@ function snapshotBozzaConfigurazioneV125() {
     manigliaMm: typeof manigliaMm !== "undefined" ? manigliaMm : null
   };
 }
+// v143: bozze salvate prima del flag iniziataV143: una scelta vera si
+// riconosce solo da valori diversi dai preimpostati (FI1 1000x1600,
+// bianco, vetro doppio, DX, nessun nome, nessuno step confermato).
+// La bozza tutta preimpostata di Alberto (901,39 € dopo F5) non conta
+// come iniziata e la barra resta a 0,00 €.
+function bozzaValoriNonPreimpostatiV143(bozza) {
+  if (!bozza) { return false; }
+  if (String(bozza.nome || "").trim()) { return true; }
+  if (Array.isArray(bozza.stepConfermati) && bozza.stepConfermati.length) { return true; }
+  if (Number(bozza.modelloId) !== 11) { return true; }
+  if (Number(bozza.larghezza) !== 1000 || Number(bozza.altezza) !== 1600) { return true; }
+  if (bozza.coloreCodice && bozza.coloreCodice !== "bianco") { return true; }
+  if (bozza.vetroCodice && bozza.vetroCodice !== "singolo") { return true; }
+  if (bozza.apertura && bozza.apertura !== "DX") { return true; }
+  return false;
+}
+function bozzaHaScelteVereV143(bozza) {
+  if (!bozza) { return false; }
+  if (typeof bozza.iniziataV143 === "boolean") { return bozza.iniziataV143; }
+  return bozzaValoriNonPreimpostatiV143(bozza);
+}
 function salvaBozzaConfigurazioneV125(immediata) {
   if (ripristinoBozzaConfigurazioneInCorsoV125) { return false; }
   const scrivi = function () {
     const snapshot = snapshotBozzaConfigurazioneV125();
     if (!snapshot || !snapshot.modelloId) { return false; }
+    // v143: niente bozza fantasma tutta preimpostata salvata da
+    // navigazione/beforeunload: al F5 non deve riapparire ne' il
+    // prezzo ne' l'avviso di ripristino. Le caratteristiche ritenute
+    // per un altro serramento (valori non preimpostati, prezzo non
+    // ancora acceso) restano invece salvate e ripristinate a 0,00 €.
+    if (!snapshot.iniziataV143 && !bozzaValoriNonPreimpostatiV143(snapshot)) {
+      cancellaBozzaConfigurazioneV125();
+      return false;
+    }
     return scriviJsonLocaleV125(CHIAVE_BOZZA_CONFIGURAZIONE_V125, snapshot);
   };
   if (immediata) { return scrivi(); }
@@ -7719,7 +7760,13 @@ async function ripristinaBozzaConfigurazioneV125() {
         .forEach(function (k) { const n = Number(k); if (n >= 1 && n < 5) { window.stepConfermatiV126.add(n); } });
     }
     vaiStep(Math.max(1, Math.min(5, Number(bozza.step) || 1)), { senzaScroll: true });
-    if (window.mostraBarraPrezzo) { window.mostraBarraPrezzo({iniziata:true}); }
+    // v143: il ripristino da solo non accende il prezzo. Solo una
+    // bozza con scelta vera registrata (o, per le vecchie bozze,
+    // valori non preimpostati) mostra subito la cifra; altrimenti
+    // barra visibile a 0,00 € finche' Alberto non inizia davvero.
+    if (window.mostraBarraPrezzo) {
+      window.mostraBarraPrezzo({ iniziata: bozzaHaScelteVereV143(bozza) });
+    }
     const ora = isFinite(quando)
       ? new Date(quando).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
       : "";
