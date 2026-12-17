@@ -781,7 +781,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=127" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=128" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1274,7 +1274,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=127" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=128" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -2403,7 +2403,11 @@ function aggiornaBadgePrezzoV125() {
     });
     const notaIva = document.createElement("div");
     notaIva.className = "nota-iva-v126";
-    notaIva.textContent = "IVA esclusa: tutti i prezzi e i totali mostrati sono senza IVA. L’IVA sarà calcolata nel preventivo definitivo secondo l’aliquota applicabile.";
+    notaIva.textContent = "IVA esclusa: tutti i prezzi e i totali mostrati sono senza IVA. ";
+    const linkIva=document.createElement("button"); linkIva.type="button"; linkIva.className="link-applica-iva-v128"; linkIva.textContent="Applica IVA →";
+    linkIva.title="Calcola l'IVA stimata in base a intervento, edificio e prestazione";
+    linkIva.addEventListener("click",function(){ if(window.apriApplicaIvaV128)window.apriApplicaIvaV128(); });
+    notaIva.appendChild(linkIva);
     contenitore.appendChild(notaIva);
   });
 }
@@ -10572,6 +10576,178 @@ document.querySelectorAll('#bottoni-categorie button[data-categoria="accessori"]
 caricaCataloghi();
 aggiornaExtraUI();
 collegaKit();
+})();
+</script>
+
+
+<!-- v128 Applica IVA: wizard fiscale esplorativo, stima da validare in amministrazione -->
+<style>
+.link-applica-iva-v128{background:none;border:0;padding:0;color:#0066cc;font:inherit;font-weight:800;cursor:pointer;text-decoration:underline}
+.modale-iva-v128{max-width:760px;max-height:92vh;overflow:auto;text-align:left}
+.modale-iva-v128 h2{margin:0 36px 6px 0}.modale-iva-v128 fieldset{border:1px solid #dbe3ee;border-radius:12px;margin:14px 0;padding:12px 14px}
+.modale-iva-v128 legend{font-weight:800;padding:0 6px}.modale-iva-v128 label{display:block;margin:7px 0;line-height:1.35;cursor:pointer}
+.modale-iva-v128 input[type=number],.modale-iva-v128 input[type=text]{width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px}
+.modale-iva-v128 .griglia-iva{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.modale-iva-v128 .griglia-iva{grid-template-columns:1fr}}
+.modale-iva-v128 table{width:100%;border-collapse:collapse;margin:10px 0}.modale-iva-v128 td,.modale-iva-v128 th{border-bottom:1px solid #e2e8f0;padding:7px;text-align:right}.modale-iva-v128 td:first-child,.modale-iva-v128 th:first-child{text-align:left}
+.esito-iva-v128{background:#eef6ff;border:1px solid #bcd7f5;border-radius:12px;padding:14px;margin:14px 0}
+.avviso-iva-v128{background:#fff8e6;border:1px solid #ecd28a;border-radius:12px;padding:12px 14px;color:#6b4e00;line-height:1.45}
+.modale-iva-v128 textarea{width:100%;box-sizing:border-box;min-height:150px;padding:10px;border:1px solid #cbd5e1;border-radius:8px}
+.azioni-iva-v128{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.azioni-iva-v128 button{padding:11px 16px;border-radius:9px;border:1px solid #0066cc;background:#0066cc;color:#fff;font-weight:800;cursor:pointer}
+.azioni-iva-v128 button.secondario{background:#fff;color:#0066cc}
+</style>
+<div id="modale-iva-v128" class="modale-scheda" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="titolo-iva-v128">
+ <div class="modale-scheda-contenuto modale-iva-v128">
+  <button type="button" id="btn-chiudi-iva-v128" class="modale-scheda-chiudi" aria-label="Chiudi">×</button>
+  <h2 id="titolo-iva-v128">Applica IVA</h2>
+  <p>Procedura guidata per <b>stimare</b> l'aliquota IVA del preventivo. Non è una fattura: l'aliquota definitiva va <b>validata dall'amministrazione Melgari</b> (e dal commercialista nei casi limite) prima dell'emissione.</p>
+  <form id="form-iva-v128">
+   <fieldset><legend>1 · Tipologia di intervento</legend>
+    <label><input type="radio" name="iva-intervento" value="a"> Manutenzione ordinaria (lettera a)</label>
+    <label><input type="radio" name="iva-intervento" value="b" checked> Manutenzione straordinaria (lettera b)</label>
+    <label><input type="radio" name="iva-intervento" value="c"> Restauro / risanamento conservativo (lettera c)</label>
+    <label><input type="radio" name="iva-intervento" value="d"> Ristrutturazione edilizia (lettera d)</label>
+    <label><input type="radio" name="iva-intervento" value="f"> Ristrutturazione urbanistica (lettera f)</label>
+    <label><input type="radio" name="iva-intervento" value="e"> Nuova costruzione</label>
+    <label><input type="radio" name="iva-intervento" value="altro"> Altro / non so — da validare</label>
+   </fieldset>
+   <fieldset><legend>2 · Tipologia di edificio</legend>
+    <label><input type="radio" name="iva-edificio" value="abitativa" checked> Unità abitativa / prevalente destinazione abitativa privata</label>
+    <label><input type="radio" name="iva-edificio" value="prima"> Nuova costruzione — prima casa non di lusso</label>
+    <label><input type="radio" name="iva-edificio" value="nonprima"> Nuova costruzione — abitazione non prima casa, non di lusso</label>
+    <label><input type="radio" name="iva-edificio" value="lusso"> Abitazione di lusso (A/1, A/8, A/9)</label>
+    <label><input type="radio" name="iva-edificio" value="nonabitativo"> Altro edificio non abitativo (ufficio, negozio…)</label>
+   </fieldset>
+   <fieldset><legend>3 · Tipo di prestazione</legend>
+    <label><input type="radio" name="iva-prestazione" value="fornitura-posa" checked> Fornitura serramenti + posa Melgari (contratto di appalto)</label>
+    <label><input type="radio" name="iva-prestazione" value="sola-fornitura"> Sola fornitura, senza posa</label>
+    <label><input type="radio" name="iva-prestazione" value="sola-posa"> Sola posa</label>
+   </fieldset>
+   <fieldset><legend>4 · Tipo di cliente</legend>
+    <label><input type="radio" name="iva-cliente" value="fisica" checked> Persona fisica</label>
+    <label><input type="radio" name="iva-cliente" value="giuridica"> Persona giuridica / azienda</label>
+    <label><input type="radio" name="iva-cliente" value="impresa"> Impresa appaltatrice / costruttrice — possibile reverse charge, da validare</label>
+   </fieldset>
+   <fieldset><legend>5 · Detrazione (non cambia l'aliquota IVA)</legend>
+    <label><input type="radio" name="iva-detrazione" value="nessuna" checked> Nessuna</label>
+    <label><input type="radio" name="iva-detrazione" value="bonus-casa"> Bonus casa / ristrutturazioni</label>
+    <label><input type="radio" name="iva-detrazione" value="ecobonus"> Ecobonus</label>
+    <label><input type="radio" name="iva-detrazione" value="superbonus"> Superbonus</label>
+   </fieldset>
+   <fieldset><legend>Importi IVA esclusa</legend>
+    <div class="griglia-iva">
+     <label>Beni significativi — serramenti (€)<input type="number" id="iva-beni" min="0" step="0.01"></label>
+     <label>Altri costi — posa, accessori, altro (€)<input type="number" id="iva-altri" min="0" step="0.01"></label>
+    </div>
+    <p>Valori precompilati dal preventivo e modificabili. Il valore del bene significativo va validato dall'amministrazione.</p>
+   </fieldset>
+  </form>
+  <div class="esito-iva-v128" id="esito-iva-v128" aria-live="polite"></div>
+  <h3>Documentazione da richiedere al cliente</h3>
+  <ul id="documenti-iva-v128"></ul>
+  <h3>Dichiarazione del cliente</h3>
+  <p>Testo da far firmare con copia del documento di identità, oppure con firma elettronica adeguata. La dichiarazione non sostituisce la verifica documentale Melgari.</p>
+  <label>Nome e cognome del dichiarante<input type="text" id="iva-dichiarante" autocomplete="name"></label>
+  <textarea id="dichiarazione-iva-v128" readonly></textarea>
+  <label><input type="checkbox" id="iva-conferma"> Confermo che le scelte sopra sono quelle dichiarate dal cliente e che l'aliquota va validata dall'amministrazione prima della fattura.</label>
+  <div class="avviso-iva-v128">Stima esplorativa basata sulle scelte dichiarate. Se la dichiarazione è incoerente o mancano i documenti, Melgari deve applicare l'aliquota ordinaria o sospendere l'agevolazione finché l'amministrazione non valida il caso.</div>
+  <div class="azioni-iva-v128">
+   <button type="button" id="btn-salva-iva-v128">Salva scelte IVA</button>
+   <button type="button" class="secondario" id="btn-stampa-dichiarazione-v128">Stampa dichiarazione</button>
+   <button type="button" class="secondario" id="btn-chiudi-iva-v128-2">Chiudi</button>
+  </div>
+  <p id="stato-iva-v128" aria-live="polite"></p>
+ </div>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function euro(n){return (Number(n)||0).toLocaleString("it-IT",{style:"currency",currency:"EUR"});}
+function scelta(nome){var e=document.querySelector('input[name="'+nome+'"]:checked');return e?e.value:"";}
+function testoScelta(nome){var e=document.querySelector('input[name="'+nome+'"]:checked');return e?e.parentNode.textContent.trim():"";}
+function calcola(){
+ var intervento=scelta("iva-intervento"),edificio=scelta("iva-edificio"),prestazione=scelta("iva-prestazione"),cliente=scelta("iva-cliente");
+ var beni=Math.max(0,Number($("iva-beni").value)||0),altri=Math.max(0,Number($("iva-altri").value)||0);
+ if(prestazione==="sola-fornitura")altri=0;
+ if(prestazione==="sola-posa"){altri=altri+beni;beni=0;}
+ var totale=beni+altri,righe=[],titolo="",note=[];
+ function riga(aliquota,base){if(base>0.004)righe.push({aliquota:aliquota,base:base,iva:base*aliquota/100});}
+ if(cliente==="impresa"||intervento==="altro"){
+   titolo="Da validare in amministrazione";note.push("Possibile reverse charge o caso non standard: nessuna aliquota definitiva senza validazione.");
+   riga(22,totale);
+ }else if(prestazione==="sola-fornitura"||edificio==="nonabitativo"||edificio==="lusso"){
+   titolo="IVA 22%";note.push(prestazione==="sola-fornitura"?"Sola fornitura fuori contratto di appalto: aliquota ordinaria.":"Edificio/caso fuori agevolazione: aliquota ordinaria.");riga(22,totale);
+ }else if(intervento==="e"){
+   if(edificio==="prima"){titolo="IVA 4% — nuova costruzione prima casa";riga(4,totale);}
+   else{titolo="IVA 10% — nuova costruzione abitativa";riga(10,totale);}
+ }else if("cdf".indexOf(intervento)>=0){
+   titolo="IVA 10% su tutto l'importo";note.push("Restauro/ristrutturazione: nessun limite beni significativi.");riga(10,totale);
+ }else{ // a/b manutenzione abitativa: beni significativi
+   var quotaBeni10=Math.min(beni,altri),eccedenza=beni-quotaBeni10;
+   titolo=eccedenza>0.004?"IVA mista 10% / 22% — beni significativi":"IVA 10% su tutto l'importo";
+   note.push("Beni significativi al 10% fino a "+euro(quotaBeni10)+" (pari agli altri costi); eccedenza "+euro(eccedenza)+" al 22%.");
+   riga(10,altri+quotaBeni10);riga(22,eccedenza);
+ }
+ var iva=righe.reduce(function(a,r){return a+r.iva;},0);
+ var html="<h3 style='margin-top:0'>"+titolo+"</h3><table><tr><th>Aliquota</th><th>Imponibile</th><th>IVA</th></tr>";
+ righe.forEach(function(r){html+="<tr><td>"+r.aliquota+"%</td><td>"+euro(r.base)+"</td><td>"+euro(r.iva)+"</td></tr>";});
+ html+="</table><p>Imponibile IVA esclusa: <b>"+euro(totale)+"</b><br>IVA stimata: <b>"+euro(iva)+"</b><br>Totale stimato IVA inclusa: <b>"+euro(totale+iva)+"</b></p>";
+ note.forEach(function(n){html+="<p>"+n+"</p>";});
+ $("esito-iva-v128").innerHTML=html;
+ var docs=["Documento di identità e codice fiscale del cliente"];
+ if(intervento==="a")docs.push("Visura catastale o documento da cui risulti la prevalente destinazione abitativa privata");
+ if(intervento==="b")docs.push("Visura catastale","Copia CILA/SCIA/Super-SCIA con lettera b) art. 3, comma 1, DPR 380/2001");
+ if("cdf".indexOf(intervento)>=0)docs.push("Copia del titolo abilitativo con la lettera dell'intervento dichiarato");
+ if(intervento==="e"&&edificio==="prima")docs.push("Autodichiarazione requisiti prima casa","Permesso di costruire / titolo abilitativo");
+ if(intervento==="e"&&edificio!=="prima")docs.push("Permesso di costruire / titolo abilitativo");
+ if(scelta("iva-detrazione")!=="nessuna")docs.push("Documentazione detrazione dichiarata (titolo, pagamenti tracciabili, ENEA se prevista) — da verificare");
+ docs.push("Dichiarazione firmata qui sotto, conservata con data e documenti");
+ $("documenti-iva-v128").innerHTML=docs.map(function(d){return "<li>"+d+"</li>";}).join("");
+ var nome=$("iva-dichiarante").value.trim()||"____________________";
+ $("dichiarazione-iva-v128").value=
+ "DICHIARAZIONE SOSTITUTIVA DI ATTO DI NOTORIETA' (art. 47 DPR 445/2000)\n\n"+
+ "Il/La sottoscritto/a "+nome+", consapevole delle conseguenze delle dichiarazioni false,\nDICHIARA che l'intervento oggetto del preventivo Melgari e': "+testoScelta("iva-intervento")+";\n"+
+ "edificio: "+testoScelta("iva-edificio")+"; prestazione: "+testoScelta("iva-prestazione")+"; cliente: "+testoScelta("iva-cliente")+"; detrazione: "+testoScelta("iva-detrazione")+".\n"+
+ "Si impegna a fornire la documentazione richiesta e a comunicare ogni variazione. L'aliquota IVA applicata in fattura resta soggetta a validazione dell'amministrazione Melgari.\n\n"+
+ "Luogo e data: ____________________    Firma: ____________________\nAllegare copia del documento di identita'.";
+ return {titolo:titolo,beni:beni,altri:altri,totale:totale,iva:iva,righe:righe};
+}
+function precompila(){
+ try{
+  var beni=(typeof totaleCantiere==="function")?totaleCantiere():0;
+  var altri=(window.totaleExtraV64)?window.totaleExtraV64():0;
+  if(!$("iva-beni").value)$("iva-beni").value=(Math.round(beni*100)/100).toFixed(2);
+  if(!$("iva-altri").value)$("iva-altri").value=(Math.round(altri*100)/100).toFixed(2);
+ }catch(e){}
+ try{
+  var salvato=JSON.parse(localStorage.getItem("melgari-iva-v128")||"null");
+  if(salvato){["intervento","edificio","prestazione","cliente","detrazione"].forEach(function(k){
+    var e=document.querySelector('input[name="iva-'+k+'"][value="'+salvato[k]+'"]');if(e)e.checked=true;});
+   if(salvato.dichiarante)$("iva-dichiarante").value=salvato.dichiarante;}
+ }catch(e){}
+}
+window.apriApplicaIvaV128=function(){precompila();calcola();$("modale-iva-v128").style.display="flex";};
+function chiudi(){$("modale-iva-v128").style.display="none";}
+$("btn-chiudi-iva-v128").addEventListener("click",chiudi);
+$("btn-chiudi-iva-v128-2").addEventListener("click",chiudi);
+$("modale-iva-v128").addEventListener("click",function(e){if(e.target===this)chiudi();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")chiudi();});
+$("form-iva-v128").addEventListener("change",calcola);
+$("form-iva-v128").addEventListener("input",calcola);
+$("iva-dichiarante").addEventListener("input",calcola);
+$("btn-salva-iva-v128").addEventListener("click",function(){
+ if(!$("iva-conferma").checked){$("stato-iva-v128").textContent="Spunta prima la conferma di validazione amministrazione.";return;}
+ var esito=calcola();
+ var dati={intervento:scelta("iva-intervento"),edificio:scelta("iva-edificio"),prestazione:scelta("iva-prestazione"),cliente:scelta("iva-cliente"),detrazione:scelta("iva-detrazione"),dichiarante:$("iva-dichiarante").value.trim(),esito:esito,salvatoIl:new Date().toISOString()};
+ try{localStorage.setItem("melgari-iva-v128",JSON.stringify(dati));}catch(e){}
+ $("stato-iva-v128").textContent="Scelte IVA salvate su questo dispositivo. Aliquota da validare in amministrazione prima della fattura.";
+});
+$("btn-stampa-dichiarazione-v128").addEventListener("click",function(){
+ var w=window.open("","_blank");if(!w)return;
+ w.document.write("<pre style='font-family:Georgia,serif;font-size:14px;line-height:1.6;white-space:pre-wrap'>"+$("dichiarazione-iva-v128").value.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</pre>");
+ w.document.close();w.focus();w.print();
+});
+window.calcolaIvaV128=calcola;
 })();
 </script>
 
