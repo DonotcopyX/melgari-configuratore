@@ -796,7 +796,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=140" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=142" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1197,7 +1197,7 @@ body.modalita-privato .solo-privato-v126{display:block}
 
 <div class="barra-prezzo" id="barra-prezzo">
   <div class="interno">
-    <div class="tot"><small id="etichetta-barra-preventivo">Preventivo 1</small>Finestra in configurazione<b><span id="prezzo-barra">—</span></b><div class="badge-prezzo-v125" id="badge-barra-v125" data-badge-prezzo-v125 aria-live="polite"></div></div>
+    <div class="tot"><small id="etichetta-barra-preventivo">Preventivo 1</small>Finestra in configurazione<b><span id="prezzo-barra">0,00 €</span></b><div class="badge-prezzo-v125" id="badge-barra-v125" data-badge-prezzo-v125 aria-live="polite"></div></div>
     <button type="button" id="btn-avanti-barra">Avanti →</button>
   </div>
 </div>
@@ -1293,7 +1293,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=140" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=142" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -1310,18 +1310,40 @@ const TOT_STEP = 5;
 let configurazioneIniziata = false;
 let preventivoBarraHaSerramenti = false;
 let modificaBarraInCorso = false;
+// v142: la barra puo' essere visibile prima di iniziare (navigazione,
+// preventivo vuoto): finche' non c'e' una scelta vera o una conferma
+// di step, l'importo resta 0,00 € e non mostra il prezzo preimpostato
+// della finestra di default. Da li' in poi mostra il prezzo finestra.
+let prezzoBarraIniziatoV142 = false;
+function aggiornaPrezzoBarraV142() {
+  const barra = document.getElementById("prezzo-barra");
+  if (!barra) { return; }
+  if (!prezzoBarraIniziatoV142 && !modificaBarraInCorso) {
+    barra.textContent = "0,00 €";
+    return;
+  }
+  const prezzo = document.getElementById("prezzo");
+  if (prezzo && prezzo.innerText) { barra.textContent = prezzo.innerText; }
+}
+window.aggiornaPrezzoBarraV142 = aggiornaPrezzoBarraV142;
 function aggiornaEtichettaBarraPrezzo(nome) {
   const etichetta = document.getElementById("etichetta-barra-preventivo");
   const pulito = String(nome || "").trim();
   if (etichetta && pulito) { etichetta.textContent = pulito; }
 }
-function mostraBarraPrezzo() {
+function mostraBarraPrezzo(opzioni) {
   configurazioneIniziata = true;
+  // Solo una scelta vera / conferma / modifica / bozza / guida accende
+  // il prezzo: la semplice navigazione mostra la barra a 0,00 €.
+  if (opzioni && opzioni.iniziata) { prezzoBarraIniziatoV142 = true; }
   document.body.classList.remove("barra-prezzo-nascosta");
+  aggiornaPrezzoBarraV142();
 }
 function nascondiBarraPrezzo() {
   configurazioneIniziata = false;
+  prezzoBarraIniziatoV142 = false;
   document.body.classList.add("barra-prezzo-nascosta");
+  aggiornaPrezzoBarraV142();
 }
 // Il secondo script comunica nome/serramenti/modifica del preventivo
 // attivo a ogni ridisegno: aggiorna l'etichetta e, se il preventivo e'
@@ -1331,9 +1353,11 @@ function impostaStatoPreventivoBarra(stato) {
   aggiornaEtichettaBarraPrezzo(st.nome);
   preventivoBarraHaSerramenti = !!st.haSerramenti;
   modificaBarraInCorso = !!st.modificaInCorso;
+  if (modificaBarraInCorso) { prezzoBarraIniziatoV142 = true; }
   if (preventivoBarraHaSerramenti && !modificaBarraInCorso && !configurazioneIniziata) {
     document.body.classList.add("barra-prezzo-nascosta");
   }
+  aggiornaPrezzoBarraV142();
 }
 window.mostraBarraPrezzo = mostraBarraPrezzo;
 window.nascondiBarraPrezzo = nascondiBarraPrezzo;
@@ -1423,7 +1447,8 @@ window.primoStepNonConfermatoV126 = primoStepNonConfermatoV126;
 function vaiStep(n, opzioni) {
   n = Math.max(1, Math.min(TOT_STEP, Number(n) || 1));
   if (opzioni && opzioni.confermaStep) { stepConfermatiV126.add(Number(opzioni.confermaStep)); }
-  if (n > 1 && (configurazioneIniziata || modificaBarraInCorso || !preventivoBarraHaSerramenti)) { mostraBarraPrezzo(); }
+  if (opzioni && opzioni.confermaStep) { mostraBarraPrezzo({ iniziata: true }); }
+  else if (n > 1 && (configurazioneIniziata || modificaBarraInCorso || !preventivoBarraHaSerramenti)) { mostraBarraPrezzo({ iniziata: modificaBarraInCorso }); }
   if (n === 3 || n === 4 || n === 5) {
     // le misure devono essere valide prima di andare avanti
     if (!misureValide()) { vaiStep(2); return; }
@@ -1513,12 +1538,12 @@ document.getElementById("btn-inizia-prima").addEventListener("click", function()
   if (!contenitore) { return; }
   ["input", "change", "click"].forEach(function (tipo) {
     contenitore.addEventListener(tipo, function (ev) {
-      if (!ev.isTrusted || configurazioneIniziata) { return; }
+      if (!ev.isTrusted || prezzoBarraIniziatoV142) { return; } // v142: navigazione != scelta, il prezzo parte alla prima scelta vera
       const bersaglio = ev.target && ev.target.closest ? ev.target : null;
       if (!bersaglio) { return; }
       if (bersaglio.closest("[data-avanti], [data-indietro], #btn-vai-cantiere, a")) { return; }
       const controllo = bersaglio.closest("select, input, textarea, button");
-      if (controllo) { mostraBarraPrezzo(); }
+      if (controllo) { mostraBarraPrezzo({ iniziata: true }); }
     }, true);
   });
 })();
@@ -1566,9 +1591,7 @@ function aggiornaConversioneCm(idCampo, idNota) {
 
 // Aggiorna pill modello e prezzo in barra quando cambia il prezzo
 const osservaPrezzo = new MutationObserver(function(){
-  const p = document.getElementById("prezzo");
-  const b = document.getElementById("prezzo-barra");
-  if (p && b) b.textContent = p.innerText;
+  aggiornaPrezzoBarraV142();
 });
 osservaPrezzo.observe(document.getElementById("prezzo"), { childList: true, characterData: true, subtree: true });
 document.getElementById("modello").addEventListener("change", function(){
@@ -4248,7 +4271,7 @@ function creaControlloManiglia(onChange) {
   }
   filtroMarcaManigliaCorrente.addEventListener("change",function(){cambiaFiltro("marca",this.value);});
   filtroFinituraManigliaCorrente.addEventListener("change",function(){cambiaFiltro("finitura",this.value);});
-  menu.addEventListener("change",function(){if(window.mostraBarraPrezzo)window.mostraBarraPrezzo();sincronizza();});
+  menu.addEventListener("change",function(){if(window.mostraBarraPrezzo)window.mostraBarraPrezzo({iniziata:true});sincronizza();});
   menu.addEventListener("input",sincronizza);
   mini.addEventListener("click",function(){
     scheda.open=!scheda.open;
@@ -4375,8 +4398,7 @@ function aggiornaTotale() {
     prezzoEl.innerText = window.misuraNonStandardCorrente ? "Su richiesta" : "-";
     dettaglioEl.innerText = window.misuraNonStandardCorrente
       ? "Prezzo definito con un consulente Melgari" : "";
-    const barraNull = document.getElementById("prezzo-barra");
-    if (barraNull) { barraNull.textContent = prezzoEl.innerText; }
+    if (window.aggiornaPrezzoBarraV142) { window.aggiornaPrezzoBarraV142(); }
     aggiornaBadgePrezzoV125();
     return;
   }
@@ -4388,8 +4410,7 @@ function aggiornaTotale() {
 
   prezzoEl.innerText = formatoEuro(prezzoBase + extra);
   dettaglioEl.innerText = "Serramento " + formatoEuro(prezzoBase) + " + opzioni " + formatoEuro(extra) + (manigliaPrezzoMancante() ? " · totale parziale: prezzo maniglia da confermare" : "");
-  const barra = document.getElementById("prezzo-barra");
-  if (barra) { barra.textContent = prezzoEl.innerText; }
+  if (window.aggiornaPrezzoBarraV142) { window.aggiornaPrezzoBarraV142(); }
   aggiornaBadgePrezzoV125();
 }
 
@@ -7698,7 +7719,7 @@ async function ripristinaBozzaConfigurazioneV125() {
         .forEach(function (k) { const n = Number(k); if (n >= 1 && n < 5) { window.stepConfermatiV126.add(n); } });
     }
     vaiStep(Math.max(1, Math.min(5, Number(bozza.step) || 1)), { senzaScroll: true });
-    if (window.mostraBarraPrezzo) { window.mostraBarraPrezzo(); }
+    if (window.mostraBarraPrezzo) { window.mostraBarraPrezzo({iniziata:true}); }
     const ora = isFinite(quando)
       ? new Date(quando).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
       : "";
@@ -8713,7 +8734,7 @@ async function apriModificaSerramento(indice, bottone) {
     indiceInModifica = indice;
     if (window.impostaModalitaModificaStepper) { window.impostaModalitaModificaStepper(true); }
     if (window.impostaCaricamentoModificaStepper) { window.impostaCaricamentoModificaStepper(true); }
-    if (window.mostraBarraPrezzo) { window.mostraBarraPrezzo(); }
+    if (window.mostraBarraPrezzo) { window.mostraBarraPrezzo({iniziata:true}); }
     document.getElementById("btn-aggiungi").textContent = "Salva modifiche";
     document.getElementById("btn-annulla-modifica").style.display = "block";
 
@@ -9831,7 +9852,7 @@ function rigaTabella(etichetta, valore, importo) {
   return tr;
 }
 
-// Dati di un serramento (titolo, tabella, prezzo base, totale): usati sia
+// Dati di un serramento (titolo, tabella, totale): usati sia
 // nel riepilogo sia nella scheda grande e nei fogli di stampa.
 function creaDatiScheda(f) {
   const dati = document.createElement("div");
@@ -9868,14 +9889,13 @@ function creaDatiScheda(f) {
     });
     dati.appendChild(tabella);
 
-    const base = document.createElement("div");
-    base.style.cssText = "margin-top:10px;font-size:13px;color:#666;";
-    base.textContent = f.misuraNonStandard
-      ? "Misura non standard: chiedi a un consulente Melgari."
-      : f.prezzoBase !== null && f.prezzoBase !== undefined
-        ? "Prezzo base della misura: " + formatoEuro(Number(f.prezzoBase))
-        : "";
-    dati.appendChild(base);
+    // v141: niente "Prezzo base della misura" nel preventivo/stampa.
+    if (f.misuraNonStandard) {
+      const base = document.createElement("div");
+      base.style.cssText = "margin-top:10px;font-size:13px;color:#666;";
+      base.textContent = "Misura non standard: chiedi a un consulente Melgari.";
+      dati.appendChild(base);
+    }
 
     const prezzo = document.createElement("div");
     prezzo.style.cssText = "margin-top:6px;font-size:20px;font-weight:700;";
@@ -10121,7 +10141,7 @@ caricaManiglieDb();
     aggiornaAvvisoMisura();
     calcolaPrezzo();
     aggiornaDisegno();
-    if (window.mostraBarraPrezzo) { window.mostraBarraPrezzo(); }
+    if (window.mostraBarraPrezzo) { window.mostraBarraPrezzo({iniziata:true}); }
     vaiStep(2);
     if (window.history && history.replaceState) {
       history.replaceState(null, "", window.location.pathname);
@@ -10695,7 +10715,7 @@ foglioRiepilogoStampa=function(riferimento){
   if(e.posaScelta==="melgari")cantiere.forEach(function(f,i){righe.push(["Posa Melgari",nomeFinestraPosa(f,i),1,costoPosaFinestra(f)]);});
   else if(e.posaScelta)righe.push(["Posa","Posa a carico del cliente",1,0]);
   const notaBadge=document.createElement("div");notaBadge.className="nota-stampa";
-  notaBadge.textContent="Prezzi IVA esclusa: tutti gli importi di questo documento sono senza IVA; l’IVA sarà calcolata nel preventivo definitivo secondo l’aliquota applicabile · "+
+  notaBadge.textContent="Prezzi singoli IVA esclusa: sconto e IVA stimata divisa per aliquota sono nel riepilogo finale qui sotto, da validare in amministrazione · "+
     (e.posaScelta==="melgari"?"Posa Melgari inclusa se quotata in tabella, altrimenti da confermare":
      e.posaScelta==="autogestione"?"Posa a carico del cliente, esclusa dal totale":
      "Posa da scegliere, non inclusa nel totale")+
@@ -10718,7 +10738,7 @@ foglioStampa=function(f,riferimento,indice,totale){
     raggruppaVoci(e.altro).forEach(function(v){righe.push("Altro · "+v.nome+" · Qtà "+v.quantita+" "+(v.unita||"pz")+" · "+(prezzoAccessorio(v)===null?"prezzo da confermare":formatoEuro(v.quantita*prezzoAccessorio(v))));});
     raggruppaVoci(tutteVociAccessori()).forEach(function(v){righe.push("Accessori di montaggio · "+(v.categoria==="fissaggio"?"Fissaggio":"Sigillatura")+" · "+v.nome+" · Qtà "+v.quantita+" "+(v.unita||"pz")+" · "+(prezzoAccessorio(v)===null?"prezzo da confermare":formatoEuro(v.quantita*prezzoAccessorio(v))));});
     if(e.posaScelta){const cp=costoPosaFinestra(f);righe.push("Posa · "+(e.posaScelta==="melgari"?"Posa Melgari "+(cp!==null?formatoEuro(cp):"da confermare"):"Posa a carico del cliente, nessun costo posa Melgari"));}
-    righe.push("Prezzi IVA esclusa: tutti gli importi sono senza IVA; l’IVA sarà calcolata nel preventivo definitivo secondo l’aliquota applicabile.");
+    righe.push("Prezzi singoli IVA esclusa: prezzo finale scontato e IVA stimata divisa 10%/22% sono nel riepilogo finale qui sotto, da validare in amministrazione.");
     {const d=document.createElement("div");d.className="nota-stampa";d.style.whiteSpace="pre-line";d.textContent=righe.join("\n");
       foglio.insertBefore(d,foglio.querySelector(".pie-stampa"));} }
   return foglio;
@@ -10736,7 +10756,7 @@ collegaKit();
 </script>
 
 
-<!-- v139 blocco posa/materiali sempre visibile anche a preventivo vuoto Privato/guest/Business: scelte disabilitate ed esplicative finché non c'è un serramento, badge posa coerente (niente 'inclusa' a vuoto), SÌ/NO prodotti solo con posa a carico del cliente selezionata. v137 elimina preventivo vuoto Privato: conferma in pagina senza confirm(), segnaposto vuoto dopo eliminazione ultimo preventivo NON salvato in archivio (prima ricompariva identico), account senza righe non crea preventivo vuoto salvato. v136 correzione Alberto: costo beni significativi = listino serramenti -60% (default Admin sconto costo beni 60%, costo = 40% del listino), ricarico residuo in prestazione/altri costi. v134 IVA mista solo Privato con Posa Melgari, altrimenti 22%; Business sempre 22% senza autocertificazione; sconto finale Admin Privati 37% / Business 40% in preventivo, riepilogo e stampa. v133 costo beni significativi = prezzo vendita serramenti meno sconto Admin, ricarico in prestazione/altri costi. v132 Applica IVA visibile: box statico sotto totale, chiusura immediata modale, scroll al totale IVA inclusa. v130 Applica IVA al preventivo: scelte persistite per preventivo, totale IVA inclusa in preventivo/riepilogo/stampa, stima da validare in amministrazione -->
+<!-- v141 stampa preventivo: via "Prezzo base della misura" dalla scheda, prezzo finale scontato IVA esclusa in evidenza come totale principale, IVA sempre divisa in righe 10% e 22% anche a zero (stima automatica in stampa se IVA non applicata: Privato con posa manutenzione straordinaria abitativa, altrimenti 22%; da validare in amministrazione). v139 blocco posa/materiali sempre visibile anche a preventivo vuoto Privato/guest/Business: scelte disabilitate ed esplicative finché non c'è un serramento, badge posa coerente (niente 'inclusa' a vuoto), SÌ/NO prodotti solo con posa a carico del cliente selezionata. v137 elimina preventivo vuoto Privato: conferma in pagina senza confirm(), segnaposto vuoto dopo eliminazione ultimo preventivo NON salvato in archivio (prima ricompariva identico), account senza righe non crea preventivo vuoto salvato. v136 correzione Alberto: costo beni significativi = listino serramenti -60% (default Admin sconto costo beni 60%, costo = 40% del listino), ricarico residuo in prestazione/altri costi. v134 IVA mista solo Privato con Posa Melgari, altrimenti 22%; Business sempre 22% senza autocertificazione; sconto finale Admin Privati 37% / Business 40% in preventivo, riepilogo e stampa. v133 costo beni significativi = prezzo vendita serramenti meno sconto Admin, ricarico in prestazione/altri costi. v132 Applica IVA visibile: box statico sotto totale, chiusura immediata modale, scroll al totale IVA inclusa. v130 Applica IVA al preventivo: scelte persistite per preventivo, totale IVA inclusa in preventivo/riepilogo/stampa, stima da validare in amministrazione -->
 <style>
 .link-applica-iva-v128{background:none;border:0;padding:0;color:#0066cc;font:inherit;font-weight:800;cursor:pointer;text-decoration:underline}
 .modale-iva-v128{max-width:760px;max-height:92vh;overflow:auto;text-align:left}
@@ -10955,11 +10975,27 @@ function etichettaAliquota(esito){
  var a=esito.righe.map(function(r){return r.aliquota+"%";});
  return "IVA "+a.join(" / ");
 }
+function righeIvaSempreV141(esito){
+  var perAliquota={};
+  (esito.righe||[]).forEach(function(r){perAliquota[r.aliquota]={base:Number(r.base)||0,iva:Number(r.iva)||0};});
+  var aliquote=Object.keys(perAliquota).map(Number).filter(function(a){return a!==10&&a!==22;}).sort(function(a,b){return a-b;});
+  aliquote.push(10,22);
+  return aliquote.map(function(a){var r=perAliquota[a]||{base:0,iva:0};
+    return "Imponibile IVA "+a+"%: <b>"+euro(r.base)+"</b> · IVA "+a+"%: <b>"+euro(r.iva)+"</b>";}).join("<br>");
+}
+function esitoIvaStampaV141(){
+  var applicata=ivaApplicata();
+  if(applicata)return {esito:applicata,automatica:false};
+  var corr=importiCorrenti();
+  var scelte={intervento:"b",edificio:"abitativa",prestazione:corr.posaMelgari?"fornitura-posa":"sola-fornitura",
+    cliente:corr.ruolo==="business"?"giuridica":"fisica",detrazione:"nessuna",ruolo:corr.ruolo,posaMelgari:corr.posaMelgari};
+  return {esito:calcolaDa(scelte,corr.beni,corr.altri,{ruolo:corr.ruolo,posaMelgari:corr.posaMelgari}),automatica:true};
+}
 function boxIvaHtml(esito,scuro){
  var sc=esito.sconto||scontoCorrenteV134();
  var percSconto=percentualeV134((sc.percentuale!==undefined&&sc.percentuale!==null)?sc.percentuale:sc.scontoClientePercentuale,sc.ruolo==="business"?40:37);
  var scontoHtml="<div style='font-size:13px;font-weight:400;opacity:.9'>Listino IVA esclusa "+euro(sc.listino)+" · Sconto "+(sc.ruolo==="business"?"Business":"Privati")+" "+percSconto+"% −"+euro(sc.importoSconto)+" · Imponibile scontato "+euro(sc.totaleScontato)+"</div>";
- var righe=esito.righe.map(function(r){return "Imponibile "+r.aliquota+"%: "+euro(r.base)+" · IVA "+euro(r.iva);}).join("<br>");
+ var righe=righeIvaSempreV141(esito);
  return scontoHtml+"<div style='font-size:15px;font-weight:600;opacity:.92'>"+etichettaAliquota(esito)+" stimata: "+euro(esito.iva)+
   " <span style='font-weight:400;font-size:13px'>(da validare in amministrazione"+(esito.manuali?"; importi manuali":"")+ ")</span></div>"+
   "<div style='font-size:13px;font-weight:400;opacity:.85;margin-top:2px'>"+righe+"</div>"+
@@ -11042,21 +11078,26 @@ try{
    var esito=/^Totale progetto/.test(etichetta)?ivaApplicata():null;
    if(/^Totale progetto/.test(etichetta)){
      var scP=scontoCorrenteV134();
-     var etP=box.querySelector(".etichetta"); if(etP)etP.textContent=etichetta.replace("Totale progetto","Totale listino progetto");
-     var impP=box.querySelector(".importo"); if(impP)impP.textContent=euro(scP.listino);
-     var fragP=document.createDocumentFragment(); fragP.appendChild(box);
+     var stampaIva=esitoIvaStampaV141(),esitoP=stampaIva.esito;
+     var fragP=document.createDocumentFragment();
      var divP=document.createElement("div"); divP.className="nota-stampa";
-     divP.style.cssText="border:1px solid #bcd7f5;border-radius:8px;padding:10px 12px;margin-top:8px";
-     divP.innerHTML="Sconto "+(scP.ruolo==="business"?"Business":"Privati")+" "+scP.percentuale+"%: <b>−"+euro(scP.importoSconto)+"</b><br><b style='font-size:16px'>Totale progetto scontato IVA esclusa: "+euro(scP.totaleScontato)+"</b>";
+     divP.style.cssText="border:1px solid #bcd7f5;border-radius:8px;padding:8px 12px;margin-top:14px;font-size:12.5px";
+     divP.innerHTML="Totale listino IVA esclusa: "+euro(scP.listino)+
+       " · Sconto "+(scP.ruolo==="business"?"Business":"Privati")+" "+scP.percentuale+"%: <b>−"+euro(scP.importoSconto)+"</b>";
      fragP.appendChild(divP);
-     if(esito){
-       var divI=document.createElement("div"); divI.className="nota-stampa";
-       divI.style.cssText="border:1px solid #14532d;border-radius:8px;padding:10px 12px;margin-top:8px";
-       divI.innerHTML="<b>"+etichettaAliquota(esito)+" stimata: "+euro(esito.iva)+"</b> (da validare in amministrazione)<br>"+
-         esito.righe.map(function(r){return "Imponibile "+r.aliquota+"%: "+euro(r.base)+" · IVA "+euro(r.iva);}).join("<br>")+
-         "<br><b style='font-size:16px'>Totale progetto IVA inclusa: "+euro(esito.totaleIvaInclusa)+"</b>";
-       fragP.appendChild(divI);
-     }
+     var etP=box.querySelector(".etichetta");
+     if(etP)etP.textContent="Prezzo finale scontato IVA esclusa"+etichetta.replace(/^Totale progetto IVA esclusa/,"");
+     var impP=box.querySelector(".importo");
+     if(impP){impP.textContent=euro(scP.totaleScontato);impP.style.fontSize="30px";}
+     box.style.marginTop="8px";
+     fragP.appendChild(box);
+     var divI=document.createElement("div"); divI.className="nota-stampa";
+     divI.style.cssText="border:2px solid #14532d;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:13px;color:#1d2733";
+     divI.innerHTML="<b style='font-size:15px'>IVA divisa per aliquota: "+euro(esitoP.iva)+"</b> "+
+       (stampaIva.automatica?"(stima automatica: "+(scP.ruolo==="business"?"Business 22%":scP.posaMelgari?"Privato con Posa Melgari, manutenzione straordinaria abitativa":"Privato senza Posa Melgari 22%")+"; da validare in amministrazione)":"(IVA applicata, da validare in amministrazione)")+"<br>"+
+       righeIvaSempreV141(esitoP)+
+       "<br><b style='font-size:18px'>Totale progetto IVA inclusa: "+euro(esitoP.totaleIvaInclusa)+"</b>";
+     fragP.appendChild(divI);
      return fragP;
    }
    if(!esito)return box;
@@ -11064,7 +11105,7 @@ try{
    var div=document.createElement("div"); div.className="nota-stampa";
    div.style.cssText="border:1px solid #14532d;border-radius:8px;padding:10px 12px;margin-top:8px";
    div.innerHTML="<b>"+etichettaAliquota(esito)+" stimata: "+euro(esito.iva)+"</b> (da validare in amministrazione)<br>"+
-     esito.righe.map(function(r){return "Imponibile "+r.aliquota+"%: "+euro(r.base)+" · IVA "+euro(r.iva);}).join("<br>")+
+     righeIvaSempreV141(esito)+
      "<br><b style='font-size:16px'>Totale progetto IVA inclusa: "+euro(esito.totaleIvaInclusa)+"</b>";
    frag.appendChild(div);
    return frag;
