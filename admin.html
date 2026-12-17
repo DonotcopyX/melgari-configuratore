@@ -83,11 +83,37 @@ button.rosso{background:#c62828;}
 .campo-immagine-stato{font-size:13px;color:#526273;line-height:1.4}
 .campo-immagine-rimuovi{justify-self:start}
 @media(max-width:700px){.campo-immagine{grid-template-columns:84px minmax(0,1fr)}.campo-immagine-anteprima{width:84px;height:84px}}
+
+/* v138: sconti Privati/Business evidenti, scheda posa leggibile */
+.gruppo-posa{grid-column:1/-1;font-size:18px;font-weight:900;margin:14px 0 2px;padding:10px 12px;border-radius:10px;background:#eef2f6;color:#263645}
+.gruppo-posa small{display:block;font-size:13px;font-weight:600;color:#5b6b7a;margin-top:3px;line-height:1.4}
+.gruppo-posa.sconti{background:#eef6ff;color:#005a9c}
+.campo.sconto{border-radius:16px;padding:18px;border:2px solid}
+.campo.sconto label{font-size:17px;font-weight:900;margin-bottom:10px}
+.campo.sconto .sconto-riga{display:flex;align-items:center;gap:8px}
+.campo.sconto input{font-size:44px;font-weight:900;text-align:center;padding:10px 6px;border-radius:12px;background:#fff}
+.campo.sconto .sconto-percento{font-size:36px;font-weight:900}
+.campo.sconto .sconto-esempio{margin-top:12px;font-size:15px;line-height:1.5;font-weight:700}
+.campo.sconto-privati{background:#e8f6ee;border-color:#1a7f37;color:#0f5c28}
+.campo.sconto-privati label{color:#0f5c28}
+.campo.sconto-privati input{border:2px solid #1a7f37;color:#0f5c28}
+.campo.sconto-business{background:#f1eafd;border-color:#6d28d9;color:#4c1d95}
+.campo.sconto-business label{color:#4c1d95}
+.campo.sconto-business input{border:2px solid #6d28d9;color:#4c1d95}
+.campo.costo-beni{background:#fff8e6;border:2px solid #d9a400;border-radius:16px;padding:18px;color:#6b4e00}
+.campo.costo-beni label{font-size:16px;font-weight:900;color:#6b4e00}
+.campo.costo-beni input{font-size:30px;font-weight:900;text-align:center;border:2px solid #d9a400;color:#6b4e00;background:#fff}
+.campo.costo-beni .sconto-esempio{margin-top:10px;font-size:14px;line-height:1.5;font-weight:700}
+.voce-sconti{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.voce-sconti span{font-size:15px;font-weight:900;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.voce-sconti .vp{background:#e8f6ee;color:#0f5c28;border:1px solid #1a7f37}
+.voce-sconti .vb{background:#f1eafd;color:#4c1d95;border:1px solid #6d28d9}
+@media(max-width:700px){.campo.sconto input{font-size:38px}}
 </style>
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=136" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=138" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -183,8 +209,8 @@ const SEZIONI = [
     nuovo: [c("nome","Nome accessorio","nome"), c("categoria","Categoria","categoria_accessorio"), c("codice","Codice articolo","text"), c("immagine_url","Immagine (carica file o incolla URL)","image"), c("link_prodotto","Link prodotto","text"), c("lunghezza_mm","Lunghezza mm","number"), c("unita","Unita' (pz, bombola, m...)","text"), c("prezzo","Prezzo (€, vuoto=da definire)","number"), c("regola_tipo","Regola quantita'","regola"), c("regola_descrizione","Descrizione regola / dati tecnici (testo)","textarea")] },
 
   { id: "posa", titolo: "Posa Melgari e sconti", tabella: "impostazioni_posa", ordine: ["id"],
-    info: "Sconti prezzo finale sul totale di listino: Privati default 37%, Business approvato default 40%, modificabili qui e applicati in preventivo, riepilogo e stampa prima dell IVA. IVA mista solo Privato con Posa Melgari; senza posa 22%; Business sempre 22% senza autocertificazione. IVA beni significativi: sconto costo beni default 60% sul listino serramenti (costo = 40%, ricarico residuo in prestazione/altri costi), modificabile qui. Costi posa predefiniti per tipologia: finestra, portafinestra e tre ante. Il cliente li vede in sola lettura e NON puo modificarli. ATTENZIONE: se tutti i campi sono vuoti, scegliendo Posa Melgari il totale del preventivo NON cambia e resta parziale. Inserisci almeno il Costo posa generico, salva e ricarica il configuratore. Vuoto = da definire, nessun importo inventato.",
-    colonne: [c("id","Id","ro"), c("prezzo_posa_serramento","Costo posa generico / serramento (€)","number"), c("prezzo_posa_finestra","Costo posa finestra (€)","number"), c("prezzo_posa_portafinestra","Costo posa portafinestra (€)","number"), c("prezzo_posa_tre_ante","Costo posa tre ante (€)","number"), c("sconto_costo_beni_percentuale","Sconto costo beni significativi (%)","number"), c("sconto_privati_percentuale","Sconto prezzo finale Privati (%)","number"), c("sconto_business_percentuale","Sconto prezzo finale Business (%)","number"), c("nota","Nota","text")] },
+    info: "Sconti sul listino (Privati 37%, Business 40%), costi posa per tipologia e sconto costo beni significativi (60%).",
+    colonne: [c("sconto_privati_percentuale","🏠 SCONTO PRIVATI","number"), c("sconto_business_percentuale","🏢 SCONTO BUSINESS","number"), c("prezzo_posa_serramento","Costo posa generico / serramento (€)","number"), c("prezzo_posa_finestra","Costo posa finestra (€)","number"), c("prezzo_posa_portafinestra","Costo posa portafinestra (€)","number"), c("prezzo_posa_tre_ante","Costo posa tre ante (€)","number"), c("sconto_costo_beni_percentuale","Sconto costo beni significativi (IVA)","number"), c("nota","Nota","text"), c("id","Id","ro")] },
 
   { id: "importa", titolo: "Carica file XML",
     info: "Carica uno o piu' file XML di Opera Commesse nel database. Se il listino esiste gia', viene aggiornato." }
@@ -953,7 +979,7 @@ async function mostra(s) {
     if(s.id==="vetri")return "Vetro — "+(r.nome||r.codice||r.id);
     if(s.id==="tinte")return "Tinta rivestimento — "+(r.nome||r.id);
     if(s.id==="prezzi")return (ctx.variante?ctx.variante+" — ":"")+r.larghezza+" × "+r.altezza+" mm";
-    if(s.id==="posa")return "Posa Melgari — costi predefiniti per serramento";
+    if(s.id==="posa")return "Sconti e posa Melgari";
     const col=s.colonne.find(function(x){return x.k==="nome_pubblico"||x.k==="nome"||x.k==="descrizione";});
     return (col&&r[col.k])||("Riga "+r.id);
   }
@@ -964,7 +990,7 @@ async function mostra(s) {
     if(s.listino){const l=ctx.listini.find(function(x){return x.id===ctx.listino;});if(l)parti.push("Modello "+(l.nome_pubblico||l.nome));}
     parti.push("ID "+r.id);return parti.join(" · ");}
   function statoRiga(r){if("attivo" in r)return r.attivo?"● Attivo":"○ Non attivo";if("visibile" in r)return r.visibile?"● Visibile":"○ Nascosto";if("visibile_configuratore" in r)return r.visibile_configuratore?"● Visibile":"○ Nascosto";return "";}
-  function prezzoRiga(r){if(s.id==="vetri"){const fb=r.prezzo_mq===null||r.prezzo_mq===undefined?"fallback mq da definire":"fallback "+Number(r.prezzo_mq).toLocaleString("it-IT",{style:"currency",currency:"EUR"})+" / mq";return (r._griglia_opera?"Griglia Opera presente":"Nessuna griglia Opera")+" · "+fb;}const k=["prezzo","prezzo_mq","sovrapprezzo","prezzo_posa_serramento"].find(function(x){return x in r;});if(!k)return "";return r[k]===null||r[k]===undefined?"Prezzo da definire":Number(r[k]).toLocaleString("it-IT",{style:"currency",currency:"EUR"})+(k==="prezzo_mq"?" / mq":"");}
+  function prezzoRiga(r){if(s.id==="posa"){const pv=r.sconto_privati_percentuale===null||r.sconto_privati_percentuale===undefined?37:r.sconto_privati_percentuale;const bv=r.sconto_business_percentuale===null||r.sconto_business_percentuale===undefined?40:r.sconto_business_percentuale;return "Privati −"+pv+"% · Business −"+bv+"%";}if(s.id==="vetri"){const fb=r.prezzo_mq===null||r.prezzo_mq===undefined?"fallback mq da definire":"fallback "+Number(r.prezzo_mq).toLocaleString("it-IT",{style:"currency",currency:"EUR"})+" / mq";return (r._griglia_opera?"Griglia Opera presente":"Nessuna griglia Opera")+" · "+fb;}const k=["prezzo","prezzo_mq","sovrapprezzo","prezzo_posa_serramento"].find(function(x){return x in r;});if(!k)return "";return r[k]===null||r[k]===undefined?"Prezzo da definire":Number(r[k]).toLocaleString("it-IT",{style:"currency",currency:"EUR"})+(k==="prezzo_mq"?" / mq":"");}
   let categoriaSelezionata=null;
   function disegna() {
     const q = cerca.value.trim().toLowerCase();
@@ -1007,7 +1033,10 @@ async function mostra(s) {
         const voce=h("button",{className:"voce",type:"button",title:"Apri scheda"});
         const sinistra=h("span",{className:"voce-sinistra"},[h("span",{className:"voce-nome",textContent:titoloRiga(r)}),h("span",{className:"voce-meta",textContent:metaRiga(r)})]);
         const stato=statoRiga(r);
-        const destra=h("span",{className:"voce-destra"},[h("span",{className:"voce-stato"+(stato.indexOf("●")===0?" attivo":stato?" non-attivo":""),textContent:stato}),h("span",{className:"voce-prezzo",textContent:prezzoRiga(r)})]);
+        let destra;
+        if(s.id==="posa"){const pv=r.sconto_privati_percentuale===null||r.sconto_privati_percentuale===undefined?37:r.sconto_privati_percentuale;const bv=r.sconto_business_percentuale===null||r.sconto_business_percentuale===undefined?40:r.sconto_business_percentuale;
+          destra=h("span",{className:"voce-destra"},[h("span",{className:"voce-sconti"},[h("span",{className:"vp",textContent:"🏠 Privati −"+pv+"%"}),h("span",{className:"vb",textContent:"🏢 Business −"+bv+"%"})])]);
+        } else destra=h("span",{className:"voce-destra"},[h("span",{className:"voce-stato"+(stato.indexOf("●")===0?" attivo":stato?" non-attivo":""),textContent:stato}),h("span",{className:"voce-prezzo",textContent:prezzoRiga(r)})]);
         voce.appendChild(sinistra);voce.appendChild(destra);voce.appendChild(h("span",{className:"voce-apri",textContent:"Apri ›"}));
         voce.addEventListener("click",function(){selezionata=r.id;disegna();window.scrollTo({top:0,behavior:"smooth"});});
         corpo.appendChild(voce);
@@ -1030,9 +1059,25 @@ async function mostra(s) {
       const campi=h("div",{className:"campi"});
       let gruppoCorrente="";
       s.colonne.forEach(function (col) {
+        if (s.id==="posa") {
+          const gruppiPosa={
+            sconto_privati_percentuale:["sconti","💶 Sconti sul prezzo di listino","Applicati al totale IVA esclusa, prima dell’IVA. Modifica la percentuale e premi Salva."],
+            prezzo_posa_serramento:["","🔧 Costi posa Melgari (per serramento)","Il cliente li vede in sola lettura, non può modificarli. Se sono tutti vuoti, scegliendo Posa Melgari il totale non cambia: inserisci almeno il costo generico."],
+            sconto_costo_beni_percentuale:["","🧾 IVA — beni significativi","Costo beni = listino serramenti meno questa percentuale. Esempio: 60% → costo pari al 40% del listino, ricarico residuo nella prestazione."],
+            nota:["","📝 Nota",""],
+            id:["","⚙️ Dati tecnici",""]
+          };
+          if (gruppiPosa[col.k]) {
+            const g=gruppiPosa[col.k];
+            const gt=h("div",{className:"gruppo-posa "+g[0]},[document.createTextNode(g[1])]);
+            if(g[2])gt.appendChild(h("small",{textContent:g[2]}));
+            campi.appendChild(gt);
+          }
+        }
         const gruppo = col.k==="nome"||col.k==="tipologia"||col.k==="categoria"||col.k==="tipo_maniglia" ? "Prodotto" : (col.k.indexOf("immagine")===0||col.k==="link_prodotto" ? "Immagine e link" : (col.k==="prezzo"||col.k==="quantita_predefinita"||col.k==="unita"||col.k==="lunghezza_mm"||col.k==="codice" ? "Prezzo e misure" : (col.k.indexOf("regola")===0 ? "Regola quantità" : "Dettagli")));
         if ((s.id==="maniglie"||s.id==="accessori"||s.id==="altro") && gruppo!==gruppoCorrente) { gruppoCorrente=gruppo; campi.appendChild(h("div",{className:"gruppo-titolo",textContent:gruppo})); }
-        const wrap=h("div",{className:"campo"+((col.t==="textarea"||col.t==="nome"||col.k.indexOf("immagine")===0||col.k==="link_prodotto")?" largo":"")});
+        const classePosa = s.id!=="posa" ? "" : (col.k==="sconto_privati_percentuale" ? " sconto sconto-privati" : (col.k==="sconto_business_percentuale" ? " sconto sconto-business" : (col.k==="sconto_costo_beni_percentuale" ? " costo-beni" : "")));
+        const wrap=h("div",{className:"campo"+classePosa+((col.t==="textarea"||col.t==="nome"||col.k.indexOf("immagine")===0||col.k==="link_prodotto")?" largo":"")});
         wrap.appendChild(h("label",{textContent:col.n}));
         if (col.t === "ro") {
           wrap.appendChild(h("div",{textContent:(r[col.k]===null||r[col.k]===undefined)?"—":String(r[col.k])}));
@@ -1052,7 +1097,26 @@ async function mostra(s) {
             if (titoloCol && col.k===titoloCol.k) titoloBox.firstChild.textContent=r[col.k]||("Riga "+r.id);
             if (col.k === "visibilita") { aggiornaRiepilogoVisibilita(); }
           });
-          wrap.appendChild(input[col.k]);
+          if (s.id==="posa" && (col.k==="sconto_privati_percentuale"||col.k==="sconto_business_percentuale"||col.k==="sconto_costo_beni_percentuale")) {
+            input[col.k].placeholder=col.k==="sconto_privati_percentuale"?"37":(col.k==="sconto_business_percentuale"?"40":"60");
+            const rigaPct=h("div",{className:"sconto-riga"});
+            rigaPct.appendChild(input[col.k]);
+            rigaPct.appendChild(h("span",{className:"sconto-percento",textContent:"%"}));
+            wrap.appendChild(rigaPct);
+            const esempio=h("div",{className:"sconto-esempio"});
+            const aggiornaEsempio=function(){
+              let v=parseFloat(String(input[col.k].value).replace(",","."));
+              if(isNaN(v))v=col.k==="sconto_privati_percentuale"?37:(col.k==="sconto_business_percentuale"?40:60);
+              const eur=function(n){return n.toLocaleString("it-IT",{style:"currency",currency:"EUR"});};
+              if(col.k==="sconto_costo_beni_percentuale")esempio.textContent="Esempio: serramenti di listino "+eur(1000)+" → costo beni "+eur(1000*(100-v)/100)+".";
+              else esempio.textContent="Esempio: listino "+eur(1000)+" → il cliente paga "+eur(1000*(100-v)/100)+" + IVA.";
+            };
+            input[col.k].addEventListener("input",aggiornaEsempio);
+            aggiornaEsempio();
+            wrap.appendChild(esempio);
+          } else {
+            wrap.appendChild(input[col.k]);
+          }
         }
         campi.appendChild(wrap);
       });
