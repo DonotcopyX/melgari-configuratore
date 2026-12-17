@@ -623,6 +623,18 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
  #lista-finestre .scheda-accessori-v103 .testo-accessori-v103{grid-column:2}
  #lista-finestre .scheda-accessori-v103 .btn-accessori-v80{width:auto}
 }
+
+/* v104 accessori allineati: griglia identica alla testata serramento (icona sotto miniatura, titolo/prodotti allineati al nome) */
+#lista-finestre .scheda-preventivo-v74__accessori>.kit-accessori.scheda-accessori-v103{display:grid!important;grid-template-columns:30px 120px minmax(0,1fr);gap:16px;align-items:start}
+#lista-finestre .scheda-accessori-v103>.icona-accessori-v103{grid-column:2;grid-row:1;width:120px;height:120px;min-height:120px;padding:10px}
+#lista-finestre .scheda-accessori-v103>.icona-accessori-v103 svg{width:100%;height:100%;max-width:100px;max-height:100px}
+#lista-finestre .scheda-accessori-v103>.testo-accessori-v103{grid-column:3;grid-row:1;min-width:0;width:auto}
+@media(max-width:700px){
+ #lista-finestre .scheda-preventivo-v74__accessori>.kit-accessori.scheda-accessori-v103{grid-template-columns:72px minmax(0,1fr);gap:12px}
+ #lista-finestre .scheda-accessori-v103>.icona-accessori-v103{grid-column:1;grid-row:1;width:72px;height:72px;min-height:72px;padding:6px}
+ #lista-finestre .scheda-accessori-v103>.testo-accessori-v103{grid-column:2;grid-row:1}
+ #lista-finestre .scheda-accessori-v103 .titolo-accessori-montaggio{font-size:16px}
+}
 </style>
 </head>
 
@@ -637,7 +649,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=103" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=104" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1023,7 +1035,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=103" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=104" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -8407,9 +8419,12 @@ function cardAccessoriHtml(f,i){
           (prezzo===null?"prezzo da confermare":formatoEuro(Number(v.quantita)*prezzo))+"</b></div>";
       }).join("")+"</div>"
     : "<p class='nessun-accessorio-v103'>Nessun prodotto selezionato.</p>";
-  const icona="<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+
-    "<path d='M42 8a11 11 0 0 0-10.6 14.3L12 41.7a6.4 6.4 0 1 0 9 9l19.4-19.4A11 11 0 0 0 55 21l-8.2 8.2-7-2-2-7L46 12A11 11 0 0 0 42 8Z'/>"+
-    "<path d='M14 14h13M20.5 7.5v13'/></svg>";
+  const icona="<svg viewBox='0 0 512 512' fill='none' stroke='#1F3A4D' stroke-width='14' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+
+    "<rect x='92' y='102' width='112' height='144' rx='20'/><path d='M92 142 H204 M92 208 H204'/>"+
+    "<path d='M112 102 C114 78 130 68 148 68 C166 68 182 78 184 102'/><path d='M148 68 V46 H212'/>"+
+    "<rect x='324' y='112' width='88' height='134' rx='10'/><path d='M324 144 H412 M346 112 L354 92 H382 L390 112 M356 92 L365 36 H371 L380 92'/>"+
+    "<g transform='translate(148 378) rotate(45)'><path d='M-38 -84 H38 L18 -58 H-18 Z M-18 -58 V56 L0 92 L18 56 V-58'/><path d='M-25 -13 L25 -31'/><path d='M-25 17 L25 -1'/><path d='M-25 47 L25 29'/></g>"+
+    "<circle cx='362' cy='370' r='78'/><circle cx='362' cy='370' r='30'/><path d='M362 448 H456 V420 H433'/></svg>";
   return "<section id='accessori-serramento-"+i+"' class='kit-accessori scheda-accessori-v80 scheda-accessori-v103' aria-label='Accessori di montaggio'>"+
     "<div class='icona-accessori-v103' aria-hidden='true'>"+icona+"</div>"+
     "<div class='testo-accessori-v80 testo-accessori-v103'>"+
