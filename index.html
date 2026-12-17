@@ -339,22 +339,27 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .scheda-living td{padding:6px 10px;border-bottom:1px solid #e2e8f0;vertical-align:top}
 .scheda-living td:first-child{font-weight:700;width:46%}
 .pie-stampa{margin-top:auto;text-align:center;font-size:10.5px;color:#667180;border-top:1px solid #ddd;padding-top:8px}
-@page{size:A4;margin:12mm 12mm 20mm}
+@page{size:A4;margin:12mm}
 @media print{
-  /* v115: niente pagina vuota per la riga di footer. La scheda era
-     piu' alta dell'area stampabile (min-height 255mm + margini
-     @page 13/17mm + contenuto lungo) e il pie' di pagina, ultimo
-     figlio flex con margin-top:auto, scivolava da solo sulla pagina
-     successiva. Ora: margini @page uniformi 12mm (area utile
-     273mm), foglio senza padding e con min-height con margine di
-     sicurezza, contenuto compattato (disegno, testata, tabella,
-     totale) e blocchi finali tenuti insieme al footer. */
+  /* v118: footer MAI position:fixed. In stampa Chrome ripete gli
+     elementi fixed su ogni pagina e con bottom negativo il pie' di
+     pagina finiva sovrapposto all'intestazione della pagina
+     successiva (v116/v117). Ora ogni foglio e' una pagina stampabile
+     (A4 297mm - margini 12+12mm = 273mm; 271mm per sicurezza di
+     arrotondamento), con padding inferiore riservato e footer
+     assoluto in fondo al foglio: sempre in fondo, mai ripetuto,
+     mai sovrapposto, nessuna pagina vuota. Contenuti compattati
+     per stare nel foglio; overflow hidden impedisce a un contenuto
+     eccezionalmente lungo di coprire intestazione/footer successivi. */
+  body{margin:0;padding:0;background:#fff}
   body>*:not(#area-stampa){display:none !important}
   #area-stampa{display:block !important}
-  .foglio-stampa{break-after:page;page-break-after:always;break-inside:auto;page-break-inside:auto;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;min-height:250mm}
+  .foglio-stampa{position:relative;box-sizing:border-box;height:271mm;overflow:hidden;max-width:none;margin:0;padding:0 0 12mm;break-after:page;page-break-after:always}
   .foglio-stampa:last-child{break-after:auto;page-break-after:auto}
-  .testa-stampa{padding-bottom:7px;margin-bottom:10px}
+  .pie-stampa{position:absolute;left:0;right:0;bottom:0;margin:0;border-top:1px solid #cbd5e1;padding-top:6px;background:#fff;break-inside:avoid;page-break-inside:avoid}
+  .testa-stampa{padding-bottom:7px;margin-bottom:10px;break-inside:avoid;page-break-inside:avoid}
   .testa-stampa .logo-scheda{width:96px}
+  .testa-stampa .logo-azienda-stampa{max-height:64px}
   .titolo-serramento{font-size:20px}
   .sotto-titolo-serramento{margin:2px 0 9px}
   .foglio-stampa .disegno-grande{padding:8px}
@@ -366,14 +371,14 @@ button:disabled{opacity:.55;cursor:not-allowed}
   .totale-evidenza .importo{font-size:23px}
   .foglio-stampa .recapiti-scheda{margin-top:10px;break-inside:avoid;page-break-inside:avoid}
   .foglio-stampa .nota-stampa{margin-top:9px;break-inside:avoid;page-break-inside:avoid}
-  /* v117: niente transform sul footer fixed: in stampa Chrome lo
-     ripeteva in alto sulla pagina successiva, sovrapposto
-     all'intestazione. Bottom negativo lo colloca nel margine
-     inferiore riservato da @page (20mm), sempre in fondo. */
-  .pie-stampa{position:fixed;left:0;right:0;bottom:-14mm;border-top:1px solid #cbd5e1;padding-top:6px;background:#fff}
-  .foglio-stampa:not(:first-child) .pie-stampa{display:none}
   .foglio-stampa tr{break-inside:avoid;page-break-inside:avoid}
   .colonne-stampa{break-inside:avoid;page-break-inside:avoid}
+  /* Scheda LivIng compattata per stare in una pagina col footer. */
+  .scheda-living{font-size:11.5px;line-height:1.4}
+  .scheda-living h3{margin:9px 0 3px;font-size:13px}
+  .scheda-living li{margin:1px 0}
+  .scheda-living table{font-size:11.5px;margin-top:6px}
+  .scheda-living td{padding:2.5px 8px}
 }
 .riepilogo-voce td.incluso{text-align:right;white-space:nowrap;color:#888}
 .azioni-voce{display:flex;gap:10px;margin-top:14px}
@@ -710,7 +715,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=117" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=118" class="btn-admin" target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1158,7 +1163,7 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
   </div>
 </div>
 
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=117" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=118" target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -7991,7 +7996,7 @@ function datiClienteStampa() {
 }
 
 function destinatarioClienteFinaleStampa() {
-  if (!usaIntestazioneAzienda()) { return null; }
+  // v118: stessa logica per intestazione Melgari e azienda.
   const attivo = (typeof preventivoAttivo !== "undefined" && preventivoAttivo) ? preventivoAttivo : {};
   const richiesta = datiClienteStampa();
   const nome = String(attivo.cliente || richiesta.nome || "").trim();
@@ -8023,7 +8028,6 @@ function destinatarioClienteFinaleStampa() {
 }
 
 function intestazioneStampa(riferimento, titoloDoc) {
-  const cliente = datiClienteStampa();
   const testa = document.createElement("div");
   testa.className = "testa-stampa";
   if (usaIntestazioneAzienda()) {
@@ -8046,11 +8050,23 @@ function intestazioneStampa(riferimento, titoloDoc) {
     });
     testa.appendChild(blocco);
   } else {
+    const bloccoMelgari = document.createElement("div");
+    bloccoMelgari.className = "azienda-stampa";
     const logo = document.createElement("img");
-    logo.className = "logo-scheda";
+    logo.className = "logo-azienda-stampa";
     logo.src = LOGO_MELGARI;
     logo.alt = "Melgari";
-    testa.appendChild(logo);
+    bloccoMelgari.appendChild(logo);
+    const nomeMelgari = document.createElement("b");
+    nomeMelgari.textContent = "Melgari Srl";
+    bloccoMelgari.appendChild(nomeMelgari);
+    ["Via Risorgimento 22, 26033 Pescarolo ed Uniti (CR)",
+     "Tel. 0372 835238", "info@melgari.com", "www.melgari.com",
+     "P. IVA 00337260194"].forEach(function (riga) {
+      bloccoMelgari.appendChild(document.createElement("br"));
+      bloccoMelgari.appendChild(document.createTextNode(riga));
+    });
+    testa.appendChild(bloccoMelgari);
   }
   const dati = document.createElement("div");
   dati.className = "dati-testata";
@@ -8064,15 +8080,7 @@ function intestazioneStampa(riferimento, titoloDoc) {
   ];
   if (typeof preventivoAttivo !== "undefined" && preventivoAttivo) {
     righe.push("Preventivo: " + preventivoAttivo.nome);
-    if (!usaIntestazioneAzienda()) {
-      if (preventivoAttivo.cliente) { righe.push("Cliente: " + preventivoAttivo.cliente); }
-      if (preventivoAttivo.cliente_indirizzo) { righe.push("Indirizzo cliente: " + preventivoAttivo.cliente_indirizzo); }
-      if (preventivoAttivo.cliente_telefono) { righe.push("Telefono cliente: " + preventivoAttivo.cliente_telefono); }
-      if (preventivoAttivo.cliente_email) { righe.push("Email cliente: " + preventivoAttivo.cliente_email); }
-      if (preventivoAttivo.sito_cantiere) { righe.push("Sito cantiere: " + preventivoAttivo.sito_cantiere); }
-    }
   }
-  if (!usaIntestazioneAzienda() && cliente.nome && !(preventivoAttivo && preventivoAttivo.cliente)) { righe.push("Cliente: " + cliente.nome); }
   righe.forEach(function (riga) {
     const div = document.createElement("div");
     div.textContent = riga;
@@ -8114,36 +8122,14 @@ function totaleEvidenza(etichetta, importoTesto) {
 }
 
 function recapitiStampa() {
-  if (usaIntestazioneAzienda()) {
-    if (preventivoAttivo && preventivoAttivo.note) {
-      const recNote = document.createElement("div");
-      recNote.className = "recapiti-scheda";
-      recNote.textContent = "Note preventivo: " + preventivoAttivo.note;
-      return recNote;
-    }
-    return null;
-  }
-  const cliente = datiClienteStampa();
-  const righe = [];
-  if (preventivoAttivo && (preventivoAttivo.cliente || preventivoAttivo.cliente_indirizzo || preventivoAttivo.sito_cantiere)) {
-    if (preventivoAttivo.cliente) { righe.push("Cliente: " + preventivoAttivo.cliente); }
-    if (preventivoAttivo.cliente_indirizzo) { righe.push("Indirizzo cliente: " + preventivoAttivo.cliente_indirizzo); }
-    if (preventivoAttivo.cliente_telefono) { righe.push("Telefono cliente: " + preventivoAttivo.cliente_telefono); }
-    if (preventivoAttivo.cliente_email) { righe.push("Email cliente: " + preventivoAttivo.cliente_email); }
-    if (preventivoAttivo.sito_cantiere) { righe.push("Sito cantiere: " + preventivoAttivo.sito_cantiere); }
-    if (preventivoAttivo.note) { righe.push("Note preventivo: " + preventivoAttivo.note); }
-    const recBusiness = document.createElement("div");
-    recBusiness.className = "recapiti-scheda";
-    recBusiness.textContent = righe.join("\n");
-    return recBusiness;
-  }
-  if (cliente.nome) { righe.push("Cliente: " + cliente.nome); }
-  if (cliente.telefono) { righe.push("Telefono: " + cliente.telefono); }
-  if (cliente.note) { righe.push("Note: " + cliente.note); }
-  if (righe.length === 0) { return null; }
+  // v118: stessa logica per Melgari e azienda. I dati cliente stanno
+  // solo nel blocco "Offerta a lei riservata" in testata; qui restano
+  // solo le note, senza duplicazioni sopra il totale/footer.
+  const note = (preventivoAttivo && preventivoAttivo.note) || datiClienteStampa().note;
+  if (!note) { return null; }
   const rec = document.createElement("div");
   rec.className = "recapiti-scheda";
-  rec.textContent = righe.join("\n");
+  rec.textContent = "Note preventivo: " + note;
   return rec;
 }
 
