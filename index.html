@@ -849,6 +849,15 @@ button.aggiunto-v162{background:#15803d!important;color:#fff!important;border-co
 .pagamento-metodo-v165 button:disabled{background:#9aa7b1;cursor:not-allowed}
 .pagamento-badge-v165{display:inline-block;padding:4px 9px;border-radius:999px;background:#e8eef3;color:#405261;font-size:12px;font-weight:800}
 .pagamento-cofidis-v165{background:#fff;border:1px solid #d6e0e8;border-radius:16px;padding:20px;margin:18px 0;line-height:1.55}
+.cofidis-conferma-v167{margin-top:16px;border:2px solid #16803c;background:#f0fdf4;border-radius:14px;padding:18px}
+.cofidis-conferma-v167 h4{margin:0 0 8px;color:#14532d;font-size:20px}
+.cofidis-riepilogo-v167{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0}
+.cofidis-riepilogo-v167 div{background:#fff;border:1px solid #bbf7d0;border-radius:10px;padding:10px}
+.cofidis-riepilogo-v167 small{display:block;color:#52606d;margin-bottom:3px}
+.cofidis-azioni-v167{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.cofidis-azioni-v167 button{padding:12px 16px;border-radius:10px;font-weight:850;cursor:pointer}
+.cofidis-azioni-v167 .primario{border:0;background:#b0005a;color:#fff}
+.cofidis-azioni-v167 .secondario{border:1px solid #123c2b;background:#fff;color:#123c2b}
 .pagamento-cofidis-controlli-v165{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
 .pagamento-cofidis-controlli-v165 label{font-weight:750}.pagamento-cofidis-controlli-v165 input,.pagamento-cofidis-controlli-v165 select{display:block;width:100%;box-sizing:border-box;margin-top:7px;padding:12px;border:1px solid #b8c7d6;border-radius:10px;font-size:17px;background:#fff}
 .pagamento-rata-v165{font-size:34px;font-weight:900;color:#123c2b}.pagamento-esempi-v165{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.pagamento-esempi-v165 div{background:#eef6f1;border-radius:12px;padding:13px;text-align:center}
@@ -964,7 +973,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=166" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=167" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1504,7 +1513,21 @@ body.modalita-privato .solo-privato-v126{display:block}
     <div class="pagamento-avviso-v165"><b>Attenzione:</b> simulazione non vincolante. Approvazione, TAN, TAEG, spese, importo totale dovuto e condizioni definitive devono essere confermati da Cofidis prima della firma. Non avviare produzione prima dell’approvazione definitiva e delle condizioni di liquidazione chiarite.</div>
     <h4>Documenti normalmente richiesti</h4>
     <ul><li>Documento di identità fronte/retro e codice fiscale / tessera sanitaria.</li><li>Documento di reddito, salvo deroga applicabile.</li><li>Preventivo, commissione o buono d’ordine Melgari.</li><li>IBAN intestato o cointestato al richiedente per addebito rate.</li><li>Eventuali documenti aggiuntivi richiesti da Cofidis.</li></ul>
-    <button type="button" id="btn-richiesta-cofidis-v165" style="padding:13px 18px;border:0;border-radius:10px;background:#123c2b;color:#fff;font-weight:850;cursor:pointer">Prepara richiesta assistita Cofidis</button> <button type="button" id="btn-compila-cofidis-v166" style="padding:13px 18px;border:0;border-radius:10px;background:#b0005a;color:#fff;font-weight:850;cursor:pointer">Compila modulo Cofidis</button><p class="pagamento-nota-v165">Il modulo originale si apre in una nuova scheda, precompilato solo su questo dispositivo: nessun dato viene inviato al server.</p>
+    <button type="button" id="btn-richiesta-cofidis-v165" style="padding:13px 18px;border:0;border-radius:10px;background:#123c2b;color:#fff;font-weight:850;cursor:pointer">Prepara richiesta assistita Cofidis</button>
+    <p class="pagamento-nota-v165">La richiesta viene preparata qui, nel configuratore: non si apre Outlook e nessun dato viene inviato automaticamente.</p>
+    <div id="cofidis-conferma-v167" class="cofidis-conferma-v167" hidden tabindex="-1" aria-live="polite">
+      <h4>✓ Richiesta assistita Cofidis preparata</h4>
+      <p><b>Nessun invio automatico effettuato.</b> Controlla il riepilogo, poi compila il modulo Cofidis oppure scarica/copia la richiesta da consegnare a Melgari.</p>
+      <div id="cofidis-riepilogo-v167" class="cofidis-riepilogo-v167"></div>
+      <p id="cofidis-documenti-v167"></p>
+      <div class="cofidis-azioni-v167">
+        <button type="button" id="btn-compila-cofidis-v166" class="primario">Compila modulo Cofidis</button>
+        <button type="button" id="btn-scarica-pdf-cofidis-v167" class="secondario">Scarica riepilogo PDF</button>
+        <button type="button" id="btn-scarica-json-cofidis-v167" class="secondario">Scarica riepilogo JSON</button>
+        <button type="button" id="btn-copia-richiesta-cofidis-v167" class="secondario">Copia testo richiesta</button>
+      </div>
+      <p class="pagamento-nota-v165">Il modulo originale si apre in una nuova scheda, precompilato solo su questo dispositivo: nessun dato viene inviato al server.</p>
+    </div>
     <p id="cofidis-stato-v165" role="status" aria-live="polite"></p>
   </div>
 
@@ -1564,7 +1587,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
 <div id="toast-materiali-v162" class="toast-materiali-v162" role="status" aria-live="polite" hidden><div class="testo-toast-v162"><b id="toast-materiali-titolo-v162"></b><span id="toast-materiali-dettaglio-v162"></span></div><div class="azioni-toast-v162"><button type="button" id="toast-materiali-vedi-v162">Vedi preventivo</button><button type="button" id="toast-materiali-annulla-v162" class="annulla-v162">Annulla</button><button type="button" id="toast-materiali-chiudi-v163" class="chiudi-toast-v163" aria-label="Chiudi avviso">×</button></div></div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=166" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=167" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -12231,10 +12254,109 @@ $("btn-copia-bonifico-v165").addEventListener("click",function(){
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(testo).then(fatto).catch(function(){prompt("Copia le istruzioni bonifico:",testo);});
  else prompt("Copia le istruzioni bonifico:",testo);
 });
-$("btn-richiesta-cofidis-v165").addEventListener("click",function(){
- var d=dati(),c=aggiornaCofidis(d);
- var corpo="Buongiorno Melgari,%0D%0A%0D%0Avorrei una richiesta assistita di finanziamento Cofidis per il preventivo: "+encodeURIComponent(nomePreventivo())+".%0D%0AImporto indicativo da finanziare: "+encodeURIComponent(euro(c.importo))+"%0D%0ADurata indicativa: "+c.durata+" mesi%0D%0ARata simulata: circa "+encodeURIComponent(euro(c.rata))+" / mese%0D%0A%0D%0ASo che approvazione, TAN, TAEG, spese e condizioni definitive devono essere confermati da Cofidis e che questa non è una pratica avviata.%0D%0A%0D%0AGrazie.";
- $("cofidis-stato-v165").innerHTML="Richiesta preparata: si apre il programma email, controlla e invia tu. Nessuna pratica Cofidis viene avviata automaticamente. <a href=\"mailto:info@melgari.com?subject="+encodeURIComponent("Richiesta assistita finanziamento Cofidis")+"&body="+corpo+"\">Apri email preparata</a>";
+var richiestaCofidisV167=null;
+function escV167(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function nomeFileCofidisV167(est){var n=nomePreventivo().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"preventivo";return "richiesta-cofidis-"+n+"."+est;}
+function scaricaBlobV167(blob,nome){var url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);}
+function testoRichiestaCofidisV167(r){
+ return ["RICHIESTA ASSISTITA FINANZIAMENTO COFIDIS — MELGARI","",
+ "Preventivo: "+r.preventivo.nome,
+ "Cliente: "+(r.cliente.nome_completo||"da compilare"),
+ "Email: "+(r.cliente.email||"da compilare"),
+ "Telefono: "+(r.cliente.telefono||"da compilare"),
+ "Indirizzo: "+(r.cliente.indirizzo||"da compilare"),"",
+ "Totale preventivo IVA inclusa/stimata: "+euro(r.preventivo.totale),
+ "Importo indicativo da finanziare: "+euro(r.finanziamento.importo),
+ "Durata indicativa: "+r.finanziamento.durata,
+ "Rata simulata: circa "+euro(r.finanziamento.rata_indicativa)+" / mese",
+ "Totale rate indicativo: "+euro(r.finanziamento.totale_rate_indicativo),"",
+ "Documenti normalmente richiesti:",
+ "- Documento di identità fronte/retro e codice fiscale / tessera sanitaria.",
+ "- Documento di reddito, salvo deroga applicabile.",
+ "- Preventivo, commissione o buono d’ordine Melgari.",
+ "- IBAN intestato o cointestato al richiedente per addebito rate.",
+ "- Eventuali documenti aggiuntivi richiesti da Cofidis.","",
+ "Simulazione non vincolante. Approvazione, TAN, TAEG, spese, importo totale dovuto e condizioni definitive devono essere confermati da Cofidis prima della firma. Nessuna pratica è stata avviata automaticamente.",
+ "Preparata il "+new Date(r.creato).toLocaleString("it-IT")+"."].join("\n");
+}
+function pdfRichiestaCofidisV167(r){
+ var righe=testoRichiestaCofidisV167(r).split("\n"),pagine=[],corrente=[];
+ righe.forEach(function(riga){
+   var pulita=riga.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/€/g,"EUR").replace(/[^\x20-\x7E]/g,"-");
+   while(pulita.length>92){corrente.push(pulita.slice(0,92));pulita=pulita.slice(92);}
+   corrente.push(pulita);
+   if(corrente.length>=42){pagine.push(corrente);corrente=[];}
+ });
+ if(corrente.length||!pagine.length)pagine.push(corrente);
+ var oggetti=[],offsets=[];
+ function obj(contenuto){oggetti.push(contenuto);return oggetti.length;}
+ var fontId=obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+ var pageIds=[],contentIds=[];
+ pagine.forEach(function(pagina){
+   var stream="BT /F1 11 Tf 48 790 Td 15 TL\n"+pagina.map(function(riga,i){
+     var esc=riga.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+     return (i?"T* ":"")+"("+esc+") Tj";
+   }).join("\n")+"\nET";
+   contentIds.push(obj("<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream"));
+   pageIds.push(null);
+ });
+ var pagesId=oggetti.length+pagine.length+1;
+ pagine.forEach(function(_,i){
+   pageIds[i]=obj("<< /Type /Page /Parent "+pagesId+" 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 "+fontId+" 0 R >> >> /Contents "+contentIds[i]+" 0 R >>");
+ });
+ var pagesObjId=obj("<< /Type /Pages /Kids ["+pageIds.map(function(id){return id+" 0 R";}).join(" ")+"] /Count "+pageIds.length+" >>");
+ var catalogId=obj("<< /Type /Catalog /Pages "+pagesObjId+" 0 R >>");
+ var pdf="%PDF-1.4\n";
+ oggetti.forEach(function(contenuto,i){offsets[i]=pdf.length;pdf+=(i+1)+" 0 obj\n"+contenuto+"\nendobj\n";});
+ var xref=pdf.length;
+ pdf+="xref\n0 "+(oggetti.length+1)+"\n0000000000 65535 f \n";
+ offsets.forEach(function(o){pdf+=String(o).padStart(10,"0")+" 00000 n \n";});
+ pdf+="trailer\n<< /Size "+(oggetti.length+1)+" /Root "+catalogId+" 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+ return new Blob([pdf],{type:"application/pdf"});
+}
+function preparaRichiestaCofidisV167(){
+ var payload=datiEditorCofidisV166();
+ richiestaCofidisV167=Object.assign({},payload,{
+   tipo:"richiesta_assistita_cofidis",
+   stato:"preparata_non_inviata",
+   documenti:["Documento di identità fronte/retro e codice fiscale / tessera sanitaria","Documento di reddito, salvo deroga applicabile","Preventivo, commissione o buono d’ordine Melgari","IBAN intestato o cointestato al richiedente","Eventuali documenti aggiuntivi richiesti da Cofidis"],
+   avviso:"Simulazione non vincolante: approvazione, TAN, TAEG, spese e condizioni definitive da confermare Cofidis. Nessuna pratica avviata automaticamente."
+ });
+ var r=richiestaCofidisV167,campi=[
+   ["Preventivo",r.preventivo.nome],["Cliente",r.cliente.nome_completo||"Da compilare"],
+   ["Email",r.cliente.email||"Da compilare"],["Telefono",r.cliente.telefono||"Da compilare"],
+   ["Totale preventivo",euro(r.preventivo.totale)],["Da finanziare",euro(r.finanziamento.importo)],
+   ["Durata",r.finanziamento.durata],["Rata simulata","circa "+euro(r.finanziamento.rata_indicativa)+" / mese"],
+   ["Totale rate indicativo",euro(r.finanziamento.totale_rate_indicativo)],["Stato","Preparata · non inviata"]
+ ];
+ $("cofidis-riepilogo-v167").innerHTML=campi.map(function(c){return "<div><small>"+escV167(c[0])+"</small><b>"+escV167(c[1])+"</b></div>";}).join("");
+ $("cofidis-documenti-v167").innerHTML="<b>Documenti da preparare:</b> "+r.documenti.map(escV167).join(" · ")+".";
+ var box=$("cofidis-conferma-v167");box.hidden=false;
+ $("cofidis-stato-v165").textContent="Richiesta preparata nel configuratore. Nessuna email aperta e nessun invio automatico effettuato.";
+ requestAnimationFrame(function(){box.scrollIntoView({behavior:"smooth",block:"center"});box.focus({preventScroll:true});});
+ return r;
+}
+$("btn-richiesta-cofidis-v165").addEventListener("click",preparaRichiestaCofidisV167);
+["cofidis-importo-v165","cofidis-durata-v165"].forEach(function(id){
+ $(id).addEventListener("change",function(){
+   if(richiestaCofidisV167){richiestaCofidisV167=null;$("cofidis-conferma-v167").hidden=true;$("cofidis-stato-v165").textContent="Importo o durata cambiati: premi di nuovo “Prepara richiesta assistita Cofidis” per aggiornare il riepilogo.";}
+ });
+});
+$("btn-scarica-json-cofidis-v167").addEventListener("click",function(){
+ var r=richiestaCofidisV167||preparaRichiestaCofidisV167();
+ scaricaBlobV167(new Blob([JSON.stringify(r,null,2)],{type:"application/json"}),nomeFileCofidisV167("json"));
+ $("cofidis-stato-v165").textContent="Riepilogo JSON scaricato. Nessun invio automatico effettuato.";
+});
+$("btn-scarica-pdf-cofidis-v167").addEventListener("click",function(){
+ var r=richiestaCofidisV167||preparaRichiestaCofidisV167();
+ scaricaBlobV167(pdfRichiestaCofidisV167(r),nomeFileCofidisV167("pdf"));
+ $("cofidis-stato-v165").textContent="Riepilogo PDF scaricato. Nessun invio automatico effettuato.";
+});
+$("btn-copia-richiesta-cofidis-v167").addEventListener("click",function(){
+ var r=richiestaCofidisV167||preparaRichiestaCofidisV167(),testo=testoRichiestaCofidisV167(r);
+ var fatto=function(){$("cofidis-stato-v165").textContent="Testo richiesta copiato. Nessun invio automatico effettuato.";};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(testo).then(fatto).catch(function(){prompt("Copia il testo della richiesta:",testo);});
+ else prompt("Copia il testo della richiesta:",testo);
 });
 
 function datiEditorCofidisV166(){
@@ -12245,17 +12367,17 @@ function datiEditorCofidisV166(){
  var cognome=parti.length>1?parti[parti.length-1]:"";
  var email=String(p.cliente_email||"").trim();
  try{if(!email&&typeof utenteCorrente!=="undefined"&&utenteCorrente)email=String(utenteCorrente.email||"");}catch(e){}
- return {versione:166,creato:new Date().toISOString(),
+ return {versione:167,creato:new Date().toISOString(),
   preventivo:{nome:nomePreventivo(),totale:d.totale,imponibile:d.imponibile,listino:d.sc.listino},
   cliente:{nome:nome,cognome:cognome,nome_completo:clienteCompleto,email:email,telefono:String(p.cliente_telefono||""),cellulare:String(p.cliente_telefono||""),indirizzo:String(p.cliente_indirizzo||"")},
   finanziamento:{importo:c.importo,mesi:c.durata,durata:c.durata+" mesi",rata_indicativa:c.rata,totale_rate_indicativo:c.totaleRate,data:new Date().toISOString().slice(0,10)}};
 }
 $("btn-compila-cofidis-v166").addEventListener("click",function(){
- var payload=datiEditorCofidisV166(),chiave="melgari-cofidis-editor-v166";
+ var payload=datiEditorCofidisV166(),chiave="melgari-cofidis-editor-v167";
  try{localStorage.setItem(chiave,JSON.stringify(payload));}catch(e){}
  var hash="";
  try{hash="#dati="+btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}catch(e){}
- var url="cofidis-editor.html?v=166"+hash;
+ var url="cofidis-editor.html?v=167"+hash;
  var win=window.open(url,"_blank","noopener");
  $("cofidis-stato-v165").textContent=win?"Editor modulo Cofidis aperto in una nuova scheda con preventivo, cliente, importo e durata precompilati localmente. Controlla tutti i campi prima di generare il PDF: nessun dato è stato inviato.":"Popup bloccato: consenti le nuove schede e riprova. I dati restano solo su questo dispositivo.";
 });
