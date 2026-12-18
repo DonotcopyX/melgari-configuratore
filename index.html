@@ -202,7 +202,6 @@ body.modifica-serramento #configuratore-serramenti{display:grid}
 .modo-colore-v147 input{width:auto;margin:2px 0 0;flex:0 0 auto}
 .pannello-colore-v146.disabilitato-v147{opacity:.58}
 @media(max-width:700px){.modo-colore-v147 .opzioni-modo-colore{grid-template-columns:1fr}}
-.nota-prezzo-colore-v146{font-size:13px;color:#5b6b7a;line-height:1.45;background:#fff7e6;border:1px solid #f0c36d;border-radius:10px;padding:10px 12px}
 @media(max-width:700px){.colori-lati-v146{grid-template-columns:1fr}.viste-colore-v146{gap:8px}}
 .disegni-viste-v146{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .disegni-viste-v146 figure{margin:0;text-align:center;min-width:0}
@@ -975,7 +974,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=175" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=176" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1286,7 +1285,6 @@ body.modalita-privato .solo-privato-v126{display:block}
           </div>
         </div>
       </div>
-      <p class="nota-prezzo-colore-v146 nota-revisione-interna-v149" id="nota-prezzo-colore-v146">Prezzo bicolore v159, fattore per modello: bianco/bianco = griglia Bianco; bianco interno/rivestito esterno = Bianco + fattore del modello sul sovrapprezzo Rivestito (FI1 88,9%, FI2 81,9%, FI3 78,8%, PF1 79,2%, PF2 81,7%, PF3 77,3%, Fisso 85% provvisorio); interno rivestito con qualsiasi esterno, incluse due tinte rivestite diverse = griglia Rivestito piena. Fattori modificabili in Admin → Posa Melgari e sconti. Validati Opera vetro triplo: FI3 2100×1400 (1.670,11 / 1.882,99 / 1.940,27 / 1.940,08 €), PF1 800×2000 (902,88 / 1.001,15 / 1.026,94 / 1.026,94 €), PF2 1000×2000 (1.345,21 / 1.518,91 / 1.557,94 / 1.557,86 €), PF3 2000×2300 (2.607,98 / 2.902,11 / 2.988,66 / 2.988,51 €), nell’ordine bianco/bianco, bianco/Umbragrau, Umbragrau/Umbragrau, Umbragrau/bianco; interno rivestito ≈100% del sovrapprezzo in tutti i test. REVISIONE INTERNA: Fisso 85% resta provvisorio da validare; il file FI3 contiene tipologia Opera LIV-MD-FN2.1 “Finestra 2 ante ribalta”, quindi mapping FI3 da confermare.</p>
       <label for="vetro">Vetro</label>
       <select id="vetro">
         <option value="singolo">Vetro doppio (a singola camera)</option>
@@ -1600,7 +1598,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
 <div id="toast-materiali-v162" class="toast-materiali-v162" role="status" aria-live="polite" hidden><div class="testo-toast-v162"><b id="toast-materiali-titolo-v162"></b><span id="toast-materiali-dettaglio-v162"></span></div><div class="azioni-toast-v162"><button type="button" id="toast-materiali-vedi-v162">Vedi preventivo</button><button type="button" id="toast-materiali-annulla-v162" class="annulla-v162">Annulla</button><button type="button" id="toast-materiali-chiudi-v163" class="chiudi-toast-v163" aria-label="Chiudi avviso">×</button></div></div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=175" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=176" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -12518,13 +12516,13 @@ function datiEditorCofidisV166(){
   finanziamento:{importo:c.importo,limite_massimo:5000,differenza_non_finanziata:c.differenza,mesi:c.durata,durata:c.durata+" mesi",rata_indicativa:c.rata,totale_rate_indicativo:c.totaleRate,data:new Date().toISOString().slice(0,10)}};
 }
 $("btn-compila-cofidis-v166").addEventListener("click",function(){
- var payload=datiEditorCofidisV166(),chiave="melgari-cofidis-editor-v175",salvato=false;
+ var payload=datiEditorCofidisV166(),chiave="melgari-cofidis-editor-v176",salvato=false;
  try{localStorage.setItem(chiave,JSON.stringify(payload));salvato=true;}catch(e){}
- var url="cofidis-editor.html?v=175";
+ var url="cofidis-editor.html?v=176";
  var win=null;
  try{win=window.open(url,"_blank");}catch(e){}
  if(win){try{win.opener=null;}catch(e){}try{win.focus();}catch(e){}}
- if(win){$("cofidis-stato-v165").textContent="Editor modulo Cofidis aperto in una nuova scheda. Preventivo, cliente, importo e durata sono passati solo tramite memoria locale del browser, senza dati nell’URL. Controlla tutti i campi: potrai inviare il PDF a Melgari oppure scaricarlo.";}else{$("cofidis-stato-v165").innerHTML="La nuova scheda non si è aperta. <a href=\"cofidis-editor.html?v=175\" target=\"_blank\" rel=\"noopener noreferrer\">Apri editor modulo Cofidis</a>. I dati restano solo nella memoria locale di questo dispositivo e non sono nell’URL.";}
+ if(win){$("cofidis-stato-v165").textContent="Editor modulo Cofidis aperto in una nuova scheda. Preventivo, cliente, importo e durata sono passati solo tramite memoria locale del browser, senza dati nell’URL. Controlla tutti i campi: potrai inviare il PDF a Melgari oppure scaricarlo.";}else{$("cofidis-stato-v165").innerHTML="La nuova scheda non si è aperta. <a href=\"cofidis-editor.html?v=176\" target=\"_blank\" rel=\"noopener noreferrer\">Apri editor modulo Cofidis</a>. I dati restano solo nella memoria locale di questo dispositivo e non sono nell’URL.";}
 });
 window.aggiornaPagamentoV165=aggiorna;
 window.apriPagamentoV165=apri;
