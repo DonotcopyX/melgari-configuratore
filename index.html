@@ -494,7 +494,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 #nota-limite-preventivi{font-size:13px;color:var(--grigio);margin-top:10px;line-height:1.45}
 .lista-preventivi{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:14px}
 .scheda-preventivo{border:1px solid var(--bordo);border-radius:12px;padding:14px;background:#fff}
-.scheda-preventivo.attivo{border-color:var(--blu);box-shadow:0 0 0 2px #dbeafe}
+.scheda-preventivo.attivo{grid-column:1/-1;border-color:var(--blu);box-shadow:0 0 0 2px #dbeafe}
 .scheda-preventivo .nome{font-weight:800;font-size:16px;overflow-wrap:anywhere}
 .scheda-preventivo .meta{font-size:13px;color:var(--grigio);line-height:1.5;margin-top:4px}
 .scheda-preventivo .totale{font-size:18px;font-weight:800;color:var(--blu);margin-top:8px}
@@ -502,6 +502,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .scheda-preventivo .azioni button{width:auto;padding:8px 11px;font-size:13px}
 .badge-attivo{display:inline-block;background:#eef5ff;color:var(--blu);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;margin-bottom:8px}
 .dettagli-preventivo{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:14px}
+/* v152: nome/cliente/note dentro la card blu del preventivo attivo */
+.scheda-preventivo.attivo .dettagli-preventivo{border-top:1px solid #dbeafe;padding-top:14px}
+.scheda-preventivo.attivo .dettagli-preventivo #btn-salva-dettagli-preventivo{grid-column:1/-1;width:100%}
+.scheda-preventivo.attivo .dettagli-preventivo .stato-salvataggio-dettagli{grid-column:1/-1}
 .dettagli-preventivo label{font-size:13px;font-weight:700;margin:0}
 .dettagli-preventivo input,.dettagli-preventivo textarea{width:100%;box-sizing:border-box;margin-top:5px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:14px}
 .dettagli-preventivo .note-campo{grid-column:1/-1}
@@ -853,7 +857,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=150" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=152" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1246,7 +1250,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <div class="preventivi-testa">
       <div>
         <h3>I tuoi preventivi</h3>
-        <p>Ogni preventivo è separato: aprine uno per vedere e modificare solo i suoi serramenti. Quello attivo è evidenziato.</p>
+        <p>Ogni preventivo è separato. Quello attivo, nel bordino blu, contiene nome, cliente e note modificabili; gli altri sono compatti: premi Apri per modificarli.</p>
       </div>
       <button type="button" id="btn-nuovo-preventivo">＋ Nuovo preventivo</button>
     </div>
@@ -1398,7 +1402,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=150" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=152" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -8293,7 +8297,7 @@ function dataPreventivoTesto(preventivo) {
     " · " + data.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
 }
 // v140: il segnaposto vuoto non salvato non deve sembrare un
-// preventivo vero ("Preventivo 1" con Rinomina/Duplica/Elimina):
+// preventivo vero ("Preventivo 1" con Duplica/Elimina):
 // si presenta come "Nuovo preventivo da iniziare" finche' non
 // contiene un serramento o dati salvati in archivio.
 function nomePreventivoVisualizzatoV140(preventivo) {
@@ -8478,6 +8482,13 @@ function mostraPreventivi() {
   if(dettagli)dettagli.style.display=ospiteVuoto?"none":"";
   if(btnNuovo)btnNuovo.style.display=!utenteCorrente?"none":"";
   aggiornaDettagliPreventivoUI(false);
+  // v152: i campi vivono dentro la card attiva; prima di ridisegnare
+  // la lista vanno staccati, altrimenti lista.innerHTML li distruggerebbe
+  // insieme a valori digitati, focus e listener di salvataggio.
+  const contenitorePreventivi=document.getElementById("preventivi-multipli");
+  if(dettagli && contenitorePreventivi && dettagli.parentNode!==contenitorePreventivi){
+    contenitorePreventivi.appendChild(dettagli);
+  }
   lista.innerHTML = "";
   preventivi.forEach(function (preventivo, indice) {
     const configurazione = preventivo === attivo ? cantiere : preventivo.configurazione;
@@ -8490,17 +8501,22 @@ function mostraPreventivi() {
       badge.textContent = segnapostoVuoto ? "Da iniziare · non salvato" : "Preventivo attivo";
       scheda.appendChild(badge);
     }
-    const nome = document.createElement("div");
-    nome.className = "nome";
-    nome.textContent = nomePreventivoVisualizzatoV140(preventivo);
-    scheda.appendChild(nome);
+    // v152: nella card attiva il nome e' il campo modificabile qui sotto,
+    // quindi niente titolo duplicato. Resta solo per segnaposto vuoto
+    // (campo nome ancora da compilare) e preventivi non attivi compatti.
+    if (preventivo !== attivo || segnapostoVuoto) {
+      const nome = document.createElement("div");
+      nome.className = "nome";
+      nome.textContent = nomePreventivoVisualizzatoV140(preventivo);
+      scheda.appendChild(nome);
+    }
     const meta = document.createElement("div");
     meta.className = "meta";
     const n = Array.isArray(configurazione) ? configurazione.length : 0;
     meta.textContent = segnapostoVuoto
       ? "0 serramenti · non ancora salvato in archivio — aggiungi un serramento per iniziare"
-      : (preventivo.cliente ? "Cliente: " + preventivo.cliente + " · " : "") +
-        (profiloB2bApprovato() && preventivo.sito_cantiere ? "Cantiere: " + preventivo.sito_cantiere + " · " : "") +
+      : (preventivo !== attivo && preventivo.cliente ? "Cliente: " + preventivo.cliente + " · " : "") +
+        (preventivo !== attivo && profiloB2bApprovato() && preventivo.sito_cantiere ? "Cantiere: " + preventivo.sito_cantiere + " · " : "") +
         n + (n === 1 ? " serramento" : " serramenti") + " · " + dataPreventivoTesto(preventivo) +
         (!utenteCorrente ? " · bozza su questo dispositivo, non nell’account" : (!preventivo.id ? " · salvataggio da completare" : ""));
     scheda.appendChild(meta);
@@ -8523,12 +8539,11 @@ function mostraPreventivi() {
       const apri = bottone(preventivo === attivo ? "Aperto" : "Apri", "btn-secondario-pagina", apriPreventivo);
       if (preventivo === attivo) { apri.disabled = true; }
     }
-    // v140: niente Rinomina/Duplica/Elimina sul segnaposto vuoto
+    // v140/v152: niente Duplica/Elimina sul segnaposto vuoto; Rinomina rimossa, nome nel campo card attiva
     // non salvato: non c'e' nulla in archivio da rinominare,
     // duplicare o eliminare. Ricompaiono appena il preventivo
     // contiene un serramento o dati e viene salvato.
     if (utenteCorrente && !segnapostoVuoto) {
-      bottone("Rinomina", "btn-secondario-pagina", rinominaPreventivo);
       bottone("Duplica preventivo", "btn-secondario-pagina", duplicaPreventivo);
       // v137: conferma in pagina, niente confirm() (puo' restare senza
       // effetto in alcuni browser): primo click chiede, secondo elimina.
@@ -8547,6 +8562,7 @@ function mostraPreventivi() {
         });
       }
     }
+    if (preventivo === attivo && dettagli) { scheda.appendChild(dettagli); }
     scheda.appendChild(azioni);
     lista.appendChild(scheda);
   });
@@ -8601,24 +8617,6 @@ async function nuovoPreventivo() {
   mostraCantiere();
   const nomeEl = document.getElementById("preventivo-nome");
   if (nomeEl) { nomeEl.focus(); nomeEl.select(); }
-}
-async function rinominaPreventivo(preventivo) {
-  const nuovoNome = prompt("Nome del preventivo", preventivo.nome);
-  if (nuovoNome === null) { return; }
-  preventivo.nome = nomePreventivoValido(nuovoNome, preventivi.indexOf(preventivo));
-  segnaMetaPreventivoModificata(preventivo);
-  if (preventivo === preventivoAttivo) { ultimoPreventivoDettagliId = "__mai__"; }
-  mostraCantiere();
-  if (utenteCorrente) {
-    messaggioUtente("Salvataggio del nuovo nome in corso…");
-    const salvato = await salvaPreventivo(preventivo);
-    mostraCantiere();
-    if (salvato && await verificaSalvataggioPreventivo(preventivo)) {
-      messaggioUtente("✓ Preventivo rinominato e salvato in archivio: " + preventivo.nome + ".");
-    } else {
-      messaggioUtente("Nome cambiato in pagina ma non confermato in archivio: resta salvato su questo dispositivo e verrà riprovato al rientro.", true);
-    }
-  }
 }
 async function duplicaPreventivo(preventivo) {
   if (!puoCrearePreventivo()) {
@@ -9276,7 +9274,7 @@ async function scriviPreventivo(preventivo, configurazione) {
   return false;
 }
 async function verificaSalvataggioPreventivo(preventivo) {
-  // Rilettura di controllo dopo Salva dettagli / Rinomina: il feedback
+  // Rilettura di controllo dopo Salva dettagli: il feedback
   // "salvato in archivio" deve corrispondere a cio' che c'e' nel DB.
   if (!utenteCorrente || !preventivo || !preventivo.id) { return false; }
   const tentativi = [
@@ -10719,6 +10717,28 @@ async function caricaCataloghi(){
   }catch(e){catalogoAltro=[];catalogoAccessori=[];impostazioniPosa=null;window.impostazioniPosaV134=null;erroreImpostazioniPosa=(e&&e.message)||"impostazioni posa non leggibili";}
   cataloghiCaricati=true; disegnaCataloghi(); aggiornaExtraUI(); if(window.renderScontoV134)window.renderScontoV134(); if(window.renderIvaV130)window.renderIvaV130();
 }
+/* v151: i costi posa possono essere salvati in Admin mentre il
+   configuratore e' gia' aperto. Rileggi la riga id=1 prima di applicare
+   Posa Melgari e quando la finestra torna in primo piano, altrimenti
+   restava la nota "costo mancante" con valori vecchi in memoria. */
+let ricaricaPosaInCorso=null;
+async function ricaricaImpostazioniPosa(){
+  if(ricaricaPosaInCorso)return ricaricaPosaInCorso;
+  ricaricaPosaInCorso=(async function(){
+    try{
+      const c=await supabaseClient.from("impostazioni_posa").select("*").eq("id",1).maybeSingle();
+      if(!c.error&&c.data){impostazioniPosa=c.data;window.impostazioniPosaV134=c.data;erroreImpostazioniPosa=null;}
+      else if(c.error){erroreImpostazioniPosa=c.error.message||c.error.code||"impostazioni posa non leggibili";}
+      else{impostazioniPosa=null;window.impostazioniPosaV134=null;erroreImpostazioniPosa="riga costi posa (id 1) assente in Admin";}
+    }catch(e){erroreImpostazioniPosa=(e&&e.message)||"impostazioni posa non leggibili";}
+    cataloghiCaricati=true;
+    aggiornaExtraUI(); if(window.renderScontoV134)window.renderScontoV134(); if(window.renderIvaV130)window.renderIvaV130();
+  })();
+  try{await ricaricaPosaInCorso;}finally{ricaricaPosaInCorso=null;}
+}
+window.ricaricaImpostazioniPosaV151=ricaricaImpostazioniPosa;
+window.addEventListener("focus",function(){ricaricaImpostazioniPosa();});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)ricaricaImpostazioniPosa();});
 function schedaCatalogo(p,tipo){
   const d=document.createElement("div");d.className="scheda-prodotto"+(tipo==="accessori"?" scheda-prodotto-accessorio-v107":"");
   const prezzo=prezzoAccessorio(p);
@@ -10820,14 +10840,14 @@ function bloccoPosaHtml(){
   }
   h+="</div>";
   const mancantiPosa=posaMancanti(), totalePosaCard=cantiere.reduce(function(a,f){const c=costoPosaFinestra(f);return a+(c===null?0:c);},0);
-  const sintesiPosa=vuoto?"<span class='costo-posa-card-v131'>Si attiva dopo il primo serramento: il costo dipende da tipologia e numero di serramenti.</span>":(mancantiPosa?"<span class='costo-posa-card-v131 mancante'>⚠ Costo posa non impostato in Admin: il totale non cambia finché Melgari non lo inserisce.</span>":"<span class='costo-posa-card-v131'>+ "+formatoEuro(totalePosaCard)+" nel totale ("+cantiere.length+" serrament"+(cantiere.length===1?"o":"i")+")</span>");
+  const sintesiPosa=vuoto?"<span class='costo-posa-card-v131'>Si attiva dopo il primo serramento: il costo dipende da tipologia e numero di serramenti.</span>":(!cataloghiCaricati?"<span class='costo-posa-card-v131'>Lettura costi posa da Admin in corso…</span>":(mancantiPosa?"<span class='costo-posa-card-v131 mancante'>⚠ Costo posa non letto dal database Admin: il totale non cambia finché il salvataggio non è confermato.</span>":"<span class='costo-posa-card-v131'>+ "+formatoEuro(totalePosaCard)+" nel totale ("+cantiere.length+" serrament"+(cantiere.length===1?"o":"i")+")</span>"));
   h+="<button type='button'"+dis+" aria-pressed='"+(e.posaScelta==="melgari")+"' class='scelta-posa"+(e.posaScelta==="melgari"?" attiva":"")+(vuoto?" disabilitata-v139":"")+"' data-posa='melgari'>"+(e.posaScelta==="melgari"?"<span class='badge-selezionato-v81'>✓ Selezionato</span><br>":"")+"<b>Posa Melgari</b><br><span class='nota'>Costo diverso per ogni serramento: una piccola finestra non costa come una portafinestra a tre ante.</span>"+sintesiPosa+"</button>";
   h+="</div>";
   if(e.posaScelta==="melgari"&&!vuoto){
     h+="<div class='posa-dettaglio'><b>Costi di posa Melgari</b><p class='nota'>Un costo per ogni serramento, impostato da Melgari secondo la tipologia. Compare qui sotto e nel consuntivo totale.</p>";
     cantiere.forEach(function(f,i){const c=costoPosaFinestra(f);
       h+="<div class='posa-riga'><span>"+esc(nomeFinestraPosa(f,i))+"</span><b>"+(c===null?"Costo posa da confermare":formatoEuro(c))+"</b></div>";});
-    if(posaMancanti())h+="<div class='avviso-posa-v131 nota-revisione-interna-v149' role='alert'><b>⚠ Posa Melgari selezionata, ma il totale non è cambiato:</b> manca il costo in Admin per "+posaMancanti()+" serrament"+(posaMancanti()===1?"o":"i")+". Il totale resta parziale e non include la posa. In <b>Admin → Catalogo e posa → Posa Melgari</b> inserisci almeno il costo generico (oppure finestra / portafinestra / tre ante), salva e ricarica il configuratore."+(erroreImpostazioniPosa?"<br><span class='nota'>Diagnosi: "+esc(erroreImpostazioniPosa)+". Se serve, esegui supabase-posa-v131.sql.</span>":"")+"</div>";
+    if(posaMancanti())h+="<div class='avviso-posa-v131 nota-revisione-interna-v149' role='alert'><b>⚠ Posa Melgari selezionata, ma il totale non è cambiato:</b> non risulta salvato/letto dal database Admin il costo per "+posaMancanti()+" serrament"+(posaMancanti()===1?"o":"i")+". Il totale resta parziale e non include la posa. In <b>Admin → Catalogo e posa → Posa Melgari e sconti</b> controlla i valori, premi <b>Salva</b> e attendi la conferma verde “Salvato nel database e riletto”: i soli valori a schermo non bastano. Poi torna qui e riseleziona Posa Melgari (i costi vengono riletti)."+(erroreImpostazioniPosa?"<br><span class='nota'>Diagnosi: "+esc(erroreImpostazioniPosa)+". Se serve, esegui supabase-posa-v131.sql.</span>":"")+"</div>";
     h+="<div class='riga-extra'><span><b>Totale posa Melgari</b></span><b>"+formatoEuro(totalePosa())+"</b></div></div>";
   }
   h+=righeVoci("Altro",e.altro,"altro");
@@ -10849,13 +10869,14 @@ function collegaExtra(cont){
   cont.querySelectorAll("[data-vai-accessori]").forEach(function(b){b.addEventListener("click",function(){
     if(typeof applicaCategoria==="function")applicaCategoria("accessori",false);
     const sez=document.getElementById("sezione-accessori"); if(sez)sez.scrollIntoView({behavior:"smooth",block:"start"}); });});
-  cont.querySelectorAll("[data-posa]").forEach(function(b){b.addEventListener("click",function(){
+  cont.querySelectorAll("[data-posa]").forEach(function(b){b.addEventListener("click",async function(){
+    if(b.dataset.posa==="melgari")await ricaricaImpostazioniPosa();
     extra().posaScelta=b.dataset.posa; if(b.dataset.posa==="melgari")extra().posaProdotti=null;
     salvaCantiere(); mostraCantiere();
     if(window.renderIvaV130)window.renderIvaV130();
     if(document.getElementById("pagina-riepilogo").style.display!=="none")disegnaRiepilogo();
     if(b.dataset.posa==="melgari"){
-      if(posaMancanti())messaggioUtente("⚠ Posa Melgari selezionata, ma costo non impostato in Admin: totale invariato e parziale. Inserisci il costo posa in Admin → Catalogo e posa → Posa Melgari.",true);
+      if(posaMancanti())messaggioUtente("⚠ Posa Melgari selezionata, ma costo non letto dal database Admin: totale invariato e parziale. In Admin premi Salva e attendi la conferma verde, poi riseleziona Posa Melgari.",true);
       else messaggioUtente("✓ Posa Melgari inclusa nel totale: +"+formatoEuro(totalePosa())+". Totale preventivo "+formatoEuro(totaleCantiere())+" IVA esclusa"+(window.ivaApplicataV130&&window.ivaApplicataV130()?" · totale IVA inclusa aggiornato":"")+".");
     }else messaggioUtente("Posa a carico del cliente selezionata: nessun costo di posa Melgari nel totale."); });});
   cont.querySelectorAll("[data-posa-prodotti]").forEach(function(b){b.addEventListener("click",function(ev){
