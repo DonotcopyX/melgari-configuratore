@@ -135,7 +135,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=153" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=155" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -231,7 +231,7 @@ const SEZIONI = [
     nuovo: [c("nome","Nome accessorio","nome"), c("categoria","Categoria","categoria_accessorio"), c("codice","Codice articolo","text"), c("immagine_url","Immagine (carica file o incolla URL)","image"), c("link_prodotto","Link prodotto","text"), c("lunghezza_mm","Lunghezza mm","number"), c("unita","Unita' (pz, bombola, m...)","text"), c("prezzo","Prezzo (€, vuoto=da definire)","number"), c("regola_tipo","Regola quantita'","regola"), c("regola_descrizione","Descrizione regola / dati tecnici (testo)","textarea")] },
 
   { id: "posa", titolo: "Posa Melgari e sconti", tabella: "impostazioni_posa", ordine: ["id"],
-    info: "Sconti sul listino (Privati 37%, Business 40%), costi posa per tipologia e sconto costo beni significativi (60%).",
+    info: "Sconti sul listino (Privati 37%, Business 40%), costi posa per tipologia, sconto costo beni significativi (60%) e fattore prezzo bicolore bianco interno/rivestito esterno (default 88,9%).",
     colonne: [c("sconto_privati_percentuale","🏠 SCONTO PRIVATI","number"), c("sconto_business_percentuale","🏢 SCONTO BUSINESS","number"), c("prezzo_posa_serramento","Costo posa generico / serramento (€)","number"), c("prezzo_posa_finestra","Costo posa finestra (€)","number"), c("prezzo_posa_portafinestra","Costo posa portafinestra (€)","number"), c("prezzo_posa_tre_ante","Costo posa tre ante (€)","number"), c("sconto_costo_beni_percentuale","Sconto costo beni significativi (IVA)","number"), c("nota","Nota","text"), c("id","Id","ro")] },
 
   { id: "approvazioni", titolo: "Approvazioni Business",
@@ -1273,6 +1273,29 @@ async function mostra(s) {
         campi.appendChild(wrap);
       });
       if (s.id === "posa") {
+        const gruppoBicolore=h("div",{className:"gruppo-posa"},[document.createTextNode("🎨 Prezzo bicolore"),h("small",{textContent:"Bianco interno/rivestito esterno = prezzo Bianco + questa percentuale del sovrapprezzo Rivestito. Interno rivestito = prezzo Rivestito. Default validato Opera 88,9%. Senza SQL: il valore viene salvato nel campo Nota esistente di impostazioni_posa e letto dal configuratore; copia locale di riserva in questo browser."})]);
+        campi.appendChild(gruppoBicolore);
+        const wrapBicolore=h("div",{className:"campo sconto"});
+        wrapBicolore.appendChild(h("label",{textContent:"Fattore bicolore bianco/rivestito (%)"}));
+        const inputBicolore=document.createElement("input"); inputBicolore.type="number"; inputBicolore.min="0"; inputBicolore.max="100"; inputBicolore.step="0.1";
+        const matchBicolore=String(r.nota||"").match(/\[fattore_bicolore=([0-9]+(?:[.,][0-9]+)?)\]/i);
+        let fattoreBicolore=matchBicolore?Number(matchBicolore[1].replace(",",".")):NaN;
+        if(!isFinite(fattoreBicolore)){try{fattoreBicolore=Number(localStorage.getItem("melgari-fattore-bicolore-v155"));}catch(e){}}
+        if(!isFinite(fattoreBicolore)||fattoreBicolore<=0)fattoreBicolore=88.9;
+        inputBicolore.value=String(fattoreBicolore);
+        const rigaBicolore=h("div",{className:"sconto-riga"}); rigaBicolore.appendChild(inputBicolore); rigaBicolore.appendChild(h("span",{className:"sconto-percento",textContent:"%"})); wrapBicolore.appendChild(rigaBicolore);
+        const esempioBicolore=h("div",{className:"sconto-esempio"});
+        const aggiornaBicolore=function(){
+          let v=parseFloat(String(inputBicolore.value).replace(",",".")); if(!isFinite(v))v=88.9; v=Math.min(100,Math.max(0,v));
+          esempioBicolore.textContent="Esempio Opera 1000×1600: Bianco 777,08 €, Rivestito 879,52 € → bicolore "+(777.08+(879.52-777.08)*v/100).toLocaleString("it-IT",{style:"currency",currency:"EUR"})+".";
+          const marker="[fattore_bicolore="+String(v).replace(".",",")+"]";
+          const notaBase=String((input.nota&&input.nota.value)||r.nota||"").replace(/\s*\[fattore_bicolore=[^\]]+\]/ig,"").trim();
+          r.nota=(notaBase?notaBase+" ":"")+marker;
+          if(input.nota)input.nota.value=r.nota;
+          try{localStorage.setItem("melgari-fattore-bicolore-v155",String(v));}catch(e){}
+        };
+        inputBicolore.addEventListener("input",function(){aggiornaBicolore();modificati.add(r.id);scheda.classList.add("modificata");aggiornaBottoni();const statoPosa=scheda.querySelector(".stato-salvataggio-v151");if(statoPosa){statoPosa.className="stato-salvataggio-v151 non-salvato";statoPosa.textContent="⚠ Modifiche non salvate: premi Salva e attendi la conferma verde.";}});
+        aggiornaBicolore(); wrapBicolore.appendChild(esempioBicolore); campi.appendChild(wrapBicolore);
         const eurPosa = function(v){ return v===null||v===undefined||v==="" ? "—" : Number(v).toLocaleString("it-IT",{style:"currency",currency:"EUR"}); };
         const statoIniziale = h("div",{className:"stato-salvataggio-v151"+(modificati.has(r.id)?" non-salvato":""), textContent: modificati.has(r.id)
           ? "⚠ Modifiche non salvate: i valori a schermo non sono ancora nel database. Premi Salva e attendi la conferma verde."

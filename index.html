@@ -729,6 +729,45 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
 @media(max-width:700px){.layout-prodotto-v107{grid-template-columns:88px minmax(0,1fr);gap:12px}.icona-prodotto-v107{width:88px;height:104px}.scheda-prodotto-accessorio-v107 .layout-prodotto-v107{grid-template-columns:80px minmax(0,1fr)}.scheda-prodotto-accessorio-v107 .icona-prodotto-v107{width:80px;height:96px}.gruppo-accessori .corpo-gruppo{padding:12px 14px 14px}}
 
 
+
+/* v154 accessori: descrizione a tutta larghezza, card pari altezza, azioni in fondo */
+.gruppo-accessori .griglia-prodotti{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));grid-auto-rows:1fr;align-items:stretch;gap:16px}
+.scheda-prodotto-accessorio-v107,.prodotto-accessorio-v107{box-sizing:border-box;height:100%;display:flex;flex-direction:column;min-width:0}
+.prodotto-accessorio-v107{border:1px solid var(--bordo);border-radius:12px;background:#fff;padding:16px}
+.prodotto-accessorio-v107.scelta-attiva{padding-left:16px;padding-right:16px}
+.scheda-prodotto-accessorio-v107 .titolo-prodotto-v107,.prodotto-accessorio-v107 .titolo-prodotto-v107{min-height:2.7em;margin-bottom:12px;overflow-wrap:break-word;word-break:normal;hyphens:auto}
+.testata-prodotto-v154{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:start}
+.testata-prodotto-v154 .icona-prodotto-v107{width:112px;height:124px}
+.riassunto-prodotto-v154{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.categoria-prodotto-v154{display:inline-block;padding:3px 9px;border-radius:999px;background:#fdf3e0;color:#8a5a00;font-size:11.5px;font-weight:850;letter-spacing:.04em;text-transform:uppercase}
+.riassunto-prodotto-v154 .prezzo-prodotto{margin:0;padding:0;font-size:17px;line-height:1.3;color:var(--inchiostro);overflow-wrap:break-word}
+.dettagli-prodotto-v154{font-size:12.5px;line-height:1.45;color:var(--grigio);overflow-wrap:anywhere}
+.link-scheda-v154{font-size:13.5px;font-weight:750;line-height:1.35}
+.descrizione-larga-v154{margin-top:13px;font-size:14px;line-height:1.55;color:#435468;overflow-wrap:break-word;word-break:normal;hyphens:auto}
+.descrizione-larga-v154 p{margin:0 0 8px}.descrizione-larga-v154 p:last-child{margin-bottom:0}
+.scheda-prodotto-accessorio-v107 .nota-prezzo{margin-top:10px}
+.scheda-prodotto-accessorio-v107>select{width:100%;box-sizing:border-box;margin-top:14px;padding:10px 12px;border:1px solid #b9c9d8;border-radius:9px;background:#fff;font:inherit}
+.scheda-prodotto-accessorio-v107 .scelta-prodotto{margin-top:auto}
+.scheda-prodotto-accessorio-v107 .descrizione-larga-v154{margin-bottom:14px}
+.scheda-prodotto-accessorio-v107 .riga-qta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:end;margin-top:12px}
+.scheda-prodotto-accessorio-v107 .riga-qta label{display:flex;flex-direction:column;gap:5px;font-weight:750;color:var(--inchiostro)}
+.scheda-prodotto-accessorio-v107 .riga-qta input{width:82px;box-sizing:border-box}
+.scheda-prodotto-accessorio-v107 .riga-qta button{min-height:44px;line-height:1.25}
+.prodotto-accessorio-v107 .controlli-accessorio{margin-top:auto;padding-top:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}
+.prodotto-accessorio-v107 .controlli-accessorio .scelta-prodotto{grid-column:1/-1;margin:0}
+.prodotto-accessorio-v107 .controlli-accessorio>label:not(.scelta-prodotto){display:flex;align-items:center;gap:8px;font-weight:750;color:var(--inchiostro)}
+.prodotto-accessorio-v107 .controlli-accessorio input[type=number]{width:82px;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:8px}
+.prodotto-accessorio-v107 .controlli-accessorio>b{align-self:center;white-space:nowrap;color:var(--blu)}
+.selettore-vite-v154{display:block;margin-top:12px;font-weight:750;color:var(--inchiostro)}
+.selettore-vite-v154 select{width:100%;box-sizing:border-box;margin-top:6px;padding:10px 12px;border:1px solid #b9c9d8;border-radius:9px;background:#fff;font:inherit}
+@media(max-width:700px){
+ .gruppo-accessori .griglia-prodotti{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}
+ .scheda-prodotto-accessorio-v107 .titolo-prodotto-v107,.prodotto-accessorio-v107 .titolo-prodotto-v107{min-height:0}
+ .testata-prodotto-v154{grid-template-columns:88px minmax(0,1fr);gap:12px}
+ .testata-prodotto-v154 .icona-prodotto-v107{width:88px;height:104px}
+ .gruppo-accessori .corpo-gruppo{padding:12px}
+}
+
 /* v117: codice colori elegante per sezione: bordo continuo 1px intorno, titolo, etichetta */
 :root{--col-configurazione:#2f80ed;--col-materiali:#b7791f;--col-intestazione:#1d2733;--col-posa:#1a7f37;--col-business:#7c3aed}
 .etichetta-sezione-v116{display:inline-block;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:850;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}
@@ -863,7 +902,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=153" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=156" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1172,7 +1211,7 @@ body.modalita-privato .solo-privato-v126{display:block}
           </div>
         </div>
       </div>
-      <p class="nota-prezzo-colore-v146 nota-revisione-interna-v149" id="nota-prezzo-colore-v146">Prezzo: le griglie Opera disponibili distinguono solo bianco/rivestito, non interno/esterno. Per ora il prezzo usa la finitura principale: rivestito se almeno un lato è rivestito, bianco se entrambi sono bianchi. Per il prezzo bicolore definitivo serve da Opera una griglia per combinazione interno/esterno (bianco/bianco, bianco/rivestito, rivestito/bianco, rivestito/rivestito), per modello e vetro; se anche la tinta cambia il prezzo, servono codice/nome tinta di ciascun lato.</p>
+      <p class="nota-prezzo-colore-v146 nota-revisione-interna-v149" id="nota-prezzo-colore-v146">Prezzo bicolore v155: bianco/bianco = griglia Bianco; bianco interno/rivestito esterno = Bianco + 88,9% del sovrapprezzo Rivestito; interno rivestito con qualsiasi esterno, incluse due tinte rivestite diverse = griglia Rivestito. Fattore 88,9% modificabile in Admin → Posa Melgari e sconti. Validato Opera FI1 vetro doppio: 1000×1600 bianco/bianco 777,08 €, bianco/Umbragrau 868,24 €, Umbragrau/Umbragrau 879,52 €, Umbragrau/bianco 879,44 €; confronto 1000×1790 bianco/bianco 838,45 €, bianco/Umbragrau 936,46 €, Umbragrau/Umbragrau 948,73 €. Da validare ancora su altro modello e altro vetro prima di considerarlo definitivo per tutto il catalogo.</p>
       <label for="vetro">Vetro</label>
       <select id="vetro">
         <option value="singolo">Vetro doppio (a singola camera)</option>
@@ -1408,7 +1447,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=153" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=156" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -4574,27 +4613,28 @@ async function calcolaPrezzo() {
     return;
   }
 
-  const finitura = document.getElementById("finitura").value;
   const codiceVetro = codiceVetroCanonico(document.getElementById("vetro").value) ||
     document.getElementById("vetro").value;
-  // Griglia combinata finitura+vetro presente: prezzo base da quella e
-  // supplemento al mq azzerato. Assente: griglia base di ripiego (finitura /
-  // finitura vetro doppio / finitura vetro singolo) + supplemento al mq da
-  // prezzo_mq. Senza griglia combinata e senza prezzo_mq non si inventa un
-  // prezzo: la voce e' disabilitata e qui il prezzo resta non disponibile.
-  const combinata = varianteCombinata(finitura, codiceVetro);
-  let variante = combinata;
-  prezzoDaGrigliaCombinata = combinata !== null;
-  if (!variante) {
-    variante = varianteBase(finitura);
+  const regolaColore = regolaPrezzoColoreV155();
+  function variantePerFinitura(finitura) {
+    const combinata = varianteCombinata(finitura, codiceVetro);
+    if (combinata) { return { variante: combinata, combinata: true }; }
+    let variante = varianteBase(finitura);
     if (variante && codiceVetro !== "singolo" && !vetroFissoTriplo &&
         prezzoMqVetro(vetroDaCodice(codiceVetro)) === null) {
       variante = null;
     }
+    return variante ? { variante: variante, combinata: false } : null;
   }
+  const sceltaBianco = regolaColore === "rivestito" ? null : variantePerFinitura("bianco");
+  const sceltaRivestito = regolaColore === "bianco" ? null : variantePerFinitura("rivestito");
+  prezzoDaGrigliaCombinata = regolaColore === "bianco" ? !!(sceltaBianco && sceltaBianco.combinata)
+    : regolaColore === "rivestito" ? !!(sceltaRivestito && sceltaRivestito.combinata)
+    : !!(sceltaBianco && sceltaBianco.combinata && sceltaRivestito && sceltaRivestito.combinata);
   areaListinoMq = null;
 
-  if (!variante) {
+  if ((regolaColore !== "rivestito" && !sceltaBianco) ||
+      (regolaColore !== "bianco" && !sceltaRivestito)) {
     prezzoBase = null;
     prezzoDaGrigliaCombinata = false;
     misuraEl.innerText = "Prezzo non disponibile per questa combinazione di colore e vetro";
@@ -4609,38 +4649,55 @@ async function calcolaPrezzo() {
     return;
   }
 
-  // Prende la prima misura del listino uguale o piu' grande di quella scritta
-  const { data, error } = await supabaseClient
-    .from("prezzi")
-    .select("larghezza, altezza, prezzo")
-    .eq("listino_id", id)
-    .eq("variant", variante)
-    .gte("larghezza", larghezza)
-    .gte("altezza", altezza)
-    .order("larghezza", { ascending: true })
-    .order("altezza", { ascending: true })
-    .limit(1);
+  async function prezzoVariante(scelta) {
+    if (!scelta) { return { riga: null, error: null }; }
+    const risposta = await supabaseClient
+      .from("prezzi")
+      .select("larghezza, altezza, prezzo")
+      .eq("listino_id", id)
+      .eq("variant", scelta.variante)
+      .gte("larghezza", larghezza)
+      .gte("altezza", altezza)
+      .order("larghezza", { ascending: true })
+      .order("altezza", { ascending: true })
+      .limit(1);
+    return { riga: risposta.data && risposta.data[0] ? risposta.data[0] : null, error: risposta.error || null };
+  }
+  const [esitoBianco, esitoRivestito] = await Promise.all([
+    prezzoVariante(sceltaBianco), prezzoVariante(sceltaRivestito)
+  ]);
 
   if (id !== listinoId || sequenza !== sequenzaCalcoloPrezzo) {
     return;
   }
-
-  if (error) {
-    console.error(error);
+  if (esitoBianco.error || esitoRivestito.error) {
+    console.error(esitoBianco.error || esitoRivestito.error);
     prezzoBase = null;
     misuraEl.innerText = "Errore nel calcolo del prezzo";
     aggiornaTotale();
     return;
   }
-
-  if (data && data.length > 0) {
-    const riga = data[0];
-    prezzoBase = Number(riga.prezzo);
-    areaListinoMq = (riga.larghezza * riga.altezza) / 1000000;
-    misuraEl.innerText = "";
-  } else {
+  const rigaBianco = esitoBianco.riga;
+  const rigaRivestito = esitoRivestito.riga;
+  if ((regolaColore !== "rivestito" && !rigaBianco) ||
+      (regolaColore !== "bianco" && !rigaRivestito)) {
     prezzoBase = null;
     misuraEl.innerText = "Misura fuori listino";
+  } else if (regolaColore === "bianco") {
+    prezzoBase = Number(rigaBianco.prezzo);
+    areaListinoMq = (rigaBianco.larghezza * rigaBianco.altezza) / 1000000;
+    misuraEl.innerText = "";
+  } else if (regolaColore === "rivestito") {
+    prezzoBase = Number(rigaRivestito.prezzo);
+    areaListinoMq = (rigaRivestito.larghezza * rigaRivestito.altezza) / 1000000;
+    misuraEl.innerText = "";
+  } else {
+    const prezzoBianco = Number(rigaBianco.prezzo);
+    const prezzoRivestito = Number(rigaRivestito.prezzo);
+    prezzoBase = Math.round((prezzoBianco +
+      (prezzoRivestito - prezzoBianco) * fattoreBicoloreV155() / 100) * 100) / 100;
+    areaListinoMq = (rigaBianco.larghezza * rigaBianco.altezza) / 1000000;
+    misuraEl.innerText = "";
   }
 
   aggiornaTotale();
@@ -5942,8 +5999,9 @@ function tintaScelta() {
 // v147: stato colore indipendente per lato. La DOM viene sincronizzata
 // dallo stato, non viceversa: cambiare esterno non puo' riscrivere interno
 // (e viceversa) quando e' scelto "Colori diversi". #finitura resta solo la
-// finitura principale per la griglia Opera (bianco/rivestito): rivestito
-// se almeno un lato e' rivestito. Nessun prezzo interno/esterno inventato.
+// v155: prezzo bicolore validato Opera. Interno rivestito = griglia
+// Rivestito; bianco interno/rivestito esterno = Bianco + fattore Admin
+// (default 88,9%) del sovrapprezzo Rivestito.
 const IDS_COLORE_V146 = {
   interno: { finitura: "finitura-interno", tinta: "tinta", blocco: "blocco-tinta", griglia: "griglia-tinte", categoria: "categoria-tinta-interno-v148", scelta: "tinta-scelta", pannello: "pannello-colore-interno" },
   esterno: { finitura: "finitura-esterno", tinta: "tinta-esterno", blocco: "blocco-tinta-esterno", griglia: "griglia-tinte-esterno", categoria: "categoria-tinta-esterno-v148", scelta: "tinta-scelta-esterno", pannello: "pannello-colore-esterno" }
@@ -5984,6 +6042,28 @@ function finituraPrezzoV146() {
   const c = coloriV146();
   return (c.interno.codice === "rivestito" || c.esterno.codice === "rivestito") ? "rivestito" : "bianco";
 }
+function fattoreBicoloreV155() {
+  let valore = null;
+  try {
+    const nota = String((typeof impostazioniPosa !== "undefined" && impostazioniPosa && impostazioniPosa.nota) ||
+      (window.impostazioniPosaV134 && window.impostazioniPosaV134.nota) || "");
+    const m = nota.match(/\[fattore_bicolore=([0-9]+(?:[.,][0-9]+)?)\]/i);
+    if (m) { valore = Number(m[1].replace(",", ".")); }
+  } catch (e) {}
+  if (!isFinite(valore)) {
+    try { valore = Number(localStorage.getItem("melgari-fattore-bicolore-v155")); } catch (e) {}
+  }
+  if (!isFinite(valore) || valore <= 0) { valore = 88.9; }
+  return Math.min(100, Math.max(0, valore));
+}
+function regolaPrezzoColoreV155() {
+  const c = coloriV146();
+  if (c.interno.codice === "rivestito") { return "rivestito"; }
+  if (c.esterno.codice === "rivestito") { return "bicolore-bianco-rivestito"; }
+  return "bianco";
+}
+window.fattoreBicoloreV155 = fattoreBicoloreV155;
+window.regolaPrezzoColoreV155 = regolaPrezzoColoreV155;
 function sincronizzaFinituraPrezzoV146() {
   const menu = document.getElementById("finitura");
   if (menu) { menu.value = finituraPrezzoV146(); }
@@ -10812,7 +10892,7 @@ async function caricaCataloghi(){
     catalogoAltro=a.error?[]:(a.data||[]); catalogoAccessori=b.error?[]:(b.data||[]).map(arricchisciAccessorio);
     impostazioniPosa=c.error?null:c.data; window.impostazioniPosaV134=impostazioniPosa; erroreImpostazioniPosa=c.error?(c.error.message||c.error.code||"impostazioni posa non leggibili"):null; if(!c.error&&!c.data)erroreImpostazioniPosa="riga costi posa (id 1) assente in Admin";
   }catch(e){catalogoAltro=[];catalogoAccessori=[];impostazioniPosa=null;window.impostazioniPosaV134=null;erroreImpostazioniPosa=(e&&e.message)||"impostazioni posa non leggibili";}
-  cataloghiCaricati=true; disegnaCataloghi(); aggiornaExtraUI(); if(window.renderScontoV134)window.renderScontoV134(); if(window.renderIvaV130)window.renderIvaV130();
+  cataloghiCaricati=true; disegnaCataloghi(); aggiornaExtraUI(); if(window.renderScontoV134)window.renderScontoV134(); if(window.renderIvaV130)window.renderIvaV130(); if(listinoId)calcolaPrezzo();
 }
 /* v151: i costi posa possono essere salvati in Admin mentre il
    configuratore e' gia' aperto. Rileggi la riga id=1 prima di applicare
@@ -10829,7 +10909,7 @@ async function ricaricaImpostazioniPosa(){
       else{impostazioniPosa=null;window.impostazioniPosaV134=null;erroreImpostazioniPosa="riga costi posa (id 1) assente in Admin";}
     }catch(e){erroreImpostazioniPosa=(e&&e.message)||"impostazioni posa non leggibili";}
     cataloghiCaricati=true;
-    aggiornaExtraUI(); if(window.renderScontoV134)window.renderScontoV134(); if(window.renderIvaV130)window.renderIvaV130();
+    aggiornaExtraUI(); if(window.renderScontoV134)window.renderScontoV134(); if(window.renderIvaV130)window.renderIvaV130(); if(listinoId)calcolaPrezzo();
   })();
   try{await ricaricaPosaInCorso;}finally{ricaricaPosaInCorso=null;}
 }
@@ -10845,8 +10925,14 @@ function schedaCatalogo(p,tipo){
     (p.link_prodotto?"<div class='meta'><a href='"+esc(p.link_prodotto)+"' target='_blank' rel='noopener noreferrer'>Scheda prodotto ↗</a></div>":"")+
     "<div class='prezzo-prodotto'>"+testoPrezzoAccessorio(p)+(prezzo!==null&&p.unita?" / "+esc(p.unita):"")+"</div>"+
     (prezzo===null?"<div class='nota-prezzo'>Prezzo da confermare: Melgari te lo confermerà. Puoi già segnare la quantità; finché manca, il totale è parziale.</div>":"");
+  const riassuntoAccessorio="<div class='riassunto-prodotto-v154'><span class='categoria-prodotto-v154'>"+esc(categoriaAccessorio(p)==="fissaggio"?"Fissaggio":"Sigillatura")+"</span>"+
+    "<div class='prezzo-prodotto'>"+testoPrezzoAccessorio(p)+(prezzo!==null&&p.unita?" / "+esc(p.unita):"")+"</div>"+
+    ((p.codice||p.unita)?"<div class='dettagli-prodotto-v154'>"+(p.codice?"Art. "+esc(p.codice):"")+(p.codice&&p.unita?" · ":"")+(p.unita?esc(p.unita):"")+"</div>":"")+
+    (p.link_prodotto?"<a class='link-scheda-v154' href='"+esc(p.link_prodotto)+"' target='_blank' rel='noopener noreferrer'>Scheda prodotto ↗</a>":"")+"</div>";
+  const descrizioneAccessorio=(p.regola_descrizione?"<div class='descrizione-larga-v154'><p>"+esc(p.regola_descrizione)+"</p></div>":"")+
+    (prezzo===null?"<div class='nota-prezzo'>Prezzo da confermare: Melgari te lo confermerà. Puoi già segnare la quantità; finché manca, il totale è parziale.</div>":"");
   d.innerHTML=tipo==="accessori"
-    ? "<h3 class='titolo-prodotto-v107'>"+esc(p.nome)+"</h3><div class='layout-prodotto-v107'>"+iconaProdotto+"<div class='descrizione-prodotto-v107'>"+descrizioneProdotto+"</div></div>"
+    ? "<h3 class='titolo-prodotto-v107'>"+esc(p.nome)+"</h3><div class='testata-prodotto-v154'>"+iconaProdotto+riassuntoAccessorio+"</div>"+descrizioneAccessorio
     : "<div class='img-prodotto'>"+(p.immagine_url?'<img alt="'+esc(p.nome)+'" src="'+esc(p.immagine_url)+'">':"<span class='img-placeholder' aria-hidden='true'>▦</span>")+"</div><h3>"+esc(p.nome)+"</h3>"+descrizioneProdotto;
   const riga=document.createElement("div");riga.className="riga-qta";
   const lab=document.createElement("label");lab.textContent="Quantità";
@@ -11007,7 +11093,7 @@ function kitHtml(f,i,perSerramento){
   [["sigillatura","Sigillatura","Soudal Soudafoam Windows B2, nastri BG1/WKP3, siliconi e adesivo MS bianco oppure nero."],
    ["fissaggio","Fissaggio","Viti turbo: scegli una sola lunghezza secondo il tipo di installazione."]].forEach(function(cat,idx){
     const voci=suggerito.filter(function(v){return v.categoria===cat[0];}); if(!voci.length)return;
-    h+="<details class='gruppo-accessori'><summary>"+cat[1]+"</summary><div class='corpo-gruppo'><p class='nota-gruppo'>"+cat[2]+" Spunta solo i prodotti che vuoi: senza spunta quantità 0 e nulla entra nel preventivo.</p>";
+    h+="<details class='gruppo-accessori'><summary>"+cat[1]+"</summary><div class='corpo-gruppo'><p class='nota-gruppo'>"+cat[2]+" Spunta solo i prodotti che vuoi: senza spunta quantità 0 e nulla entra nel preventivo.</p><div class='griglia-prodotti'>";
     voci.forEach(function(v){
       const j=suggerito.indexOf(v);
       const salvata=accettato?accettato.find(function(a){return String(a.id)===String(v.id);}):null;
@@ -11016,18 +11102,20 @@ function kitHtml(f,i,perSerramento){
       const isViti=v.tipoVoce==="viti";
       const gruppo=(v.codice==="MEL-MS-BIANCO"||v.codice==="MEL-MS-NERO")?" data-gruppo-alternativa='ms-polimero-"+i+"'":"";
       const iconaKit="<div class='icona-prodotto-v107'>"+(v.immagine_url?"<img alt='"+esc(v.nome)+"' src='"+esc(v.immagine_url)+"'>":"<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='3' aria-hidden='true'><path d='M10 22 32 10l22 12v22L32 56 10 44Z'/><path d='M10 22l22 12 22-12M32 34v22'/></svg>")+"</div>";
-      h+="<article class='prodotto-accessorio-v107 riga-accessorio-scelta"+(scelto?" scelta-attiva":"")+"'><h4 class='titolo-prodotto-v107'>"+esc(v.nome)+"</h4><div class='layout-prodotto-v107'>"+iconaKit+"<div class='descrizione-prodotto-v107'><p class='meta-prodotto-v107'>"+(v.codice?"Art. "+esc(v.codice)+" · ":"")+testoPrezzoAccessorio(v)+
-        (prezzoAccessorio(v)!==null?" / "+esc(v.unita):"")+"</p>"+
-        (v.regola?"<p>"+esc(v.regola)+"</p>":"")+
-        (v.quantita>0?"<p>Quantità suggerita (solo indicazione): "+esc(v.quantita)+" "+esc(v.unita)+"</p>":"")+
-        (v.link_prodotto?"<p><a href='"+esc(v.link_prodotto)+"' target='_blank' rel='noopener noreferrer'>Scheda ↗</a></p>":"")+
-        (isViti&&vitiCatalogo.length>1?"<p><label>Lunghezza vite <select data-kit-vite-lunghezza='"+i+"'>"+
+      h+="<article class='prodotto-accessorio-v107 riga-accessorio-scelta"+(scelto?" scelta-attiva":"")+"'><h4 class='titolo-prodotto-v107'>"+esc(v.nome)+"</h4><div class='testata-prodotto-v154'>"+iconaKit+
+        "<div class='riassunto-prodotto-v154'><span class='categoria-prodotto-v154'>"+esc(cat[1])+"</span><div class='prezzo-prodotto'>"+testoPrezzoAccessorio(v)+
+        (prezzoAccessorio(v)!==null?" / "+esc(v.unita):"")+"</div>"+
+        (v.codice?"<div class='dettagli-prodotto-v154'>Art. "+esc(v.codice)+"</div>":"")+
+        (v.link_prodotto?"<a class='link-scheda-v154' href='"+esc(v.link_prodotto)+"' target='_blank' rel='noopener noreferrer'>Scheda prodotto ↗</a>":"")+"</div></div>"+
+        ((v.regola||v.quantita>0)?"<div class='descrizione-larga-v154'>"+(v.regola?"<p>"+esc(v.regola)+"</p>":"")+
+        (v.quantita>0?"<p><b>Quantità suggerita</b> (solo indicazione): "+esc(v.quantita)+" "+esc(v.unita)+"</p>":"")+"</div>":"")+
+        (isViti&&vitiCatalogo.length>1?"<label class='selettore-vite-v154'>Lunghezza vite <select data-kit-vite-lunghezza='"+i+"'>"+
           vitiCatalogo.map(function(a){return "<option value='"+esc(a.lunghezza_mm)+"'"+(Number(a.lunghezza_mm)===Number(v.lunghezza_mm)?" selected":"")+">7,5 × "+esc(a.lunghezza_mm)+" mm</option>";}).join("")+
-          "</select></label></p>":"")+"</div></div>"+
+          "</select></label>":"")+
       "<div class='controlli-accessorio'><label class='scelta-prodotto' style='margin:0'><input type='checkbox' data-kit-scelto-i='"+i+"' data-kit-scelto-j='"+j+"' data-kit-suggerita='"+esc(Math.max(1,Number(v.quantita)||1))+"'"+gruppo+(scelto?" checked":"")+"><span>Voglio questo prodotto</span></label>"+
       "<label>Quantità <input type='number' min='0' step='1' value='"+esc(qta)+"' data-kit-i='"+i+"' data-kit-j='"+j+"'"+(scelto?"":" disabled")+"></label> <b data-kit-totale>"+
       (prezzoAccessorio(v)===null?(scelto?"da confermare":"—"):formatoEuro(qta*prezzoAccessorio(v)))+"</b></div></article>"; });
-    h+="</div></details>"; });
+    h+="</div></div></details>"; });
   const prezzoMancante=suggerito.some(function(v){return prezzoAccessorio(v)===null;});
   if(prezzoMancante)h+="<div class='nota'>Alcuni prezzi sono da confermare con Melgari: puoi comunque spuntare e segnare le quantità. Finché mancano, il totale è parziale.</div>";
   const scelte=(accettato||[]).filter(function(v){return Number(v.quantita)>0;});
