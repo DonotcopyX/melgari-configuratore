@@ -826,6 +826,37 @@ button[data-categoria="accessori"]{position:relative}.badge-materiali-v162{displ
 button.aggiunto-v162{background:#15803d!important;color:#fff!important;border-color:#15803d!important}
 .evidenzia-materiali-v162{outline:4px solid #22c55e!important;outline-offset:3px;transition:outline-color .3s}
 @media(max-width:700px){.toast-materiali-v162{bottom:88px;align-items:flex-start;flex-direction:column}.toast-materiali-v162 .azioni-toast-v162{justify-content:flex-start}}
+
+/* v165: pagina Vai al pagamento (simulazione, nessun pagamento reale) */
+#pagina-pagamento-v165{scroll-margin-top:148px;margin:28px auto;max-width:1180px;padding:24px;border:1px solid #b8c7d6;border-radius:18px;background:#f7fafc;color:#17212b;box-shadow:0 12px 34px rgba(20,40,60,.10)}
+#pagina-pagamento-v165[hidden]{display:none!important}
+#pagina-pagamento-v165 h2{margin:0 0 8px;font-size:30px}
+.pagamento-intro-v165{margin:0 0 18px;color:#465563;line-height:1.55}
+.pagamento-totali-v165{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.pagamento-totale-v165{background:#fff;border:1px solid #d6e0e8;border-radius:14px;padding:16px}
+.pagamento-totale-v165 small{display:block;color:#5b6b78;font-weight:700;margin-bottom:6px}
+.pagamento-totale-v165 b{font-size:23px}
+.pagamento-totale-v165.evidenza{background:#123c2b;color:#fff;border-color:#123c2b}.pagamento-totale-v165.evidenza small{color:#cde8d8}
+.pagamento-avviso-v165{border-left:5px solid #d97706;background:#fff7e6;padding:13px 15px;border-radius:10px;line-height:1.5;margin:14px 0}
+.pagamento-grid-v165{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.pagamento-card-v165{display:block;background:#fff;border:2px solid #d6e0e8;border-radius:16px;padding:18px;cursor:pointer;line-height:1.45}
+.pagamento-card-v165:has(input:checked){border-color:#0066cc;box-shadow:0 0 0 3px rgba(0,102,204,.14)}
+.pagamento-card-v165 input{width:auto;margin-right:8px}.pagamento-card-v165 h3{display:inline;margin:0;font-size:20px}
+.pagamento-importo-v165{font-size:28px;font-weight:850;margin:14px 0 4px}.pagamento-card-v165 p{color:#4d5d6a}
+.pagamento-metodi-v165{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.pagamento-metodo-v165{background:#fff;border:1px solid #d6e0e8;border-radius:16px;padding:18px;line-height:1.5}
+.pagamento-metodo-v165 h3{margin-top:0}.pagamento-metodo-v165 button{width:100%;padding:13px;border-radius:10px;border:0;background:#0066cc;color:#fff;font-weight:800;cursor:pointer}
+.pagamento-metodo-v165 button:disabled{background:#9aa7b1;cursor:not-allowed}
+.pagamento-badge-v165{display:inline-block;padding:4px 9px;border-radius:999px;background:#e8eef3;color:#405261;font-size:12px;font-weight:800}
+.pagamento-cofidis-v165{background:#fff;border:1px solid #d6e0e8;border-radius:16px;padding:20px;margin:18px 0;line-height:1.55}
+.pagamento-cofidis-controlli-v165{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.pagamento-cofidis-controlli-v165 label{font-weight:750}.pagamento-cofidis-controlli-v165 input,.pagamento-cofidis-controlli-v165 select{display:block;width:100%;box-sizing:border-box;margin-top:7px;padding:12px;border:1px solid #b8c7d6;border-radius:10px;font-size:17px;background:#fff}
+.pagamento-rata-v165{font-size:34px;font-weight:900;color:#123c2b}.pagamento-esempi-v165{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.pagamento-esempi-v165 div{background:#eef6f1;border-radius:12px;padding:13px;text-align:center}
+.pagamento-azioni-v165{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.pagamento-azioni-v165 button{padding:13px 18px;border-radius:10px;border:1px solid #0066cc;background:#fff;color:#0056ad;font-weight:800;cursor:pointer}
+#btn-vai-pagamento-v165,#btn-vai-pagamento-preventivo-v165{background:#123c2b;color:#fff;border:0;border-radius:10px;padding:14px 20px;font-weight:850;cursor:pointer}
+#btn-vai-pagamento-preventivo-v165{margin:12px 0 0 10px}#btn-vai-pagamento-preventivo-v165:disabled{background:#9aa7b1;cursor:not-allowed}
+@media(max-width:900px){#pagina-pagamento-v165{scroll-margin-top:104px;padding:17px}.pagamento-totali-v165,.pagamento-grid-v165,.pagamento-metodi-v165{grid-template-columns:1fr}.pagamento-cofidis-controlli-v165,.pagamento-esempi-v165{grid-template-columns:1fr}#btn-vai-pagamento-preventivo-v165{margin-left:0}}
+
 /* v164: dopo scelta colore, scroll ancorato al riepilogo/Cambia colore */
 .toast-materiali-v162{position:fixed!important;top:max(14px,env(safe-area-inset-top));bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:2147483647!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 .toast-materiali-v162[hidden]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
@@ -933,7 +964,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=164" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=165" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1379,6 +1410,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   </div>
   <div id="totale-iva-v130" aria-live="polite" style="display:none;margin-top:10px;padding:16px 18px;border-radius:12px;background:#14532d;color:#fff;text-align:right"></div>
   <button id="btn-conferma" disabled class="btn-disattivo">Vedi riepilogo e richiedi preventivo →</button>
+  <button type="button" id="btn-vai-pagamento-preventivo-v165" disabled>Vai al pagamento →</button>
   <p class="nota" id="nota-conferma">Aggiungi almeno un serramento per vedere il riepilogo.</p>
 </section>
 
@@ -1420,7 +1452,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   </section>
   <div class="azioni-pagina">
     <button id="btn-richiedi-preventivo">Richiedi preventivo a Melgari</button>
-    <button id="btn-ordina" class="btn-disattivo" disabled title="Disponibile prossimamente">Ordina direttamente (prossimamente)</button>
+    <button type="button" id="btn-vai-pagamento-v165">Vai al pagamento →</button>
     <button id="btn-accedi-riepilogo" class="btn-secondario-pagina" style="grid-column:1 / -1;display:none;">Accedi o registrati per richiedere il preventivo</button>
     <button type="button" id="btn-salva-pdf" class="btn-salva-pdf" style="grid-column:1 / -1;">⬇️ Salva PDF</button>
     <button id="btn-stampa-progetto" class="btn-secondario-pagina" style="grid-column:1 / -1;">🖨️ Stampa il tuo progetto</button>
@@ -1428,6 +1460,57 @@ body.modalita-privato .solo-privato-v126{display:block}
   <div id="riepilogo-nota" class="nota" style="margin-top:10px;"></div>
   <button id="btn-torna-configuratore" class="btn-secondario-pagina" style="margin-top:14px;">Torna al configuratore</button>
 </div>
+
+
+<section id="pagina-pagamento-v165" hidden aria-labelledby="titolo-pagamento-v165">
+  <span class="pagamento-badge-v165">Simulazione · nessun pagamento reale</span>
+  <h2 id="titolo-pagamento-v165">Vai al pagamento</h2>
+  <p class="pagamento-intro-v165">Scegli come pagare il preventivo validato. Questa pagina prepara importi e istruzioni: non addebita carte, non invia bonifici e non apre pratiche di finanziamento.</p>
+  <div id="pagamento-avviso-iva-v165" class="pagamento-avviso-v165" role="status"></div>
+  <div class="pagamento-totali-v165" aria-live="polite">
+    <div class="pagamento-totale-v165"><small>Listino IVA esclusa</small><b id="pagamento-listino-v165">€ 0,00</b></div>
+    <div class="pagamento-totale-v165"><small id="pagamento-sconto-label-v165">Sconto cliente</small><b id="pagamento-sconto-v165">− € 0,00</b></div>
+    <div class="pagamento-totale-v165"><small>Imponibile scontato IVA esclusa</small><b id="pagamento-imponibile-v165">€ 0,00</b></div>
+    <div class="pagamento-totale-v165 evidenza"><small id="pagamento-iva-label-v165">Totale IVA inclusa</small><b id="pagamento-totale-v165">€ 0,00</b></div>
+  </div>
+
+  <h3>Come vuoi pagare?</h3>
+  <div class="pagamento-grid-v165">
+    <label class="pagamento-card-v165"><input type="radio" name="modalita-pagamento-v165" value="acconto" checked><h3>Acconto 50%</h3><div class="pagamento-importo-v165" id="pagamento-acconto-v165">€ 0,00</div><p>Acconto all’ordine. Saldo <b id="pagamento-saldo-v165">€ 0,00</b> prima della posa o secondo accordi scritti.</p></label>
+    <label class="pagamento-card-v165"><input type="radio" name="modalita-pagamento-v165" value="anticipato"><h3>Anticipato intero</h3><div class="pagamento-importo-v165" id="pagamento-anticipato-v165">€ 0,00</div><p>Pagamento completo anticipato con sconto <b id="pagamento-sconto-anticipato-label-v165">2%</b> configurabile in Admin. Risparmi <b id="pagamento-risparmio-v165">€ 0,00</b>.</p></label>
+    <label class="pagamento-card-v165"><input type="radio" name="modalita-pagamento-v165" value="cofidis"><h3>Finanziamento Cofidis</h3><div class="pagamento-importo-v165" id="pagamento-cofidis-importo-v165">€ 0,00</div><p>Importo da finanziare indicativo. Pratica assistita Melgari, soggetta ad approvazione Cofidis.</p></label>
+  </div>
+
+  <div id="pagamento-metodi-standard-v165">
+    <h3>Metodo di pagamento</h3>
+    <div class="pagamento-metodi-v165">
+      <article class="pagamento-metodo-v165"><span class="pagamento-badge-v165">Consigliato per importi elevati</span><h3>Bonifico bancario</h3><p><b>Beneficiario:</b> Melgari Srl<br><b>IBAN:</b> <span id="pagamento-iban-v165">da inserire in Admin / comunicare in amministrazione</span><br><b>Causale:</b> <span id="pagamento-causale-v165">Acconto preventivo Melgari</span><br><b>Importo:</b> <b id="pagamento-bonifico-importo-v165">€ 0,00</b></p><p>L’ordine parte dopo verifica dell’accredito. Invia la contabile a Melgari.</p><button type="button" id="btn-copia-bonifico-v165">Copia istruzioni bonifico</button></article>
+      <article class="pagamento-metodo-v165"><span class="pagamento-badge-v165">Non ancora attivo</span><h3>Carta / Apple Pay · Mollie</h3><p>Checkout Mollie per carta, Apple Pay e altri metodi abilitati. Integrazione da collegare con account Melgari, webhook e riconciliazione.</p><button type="button" disabled>Paga con carta / Apple Pay — prossimamente</button></article>
+      <article class="pagamento-metodo-v165"><span class="pagamento-badge-v165">Non ancora attivo</span><h3>PayPal</h3><p>Opzione facoltativa da valutare per commissioni e limiti sugli importi elevati. Nessun collegamento attivo.</p><button type="button" disabled>Paga con PayPal — prossimamente</button></article>
+    </div>
+  </div>
+
+  <div id="pagamento-cofidis-v165" class="pagamento-cofidis-v165" hidden>
+    <span class="pagamento-badge-v165">Simulazione indicativa</span>
+    <h3>Finanziamento Cofidis — richiesta assistita</h3>
+    <p>Esempi forniti per <b>€ 5.000</b>: 12 mesi × € 440, 24 mesi × € 232, 36 mesi × € 162. Per altri importi la rata qui sotto è calcolata in proporzione, solo per orientamento.</p>
+    <div class="pagamento-esempi-v165"><div><b>€ 5.000</b><br>12 × € 440</div><div><b>€ 5.000</b><br>24 × € 232</div><div><b>€ 5.000</b><br>36 × € 162</div></div>
+    <div class="pagamento-cofidis-controlli-v165">
+      <label>Importo da finanziare (€)<input id="cofidis-importo-v165" type="number" min="250" step="50" inputmode="decimal"></label>
+      <label>Durata<select id="cofidis-durata-v165"><option value="12">12 mesi</option><option value="24" selected>24 mesi</option><option value="36">36 mesi</option></select></label>
+    </div>
+    <div class="pagamento-rata-v165" id="cofidis-rata-v165">€ 0,00 / mese</div>
+    <p id="cofidis-dettaglio-v165" aria-live="polite"></p>
+    <div class="pagamento-avviso-v165"><b>Attenzione:</b> simulazione non vincolante. Approvazione, TAN, TAEG, spese, importo totale dovuto e condizioni definitive devono essere confermati da Cofidis prima della firma. Non avviare produzione prima dell’approvazione definitiva e delle condizioni di liquidazione chiarite.</div>
+    <h4>Documenti normalmente richiesti</h4>
+    <ul><li>Documento di identità fronte/retro e codice fiscale / tessera sanitaria.</li><li>Documento di reddito, salvo deroga applicabile.</li><li>Preventivo, commissione o buono d’ordine Melgari.</li><li>IBAN intestato o cointestato al richiedente per addebito rate.</li><li>Eventuali documenti aggiuntivi richiesti da Cofidis.</li></ul>
+    <button type="button" id="btn-richiesta-cofidis-v165" style="padding:13px 18px;border:0;border-radius:10px;background:#123c2b;color:#fff;font-weight:850;cursor:pointer">Prepara richiesta assistita Cofidis</button>
+    <p id="cofidis-stato-v165" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="pagamento-avviso-v165">Prezzi e IVA restano da validare in amministrazione, insieme a rilievo, misure definitive, posa, tempi e condizioni di vendita. Nessun pagamento viene eseguito da questa pagina.</div>
+  <div class="pagamento-azioni-v165"><button type="button" id="btn-torna-riepilogo-v165">← Torna al riepilogo</button><button type="button" id="btn-aggiorna-pagamento-v165">Aggiorna importi</button></div>
+</section>
 
 <!-- Scheda grande del serramento (si apre cliccando la miniatura nel riepilogo) -->
 <div id="modale-scheda" class="modale-scheda" style="display:none;">
@@ -1481,7 +1564,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
 <div id="toast-materiali-v162" class="toast-materiali-v162" role="status" aria-live="polite" hidden><div class="testo-toast-v162"><b id="toast-materiali-titolo-v162"></b><span id="toast-materiali-dettaglio-v162"></span></div><div class="azioni-toast-v162"><button type="button" id="toast-materiali-vedi-v162">Vedi preventivo</button><button type="button" id="toast-materiali-annulla-v162" class="annulla-v162">Annulla</button><button type="button" id="toast-materiali-chiudi-v163" class="chiudi-toast-v163" aria-label="Chiudi avviso">×</button></div></div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=164" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=165" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -12040,6 +12123,125 @@ renderScontoV134();renderIvaV130();setTimeout(function(){renderScontoV134();rend
 </script>
 
 
+
+
+<script>
+/* v165: pagina Vai al pagamento. Solo simulazione/istruzioni: nessun pagamento reale. */
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var euro=function(n){return (Number(n)||0).toLocaleString("it-IT",{style:"currency",currency:"EUR"});};
+var round=function(n){return Math.round((Number(n)||0)*100)/100;};
+var esempiCofidis={12:440,24:232,36:162};
+function impostazioni(){try{return window.impostazioniPosaV134||{};}catch(e){return{};}}
+function markerNumero(nome,fallback){
+ var nota=String(impostazioni().nota||"");
+ var m=nota.match(new RegExp("\\["+nome+"=([0-9]+(?:[.,][0-9]+)?)\\]","i"));
+ if(m){var v=Number(m[1].replace(",","."));if(isFinite(v))return Math.min(100,Math.max(0,v));}
+ try{var locale=Number(localStorage.getItem("melgari-"+nome.replace(/_/g,"-")+"-v165"));if(isFinite(locale)&&locale>=0)return Math.min(100,locale);}catch(e){}
+ return fallback;
+}
+function scontoAnticipato(){return markerNumero("sconto_anticipato",2);}
+function iban(){
+ var nota=String(impostazioni().nota||"");
+ var m=nota.match(/\[iban_bonifico=([^\]]+)\]/i);
+ if(m&&m[1].trim())return m[1].trim();
+ try{return localStorage.getItem("melgari-iban-bonifico-v165")||"da inserire in Admin / comunicare in amministrazione";}catch(e){return "da inserire in Admin / comunicare in amministrazione";}
+}
+function nomePreventivo(){
+ try{if(typeof preventivoAttivo!=="undefined"&&preventivoAttivo)return preventivoAttivo.nome||preventivoAttivo.cliente||"preventivo Melgari";}catch(e){}
+ return "preventivo Melgari";
+}
+function dati(){
+ var sc={listino:0,percentuale:0,importoSconto:0,totaleScontato:0,ruolo:"privato"};
+ try{if(typeof window.scontoCorrenteV134==="function")sc=window.scontoCorrenteV134();}catch(e){}
+ var imponibile=round(sc.totaleScontato),iva=null,totale=null,ivaLabel="Totale IVA inclusa",avviso="";
+ try{if(typeof window.ivaApplicataV130==="function")iva=window.ivaApplicataV130();}catch(e){}
+ if(iva&&isFinite(Number(iva.totaleIvaInclusa))){
+   totale=round(iva.totaleIvaInclusa);
+   avviso="IVA già applicata al preventivo: totale IVA inclusa "+euro(totale)+". Aliquota e documenti restano da validare in amministrazione prima di fattura e pagamento definitivo.";
+ }else{
+   totale=round(imponibile*1.22);
+   ivaLabel="Totale stimato IVA inclusa (22%)";
+   avviso="IVA non ancora applicata: per la simulazione uso una stima prudenziale al 22%. Premi “Applica IVA” nel preventivo/riepilogo per il calcolo secondo intervento, edificio e prestazione; l’amministrazione valida l’aliquota definitiva.";
+ }
+ var percAnt=scontoAnticipato();
+ return {sc:sc,imponibile:imponibile,totale:totale,ivaLabel:ivaLabel,avviso:avviso,percAnt:percAnt,
+   acconto:round(totale/2),saldo:round(totale-round(totale/2)),
+   anticipato:round(totale*(100-percAnt)/100),risparmio:round(totale-totale*(100-percAnt)/100)};
+}
+function modalita(){var e=document.querySelector('input[name="modalita-pagamento-v165"]:checked');return e?e.value:"acconto";}
+function importoScelto(d){return modalita()==="anticipato"?d.anticipato:(modalita()==="cofidis"?d.totale:d.acconto);}
+function aggiornaCofidis(d){
+ var input=$("cofidis-importo-v165"),durata=Number($("cofidis-durata-v165").value)||24;
+ if(!input.dataset.toccato||document.activeElement!==input&&Number(input.value)<=0)input.value=String(Math.round(d.totale));
+ var importo=Math.max(0,Number(String(input.value).replace(",","."))||0);
+ var rataBase=esempiCofidis[durata]||232;
+ var rata=round(importo/5000*rataBase),totaleRate=round(rata*durata),costo=round(totaleRate-importo);
+ $("cofidis-rata-v165").textContent=euro(rata)+" / mese";
+ $("cofidis-dettaglio-v165").innerHTML="Simulazione proporzionale: <b>"+euro(importo)+"</b> in <b>"+durata+" rate</b> da circa <b>"+euro(rata)+"</b>; totale rate indicativo <b>"+euro(totaleRate)+"</b>, differenza rispetto all’importo finanziato <b>"+euro(costo)+"</b>. TAN/TAEG e spese da confermare Cofidis.";
+ return {importo:importo,durata:durata,rata:rata,totaleRate:totaleRate};
+}
+function aggiorna(){
+ var d=dati(),mode=modalita(),scelto=importoScelto(d);
+ $("pagamento-avviso-iva-v165").textContent=d.avviso;
+ $("pagamento-listino-v165").textContent=euro(d.sc.listino);
+ $("pagamento-sconto-label-v165").textContent="Sconto "+(d.sc.ruolo==="business"?"Business":"Privati")+" −"+d.sc.percentuale+"%";
+ $("pagamento-sconto-v165").textContent="− "+euro(d.sc.importoSconto);
+ $("pagamento-imponibile-v165").textContent=euro(d.imponibile);
+ $("pagamento-iva-label-v165").textContent=d.ivaLabel;
+ $("pagamento-totale-v165").textContent=euro(d.totale);
+ $("pagamento-acconto-v165").textContent=euro(d.acconto);
+ $("pagamento-saldo-v165").textContent=euro(d.saldo);
+ $("pagamento-anticipato-v165").textContent=euro(d.anticipato);
+ $("pagamento-sconto-anticipato-label-v165").textContent=String(d.percAnt).replace(".",",")+"%";
+ $("pagamento-risparmio-v165").textContent=euro(d.risparmio);
+ $("pagamento-cofidis-importo-v165").textContent=euro(d.totale);
+ $("pagamento-iban-v165").textContent=iban();
+ $("pagamento-causale-v165").textContent=(mode==="anticipato"?"Pagamento anticipato ":"Acconto 50% ")+nomePreventivo();
+ $("pagamento-bonifico-importo-v165").textContent=euro(scelto);
+ $("pagamento-metodi-standard-v165").hidden=mode==="cofidis";
+ $("pagamento-cofidis-v165").hidden=mode!=="cofidis";
+ aggiornaCofidis(d);
+ var btn=$("btn-vai-pagamento-preventivo-v165");
+ if(btn){var vuoto=true;try{vuoto=!(typeof cantiere!=="undefined"&&Array.isArray(cantiere)&&cantiere.length);}catch(e){}btn.disabled=vuoto||d.totale<=0;}
+ return d;
+}
+function apri(){
+ var d=aggiorna();
+ if(d.totale<=0){alert("Aggiungi almeno un serramento al preventivo prima di andare al pagamento.");return;}
+ var pagina=$("pagina-pagamento-v165");pagina.hidden=false;
+ requestAnimationFrame(function(){pagina.scrollIntoView({behavior:"smooth",block:"start"});$("titolo-pagamento-v165").setAttribute("tabindex","-1");$("titolo-pagamento-v165").focus({preventScroll:true});});
+}
+function chiudi(){
+ $("pagina-pagamento-v165").hidden=true;
+ var r=$("pagina-riepilogo");
+ if(r&&r.style.display!=="none")r.scrollIntoView({behavior:"smooth",block:"start"});
+ else $("totale-preventivo").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.querySelectorAll('input[name="modalita-pagamento-v165"]').forEach(function(e){e.addEventListener("change",aggiorna);});
+["btn-vai-pagamento-v165","btn-vai-pagamento-preventivo-v165"].forEach(function(id){var b=$(id);if(b)b.addEventListener("click",apri);});
+$("btn-torna-riepilogo-v165").addEventListener("click",chiudi);
+$("btn-aggiorna-pagamento-v165").addEventListener("click",aggiorna);
+$("cofidis-importo-v165").addEventListener("input",function(){this.dataset.toccato="1";aggiorna();});
+$("cofidis-durata-v165").addEventListener("change",aggiorna);
+$("btn-copia-bonifico-v165").addEventListener("click",function(){
+ var d=dati(),testo="Bonifico Melgari Srl\nIBAN: "+iban()+"\nImporto: "+euro(importoScelto(d))+"\nCausale: "+$("pagamento-causale-v165").textContent+"\nInviare contabile a Melgari. Ordine dopo verifica accredito.";
+ var fatto=function(){alert("Istruzioni bonifico copiate. Nessun pagamento è stato eseguito.");};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(testo).then(fatto).catch(function(){prompt("Copia le istruzioni bonifico:",testo);});
+ else prompt("Copia le istruzioni bonifico:",testo);
+});
+$("btn-richiesta-cofidis-v165").addEventListener("click",function(){
+ var d=dati(),c=aggiornaCofidis(d);
+ var corpo="Buongiorno Melgari,%0D%0A%0D%0Avorrei una richiesta assistita di finanziamento Cofidis per il preventivo: "+encodeURIComponent(nomePreventivo())+".%0D%0AImporto indicativo da finanziare: "+encodeURIComponent(euro(c.importo))+"%0D%0ADurata indicativa: "+c.durata+" mesi%0D%0ARata simulata: circa "+encodeURIComponent(euro(c.rata))+" / mese%0D%0A%0D%0ASo che approvazione, TAN, TAEG, spese e condizioni definitive devono essere confermati da Cofidis e che questa non è una pratica avviata.%0D%0A%0D%0AGrazie.";
+ $("cofidis-stato-v165").innerHTML="Richiesta preparata: si apre il programma email, controlla e invia tu. Nessuna pratica Cofidis viene avviata automaticamente. <a href=\"mailto:info@melgari.com?subject="+encodeURIComponent("Richiesta assistita finanziamento Cofidis")+"&body="+corpo+"\">Apri email preparata</a>";
+});
+window.aggiornaPagamentoV165=aggiorna;
+window.apriPagamentoV165=apri;
+setInterval(function(){if(!$("pagina-pagamento-v165").hidden)aggiorna();else{var b=$("btn-vai-pagamento-preventivo-v165");if(b){try{b.disabled=!(typeof cantiere!=="undefined"&&cantiere.length);}catch(e){}}}},1500);
+aggiorna();
+})();
+</script>
 
 </body>
 </html>
