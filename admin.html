@@ -143,7 +143,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=169" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=170" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -1219,7 +1219,7 @@ function disegnaImportOperaV156(cont) {
           msg.textContent = "✓ Preventivo creato: " + esito.nome + " · " + esito.serramenti +
             " serramenti · id " + esito.id + (esito.verificato ? " · rilettura database verificata." : " · creato, rilettura di controllo non completata.");
           const link = h("a", { textContent: "Apri il configuratore per vederlo nei tuoi preventivi →" });
-          link.href = "index.html?v=169"; link.target = "_blank"; link.rel = "noopener noreferrer";
+          link.href = "index.html?v=170"; link.target = "_blank"; link.rel = "noopener noreferrer";
           msg.appendChild(document.createElement("br")); msg.appendChild(link);
           crea.textContent = "Preventivo creato";
         } catch (e) {
@@ -1350,11 +1350,11 @@ async function disegnaApprovazioni(cont){
 // ---------- Disegno di una sezione ----------
 function disegnaEditorCofidisV166(cont){
  cont.appendChild(h("p",{textContent:"Il cliente compila il modulo Cofidis originale e, con consenso esplicito, preme Invia a Melgari: il PDF compilato arriva come allegato a info@melgari.com tramite Supabase Edge Function + Resend. Da Vai al pagamento i dati passano solo tramite memoria locale del browser, mai nell’URL. Se il backend non è configurato, l’editor propone lo scaricamento del PDF senza fingere un invio riuscito."}));
- const a=h("a",{href:"cofidis-editor.html?v=169&admin=1",target:"_blank",rel:"noopener noreferrer",textContent:"Apri editor modulo Cofidis ↗"});
+ const a=h("a",{href:"cofidis-editor.html?v=170&admin=1",target:"_blank",rel:"noopener noreferrer",textContent:"Apri editor modulo Cofidis ↗"});
  a.style.cssText="display:inline-block;padding:13px 18px;border-radius:10px;background:#b0005a;color:#fff;font-weight:850;text-decoration:none";
  cont.appendChild(a);
  const box=h("div",{className:"nota-revisione-interna-v149"});
- box.innerHTML="<b>REVISIONE INTERNA · Attivazione invio Cofidis v169</b><ol style=\"margin:8px 0 0;padding-left:22px;line-height:1.55\"><li>Carica <b>index.html</b>, <b>admin.html</b> e <b>cofidis-editor.html</b> nella stessa cartella.</li><li>In Supabase SQL Editor esegui <b>invio-cofidis/supabase-invio-cofidis-v169.sql</b> (log senza PDF e senza dati personali in chiaro).</li><li>In Edge Functions → Secrets imposta <b>RESEND_API_KEY</b> e <b>COFIDIS_DA</b> (mittente su dominio verificato Resend, es. configuratore@melgari.com). Facoltativi: <b>COFIDIS_A=info@melgari.com</b> e <b>COFIDIS_ORIGINI</b>. Se già presenti, la funzione riusa RESEND_API_KEY e NOTIFICA_BUSINESS_DA.</li><li>Deploya la funzione <b>invia-modulo-cofidis</b> dal pacchetto <b>invio-cofidis/</b> con verifica JWT disattivata per gli ospiti: <code>supabase functions deploy invia-modulo-cofidis --no-verify-jwt</code>.</li><li>Prova con dati fittizi: deve arrivare a info@melgari.com un’email con PDF allegato e riferimento invio; senza secrets/deploy il cliente deve vedere il fallback Scarica PDF.</li></ol><p>Verificare modulo, privacy e condizioni con Cofidis/amministrazione prima dell’uso ufficiale. Non inserire mai secrets nei file HTML/GitHub.</p>";
+ box.innerHTML="<b>REVISIONE INTERNA · Attivazione invio Cofidis v170</b><ol style=\"margin:8px 0 0;padding-left:22px;line-height:1.55\"><li>Carica <b>index.html</b>, <b>admin.html</b> e <b>cofidis-editor.html</b> nella stessa cartella.</li><li>In Supabase SQL Editor esegui <b>invio-cofidis/supabase-invio-cofidis-v169.sql</b> (log senza PDF e senza dati personali in chiaro).</li><li>In Edge Functions → Secrets imposta <b>RESEND_API_KEY</b> e <b>COFIDIS_DA</b> (mittente su dominio verificato Resend, es. configuratore@melgari.com). Facoltativi: <b>COFIDIS_A=info@melgari.com</b> e <b>COFIDIS_ORIGINI</b>. Se già presenti, la funzione riusa RESEND_API_KEY e NOTIFICA_BUSINESS_DA.</li><li>Deploya la funzione <b>invia-modulo-cofidis</b> dal pacchetto <b>invio-cofidis/</b> con verifica JWT disattivata per gli ospiti: <code>supabase functions deploy invia-modulo-cofidis --no-verify-jwt</code>.</li><li>Prova con dati fittizi: deve arrivare a info@melgari.com un’email con PDF allegato e riferimento invio; senza secrets/deploy il cliente deve vedere il fallback Scarica PDF.</li></ol><p>Verificare modulo, privacy e condizioni con Cofidis/amministrazione prima dell’uso ufficiale. Non inserire mai secrets nei file HTML/GitHub.</p>";
  cont.appendChild(box);
 }
 async function mostra(s) {
