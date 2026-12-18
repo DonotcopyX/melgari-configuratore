@@ -973,7 +973,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=172" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=173" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1493,7 +1493,19 @@ body.modalita-privato .solo-privato-v126{display:block}
   <div id="pagamento-metodi-standard-v165">
     <h3>Metodo di pagamento</h3>
     <div class="pagamento-metodi-v165">
-      <article class="pagamento-metodo-v165"><span class="pagamento-badge-v165">Consigliato per importi elevati</span><h3>Bonifico bancario</h3><p><b>Beneficiario:</b> Melgari Srl<br><b>IBAN:</b> <span id="pagamento-iban-v165">da inserire in Admin / comunicare in amministrazione</span><br><b>Causale:</b> <span id="pagamento-causale-v165">Acconto preventivo Melgari</span><br><b>Importo:</b> <b id="pagamento-bonifico-importo-v165">€ 0,00</b></p><p>L’ordine parte dopo verifica dell’accredito. Invia la contabile a Melgari.</p><button type="button" id="btn-copia-bonifico-v165">Copia istruzioni bonifico</button></article>
+      <article class="pagamento-metodo-v165"><span class="pagamento-badge-v165">Consigliato per importi elevati</span><h3>Bonifico bancario</h3><p><b>Beneficiario:</b> Melgari Srl<br><b>IBAN:</b> <span id="pagamento-iban-v165">non ancora disponibile online</span><br><b>Causale:</b> <span id="pagamento-causale-v165">Acconto preventivo Melgari</span><br><b>Importo:</b> <b id="pagamento-bonifico-importo-v165">€ 0,00</b></p><p>L’ordine parte dopo verifica dell’accredito.</p><p id="pagamento-iban-avviso-v173" class="pagamento-avviso-v165" role="status">Le coordinate per il bonifico non sono ancora disponibili online. Contatta Melgari per riceverle.</p><button type="button" id="btn-copia-bonifico-v165" disabled aria-disabled="true">Copia istruzioni bonifico</button>
+      <div id="contabile-v173" style="margin-top:18px;border-top:1px solid #d7e3ef;padding-top:16px">
+        <h4 style="margin:0 0 8px">Hai già fatto il bonifico? Invia la contabile</h4>
+        <p>Carica la contabile in PDF o foto (JPG, PNG o WebP, massimo 8 MB): la inviamo a Melgari per la verifica.</p>
+        <label style="display:block;margin:10px 0">Nome e cognome<input id="contabile-nome-v173" type="text" autocomplete="name" style="display:block;width:100%;margin-top:4px"></label>
+        <label style="display:block;margin:10px 0">Email<input id="contabile-email-v173" type="email" autocomplete="email" style="display:block;width:100%;margin-top:4px"></label>
+        <label style="display:block;margin:10px 0">Contabile del bonifico<input id="contabile-file-v173" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" style="display:block;width:100%;margin-top:4px"></label>
+        <p id="contabile-file-info-v173" role="status" aria-live="polite"></p>
+        <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input id="contabile-consenso-v173" type="checkbox" style="margin-top:3px"><span>Acconsento all’invio a Melgari della contabile e dei dati inseriti, per la verifica del pagamento.</span></label>
+        <input id="contabile-sito-web-v173" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <button type="button" id="btn-invia-contabile-v173">Invia contabile a Melgari</button>
+        <p id="contabile-stato-v173" role="status" aria-live="polite"></p>
+      </div></article>
       <article class="pagamento-metodo-v165"><span class="pagamento-badge-v165">Non ancora attivo</span><h3>Carta / Apple Pay · Mollie</h3><p>Checkout Mollie per carta, Apple Pay e altri metodi abilitati. Integrazione da collegare con account Melgari, webhook e riconciliazione.</p><button type="button" disabled>Paga con carta / Apple Pay — prossimamente</button></article>
       <article class="pagamento-metodo-v165"><span class="pagamento-badge-v165">Non ancora attivo</span><h3>PayPal</h3><p>Opzione facoltativa da valutare per commissioni e limiti sugli importi elevati. Nessun collegamento attivo.</p><button type="button" disabled>Paga con PayPal — prossimamente</button></article>
     </div>
@@ -1586,7 +1598,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
 <div id="toast-materiali-v162" class="toast-materiali-v162" role="status" aria-live="polite" hidden><div class="testo-toast-v162"><b id="toast-materiali-titolo-v162"></b><span id="toast-materiali-dettaglio-v162"></span></div><div class="azioni-toast-v162"><button type="button" id="toast-materiali-vedi-v162">Vedi preventivo</button><button type="button" id="toast-materiali-annulla-v162" class="annulla-v162">Annulla</button><button type="button" id="toast-materiali-chiudi-v163" class="chiudi-toast-v163" aria-label="Chiudi avviso">×</button></div></div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=172" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=173" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -12168,7 +12180,28 @@ function iban(){
  var nota=String(impostazioni().nota||"");
  var m=nota.match(/\[iban_bonifico=([^\]]+)\]/i);
  if(m&&m[1].trim())return m[1].trim();
- try{return localStorage.getItem("melgari-iban-bonifico-v165")||"da inserire in Admin / comunicare in amministrazione";}catch(e){return "da inserire in Admin / comunicare in amministrazione";}
+ try{return localStorage.getItem("melgari-iban-bonifico-v165")||"";}catch(e){return "";}
+}
+function ibanNormalizzatoV173(v){return String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
+function ibanValidoV173(v){
+ var iban=ibanNormalizzatoV173(v);
+ if(!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(iban))return false;
+ if(iban.slice(0,2)==="IT"&&iban.length!==27)return false;
+ var riordinato=iban.slice(4)+iban.slice(0,4),resto=0;
+ for(var i=0;i<riordinato.length;i++){
+   var c=riordinato[i],n=(c>="0"&&c<="9")?c:String(c.charCodeAt(0)-55);
+   for(var j=0;j<n.length;j++)resto=(resto*10+Number(n[j]))%97;
+ }
+ return resto===1;
+}
+function ibanFormattatoV173(v){return ibanNormalizzatoV173(v).replace(/(.{4})/g,"$1 ").trim();}
+function aggiornaBonificoV173(){
+ var valido=ibanValidoV173(iban());
+ $("pagamento-iban-v165").textContent=valido?ibanFormattatoV173(iban()):"non ancora disponibile online";
+ var avviso=$("pagamento-iban-avviso-v173");if(avviso)avviso.hidden=valido;
+ var btn=$("btn-copia-bonifico-v165");
+ if(btn){btn.disabled=!valido;btn.setAttribute("aria-disabled",valido?"false":"true");btn.title=valido?"":"Coordinate bonifico non ancora disponibili online";}
+ return valido;
 }
 function nomePreventivo(){
  try{if(typeof preventivoAttivo!=="undefined"&&preventivoAttivo)return preventivoAttivo.nome||preventivoAttivo.cliente||"preventivo Melgari";}catch(e){}
@@ -12222,7 +12255,13 @@ function aggiorna(){
  $("pagamento-risparmio-v165").textContent=euro(d.risparmio);
  $("pagamento-cofidis-importo-v165").textContent=euro(Math.min(d.totale,5000));
  $("pagamento-cofidis-differenza-v171").textContent=euro(Math.max(0,d.totale-5000));
- $("pagamento-iban-v165").textContent=iban();
+ aggiornaBonificoV173();
+ try{
+   var pCont={};try{if(typeof preventivoAttivo!=="undefined"&&preventivoAttivo)pCont=preventivoAttivo;}catch(e){}
+   var nomeCont=$("contabile-nome-v173"),emailCont=$("contabile-email-v173");
+   if(nomeCont&&!nomeCont.value&&pCont.cliente)nomeCont.value=String(pCont.cliente);
+   if(emailCont&&!emailCont.value){var emCont=String(pCont.cliente_email||"");try{if(!emCont&&typeof utenteCorrente!=="undefined"&&utenteCorrente)emCont=String(utenteCorrente.email||"");}catch(e){}if(emCont)emailCont.value=emCont;}
+ }catch(e){}
  $("pagamento-causale-v165").textContent=(mode==="anticipato"?"Pagamento anticipato ":"Acconto 50% ")+nomePreventivo();
  $("pagamento-bonifico-importo-v165").textContent=euro(scelto);
  $("pagamento-metodi-standard-v165").hidden=mode==="cofidis";
@@ -12251,10 +12290,71 @@ $("btn-aggiorna-pagamento-v165").addEventListener("click",aggiorna);
 $("cofidis-importo-v165").addEventListener("input",function(){this.dataset.toccato="1";aggiorna();});
 $("cofidis-durata-v165").addEventListener("change",aggiorna);
 $("btn-copia-bonifico-v165").addEventListener("click",function(){
- var d=dati(),testo="Bonifico Melgari Srl\nIBAN: "+iban()+"\nImporto: "+euro(importoScelto(d))+"\nCausale: "+$("pagamento-causale-v165").textContent+"\nInviare contabile a Melgari. Ordine dopo verifica accredito.";
+ if(!aggiornaBonificoV173()){alert("Le coordinate per il bonifico non sono ancora disponibili online. Contatta Melgari per riceverle.");return;}
+ var d=dati(),testo="Bonifico Melgari Srl\nIBAN: "+ibanFormattatoV173(iban())+"\nImporto: "+euro(importoScelto(d))+"\nCausale: "+$("pagamento-causale-v165").textContent+"\nInviare contabile a Melgari. Ordine dopo verifica accredito.";
  var fatto=function(){alert("Istruzioni bonifico copiate. Nessun pagamento è stato eseguito.");};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(testo).then(fatto).catch(function(){prompt("Copia le istruzioni bonifico:",testo);});
  else prompt("Copia le istruzioni bonifico:",testo);
+});
+
+/* v173: invio contabile bonifico a Melgari tramite Edge Function esistente. */
+var CONTABILE_BACKEND_V173="https://igomytehnuihslzmqpju.supabase.co/functions/v1/invia-modulo-cofidis";
+var CONTABILE_MAX_V173=8*1024*1024;
+var CONTABILE_TIPI_V173={"application/pdf":"pdf","image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+function contabileFileV173(){var i=$("contabile-file-v173");return i&&i.files&&i.files[0]?i.files[0]:null;}
+function contabileTipoV173(file){
+ if(file.type&&CONTABILE_TIPI_V173[file.type])return file.type;
+ var ext=(String(file.name||"").split(".").pop()||"").toLowerCase();
+ return {pdf:"application/pdf",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp"}[ext]||"";
+}
+function contabileValidaV173(file){
+ if(!file)return "Scegli prima il file della contabile.";
+ if(!contabileTipoV173(file))return "Formato non accettato: usa PDF, JPG, PNG o WebP.";
+ if(!file.size)return "Il file scelto è vuoto.";
+ if(file.size>CONTABILE_MAX_V173)return "File troppo grande: massimo 8 MB.";
+ return "";
+}
+function contabileBase64V173(file){return new Promise(function(resolve,reject){var r=new FileReader();r.onload=function(){resolve(String(r.result).split(",")[1]||"");};r.onerror=reject;r.readAsDataURL(file);});}
+function contabileScaricaV173(file){
+ var url=URL.createObjectURL(file),a=document.createElement("a");
+ a.href=url;a.download=file.name||"contabile-bonifico";document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+$("contabile-file-v173").addEventListener("change",function(){
+ var file=contabileFileV173(),errore=contabileValidaV173(file),info=$("contabile-file-info-v173");
+ if(info)info.textContent=file?(errore||("File scelto: "+file.name+" ("+Math.max(1,Math.round(file.size/1024))+" KB).")):"";
+});
+$("btn-invia-contabile-v173").addEventListener("click",async function(){
+ var stato=$("contabile-stato-v173"),btn=this;
+ var nome=String($("contabile-nome-v173").value||"").trim();
+ var email=String($("contabile-email-v173").value||"").trim().toLowerCase();
+ var file=contabileFileV173(),errore=contabileValidaV173(file);
+ if(!nome){stato.textContent="Inserisci nome e cognome.";$("contabile-nome-v173").focus();return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){stato.textContent="Inserisci un indirizzo email valido.";$("contabile-email-v173").focus();return;}
+ if(errore){stato.textContent=errore;$("contabile-file-v173").focus();return;}
+ if(!$("contabile-consenso-v173").checked){stato.textContent="Prima spunta il consenso all’invio della contabile a Melgari.";$("contabile-consenso-v173").focus();return;}
+ var d=dati();
+ var payload={versione:173,tipo:"contabile_bonifico",consenso_invio:true,
+   consenso_testo:"Consenso esplicito all’invio della contabile del bonifico a Melgari per la verifica del pagamento.",
+   sito_web:String($("contabile-sito-web-v173").value||""),
+   cliente:{nome:nome,email:email},
+   preventivo:{nome:nomePreventivo(),totale:d.totale},
+   pagamento:{modalita:modalita(),importo:round(importoScelto(d)),causale:$("pagamento-causale-v165").textContent},
+   contabile:{filename:file.name,content_type:contabileTipoV173(file),base64:await contabileBase64V173(file)}};
+ btn.disabled=true;stato.textContent="Invio della contabile in corso…";
+ try{
+   var chiave="";try{chiave=(typeof SUPABASE_KEY!=="undefined"?SUPABASE_KEY:"")||"";}catch(e){}
+   var risposta=await fetch(CONTABILE_BACKEND_V173,{method:"POST",
+     headers:{"Content-Type":"application/json",apikey:chiave,Authorization:"Bearer "+chiave,"Idempotency-Key":(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now()))},
+     body:JSON.stringify(payload)});
+   var esito=await risposta.json().catch(function(){return{};});
+   if(!risposta.ok||!esito.ok||esito.contabile_ricevuta!==true)throw new Error(esito.error||"invio_non_riuscito");
+   stato.innerHTML="✓ <b>Contabile inviata a Melgari.</b> La verificheremo con l’accredito."+(esito.riferimento?" Riferimento invio: "+escV167(esito.riferimento)+".":"");
+   $("contabile-file-v173").value="";$("contabile-file-info-v173").textContent="";$("contabile-consenso-v173").checked=false;
+ }catch(e){
+   contabileScaricaV173(file);
+   stato.innerHTML="Invio online non riuscito: abbiamo scaricato la contabile sul tuo dispositivo. Inviala a <b>info@melgari.com</b> indicando preventivo e causale, così Melgari potrà verificare il pagamento.";
+ }finally{btn.disabled=false;}
 });
 var richiestaCofidisV167=null;
 function escV167(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -12365,19 +12465,19 @@ function datiEditorCofidisV166(){
  var cognome=parti.length>1?parti[parti.length-1]:"";
  var email=String(p.cliente_email||"").trim();
  try{if(!email&&typeof utenteCorrente!=="undefined"&&utenteCorrente)email=String(utenteCorrente.email||"");}catch(e){}
- return {versione:171,creato:new Date().toISOString(),
+ return {versione:173,creato:new Date().toISOString(),
   preventivo:{nome:nomePreventivo(),totale:d.totale,imponibile:d.imponibile,listino:d.sc.listino},
   cliente:{nome:nome,cognome:cognome,nome_completo:clienteCompleto,email:email,telefono:String(p.cliente_telefono||""),cellulare:String(p.cliente_telefono||""),indirizzo:String(p.cliente_indirizzo||"")},
   finanziamento:{importo:c.importo,limite_massimo:5000,differenza_non_finanziata:c.differenza,mesi:c.durata,durata:c.durata+" mesi",rata_indicativa:c.rata,totale_rate_indicativo:c.totaleRate,data:new Date().toISOString().slice(0,10)}};
 }
 $("btn-compila-cofidis-v166").addEventListener("click",function(){
- var payload=datiEditorCofidisV166(),chiave="melgari-cofidis-editor-v172",salvato=false;
+ var payload=datiEditorCofidisV166(),chiave="melgari-cofidis-editor-v173",salvato=false;
  try{localStorage.setItem(chiave,JSON.stringify(payload));salvato=true;}catch(e){}
- var url="cofidis-editor.html?v=172";
+ var url="cofidis-editor.html?v=173";
  var win=null;
  try{win=window.open(url,"_blank");}catch(e){}
  if(win){try{win.opener=null;}catch(e){}try{win.focus();}catch(e){}}
- if(win){$("cofidis-stato-v165").textContent="Editor modulo Cofidis aperto in una nuova scheda. Preventivo, cliente, importo e durata sono passati solo tramite memoria locale del browser, senza dati nell’URL. Controlla tutti i campi: potrai inviare il PDF a Melgari oppure scaricarlo.";}else{$("cofidis-stato-v165").innerHTML="La nuova scheda non si è aperta. <a href=\"cofidis-editor.html?v=172\" target=\"_blank\" rel=\"noopener noreferrer\">Apri editor modulo Cofidis</a>. I dati restano solo nella memoria locale di questo dispositivo e non sono nell’URL.";}
+ if(win){$("cofidis-stato-v165").textContent="Editor modulo Cofidis aperto in una nuova scheda. Preventivo, cliente, importo e durata sono passati solo tramite memoria locale del browser, senza dati nell’URL. Controlla tutti i campi: potrai inviare il PDF a Melgari oppure scaricarlo.";}else{$("cofidis-stato-v165").innerHTML="La nuova scheda non si è aperta. <a href=\"cofidis-editor.html?v=173\" target=\"_blank\" rel=\"noopener noreferrer\">Apri editor modulo Cofidis</a>. I dati restano solo nella memoria locale di questo dispositivo e non sono nell’URL.";}
 });
 window.aggiornaPagamentoV165=aggiorna;
 window.apriPagamentoV165=apri;
