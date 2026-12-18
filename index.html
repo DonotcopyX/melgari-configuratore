@@ -825,6 +825,26 @@ button[data-categoria="accessori"]{position:relative}.badge-materiali-v162{displ
 #lista-finestre .materiali-generali-v174{margin-top:12px;padding:11px 12px;border:1px solid #e3b341;border-radius:10px;background:#fff8e6;color:#5f4300;font-size:13.5px;line-height:1.45}#lista-finestre .materiali-generali-v174 b{color:#4a3500}#lista-finestre .materiali-generali-v174 .btn-materiali-generali-v174{width:auto;padding:8px 13px;margin-top:9px;font-size:13px}
 #lista-finestre .materiali-generali-v175{margin-top:12px;padding:12px;border:1px solid #e3b341;border-radius:10px;background:#fff8e6;color:#5f4300;font-size:13.5px;line-height:1.45}#lista-finestre .materiali-generali-v175 h4{margin:0 0 4px;color:#4a3500;font-size:15px}#lista-finestre .materiali-generali-v175 .nota-generali-v175{margin:0 0 8px}#lista-finestre .riga-materiale-generale-v175{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #ecd28a}#lista-finestre .riga-materiale-generale-v175 input{width:64px;padding:5px 7px;border:1px solid #c9a227;border-radius:7px;text-align:center}#lista-finestre .totale-materiali-generali-v175{display:flex;justify-content:space-between;gap:12px;padding-top:9px;border-top:2px solid #e3b341;font-weight:700}#lista-finestre .materiali-generali-v175 .btn-materiali-generali-v175{width:auto;padding:8px 13px;margin-top:10px;font-size:13px}.materiali-posa-rimando-v175{margin-top:14px;padding:12px;border:1px solid #e3b341;border-radius:10px;background:#fff8e6;color:#5f4300}.materiali-posa-rimando-v175 h3{margin:0 0 5px}.materiali-posa-rimando-v175 p{margin:0 0 9px;line-height:1.45}.materiali-posa-rimando-v175 button{width:auto;padding:9px 14px}
 button.aggiunto-v162{background:#15803d!important;color:#fff!important;border-color:#15803d!important}
+/* v179: carrello materiali selezionati */
+.carrello-materiali-v179{margin:18px 0;padding:18px;border:2px solid #b7791f;border-radius:16px;background:#fffdf5;scroll-margin-top:148px;box-shadow:0 10px 28px rgba(120,72,0,.10)}
+.carrello-materiali-v179[hidden]{display:none!important}
+.carrello-materiali-v179 h3{margin:0 0 6px;font-size:24px;color:#5f4300}
+.carrello-materiali-v179 .intro-carrello-v179{margin:0 0 14px;line-height:1.5;color:#5b4a22}
+.gruppo-carrello-v179{margin-top:16px;padding:14px;border:1px solid #ecd28a;border-radius:13px;background:#fff}
+.gruppo-carrello-v179 h4{margin:0 0 4px;font-size:18px;color:#4a3500}
+.gruppo-carrello-v179 .nota-gruppo-carrello-v179{margin:0 0 8px;color:#6b5a33;line-height:1.45}
+.riga-carrello-v179{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #f0dfae}
+.riga-carrello-v179 .nome-carrello-v179{font-weight:800;line-height:1.35}
+.riga-carrello-v179 .dettaglio-carrello-v179{display:block;margin-top:3px;color:#6b5a33;font-weight:550;line-height:1.4}
+.riga-carrello-v179 label{font-weight:750;white-space:nowrap}
+.riga-carrello-v179 input{width:72px;margin-left:6px;padding:7px;border:1px solid #c9a227;border-radius:8px;text-align:center;font:inherit}
+.riga-carrello-v179 .totale-riga-carrello-v179{min-width:92px;text-align:right;font-weight:900}
+.riga-carrello-v179 .rimuovi-carrello-v179{width:auto;padding:8px 11px;border:1px solid #c0392b;border-radius:8px;background:#fff;color:#b42318;font-weight:800;cursor:pointer}
+.subtotale-carrello-v179,.totale-carrello-v179{display:flex;justify-content:space-between;gap:14px;padding-top:11px;border-top:2px solid #e3b341;font-weight:900}
+.totale-carrello-v179{margin-top:16px;padding:14px;border:0;border-radius:12px;background:#5f4300;color:#fff;font-size:19px}
+.azioni-carrello-v179{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.azioni-carrello-v179 button{width:auto;padding:11px 16px}
+@media(max-width:760px){.carrello-materiali-v179{padding:14px;scroll-margin-top:104px}.riga-carrello-v179{grid-template-columns:minmax(0,1fr) auto}.riga-carrello-v179 .totale-riga-carrello-v179{text-align:left}.riga-carrello-v179 .rimuovi-carrello-v179{justify-self:start}}
 .evidenzia-materiali-v162{outline:4px solid #22c55e!important;outline-offset:3px;transition:outline-color .3s}
 @media(max-width:700px){.toast-materiali-v162{bottom:88px;align-items:flex-start;flex-direction:column}.toast-materiali-v162 .azioni-toast-v162{justify-content:flex-start}}
 
@@ -974,7 +994,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=178" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=179" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1117,6 +1137,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span class="etichetta-categoria">Accessori di montaggio</span>
   <h2 id="titolo-accessori">Accessori di montaggio</h2>
   <p>Le schede Sigillatura e Fissaggio partono chiuse: aprine una e spunta solo i prodotti che vuoi. Nessun accessorio è preselezionato e le quantità partono da 0; la quantità suggerita è solo un’indicazione. Per la schiuma: 1 bombola ogni 3 metri lineari di perimetro — per una finestra 1000×1600 mm il perimetro è 5,2 m, quindi servono 2 bombole.</p>
+  <section id="carrello-materiali-v179" class="carrello-materiali-v179" aria-labelledby="titolo-carrello-materiali-v179" hidden></section>
   <div id="riferimento-accessori" class="riferimento-accessori-v80" hidden></div>
   <div id="editor-accessori-serramento" hidden></div>
   <div id="catalogo-accessori"><p class="nota">Caricamento accessori…</p></div>
@@ -1598,7 +1619,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
 <div id="toast-materiali-v162" class="toast-materiali-v162" role="status" aria-live="polite" hidden><div class="testo-toast-v162"><b id="toast-materiali-titolo-v162"></b><span id="toast-materiali-dettaglio-v162"></span></div><div class="azioni-toast-v162"><button type="button" id="toast-materiali-vedi-v162">Vedi preventivo</button><button type="button" id="toast-materiali-annulla-v162" class="annulla-v162">Annulla</button><button type="button" id="toast-materiali-chiudi-v163" class="chiudi-toast-v163" aria-label="Chiudi avviso">×</button></div></div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=178" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=179" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -11292,7 +11313,99 @@ function disegnaCataloghi(){
 let annullaMaterialiV162=null,timerToastMaterialiV162=null;
 function conteggiMaterialiV174(){const generali=(extra().accessori||[]).reduce(function(a,v){return a+(Number(v.quantita)||0);},0);const serramenti=cantiere.reduce(function(a,f){return a+(f.kitAccessoriAccettato||[]).reduce(function(x,v){return x+(Number(v.quantita)||0);},0);},0);return{generali:generali,serramenti:serramenti,totale:generali+serramenti};}
 function conteggioMaterialiV162(){return conteggiMaterialiV174().totale;}
-function aggiornaBadgeMaterialiV162(){const b=document.querySelector('#bottoni-categorie button[data-categoria="accessori"]');if(!b)return;let badge=b.querySelector('.badge-materiali-v162');if(!badge){badge=document.createElement('span');badge.className='badge-materiali-v162';const t=b.querySelector('.titolo-categoria');if(t)t.appendChild(badge);else b.appendChild(badge);}const c=conteggiMaterialiV174();badge.hidden=c.totale<=0;badge.textContent=c.generali>0&&c.serramenti>0?c.generali+' pz generali · '+c.serramenti+' pz serramenti':(c.generali>0?c.generali+' pz generali':c.serramenti+' pz serramenti');const dettaglio=(c.generali>0?c.generali+' pezzi di materiali generali di fine progetto':'')+(c.generali>0&&c.serramenti>0?' e ':'')+(c.serramenti>0?c.serramenti+' pezzi collegati ai singoli serramenti':'');badge.title=dettaglio+' già nel preventivo';badge.setAttribute('aria-label',dettaglio+' già nel preventivo');b.setAttribute('aria-label','Accessori di montaggio'+(c.totale>0?': '+dettaglio+' già nel preventivo':''));}
+function aggiornaBadgeMaterialiV162(){const b=document.querySelector('#bottoni-categorie button[data-categoria="accessori"]');if(!b)return;let badge=b.querySelector('.badge-materiali-v162');if(!badge){badge=document.createElement('span');badge.className='badge-materiali-v162';const t=b.querySelector('.titolo-categoria');if(t)t.appendChild(badge);else b.appendChild(badge);}const c=conteggiMaterialiV174();badge.hidden=c.totale<=0;badge.textContent=c.totale+' pz nel carrello';const dettaglio=(c.generali>0?c.generali+' pezzi di materiali generali di fine progetto':'')+(c.generali>0&&c.serramenti>0?' e ':'')+(c.serramenti>0?c.serramenti+' pezzi collegati ai singoli serramenti':'');badge.title='Apri il carrello materiali: '+dettaglio+' già nel preventivo';badge.setAttribute('aria-label','Apri il carrello materiali: '+dettaglio+' già nel preventivo');b.setAttribute('aria-label','Accessori di montaggio'+(c.totale>0?': apri il carrello materiali, '+dettaglio+' già nel preventivo':''));const testo=b.querySelector('.testo-categoria');if(testo)testo.textContent=c.totale>0?'Clicca per vedere e modificare il carrello materiali.':'Sigillatura e fissaggio per la posa.';}
+let carrelloMaterialiApertoV179=false;
+function rigaCarrelloMaterialiV179(v0,ambito,indiceSerramento,indiceVoce){
+  const v=normalizzaNastroRotolo(v0,true),prezzo=prezzoAccessorio(v),qta=Number(v.quantita)||0;
+  const categoria=v.categoria==="fissaggio"?"Fissaggio":"Sigillatura";
+  const chiave=ambito+"-"+indiceSerramento+"-"+indiceVoce;
+  return "<div class='riga-carrello-v179'><span><span class='nome-carrello-v179'>"+esc(v.nome)+"</span>"+
+    "<span class='dettaglio-carrello-v179'>"+esc(categoria)+" · "+testoPrezzoAccessorio(v)+(prezzo!==null&&v.unita?" / "+esc(v.unita):"")+"</span></span>"+
+    "<label>Qtà <input type='number' min='0' step='1' value='"+esc(qta)+"' data-carrello-qta-v179='"+chiave+"' data-carrello-ambito-v179='"+ambito+"' data-carrello-serramento-v179='"+indiceSerramento+"' data-carrello-voce-v179='"+indiceVoce+"' aria-label='Quantità "+esc(v.nome)+"'></label>"+
+    "<span class='totale-riga-carrello-v179'>"+(prezzo===null?"da confermare":formatoEuro(qta*prezzo))+"</span>"+
+    "<button type='button' class='rimuovi-carrello-v179' data-carrello-rimuovi-v179='"+chiave+"' data-carrello-ambito-v179='"+ambito+"' data-carrello-serramento-v179='"+indiceSerramento+"' data-carrello-voce-v179='"+indiceVoce+"' aria-label='Rimuovi "+esc(v.nome)+" dal carrello'>Rimuovi</button></div>";
+}
+function renderCarrelloMaterialiV179(){
+  const box=document.getElementById("carrello-materiali-v179");if(!box)return;
+  const conteggi=conteggiMaterialiV174();
+  if(!carrelloMaterialiApertoV179){box.hidden=true;return;}
+  box.hidden=false;
+  if(conteggi.totale<=0){
+    box.innerHTML="<h3 id='titolo-carrello-materiali-v179'>Carrello materiali</h3>"+
+      "<p class='intro-carrello-v179'>Il carrello è vuoto: nessun materiale di montaggio è nel preventivo.</p>"+
+      "<div class='azioni-carrello-v179'><button type='button' class='btn-secondario-pagina' data-carrello-catalogo-v179='1'>Scegli i materiali ↓</button>"+
+      "<button type='button' class='btn-secondario-pagina' data-carrello-preventivo-v179='1'>← Torna al preventivo</button></div>";
+    return;
+  }
+  let h="<h3 id='titolo-carrello-materiali-v179'>Carrello materiali</h3>"+
+    "<p class='intro-carrello-v179'>Questi sono i materiali già nel preventivo: <b>"+conteggi.totale+" pz</b>. Puoi cambiare le quantità o rimuoverli; totale preventivo e riepilogo si aggiornano subito.</p>";
+  let totaleGenerale=0,mancanti=false;
+  cantiere.forEach(function(f,i){
+    const lista=(f.kitAccessoriAccettato||[]).map(function(v,idx){return {v:v,idx:idx};}).filter(function(x){return Number(x.v.quantita)>0;});
+    if(!lista.length)return;
+    const subtotale=totaleVoci(f.kitAccessoriAccettato||[]);
+    totaleGenerale+=subtotale;
+    if(lista.some(function(x){return prezzoAccessorio(normalizzaNastroRotolo(x.v,true))===null;}))mancanti=true;
+    h+="<section class='gruppo-carrello-v179'><h4>Per "+esc(nomeFinestraPosa(f,i))+"</h4>"+
+      "<p class='nota-gruppo-carrello-v179'>Materiali collegati a questo serramento.</p>"+
+      lista.map(function(x){return rigaCarrelloMaterialiV179(x.v,"serramento",i,x.idx);}).join("")+
+      "<div class='subtotale-carrello-v179'><span>Subtotale materiali di questo serramento</span><span>"+formatoEuro(subtotale)+"</span></div></section>";
+  });
+  const generali=(extra().accessori||[]).map(function(v,idx){return {v:v,idx:idx};}).filter(function(x){return Number(x.v.quantita)>0;});
+  if(generali.length){
+    const subtotale=totaleVoci(extra().accessori);
+    totaleGenerale+=subtotale;
+    if(generali.some(function(x){return prezzoAccessorio(normalizzaNastroRotolo(x.v,true))===null;}))mancanti=true;
+    h+="<section class='gruppo-carrello-v179'><h4>Materiali generali di fine progetto</h4>"+
+      "<p class='nota-gruppo-carrello-v179'>Non collegati a un singolo serramento; inclusi una sola volta nel totale preventivo.</p>"+
+      generali.map(function(x){return rigaCarrelloMaterialiV179(x.v,"generale",-1,x.idx);}).join("")+
+      "<div class='subtotale-carrello-v179'><span>Subtotale materiali generali</span><span>"+formatoEuro(subtotale)+"</span></div></section>";
+  }
+  h+="<div class='totale-carrello-v179'><span>Totale carrello materiali"+(mancanti?" (parziale)":"")+" · IVA esclusa</span><span>"+formatoEuro(totaleGenerale)+"</span></div>";
+  if(mancanti)h+="<p class='intro-carrello-v179'>Alcuni prezzi sono da confermare con Melgari e non sono inclusi nel totale.</p>";
+  h+="<div class='azioni-carrello-v179'><button type='button' class='btn-secondario-pagina' data-carrello-catalogo-v179='1'>Aggiungi altri materiali ↓</button>"+
+    "<button type='button' class='btn-secondario-pagina' data-carrello-preventivo-v179='1'>← Torna al preventivo</button></div>";
+  box.innerHTML=h;
+}
+function apriCarrelloMaterialiV179(){
+  carrelloMaterialiApertoV179=true;
+  accessoriTargetIndex=null;
+  const editor=document.getElementById("editor-accessori-serramento");
+  const rif=document.getElementById("riferimento-accessori");
+  const catalogo=document.getElementById("catalogo-accessori");
+  if(editor)editor.hidden=true;
+  if(rif)rif.hidden=true;
+  if(catalogo)catalogo.hidden=false;
+  if(typeof applicaCategoria==="function")applicaCategoria("accessori",false);
+  renderCarrelloMaterialiV179();
+  const box=document.getElementById("carrello-materiali-v179");
+  if(box)box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function chiudiCarrelloMaterialiV179(){carrelloMaterialiApertoV179=false;renderCarrelloMaterialiV179();}
+function aggiornaVoceCarrelloV179(ambito,indiceSerramento,indiceVoce,quantita){
+  const lista=ambito==="generale"?(extra().accessori||[]):((cantiere[indiceSerramento]&&cantiere[indiceSerramento].kitAccessoriAccettato)||[]);
+  if(!lista[indiceVoce])return;
+  const qta=Math.max(0,Number(quantita)||0);
+  if(qta<=0)lista.splice(indiceVoce,1);
+  else lista[indiceVoce]=Object.assign({},normalizzaNastroRotolo(lista[indiceVoce],true),{quantita:qta});
+  salvaCantiere();mostraCantiere();disegnaCataloghi();
+  if(document.getElementById("pagina-riepilogo").style.display!=="none")disegnaRiepilogo();
+  renderCarrelloMaterialiV179();aggiornaBadgeMaterialiV162();
+}
+document.addEventListener("change",function(e){
+  const inp=e.target&&e.target.closest?e.target.closest("[data-carrello-qta-v179]"):null;
+  if(!inp)return;
+  if(String(inp.value).trim()===""){renderCarrelloMaterialiV179();return;}
+  aggiornaVoceCarrelloV179(inp.dataset.carrelloAmbitoV179,Number(inp.dataset.carrelloSerramentoV179),Number(inp.dataset.carrelloVoceV179),inp.value);
+});
+document.addEventListener("click",function(e){
+  const rimuovi=e.target&&e.target.closest?e.target.closest("[data-carrello-rimuovi-v179]"):null;
+  if(rimuovi){e.preventDefault();aggiornaVoceCarrelloV179(rimuovi.dataset.carrelloAmbitoV179,Number(rimuovi.dataset.carrelloSerramentoV179),Number(rimuovi.dataset.carrelloVoceV179),0);return;}
+  const catalogo=e.target&&e.target.closest?e.target.closest("[data-carrello-catalogo-v179]"):null;
+  if(catalogo){e.preventDefault();const cat=document.getElementById("catalogo-accessori");if(cat){cat.hidden=false;cat.scrollIntoView({behavior:"smooth",block:"start"});}return;}
+  const preventivo=e.target&&e.target.closest?e.target.closest("[data-carrello-preventivo-v179]"):null;
+  if(preventivo){e.preventDefault();chiudiCarrelloMaterialiV179();if(typeof applicaCategoria==="function")applicaCategoria("serramenti",false);mostraCantiere();const lista=document.getElementById("lista-finestre")||document.getElementById("sezione-cantiere");if(lista)lista.scrollIntoView({behavior:"smooth",block:"start"});}
+});
 function evidenziaMaterialiV162(el){if(!el)return;el.classList.add('evidenzia-materiali-v162');setTimeout(function(){el.classList.remove('evidenzia-materiali-v162');},2600);}
 function testoTotalePreventivoV163(){const listino=totaleCantiere();let scontato=null,perc=null,ruolo='Privati';try{if(typeof scontoCorrenteV134==='function'){const sc=scontoCorrenteV134();scontato=Number(sc.totaleScontato);perc=sc.percentuale;ruolo=sc.ruolo==='business'?'Business':'Privati';}}catch(e){}return (isFinite(scontato)&&scontato!==null&&Math.abs(scontato-listino)>0.004)?' Totale preventivo scontato '+ruolo+(perc!==null?' −'+perc+'%':'')+': '+formatoEuro(scontato)+' IVA esclusa (listino '+formatoEuro(listino)+').':' Totale preventivo: '+formatoEuro(listino)+' IVA esclusa.';}
 function chiudiToastMaterialiV177(){clearTimeout(timerToastMaterialiV162);timerToastMaterialiV162=null;annullaMaterialiV162=null;const toast=document.getElementById('toast-materiali-v162');if(!toast)return;toast.hidden=true;toast.setAttribute('hidden','');toast.style.setProperty('display','none','important');toast.style.setProperty('visibility','hidden','important');toast.style.setProperty('opacity','0','important');toast.style.setProperty('pointer-events','none','important');}
@@ -11547,6 +11660,7 @@ function renderEditorAccessori(preservaAperture){
 }
 function apriAccessoriSerramento(i,origine){
   if(!cantiere[i])return;
+  chiudiCarrelloMaterialiV179();
   accessoriTargetIndex=i; accessoriOrigine=origine||"preventivo";
   if(typeof applicaCategoria==="function")applicaCategoria("accessori",false);
   renderEditorAccessori(false);
@@ -11554,6 +11668,7 @@ function apriAccessoriSerramento(i,origine){
   if(sez)sez.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function apriAccessoriFineProgetto(){
+  chiudiCarrelloMaterialiV179();
   accessoriTargetIndex=null;
   const editor=document.getElementById("editor-accessori-serramento");
   const rif=document.getElementById("riferimento-accessori");
@@ -11564,6 +11679,7 @@ function apriAccessoriFineProgetto(){
   if(sez)sez.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function tornaDaAccessori(){
+  chiudiCarrelloMaterialiV179();
   const origine=accessoriOrigine;
   accessoriTargetIndex=null;
   const editor=document.getElementById("editor-accessori-serramento");
@@ -11686,6 +11802,7 @@ function sincronizzaRiepilogoMaterialiV178(){
 }
 function aggiornaExtraUI(){
   aggiornaBadgeMaterialiV162();
+  renderCarrelloMaterialiV179();
   const blocco=document.getElementById("blocco-posa-extra");
   if(blocco){blocco.innerHTML=bloccoPosaHtml();collegaExtra(blocco);}
   // kit sotto ogni scheda serramento
@@ -11774,7 +11891,10 @@ foglioStampa=function(f,riferimento,indice,totale){
   return foglio;
 };
 document.querySelectorAll('#bottoni-categorie button[data-categoria="accessori"]').forEach(function(b){
-  b.addEventListener("click",function(){ accessoriTargetIndex=null;
+  b.addEventListener("click",function(){
+    if(conteggiMaterialiV174().totale>0){setTimeout(apriCarrelloMaterialiV179,0);return;}
+    chiudiCarrelloMaterialiV179();
+    accessoriTargetIndex=null;
     const editor=document.getElementById("editor-accessori-serramento");
     const rif=document.getElementById("riferimento-accessori");
     const catalogo=document.getElementById("catalogo-accessori");
@@ -12538,13 +12658,13 @@ function datiEditorCofidisV166(){
   finanziamento:{importo:c.importo,limite_massimo:5000,differenza_non_finanziata:c.differenza,mesi:c.durata,durata:c.durata+" mesi",rata_indicativa:c.rata,totale_rate_indicativo:c.totaleRate,data:new Date().toISOString().slice(0,10)}};
 }
 $("btn-compila-cofidis-v166").addEventListener("click",function(){
- var payload=datiEditorCofidisV166(),chiave="melgari-cofidis-editor-v178",salvato=false;
+ var payload=datiEditorCofidisV166(),chiave="melgari-cofidis-editor-v179",salvato=false;
  try{localStorage.setItem(chiave,JSON.stringify(payload));salvato=true;}catch(e){}
- var url="cofidis-editor.html?v=178";
+ var url="cofidis-editor.html?v=179";
  var win=null;
  try{win=window.open(url,"_blank");}catch(e){}
  if(win){try{win.opener=null;}catch(e){}try{win.focus();}catch(e){}}
- if(win){$("cofidis-stato-v165").textContent="Editor modulo Cofidis aperto in una nuova scheda. Preventivo, cliente, importo e durata sono passati solo tramite memoria locale del browser, senza dati nell’URL. Controlla tutti i campi: potrai inviare il PDF a Melgari oppure scaricarlo.";}else{$("cofidis-stato-v165").innerHTML="La nuova scheda non si è aperta. <a href=\"cofidis-editor.html?v=178\" target=\"_blank\" rel=\"noopener noreferrer\">Apri editor modulo Cofidis</a>. I dati restano solo nella memoria locale di questo dispositivo e non sono nell’URL.";}
+ if(win){$("cofidis-stato-v165").textContent="Editor modulo Cofidis aperto in una nuova scheda. Preventivo, cliente, importo e durata sono passati solo tramite memoria locale del browser, senza dati nell’URL. Controlla tutti i campi: potrai inviare il PDF a Melgari oppure scaricarlo.";}else{$("cofidis-stato-v165").innerHTML="La nuova scheda non si è aperta. <a href=\"cofidis-editor.html?v=179\" target=\"_blank\" rel=\"noopener noreferrer\">Apri editor modulo Cofidis</a>. I dati restano solo nella memoria locale di questo dispositivo e non sono nell’URL.";}
 });
 window.aggiornaPagamentoV165=aggiorna;
 window.apriPagamentoV165=apri;
