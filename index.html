@@ -194,8 +194,14 @@ body.modifica-serramento #configuratore-serramenti{display:grid}
 .pannello-colore-v146{border:1px solid #d7e3ef;border-radius:12px;padding:12px;background:#fbfcfe;min-width:0}
 .pannello-colore-v146 h3{margin:0 0 4px;font-size:16px}
 .pannello-colore-v146 .griglia-tinte-v146{display:flex;flex-wrap:wrap;gap:10px 8px}
-.stesso-colore-v146{display:flex;gap:9px;align-items:flex-start;margin:12px 0;padding:11px 12px;border:1px solid #d7e3ef;border-radius:10px;background:#f8fafc;font-weight:600}
-.stesso-colore-v146 input{width:auto;margin:2px 0 0;flex:0 0 auto}
+.modo-colore-v147{margin:12px 0;padding:12px;border:1px solid #d7e3ef;border-radius:10px;background:#f8fafc}
+.modo-colore-v147 legend{font-weight:700;padding:0 4px}
+.modo-colore-v147 .opzioni-modo-colore{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modo-colore-v147 label{display:flex;gap:9px;align-items:flex-start;margin:0;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-weight:700;cursor:pointer}
+.modo-colore-v147 label:has(input:checked){border-color:var(--blu);box-shadow:0 0 0 2px #bcd7f5}
+.modo-colore-v147 input{width:auto;margin:2px 0 0;flex:0 0 auto}
+.pannello-colore-v146.disabilitato-v147{opacity:.58}
+@media(max-width:700px){.modo-colore-v147 .opzioni-modo-colore{grid-template-columns:1fr}}
 .nota-prezzo-colore-v146{font-size:13px;color:#5b6b7a;line-height:1.45;background:#fff7e6;border:1px solid #f0c36d;border-radius:10px;padding:10px 12px}
 @media(max-width:700px){.colori-lati-v146{grid-template-columns:1fr}.viste-colore-v146{gap:8px}}
 .disegni-viste-v146{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -787,10 +793,12 @@ body.modalita-privato .solo-privato-v126{display:block}
 .benefici-vetro-v126{margin:11px 0 0;padding:11px 12px;border:1px solid #cfe3d4;border-radius:11px;background:#f2fbf4;color:#23402c;font-size:13.5px;line-height:1.5}
 .benefici-vetro-v126 b{display:block;margin-bottom:3px;color:#14532d}
 .benefici-vetro-v126 ul{margin:5px 0 0;padding-left:18px}
-.ricerca-tinte-v126{margin:10px 0 4px}
-.ricerca-tinte-v126 label{margin-top:0}
-.ricerca-tinte-v126 input{margin-bottom:2px}
-.ricerca-tinte-v126 .nota{margin-top:2px}
+.categoria-tinte-v148{margin:10px 0 4px}
+.categoria-tinte-v148 label{margin-top:0}
+.categoria-tinte-v148 select{margin-bottom:2px}
+.categoria-tinte-v148 .nota{margin-top:2px}
+.campione-tinta.fuori-categoria-v148{opacity:.58}
+.campione-tinta.fuori-categoria-v148 img,.campione-tinta.fuori-categoria-v148 .campione-colore{outline:2px dashed #94a3b8;outline-offset:2px}
 .campione-tinta .nome-originale-tinta{display:block;margin-top:1px;font-size:9.5px;line-height:1.2;color:#8a95a3;overflow-wrap:break-word}
 .nessuna-tinta-v126{flex-basis:100%;padding:12px;border:1px dashed #cbd5e1;border-radius:10px;color:#667180;font-size:13.5px;background:#fbfcfe}
 .badge-prezzo-v125 .nota-iva-v126{flex-basis:100%;color:#6b4e00;font-size:12px;line-height:1.4}
@@ -798,6 +806,26 @@ body.modalita-privato .solo-privato-v126{display:block}
 .stepper li.completato .stato-step-v126{color:#16703a}
 .stepper li.attivo .stato-step-v126{color:var(--blu)}
 @media(max-width:700px){.stepper li .stato-step-v126{display:none}}
+
+
+/* v149: fase di accesso + note di revisione interna */
+:root{--col-accesso:#0f766e;--col-accesso-scuro:#115e59;--fondo-accesso:#e9f7f3;--revisione-fondo:#fff200;--revisione-bordo:#d6006d;--revisione-testo:#2b1600}
+.barra-utente.fase-accesso-v149{position:relative;border:1px solid var(--col-accesso);background:linear-gradient(180deg,#f2fbf8 0%,var(--fondo-accesso) 100%);box-shadow:0 8px 24px rgba(15,118,110,.10);padding:18px}
+.barra-utente.fase-accesso-v149::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;border-radius:14px 0 0 14px;background:var(--col-accesso)}
+.testa-fase-accesso-v149{flex-basis:100%;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 2px 4px}
+.etichetta-fase-accesso-v149{display:inline-flex;align-items:center;padding:6px 11px;border-radius:999px;background:var(--col-accesso);color:#fff;font-size:11.5px;font-weight:900;letter-spacing:.07em;text-transform:uppercase}
+.testa-fase-accesso-v149 strong{font-size:17px;color:var(--col-accesso-scuro);letter-spacing:-.01em}
+.testa-fase-accesso-v149 span:last-child{color:#3f5f5a;font-size:13px;line-height:1.4}
+.barra-utente.fase-accesso-v149 #profilo-account,.barra-utente.fase-accesso-v149 #preventivi-profilo{border-top:1px solid #b9ddd4}
+.barra-utente.fase-accesso-v149 #profilo-account>b{color:var(--col-accesso-scuro);font-size:16px}
+.barra-utente.fase-accesso-v149 .preventivi-profilo-testa h3{color:var(--col-accesso-scuro)}
+.barra-utente.fase-accesso-v149 .riga-preventivo-profilo{background:#fff;border-color:#b9ddd4}
+.barra-utente.fase-accesso-v149 .riga-preventivo-profilo:hover,.barra-utente.fase-accesso-v149 .riga-preventivo-profilo.attivo{border-color:var(--col-accesso)}
+.barra-utente.fase-accesso-v149 .preventivi-profilo-vuoto{background:#fff;border-color:#9fc9bf}
+.nota-revisione-interna-v149{position:relative;background:var(--revisione-fondo)!important;border:2px solid var(--revisione-bordo)!important;border-left:10px solid var(--revisione-bordo)!important;border-radius:10px!important;color:var(--revisione-testo)!important;padding:12px 14px!important;font-weight:650;line-height:1.5;box-shadow:0 0 0 3px rgba(214,0,109,.14)}
+.nota-revisione-interna-v149::before{content:"REVISIONE INTERNA";display:inline-block;margin:0 8px 6px 0;padding:3px 8px;border-radius:999px;background:var(--revisione-bordo);color:#fff;font-size:11px;font-weight:950;letter-spacing:.07em;vertical-align:1px}
+.nota-revisione-interna-v149:empty{display:none}
+@media(max-width:760px){.barra-utente.fase-accesso-v149{padding:15px}.testa-fase-accesso-v149{align-items:flex-start}}
 
 </style>
 </head>
@@ -813,7 +841,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=146" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=149" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -836,7 +864,8 @@ body.modalita-privato .solo-privato-v126{display:block}
   <p id="nota-modalita" aria-live="polite">Privato selezionato: inizia pure, senza registrarti. L’account serve solo per salvare o inviare il preventivo.</p>
 </section>
 
-<div class="barra-utente" id="barra-utente">
+<div class="barra-utente fase-accesso-v149" id="barra-utente" aria-labelledby="titolo-fase-accesso-v149">
+  <div class="testa-fase-accesso-v149"><span class="etichetta-fase-accesso-v149">Fase di accesso</span><strong id="titolo-fase-accesso-v149">Account, profilo e preventivi salvati</strong><span>Prima l’accesso, poi la configurazione.</span></div>
   <div id="utente-accesso-chiuso" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
     <span>Hai già un account? Accedi per ritrovare i preventivi salvati. Se non ce l’hai, puoi configurare lo stesso.</span>
     <button id="btn-mostra-accesso" class="btn-secondario">Accedi o registrati</button>
@@ -1062,9 +1091,15 @@ body.modalita-privato .solo-privato-v126{display:block}
         <option value="bianco">Bianco in massa</option>
         <option value="rivestito">Rivestito</option>
       </select>
-      <label class="stesso-colore-v146"><input type="checkbox" id="stesso-colore-v146" checked><span>Stesso colore interno ed esterno<br><span class="hint">Togli la spunta se vuoi due colori diversi.</span></span></label>
+      <fieldset class="modo-colore-v147">
+        <legend>Come vuoi i colori?</legend>
+        <div class="opzioni-modo-colore">
+          <label><input type="radio" name="modo-colore-v147" value="stesso" checked><span>Stesso colore<br><span class="hint">L’esterno segue automaticamente l’interno.</span></span></label>
+          <label><input type="radio" name="modo-colore-v147" value="diversi"><span>Colori diversi<br><span class="hint">Scegli interno ed esterno in modo indipendente.</span></span></label>
+        </div>
+      </fieldset>
       <div class="colori-lati-v146">
-        <div class="pannello-colore-v146">
+        <div class="pannello-colore-v146" id="pannello-colore-interno">
           <h3>Colore interno</h3>
           <p class="nota">Vista dall’interno della stanza, lato maniglia.</p>
           <label for="finitura-interno">Finitura interna</label>
@@ -1075,16 +1110,21 @@ body.modalita-privato .solo-privato-v126{display:block}
           <div id="blocco-tinta" style="display:none">
             <label for="tinta">Tinta interna del rivestimento</label>
             <select id="tinta"></select>
-            <div class="ricerca-tinte-v126">
-              <label for="cerca-tinta-v126">Cerca un colore interno</label>
-              <input type="search" id="cerca-tinta-v126" placeholder="Es. antracite, rovere, grigio, noce…" autocomplete="off">
-              <p class="nota">Puoi cercare in italiano o con il nome Schüco originale, mostrato piccolo sotto ogni colore.</p>
+            <div class="categoria-tinte-v148">
+              <label for="categoria-tinta-interno-v148">Categoria colore interno</label>
+              <select id="categoria-tinta-interno-v148">
+                <option value="tutte">Tutte</option>
+                <option value="effetto-legno">Effetto legno</option>
+                <option value="tinte-piatte">Tinte piatte</option>
+                <option value="materico">Materico</option>
+              </select>
+              <p class="nota">Filtra i campioni per categoria. Il colore già scelto resta visibile e selezionato anche se appartiene a un’altra categoria.</p>
             </div>
             <div id="tinta-scelta" class="tinta-scelta"></div>
             <div id="griglia-tinte" class="griglia-tinte-v146"></div>
           </div>
         </div>
-        <div class="pannello-colore-v146">
+        <div class="pannello-colore-v146" id="pannello-colore-esterno">
           <h3>Colore esterno</h3>
           <p class="nota">Vista da fuori: apertura specchiata, senza maniglia.</p>
           <label for="finitura-esterno">Finitura esterna</label>
@@ -1095,17 +1135,22 @@ body.modalita-privato .solo-privato-v126{display:block}
           <div id="blocco-tinta-esterno" style="display:none">
             <label for="tinta-esterno">Tinta esterna del rivestimento</label>
             <select id="tinta-esterno"></select>
-            <div class="ricerca-tinte-v126">
-              <label for="cerca-tinta-esterno-v146">Cerca un colore esterno</label>
-              <input type="search" id="cerca-tinta-esterno-v146" placeholder="Es. antracite, rovere, grigio, noce…" autocomplete="off">
-              <p class="nota">Puoi cercare in italiano o con il nome Schüco originale, mostrato piccolo sotto ogni colore.</p>
+            <div class="categoria-tinte-v148">
+              <label for="categoria-tinta-esterno-v148">Categoria colore esterno</label>
+              <select id="categoria-tinta-esterno-v148">
+                <option value="tutte">Tutte</option>
+                <option value="effetto-legno">Effetto legno</option>
+                <option value="tinte-piatte">Tinte piatte</option>
+                <option value="materico">Materico</option>
+              </select>
+              <p class="nota">Filtra i campioni per categoria. Il colore già scelto resta visibile e selezionato anche se appartiene a un’altra categoria.</p>
             </div>
             <div id="tinta-scelta-esterno" class="tinta-scelta"></div>
             <div id="griglia-tinte-esterno" class="griglia-tinte-v146"></div>
           </div>
         </div>
       </div>
-      <p class="nota-prezzo-colore-v146" id="nota-prezzo-colore-v146">Prezzo: le griglie Opera disponibili distinguono solo bianco/rivestito, non interno/esterno. Per ora il prezzo usa la finitura principale: rivestito se almeno un lato è rivestito, bianco se entrambi sono bianchi. La combinazione esatta va confermata con Melgari/amministrazione.</p>
+      <p class="nota-prezzo-colore-v146 nota-revisione-interna-v149" id="nota-prezzo-colore-v146">Prezzo: le griglie Opera disponibili distinguono solo bianco/rivestito, non interno/esterno. Per ora il prezzo usa la finitura principale: rivestito se almeno un lato è rivestito, bianco se entrambi sono bianchi. Per il prezzo bicolore definitivo serve da Opera una griglia per combinazione interno/esterno (bianco/bianco, bianco/rivestito, rivestito/bianco, rivestito/rivestito), per modello e vetro; se anche la tinta cambia il prezzo, servono codice/nome tinta di ciascun lato.</p>
       <label for="vetro">Vetro</label>
       <select id="vetro">
         <option value="singolo">Vetro doppio (a singola camera)</option>
@@ -1341,7 +1386,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=146" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=149" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -4240,6 +4285,7 @@ function aggiornaDettaglioManiglia() {
     box.appendChild(testi);
   }
   const nota=notaManigliaCorrente || document.getElementById("nota-maniglia");
+  if(nota) nota.classList.toggle("nota-revisione-interna-v149", manigliaPrezzoMancante() || !!m.prezzo_indicativo);
   if(nota) nota.textContent=manigliaPrezzoMancante()
     ? "Il prezzo di questa maniglia è da confermare: il totale è parziale finché Melgari non lo inserisce in Admin."
     : (m.prezzo_indicativo ? "Prezzo indicativo da riferimento pubblico, da confermare con Melgari." : "");
@@ -5614,7 +5660,7 @@ const SOTTILE = 'stroke="#1d2733" stroke-opacity="0.35" stroke-width="1" vector-
 // opz.ribalta: true/false
 // opz.maniglia: "sx", "dx", "centrale-sx", "centrale-dx" oppure null
 // opz.hy: altezza (dall'alto dell'anta) a cui mettere la maniglia; se manca va a meta'
-function disegnaAnta(x0, y0, aw, ah, opz, spessoreAnta) {
+function disegnaAnta(x0, y0, aw, ah, opz, spessoreAnta, coloreProfilo) {
   const S = 64 + (spessoreAnta || 0), FER = 12;
   const id = "v" + (contatoreDisegni++);
   const gx = x0 + S + FER, gy = y0 + S + FER;
@@ -5625,7 +5671,7 @@ function disegnaAnta(x0, y0, aw, ah, opz, spessoreAnta) {
   s += '<defs><linearGradient id="g' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9f4fd"/><stop offset="1" stop-color="#c9e2f6"/></linearGradient>';
   s += '<clipPath id="c' + id + '"><rect x="' + gx + '" y="' + gy + '" width="' + gw + '" height="' + gh + '"/></clipPath></defs>';
 
-  s += '<rect x="' + x0 + '" y="' + y0 + '" width="' + aw + '" height="' + ah + '" fill="' + coloreProfili + '" ' + LINEA + '/>';
+  s += '<rect x="' + x0 + '" y="' + y0 + '" width="' + aw + '" height="' + ah + '" fill="' + (coloreProfilo || coloreProfili) + '" ' + LINEA + '/>';
   s += '<rect x="' + (x0 + 20) + '" y="' + (y0 + 20) + '" width="' + (aw - 40) + '" height="' + (ah - 40) + '" fill="none" ' + SOTTILE + '/>';
   s += '<rect x="' + (x0 + S) + '" y="' + (y0 + S) + '" width="' + (aw - 2 * S) + '" height="' + (ah - 2 * S) + '" fill="#ffffff" ' + LINEA + '/>';
   s += '<rect x="' + gx + '" y="' + gy + '" width="' + gw + '" height="' + gh + '" fill="url(#g' + id + ')" ' + LINEA + '/>';
@@ -5674,7 +5720,7 @@ function disegnaAnta(x0, y0, aw, ah, opz, spessoreAnta) {
 }
 
 // Fisso (FIx): solo il vetro dentro il telaio
-function disegnaFisso(W, H, spessoreTelaio) {
+function disegnaFisso(W, H, spessoreTelaio, coloreProfilo) {
   const T = 70 + (spessoreTelaio || 0), FER = 12;
   const id = "f" + (contatoreDisegni++);
   const gx = T + FER, gy = T + FER;
@@ -5871,20 +5917,29 @@ function elencoIcone() {
 function tintaScelta() {
   return RIVESTIMENTI[document.getElementById("tinta").selectedIndex] || RIVESTIMENTI[0];
 }
-// v146: colore interno ed esterno distinti. #finitura resta solo la
+// v147: stato colore indipendente per lato. La DOM viene sincronizzata
+// dallo stato, non viceversa: cambiare esterno non puo' riscrivere interno
+// (e viceversa) quando e' scelto "Colori diversi". #finitura resta solo la
 // finitura principale per la griglia Opera (bianco/rivestito): rivestito
 // se almeno un lato e' rivestito. Nessun prezzo interno/esterno inventato.
 const IDS_COLORE_V146 = {
-  interno: { finitura: "finitura-interno", tinta: "tinta", blocco: "blocco-tinta", griglia: "griglia-tinte", cerca: "cerca-tinta-v126", scelta: "tinta-scelta" },
-  esterno: { finitura: "finitura-esterno", tinta: "tinta-esterno", blocco: "blocco-tinta-esterno", griglia: "griglia-tinte-esterno", cerca: "cerca-tinta-esterno-v146", scelta: "tinta-scelta-esterno" }
+  interno: { finitura: "finitura-interno", tinta: "tinta", blocco: "blocco-tinta", griglia: "griglia-tinte", categoria: "categoria-tinta-interno-v148", scelta: "tinta-scelta", pannello: "pannello-colore-interno" },
+  esterno: { finitura: "finitura-esterno", tinta: "tinta-esterno", blocco: "blocco-tinta-esterno", griglia: "griglia-tinte-esterno", categoria: "categoria-tinta-esterno-v148", scelta: "tinta-scelta-esterno", pannello: "pannello-colore-esterno" }
 };
+let coloriSceltiV147 = {
+  interno: { codice: "bianco", tinta: null },
+  esterno: { codice: "bianco", tinta: null }
+};
+function tintaDaNomeV147(nome) {
+  return RIVESTIMENTI.find(function (t) { return t.nome === nome; }) || null;
+}
 function tintaSceltaLatoV146(lato) {
-  const menu = document.getElementById(IDS_COLORE_V146[lato].tinta);
-  return RIVESTIMENTI[menu ? menu.selectedIndex : 0] || RIVESTIMENTI[0] || { nome: "", hex: "#ffffff" };
+  const stato = coloriSceltiV147[lato] || {};
+  return tintaDaNomeV147(stato.tinta) || RIVESTIMENTI[0] || { nome: "", hex: "#ffffff" };
 }
 function coloreLatoV146(lato) {
-  const menu = document.getElementById(IDS_COLORE_V146[lato].finitura);
-  const codice = menu && menu.value === "rivestito" ? "rivestito" : "bianco";
+  const stato = coloriSceltiV147[lato] || { codice: "bianco", tinta: null };
+  const codice = stato.codice === "rivestito" ? "rivestito" : "bianco";
   const tinta = codice === "rivestito" ? tintaSceltaLatoV146(lato) : null;
   return {
     codice: codice,
@@ -5912,28 +5967,63 @@ function sincronizzaFinituraPrezzoV146() {
   if (menu) { menu.value = finituraPrezzoV146(); }
   return menu ? menu.value : "bianco";
 }
-function impostaColoreLatoV146(lato, codice, tintaNome) {
+function applicaStatoColoreV147(lato) {
   const ids = IDS_COLORE_V146[lato];
+  const stato = coloriSceltiV147[lato];
   const menuFinitura = document.getElementById(ids.finitura);
-  if (menuFinitura) { menuFinitura.value = codice === "rivestito" ? "rivestito" : "bianco"; }
-  if (tintaNome) {
-    const i = RIVESTIMENTI.findIndex(function (t) { return t.nome === tintaNome; });
-    const menuTinta = document.getElementById(ids.tinta);
-    if (i >= 0 && menuTinta) { menuTinta.selectedIndex = i; }
+  const menuTinta = document.getElementById(ids.tinta);
+  const blocco = document.getElementById(ids.blocco);
+  if (menuFinitura) { menuFinitura.value = stato.codice; }
+  if (menuTinta) {
+    const i = RIVESTIMENTI.findIndex(function (t) { return t.nome === stato.tinta; });
+    if (i >= 0) { menuTinta.selectedIndex = i; }
   }
+  if (blocco) { blocco.style.display = stato.codice === "rivestito" ? "block" : "none"; }
+  if (typeof aggiornaSelezioneTinta === "function") { aggiornaSelezioneTinta(lato); }
+}
+function impostaColoreLatoV146(lato, codice, tintaNome) {
+  const tinta = tintaDaNomeV147(tintaNome);
+  coloriSceltiV147[lato] = {
+    codice: codice === "rivestito" ? "rivestito" : "bianco",
+    tinta: tinta ? tinta.nome : (tintaNome || null)
+  };
+  applicaStatoColoreV147(lato);
 }
 function stessoColoreV146() {
-  const box = document.getElementById("stesso-colore-v146");
-  return !box || box.checked;
+  const scelto = document.querySelector('input[name="modo-colore-v147"]:checked');
+  return !scelto || scelto.value === "stesso";
 }
 function copiaColoreLatoV146(da, a) {
-  const c = coloreLatoV146(da);
+  const c = coloriSceltiV147[da];
   impostaColoreLatoV146(a, c.codice, c.tinta);
 }
-
+function aggiornaModoColoreV147(copiaInternoSuEsterno) {
+  const stesso = stessoColoreV146();
+  if (stesso && copiaInternoSuEsterno) { copiaColoreLatoV146("interno", "esterno"); }
+  const pannello = document.getElementById(IDS_COLORE_V146.esterno.pannello);
+  if (pannello) {
+    pannello.classList.toggle("disabilitato-v147", stesso);
+    pannello.querySelectorAll("select, input, button").forEach(function (el) { el.disabled = stesso; });
+    const nota = pannello.querySelector(".nota");
+    if (nota) {
+      nota.textContent = stesso
+        ? "Segue automaticamente il colore interno. Scegli “Colori diversi” per cambiarlo."
+        : "Vista da fuori: apertura specchiata, senza maniglia.";
+    }
+  }
+  applicaStatoColoreV147("interno");
+  applicaStatoColoreV147("esterno");
+}
+function impostaModoColoreV147(stesso, copiaInternoSuEsterno) {
+  document.querySelectorAll('input[name="modo-colore-v147"]').forEach(function (radio) {
+    radio.checked = radio.value === (stesso ? "stesso" : "diversi");
+  });
+  aggiornaModoColoreV147(copiaInternoSuEsterno);
+}
 // Disegna il serramento intero con le quote.
 // ante: 1, 2 o 3 - apertureDx: true/false - porta: true per le porte finestre
-function disegnaFinestra(W, H, ante, apertureDx, porta, icone, compatto, spessori, vista) {
+function disegnaFinestra(W, H, ante, apertureDx, porta, icone, compatto, spessori, vista, coloreProfilo) {
+  const coloreVistaV147 = coloreProfilo || coloreProfili;
   const spTelaio = spessori ? (spessori.telaio || 0) : 0;
   const spAnta = spessori ? (spessori.anta || 0) : 0;
   const T = 70 + spTelaio, OV = 14, M = 190;
@@ -5978,18 +6068,18 @@ function disegnaFinestra(W, H, ante, apertureDx, porta, icone, compatto, spessor
   s += '<g' + (specchia ? ' transform="translate(' + W + ',0) scale(-1,1)"' : '') + '>';
 
   // Telaio
-  s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="' + coloreProfili + '" ' + LINEA + '/>';
+  s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="' + coloreVistaV147 + '" ' + LINEA + '/>';
   s += '<rect x="22" y="22" width="' + (W - 44) + '" height="' + (H - 44) + '" fill="none" ' + SOTTILE + '/>';
   s += '<rect x="' + T + '" y="' + T + '" width="' + (W - 2 * T) + '" height="' + (H - 2 * T) + '" fill="#ffffff" ' + LINEA + '/>';
 
   if (disegnoFisso || ante === 0) {
 
-    s += disegnaFisso(W, H, spTelaio);
+    s += disegnaFisso(W, H, spTelaio, coloreVistaV147);
 
   } else if (ante === 1) {
 
     s += disegnaAnta(x0, y0, W - 2 * x0, ah,
-      { cerniere: "sx", ribalta: ribaltaAttiva, maniglia: vista === "esterno" ? null : "dx", hy: hy }, spAnta);
+      { cerniere: "sx", ribalta: ribaltaAttiva, maniglia: vista === "esterno" ? null : "dx", hy: hy }, spAnta, coloreVistaV147);
 
   } else if (ante === 2) {
 
@@ -5997,10 +6087,10 @@ function disegnaFinestra(W, H, ante, apertureDx, porta, icone, compatto, spessor
     const meta = centro - x0 + 10;
 
     s += disegnaAnta(x0, y0, meta, ah,
-      { cerniere: "sx", ribalta: false, maniglia: null }, spAnta);
+      { cerniere: "sx", ribalta: false, maniglia: null }, spAnta, coloreVistaV147);
 
     s += disegnaAnta(centro - 10, y0, meta, ah,
-      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: vista === "esterno" ? null : "sx", hy: hy }, spAnta);
+      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: vista === "esterno" ? null : "sx", hy: hy }, spAnta, coloreVistaV147);
 
   } else if (ante === 3) {
 
@@ -6008,15 +6098,15 @@ function disegnaFinestra(W, H, ante, apertureDx, porta, icone, compatto, spessor
 
     // anta sinistra secondaria
     s += disegnaAnta(x0, y0, luce, ah,
-      { cerniere: "sx", ribalta: false, maniglia: null }, spAnta);
+      { cerniere: "sx", ribalta: false, maniglia: null }, spAnta, coloreVistaV147);
 
     // anta centrale: cerniere a destra, maniglia sul lato sinistro, anta-ribalta
     s += disegnaAnta(x0 + luce - 10, y0, luce + 20, ah,
-      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: vista === "esterno" ? null : "sx", hy: hy }, spAnta);
+      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: vista === "esterno" ? null : "sx", hy: hy }, spAnta, coloreVistaV147);
 
     // anta destra: cerniere a destra, maniglia sul lato sinistro, anta-ribalta
     s += disegnaAnta(x0 + 2 * luce - 20, y0, luce + 20, ah,
-      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: vista === "esterno" ? null : "sx", hy: hy }, spAnta);
+      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: vista === "esterno" ? null : "sx", hy: hy }, spAnta, coloreVistaV147);
   }
 
   // Soglia (solo porte finestre)
@@ -6117,17 +6207,14 @@ function aggiornaDisegno() {
     const aperturaDx = document.getElementById("apertura").value === "DX";
     const colori = coloriV146();
     const spessori = spessoriProfiliCorrenti();
-    coloreProfili = colori.interno.hex;
-    const svgInterno = disegnaFinestra(W, H, anteDisegno, aperturaDx, portaFinestra, elencoIcone(), false, spessori, "interno");
-    coloreProfili = colori.esterno.hex;
+    const svgInterno = disegnaFinestra(W, H, anteDisegno, aperturaDx, portaFinestra, elencoIcone(), false, spessori, "interno", colori.interno.hex);
     // Vista esterno: specchiata rispetto all'interno e senza maniglia.
-    const svgEsterno = disegnaFinestra(W, H, anteDisegno, !aperturaDx, portaFinestra, [], false, spessori, "esterno");
-    coloreProfili = colori.interno.hex;
+    const svgEsterno = disegnaFinestra(W, H, anteDisegno, !aperturaDx, portaFinestra, [], false, spessori, "esterno", colori.esterno.hex);
     document.getElementById("anteprima-svg").innerHTML =
       '<div class="viste-colore-v146">' +
-      '<figure class="vista-colore-v146" data-vista="interno"><figcaption>Vista interno</figcaption>' + svgInterno +
+      '<figure class="vista-colore-v146" data-vista="interno" data-colore="' + esc(colori.interno.hex) + '"><figcaption>Vista interno</figcaption>' + svgInterno +
       '<span class="nome-colore-vista">' + esc(colori.interno.testo) + '</span></figure>' +
-      '<figure class="vista-colore-v146" data-vista="esterno"><figcaption>Vista esterno</figcaption>' + svgEsterno +
+      '<figure class="vista-colore-v146" data-vista="esterno" data-colore="' + esc(colori.esterno.hex) + '"><figcaption>Vista esterno</figcaption>' + svgEsterno +
       '<span class="nome-colore-vista">' + esc(colori.esterno.testo) + '</span></figure></div>';
     return;
   }
@@ -6408,7 +6495,7 @@ function costruisciMiniatureModelli() {
     // Fisso mostra telaio e vetro azzurro come l'anteprima principale,
     // invece del contorno vuoto letto dal database. Le porte finestra
     // sono disegnate alte 2000 mm, cosi' la maniglia sta a quota naturale.
-    boxDisegno.innerHTML = disegnaFinestra(1000, porta ? 2000 : 1600, ante, true, porta, [], true);
+    boxDisegno.innerHTML = disegnaFinestra(1000, porta ? 2000 : 1600, ante, true, porta, [], true, null, "interno", coloriV146().interno.hex);
     normalizzaSvgMiniatura(boxDisegno.querySelector("svg"));
   });
   evidenziaMiniaturaModello();
@@ -6564,12 +6651,8 @@ document.getElementById("altezza").addEventListener("input", function () {
 
 // Tinte del rivestimento: compaiono solo se il colore e' "Rivestito"
 function mostraTinte() {
-  ["interno", "esterno"].forEach(function (lato) {
-    const ids = IDS_COLORE_V146[lato];
-    const blocco = document.getElementById(ids.blocco);
-    const menu = document.getElementById(ids.finitura);
-    if (blocco) { blocco.style.display = menu && menu.value === "rivestito" ? "block" : "none"; }
-  });
+  applicaStatoColoreV147("interno");
+  applicaStatoColoreV147("esterno");
   sincronizzaFinituraPrezzoV146();
 }
 
@@ -6579,7 +6662,7 @@ function mostraTinte() {
 // recuperano dal catalogo Schüco per nome.
 
 // v126: nomi tinta in italiano per la scelta, nome Schüco originale
-// sempre visibile piccolo e cercabile. Il valore salvato resta l'originale.
+// sempre visibile piccolo. Il valore salvato resta l'originale.
 const NOMI_TINTE_IT_V126 = {
   "ACHATGRAU GLATT": "Grigio agata liscio",
   "ANTEAK": "Effetto teak",
@@ -6614,54 +6697,79 @@ function normalizzaRicercaV126(testo) {
   return String(testo || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/ß/g, "ss").trim();
 }
-function testoRicercaTintaV126(t) {
-  const originale = String((t && t.nome) || "");
-  const italiano = nomeTintaItalianoV126(originale);
-  const sinonimi = [];
-  if (/rovere|oak|eiche/i.test(originale + " " + italiano)) { sinonimi.push("rovere legno"); }
-  if (/noce|nussbaum/i.test(originale + " " + italiano)) { sinonimi.push("noce legno"); }
-  if (/grigio|grau|anthrazit|antracite/i.test(originale + " " + italiano)) { sinonimi.push("grigio antracite"); }
-  if (/bianco|weiss|weiß/i.test(originale + " " + italiano)) { sinonimi.push("bianco"); }
-  if (/nero|schwarz/i.test(originale + " " + italiano)) { sinonimi.push("nero"); }
-  if (/legno|teak|pino|mogano|douglas|canadian|indian|winchester/i.test(italiano)) { sinonimi.push("legno effetto legno"); }
-  return normalizzaRicercaV126([originale, italiano, (t && t.gruppo) || ""].concat(sinonimi).join(" "));
+// v148: categorie colore scelte da Alberto. Mappa esplicita per le 44
+// tinte note; per eventuali nuove tinte DB, classificazione prudente dal
+// nome: materico/testurizzato/metallo, poi essenze legno, altrimenti tinta
+// piatta. La categoria e' solo un filtro UI: valore salvato e prezzo non
+// cambiano.
+const CATEGORIE_TINTE_V148 = {
+  "effetto-legno": "Effetto legno",
+  "tinte-piatte": "Tinte piatte",
+  "materico": "Materico"
+};
+const CATEGORIA_TINTA_V148 = {
+  "ACHATGRAU GLATT": "tinte-piatte", "ANTEAK": "effetto-legno",
+  "ALUMINIUM GEBÜRSTET": "materico", "ANTHRAZITGRAU": "tinte-piatte",
+  "ASTEICHE": "effetto-legno", "CANADIAN": "effetto-legno",
+  "BERGKIEFER": "effetto-legno", "CREMEWEIß": "tinte-piatte",
+  "DOUGLASIE": "effetto-legno", "HELLELFENBEIN": "tinte-piatte",
+  "GOLDEN OAK": "effetto-legno", "INDIAN": "effetto-legno",
+  "LICHTGRAU GLATT": "tinte-piatte", "MOOSGRÜN": "tinte-piatte",
+  "MAHAGONI": "effetto-legno", "NUSSBAUM": "effetto-legno",
+  "REINWEIß": "tinte-piatte", "SCHWARZGRAU GLATT": "tinte-piatte",
+  "ROT": "tinte-piatte", "SHEFFIELD OAK LIGHT": "effetto-legno",
+  "SIENA NOCE": "effetto-legno", "SILBERGRAU GEPRÄGT": "materico",
+  "SIENA ROSSO": "effetto-legno", "SILBERGRAU GLATT": "tinte-piatte",
+  "WINCHESTER XA": "effetto-legno", "AVORIO MATERICO": "materico",
+  "BIANCO FRASSINO": "effetto-legno", "BIANCO MATERICO": "materico",
+  "BRONZO SCURO MATERICO": "materico", "GRIGIO BASALTO MATERICO": "materico",
+  "GRIGIO FINESTRA MATERICO": "materico", "GRIGIO UMBRO MATERICO": "materico",
+  "NERO MATERICO": "materico", "OTTONE": "materico",
+  "ROVERE CHIA": "effetto-legno", "ROVERE MIELE": "effetto-legno",
+  "ROVERE PEPE OPACO": "effetto-legno", "ROVERE TARTUFO OPACO": "effetto-legno",
+  "TERRACOTTA": "materico", "WOODEC ROVERE ALPINO": "effetto-legno",
+  "WOODEC ROVERE CEMENTO": "effetto-legno", "WOODEC ROVERE MALTO": "effetto-legno",
+  "WOODEC ROVERE NOCE": "effetto-legno", "WOODEC ROVERE TOFFEE": "effetto-legno"
+};
+function categoriaTintaV148(t) {
+  const originale = String((t && t.nome) || "").trim();
+  if (CATEGORIA_TINTA_V148[originale]) { return CATEGORIA_TINTA_V148[originale]; }
+  const testo = normalizzaRicercaV126(originale + " " + nomeTintaItalianoV126(originale));
+  if (/materico|gepragt|geburstet|spazzolat|goffrat|alluminio|aluminium|ottone|bronzo|terracotta/.test(testo)) { return "materico"; }
+  if (/rovere|oak|eiche|teak|frassino|noce|nussbaum|mogano|mahagoni|pino|kiefer|douglas|canadian|indian|winchester|siena|woodec|legno/.test(testo)) { return "effetto-legno"; }
+  return "tinte-piatte";
 }
-function filtraTinteV126(lato) {
+function filtraTinteV148(lato) {
   lato = lato || "interno";
   const ids = IDS_COLORE_V146[lato];
-  const campo = document.getElementById(ids.cerca);
+  const campo = document.getElementById(ids.categoria);
   const g = document.getElementById(ids.griglia);
   if (!campo || !g) { return; }
-  const query = normalizzaRicercaV126(campo.value);
+  const categoria = campo.value || "tutte";
+  const tintaSelezionata = coloriSceltiV147[lato] && coloriSceltiV147[lato].tinta;
   let visibili = 0;
   g.querySelectorAll(".campione-tinta").forEach(function (b) {
-    const mostra = !query || (b.dataset.ricerca || "").indexOf(query) !== -1;
+    const inCategoria = categoria === "tutte" || b.dataset.categoria === categoria;
+    const selezionata = !!tintaSelezionata && b.dataset.tinta === tintaSelezionata;
+    const mostra = inCategoria || selezionata;
     b.style.display = mostra ? "" : "none";
+    b.classList.toggle("fuori-categoria-v148", mostra && !inCategoria);
     if (mostra) { visibili++; }
   });
-  // Nasconde i titoli gruppo rimasti senza colori visibili sotto.
   let titoloGruppo = null, gruppoHaVisibili = false;
   Array.from(g.children).forEach(function (el) {
     if (el.classList.contains("gruppo-tinte")) {
       if (titoloGruppo) { titoloGruppo.style.display = gruppoHaVisibili ? "" : "none"; }
       titoloGruppo = el; gruppoHaVisibili = false;
-    } else if (el.classList.contains("campione-tinta") && el.style.display !== "none") {
-      gruppoHaVisibili = true;
-    }
+    } else if (el.classList.contains("campione-tinta") && el.style.display !== "none") { gruppoHaVisibili = true; }
   });
   if (titoloGruppo) { titoloGruppo.style.display = gruppoHaVisibili ? "" : "none"; }
   let vuota = g.querySelector(".nessuna-tinta-v126");
   if (!visibili) {
-    if (!vuota) {
-      vuota = document.createElement("div");
-      vuota.className = "nessuna-tinta-v126";
-      g.appendChild(vuota);
-    }
-    vuota.textContent = "Nessun colore trovato per “" + campo.value.trim() + "”. Prova con: antracite, rovere, grigio, noce, bianco.";
+    if (!vuota) { vuota = document.createElement("div"); vuota.className = "nessuna-tinta-v126"; g.appendChild(vuota); }
+    vuota.textContent = "Nessun colore nella categoria “" + (CATEGORIE_TINTE_V148[categoria] || "Tutte") + "”.";
     vuota.style.display = "";
-  } else if (vuota) {
-    vuota.style.display = "none";
-  }
+  } else if (vuota) { vuota.style.display = "none"; }
 }
 function costruisciGrigliaTinte(lato) {
   lato = lato || "interno";
@@ -6684,7 +6792,9 @@ function costruisciGrigliaTinte(lato) {
     b.type = "button";
     b.className = "campione-tinta";
     b.dataset.indice = i;
-    b.dataset.ricerca = testoRicercaTintaV126(t);
+    b.dataset.lato = lato;
+    b.dataset.tinta = t.nome;
+    b.dataset.categoria = categoriaTintaV148(t);
     b.title = nomeTintaItalianoV126(t.nome) + " (" + t.nome + ")";
     const img = t.img || sc.img;
     if (img) {
@@ -6716,11 +6826,12 @@ function costruisciGrigliaTinte(lato) {
     g.appendChild(b);
   });
   aggiornaSelezioneTinta(lato);
-  filtraTinteV126(lato);
+  filtraTinteV148(lato);
 }
 function costruisciGriglieTinteV146() {
   costruisciGrigliaTinte("interno");
   costruisciGrigliaTinte("esterno");
+  aggiornaModoColoreV147(false);
 }
 function aggiornaSelezioneTinta(lato) {
   lato = lato || "interno";
@@ -6728,11 +6839,13 @@ function aggiornaSelezioneTinta(lato) {
   const menu = document.getElementById(ids.tinta);
   const g = document.getElementById(ids.griglia);
   const et = document.getElementById(ids.scelta);
-  if (!menu || !g) { return; }
-  const idx = menu.selectedIndex;
+  if (!g) { return; }
+  const idx = RIVESTIMENTI.findIndex(function (t) { return t.nome === coloriSceltiV147[lato].tinta; });
+  if (menu && idx >= 0) { menu.selectedIndex = idx; }
   g.querySelectorAll(".campione-tinta").forEach(function (b) {
     b.classList.toggle("selezionato", Number(b.dataset.indice) === idx);
   });
+  filtraTinteV148(lato);
   if (et) {
     const t = RIVESTIMENTI[idx];
     et.textContent = t
@@ -6746,7 +6859,7 @@ function popolaMenuTinteV146() {
   ["interno", "esterno"].forEach(function (lato) {
     const menu = document.getElementById(IDS_COLORE_V146[lato].tinta);
     if (!menu) { return; }
-    const precedente = menu.options[menu.selectedIndex] ? menu.options[menu.selectedIndex].text : null;
+    const precedente = coloriSceltiV147[lato].tinta;
     menu.innerHTML = "";
     RIVESTIMENTI.forEach(function (t) {
       const voce = document.createElement("option");
@@ -6761,13 +6874,13 @@ function popolaMenuTinteV146() {
 }
 popolaMenuTinteV146();
 costruisciGriglieTinteV146();
-(function collegaRicercaTinteV126() {
+(function collegaCategorieTinteV148() {
   ["interno", "esterno"].forEach(function (lato) {
-    const campo = document.getElementById(IDS_COLORE_V146[lato].cerca);
-    if (campo && !campo.dataset.collegatoV126) {
-      campo.dataset.collegatoV126 = "1";
-      campo.addEventListener("input", function () { filtraTinteV126(lato); });
-      campo.addEventListener("search", function () { filtraTinteV126(lato); });
+    const campo = document.getElementById(IDS_COLORE_V146[lato].categoria);
+    if (campo && !campo.dataset.collegatoV148) {
+      campo.dataset.collegatoV148 = "1";
+      campo.addEventListener("input", function () { filtraTinteV148(lato); });
+      campo.addEventListener("change", function () { filtraTinteV148(lato); });
     }
   });
 })();
@@ -6779,36 +6892,40 @@ function aggiornaDopoColoreV146() {
   calcolaPrezzo();
   aggiornaDisegno();
 }
-["interno", "esterno"].forEach(function (lato) {
-  const altro = lato === "interno" ? "esterno" : "interno";
-  document.getElementById(IDS_COLORE_V146[lato].finitura).addEventListener("change", function () {
-    if (stessoColoreV146()) { copiaColoreLatoV146(lato, altro); aggiornaSelezioneTinta(altro); }
-    aggiornaDopoColoreV146();
-  });
-  document.getElementById(IDS_COLORE_V146[lato].tinta).addEventListener("change", function () {
-    if (stessoColoreV146()) { copiaColoreLatoV146(lato, altro); aggiornaSelezioneTinta(altro); }
-    aggiornaSelezioneTinta(lato);
-    aggiornaDopoColoreV146();
-  });
-});
-document.getElementById("stesso-colore-v146").addEventListener("change", function () {
-  if (this.checked) {
+function registraSceltaColoreV147(lato, codice, tintaNome) {
+  impostaColoreLatoV146(lato, codice, tintaNome);
+  if (stessoColoreV146()) {
+    // In modalita' stesso colore l'interno e' la sorgente; l'esterno e'
+    // disabilitato, quindi nessun cambio esterno puo' riscrivere l'interno.
     copiaColoreLatoV146("interno", "esterno");
-    aggiornaSelezioneTinta("esterno");
-    aggiornaDopoColoreV146();
   }
-});
-document.getElementById("finitura").addEventListener("change", function () {
-  // Compatibilita': vecchi flussi che impostano #finitura applicano lo
-  // stesso colore a entrambi i lati.
-  const codice = this.value;
-  impostaColoreLatoV146("interno", codice, null);
-  impostaColoreLatoV146("esterno", codice, null);
-  const box = document.getElementById("stesso-colore-v146");
-  if (box) { box.checked = true; }
+  aggiornaModoColoreV147(false);
   aggiornaDopoColoreV146();
+}
+["interno", "esterno"].forEach(function (lato) {
+  const menuFinitura = document.getElementById(IDS_COLORE_V146[lato].finitura);
+  const menuTinta = document.getElementById(IDS_COLORE_V146[lato].tinta);
+  ["input", "change"].forEach(function (tipoEvento) {
+    menuFinitura.addEventListener(tipoEvento, function () {
+      const tinta = coloriSceltiV147[lato].tinta ||
+        (RIVESTIMENTI[menuTinta.selectedIndex] || RIVESTIMENTI[0] || {}).nome || null;
+      registraSceltaColoreV147(lato, this.value, tinta);
+    });
+    menuTinta.addEventListener(tipoEvento, function () {
+      const tinta = RIVESTIMENTI[this.selectedIndex];
+      if (tinta) { registraSceltaColoreV147(lato, "rivestito", tinta.nome); }
+    });
+  });
 });
-
+document.querySelectorAll('input[name="modo-colore-v147"]').forEach(function (radio) {
+  radio.addEventListener("change", function () {
+    aggiornaModoColoreV147(this.value === "stesso");
+    aggiornaDopoColoreV146();
+  });
+});
+aggiornaModoColoreV147(false);
+// #finitura e' nascosto e serve solo al prezzo Opera: nessun listener deve
+// mai usarlo per sovrascrivere i colori interno/esterno scelti.
 document.getElementById("vetro").addEventListener("change", function () {
   // Il vetro puo' cambiare griglia prezzi: ricalcolo completo, non solo totale.
   aggiornaSchedaVetro();
@@ -9507,7 +9624,7 @@ async function caricaNelModulo(f) {
   document.getElementById("larghezza").value = f.larghezza;
   document.getElementById("altezza").value = f.altezza;
 
-  // v146 colori interno/esterno; vecchi preventivi: stesso colore ai due lati.
+  // v147 colori interno/esterno; vecchi preventivi: stesso colore ai due lati.
   const coloriSalvati = f.colori || (f.coloreInterno || f.coloreEsterno
     ? { interno: f.coloreInterno, esterno: f.coloreEsterno } : null);
   if (coloriSalvati && coloriSalvati.interno && coloriSalvati.esterno) {
@@ -9517,13 +9634,11 @@ async function caricaNelModulo(f) {
     impostaColoreLatoV146("interno", f.coloreCodice || "bianco", f.tinta || null);
     impostaColoreLatoV146("esterno", f.coloreCodice || "bianco", f.tinta || null);
   }
-  const boxStessoColore = document.getElementById("stesso-colore-v146");
-  if (boxStessoColore) {
-    const c = coloriV146();
-    boxStessoColore.checked = typeof f.stessoColore === "boolean"
-      ? f.stessoColore
-      : (c.interno.codice === c.esterno.codice && c.interno.tinta === c.esterno.tinta);
-  }
+  const cRipristino = coloriV146();
+  impostaModoColoreV147(typeof f.stessoColore === "boolean"
+    ? f.stessoColore
+    : (cRipristino.interno.codice === cRipristino.esterno.codice &&
+       cRipristino.interno.tinta === cRipristino.esterno.tinta), false);
   sincronizzaFinituraPrezzoV146();
   mostraTinte();
   aggiornaSelezioneTinta("interno");
@@ -10628,7 +10743,7 @@ function schedaCatalogo(p,tipo){
 }
 function disegnaCataloghi(){
   const ca=document.getElementById("catalogo-accessori"),cb=document.getElementById("catalogo-altro");
-  if(ca){ca.innerHTML=""; if(!catalogoAccessori.length)ca.innerHTML="<p class='nota'>Catalogo accessori in preparazione: chiedi a Melgari per i materiali che ti servono.</p>";
+  if(ca){ca.innerHTML=""; if(!catalogoAccessori.length)ca.innerHTML="<p class='nota nota-revisione-interna-v149'>Catalogo accessori in preparazione: chiedi a Melgari per i materiali che ti servono.</p>";
     else{const boxNormativa=document.createElement("div");boxNormativa.innerHTML=labelQuantitaConsigliateHtml();ca.appendChild(boxNormativa);[["sigillatura","Sigillatura","Schiuma, nastri, siliconi e adesivi."],["fissaggio","Fissaggio","Viti turbo: scegli la lunghezza adatta all'installazione; in preventivo entra solo quella scelta."]].forEach(function(cat,idx){
       const prodotti=catalogoAccessori.filter(function(p){return categoriaAccessorio(p)===cat[0];}); if(!prodotti.length)return;
       const det=document.createElement("details");det.className="gruppo-accessori";
@@ -10698,7 +10813,7 @@ function bloccoPosaHtml(){
     h+="<div class='posa-dettaglio'><b>Costi di posa Melgari</b><p class='nota'>Un costo per ogni serramento, impostato da Melgari secondo la tipologia. Compare qui sotto e nel consuntivo totale.</p>";
     cantiere.forEach(function(f,i){const c=costoPosaFinestra(f);
       h+="<div class='posa-riga'><span>"+esc(nomeFinestraPosa(f,i))+"</span><b>"+(c===null?"Costo posa da confermare":formatoEuro(c))+"</b></div>";});
-    if(posaMancanti())h+="<div class='avviso-posa-v131' role='alert'><b>⚠ Posa Melgari selezionata, ma il totale non è cambiato:</b> manca il costo in Admin per "+posaMancanti()+" serrament"+(posaMancanti()===1?"o":"i")+". Il totale resta parziale e non include la posa. In <b>Admin → Catalogo e posa → Posa Melgari</b> inserisci almeno il costo generico (oppure finestra / portafinestra / tre ante), salva e ricarica il configuratore."+(erroreImpostazioniPosa?"<br><span class='nota'>Diagnosi: "+esc(erroreImpostazioniPosa)+". Se serve, esegui supabase-posa-v131.sql.</span>":"")+"</div>";
+    if(posaMancanti())h+="<div class='avviso-posa-v131 nota-revisione-interna-v149' role='alert'><b>⚠ Posa Melgari selezionata, ma il totale non è cambiato:</b> manca il costo in Admin per "+posaMancanti()+" serrament"+(posaMancanti()===1?"o":"i")+". Il totale resta parziale e non include la posa. In <b>Admin → Catalogo e posa → Posa Melgari</b> inserisci almeno il costo generico (oppure finestra / portafinestra / tre ante), salva e ricarica il configuratore."+(erroreImpostazioniPosa?"<br><span class='nota'>Diagnosi: "+esc(erroreImpostazioniPosa)+". Se serve, esegui supabase-posa-v131.sql.</span>":"")+"</div>";
     h+="<div class='riga-extra'><span><b>Totale posa Melgari</b></span><b>"+formatoEuro(totalePosa())+"</b></div></div>";
   }
   h+=righeVoci("Altro",e.altro,"altro");
@@ -10754,7 +10869,7 @@ function kitHtml(f,i,perSerramento){
     "<div class='nota'><b>Nessun prodotto è preselezionato.</b> Apri Sigillatura o Fissaggio e spunta solo ciò che vuoi acquistare: le quantità partono da 0 e quella suggerita è solo un’indicazione. Schiuma: perimetro "+
     perimetro.toFixed(1).replace(".",",")+" m ÷ 3 m/bombola = <b>"+bombole+" bombola/e suggerite</b> · Viti suggerite: "+
     quantitaViti(f.larghezza,f.altezza,anteFinestra(f))+" (150 mm dallo spigolo interno, poi una ogni 600 mm, montanti inclusi).</div>";
-  if(!suggerito.length){ return h+"<div class='nota'>Materiali e prezzi da confermare con Melgari.</div></section>"; }
+  if(!suggerito.length){ return h+"<div class='nota nota-revisione-interna-v149'>Materiali e prezzi da confermare con Melgari.</div></section>"; }
   const vitiCatalogo=catalogoAccessori.filter(function(a){return a.regola_tipo==="viti_perimetro";})
     .slice().sort(function(a,b){return (Number(a.lunghezza_mm)||0)-(Number(b.lunghezza_mm)||0);});
   [["sigillatura","Sigillatura","Soudal Soudafoam Windows B2, nastri BG1/WKP3, siliconi e adesivo MS bianco oppure nero."],
