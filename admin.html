@@ -131,11 +131,19 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .nota-revisione-interna-v149::before{content:"REVISIONE INTERNA";display:inline-block;margin:0 8px 6px 0;padding:3px 8px;border-radius:999px;background:#d6006d;color:#fff;font-size:11px;font-weight:950;letter-spacing:.07em;vertical-align:1px}
 .macro-voci small.nota-revisione-interna-v149{display:block;margin-top:8px;font-size:12.5px}
 
+
+/* v156: import commessa Opera ripulita */
+.opera-import-v156{border:2px solid #0066cc;background:#f5faff;border-radius:16px;padding:18px;margin:16px 0}
+.opera-import-v156 h3{margin-top:0}.opera-testata-v156{background:#fff;border:1px solid #b9d6f2;border-radius:14px;padding:16px;margin:16px 0}
+.opera-dati-v156{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}.opera-dati-v156 div{background:#eef6ff;border-radius:10px;padding:10px 12px;overflow-wrap:anywhere}.opera-dati-v156 small{display:block;color:#526273;font-weight:800;margin-bottom:3px}
+.opera-griglia-v156{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin:16px 0}.opera-card-v156{background:#fff;border:1px solid #cfdce8;border-radius:14px;padding:16px;min-width:0}.opera-card-v156 h4{margin:0 0 10px;font-size:18px}.opera-card-v156 p{margin:7px 0;line-height:1.45;overflow-wrap:anywhere}.opera-card-v156 summary{font-weight:800;cursor:pointer;margin-top:12px}.opera-card-v156 ul{line-height:1.5}
+.opera-azioni-v156{display:grid;gap:12px;margin-top:18px}.opera-azioni-v156 button{min-height:48px;font-weight:900}.opera-conferma-v156{display:flex;gap:10px;align-items:flex-start;background:#fff8e6;border:1px solid #d9a400;border-radius:12px;padding:14px;font-weight:800;line-height:1.45}.opera-conferma-v156 input{width:24px;height:24px;flex:0 0 auto}
+
 </style>
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=155" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=156" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -237,15 +245,17 @@ const SEZIONI = [
   { id: "approvazioni", titolo: "Approvazioni Business",
     info: "Richieste Business in verifica: controlla ragione sociale, P.IVA ed email, poi Approva o Rifiuta. La P.IVA da sola non sblocca nulla e non puoi decidere sul tuo stesso account." },
 
-  { id: "importa", titolo: "Carica file XML",
-    info: "Carica uno o piu' file XML di Opera Commesse nel database. Se il listino esiste gia', viene aggiornato." }
+  { id: "importa", titolo: "Carica listini XML Opera",
+    info: "Carica uno o piu' file XML di listino Opera Commesse nel database. Se il listino esiste gia', viene aggiornato." },
+  { id: "import-opera", titolo: "Importa commessa Opera",
+    info: "Anteprima ripulita di Muse_test_commessa.xml e creazione di un nuovo preventivo, senza sovrascrivere quelli esistenti. Costi, margini e dati licenza vengono rimossi." }
 ];
 
 const MACROSEZIONI=[
  {titolo:"Serramenti e prezzi",descrizione:"Modelli, listini, vetri e colori: la base del preventivo.",voci:["modelli","prezzi","vetri","tinte"]},
  {titolo:"Opzioni e scelte",descrizione:"Prima scegli il gruppo (es. Classe Resistenza Effrazione), poi la singola scelta (Base, RC2…).",voci:["opzioni","scelte"]},
  {titolo:"Catalogo e posa",descrizione:"Maniglie, accessori di montaggio, prodotti Altro Business e costi posa predefiniti.",voci:["maniglie","accessori","altro","posa"]},
- {titolo:"Sistema",descrizione:"Approvazioni Business e importazione listini Opera Commesse.",voci:["approvazioni","importa"]}
+ {titolo:"Sistema",descrizione:"Approvazioni Business, listini Opera e importazione commesse Opera.",voci:["approvazioni","importa","import-opera"]}
 ];
 function macroDiSezione(id){return MACROSEZIONI.find(function(m){return m.voci.indexOf(id)!==-1;});}
 function mostraMacro(){
@@ -790,6 +800,426 @@ function disegnaImporta(cont) {
 }
 
 
+
+// ---------- Import commessa Opera v156 ----------
+// Legge l'XML prodotto dal filtro Muse in Opera e ne estrae SOLO una
+// whitelist commerciale: commessa, tipologie, misure, colori, vetro,
+// opzioni attive e prezzo di vendita. Costi, margini, costi orari,
+// licenza, host e parametri non entrano mai nell'anteprima, nel JSON
+// scaricabile o nel preventivo salvato.
+const MODELLI_OPERA_V156 = {
+  11: "Finestra a un'anta", 12: "Finestra a due ante", 20: "Finestra a tre ante",
+  13: "Porta finestra a un'anta", 18: "Porta finestra a due ante",
+  19: "Porta finestra a tre ante", 22: "Fisso"
+};
+const TINTE_OPERA_V156 = [
+  "ACHATGRAU GLATT","ANTEAK","ALUMINIUM GEBÜRSTET","ANTHRAZITGRAU","ASTEICHE",
+  "CANADIAN","BERGKIEFER","CREMEWEIß","DOUGLASIE","HELLELFENBEIN","GOLDEN OAK",
+  "INDIAN","LICHTGRAU GLATT","MOOSGRÜN","MAHAGONI","NUSSBAUM","REINWEIß",
+  "SCHWARZGRAU GLATT","ROT","SHEFFIELD OAK LIGHT","SIENA NOCE",
+  "SILBERGRAU GEPRÄGT","SIENA ROSSO","SILBERGRAU GLATT","WINCHESTER XA",
+  "AVORIO MATERICO","BIANCO FRASSINO","BIANCO MATERICO","BRONZO SCURO MATERICO",
+  "GRIGIO BASALTO MATERICO","GRIGIO FINESTRA MATERICO","GRIGIO UMBRO MATERICO",
+  "NERO MATERICO","OTTONE","ROVERE CHIA","ROVERE MIELE","ROVERE PEPE OPACO",
+  "ROVERE TARTUFO OPACO","TERRACOTTA","WOODEC ROVERE ALPINO",
+  "WOODEC ROVERE CEMENTO","WOODEC ROVERE MALTO","WOODEC ROVERE NOCE",
+  "WOODEC ROVERE TOFFEE"
+];
+function testoOperaV156(nodo, tag) {
+  if (!nodo) { return ""; }
+  const e = nodo.querySelector(":scope > " + tag) || nodo.querySelector(tag);
+  return e ? e.textContent.trim() : "";
+}
+function numeroOperaV156(valore) {
+  const n = Number(String(valore == null ? "" : valore).replace(/\s/g, "").replace(",", "."));
+  return isFinite(n) ? n : null;
+}
+function normalizzaOperaV156(testo) {
+  return String(testo == null ? "" : testo).normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").toUpperCase()
+    .replace(/[^A-Z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+}
+function euroOperaV156(n) {
+  return (Number(n) || 0).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+}
+function modelloOperaV156(componente) {
+  const testo = normalizzaOperaV156([
+    testoOperaV156(componente, "cmp_name"), testoOperaV156(componente, "cmp_category"),
+    testoOperaV156(componente, "cmp_description")
+  ].join(" "));
+  const regole = [
+    [22, /\b(FISSO|FIX|FIXED)\b/],
+    [19, /\b(PF3|PF 3|PORTA FINESTRA.*(TRE|3) ANTE|PORTAFINESTRA.*(TRE|3) ANTE)\b/],
+    [18, /\b(PF2|PF 2|PORTA FINESTRA.*(DUE|2) ANTE|PORTAFINESTRA.*(DUE|2) ANTE)\b/],
+    [13, /\b(PF1|PF 1|PORTA FINESTRA.*(UN|1) ANTA|PORTAFINESTRA.*(UN|1) ANTA)\b/],
+    [20, /\b(FN3|FI3|FIN3|FIN 3|FINESTRA.*(TRE|3) ANTE)\b/],
+    [12, /\b(FN2|FI2|FIN2|FIN 2|FINESTRA.*(DUE|2) ANTE)\b/],
+    [11, /\b(FN1|FI1|FIN1|FIN 1|FINESTRA.*(UN|1) ANTA)\b/]
+  ];
+  for (const regola of regole) { if (regola[1].test(testo)) { return regola[0]; } }
+  return null;
+}
+function nomeModelloOperaV156(id, componente) {
+  const riga = (ctx.listini || []).find(function (x) { return Number(x.id) === Number(id); });
+  return (riga && (riga.nome_pubblico || riga.nome)) || MODELLI_OPERA_V156[id] ||
+    testoOperaV156(componente, "cmp_description") || testoOperaV156(componente, "cmp_name") || "Modello Opera da verificare";
+}
+function tintaOperaV156(descrizione) {
+  const pulita = String(descrizione || "").replace(/^[A-Z0-9-]+\s*:\s*/i, "").trim();
+  const norm = normalizzaOperaV156(pulita);
+  const alias = {
+    "MATTEX UMBRAGRAU": "GRIGIO UMBRO MATERICO",
+    "UMBRAGRAU": "GRIGIO UMBRO MATERICO",
+    "ANTHRAZITGRAU GLATT": "ANTHRAZITGRAU",
+    "CREMEWEISS": "CREMEWEIß", "REINWEISS": "REINWEIß",
+    "MOOSGRUN": "MOOSGRÜN", "ALUMINIUM GEBURSTET": "ALUMINIUM GEBÜRSTET"
+  };
+  if (alias[norm]) { return { tinta: alias[norm], verificata: norm.indexOf("UMBRAGRAU") === -1 }; }
+  const esatta = TINTE_OPERA_V156.find(function (t) { return normalizzaOperaV156(t) === norm; });
+  if (esatta) { return { tinta: esatta, verificata: true }; }
+  const contenuta = !norm ? null : TINTE_OPERA_V156.find(function (t) {
+    const n = normalizzaOperaV156(t); return norm.indexOf(n) !== -1 || n.indexOf(norm) !== -1;
+  });
+  if (contenuta) { return { tinta: contenuta, verificata: false }; }
+  return { tinta: pulita.toUpperCase() || null, verificata: false };
+}
+function coloreOperaV156(componente, tipi) {
+  let nodo = null;
+  componente.querySelectorAll("colors > color").forEach(function (c) {
+    if (!nodo && tipi.indexOf(testoOperaV156(c, "col_type")) !== -1) { nodo = c; }
+  });
+  if (!nodo) {
+    return { codice: "bianco", tinta: null, hex: "#ffffff", testo: "Bianco in massa",
+      opera: { descrizione: "Non indicata in Opera" }, daVerificare: true };
+  }
+  const descrizione = testoOperaV156(nodo, "col_description") || testoOperaV156(nodo, "col_brand_name");
+  const tipo = testoOperaV156(nodo, "col_color_type").toLowerCase();
+  const bianco = tipo === "mill" || /BIANCO MASSA|BIANCO IN MASSA/.test(normalizzaOperaV156(descrizione));
+  const r = numeroOperaV156(testoOperaV156(nodo, "rgb_red"));
+  const g = numeroOperaV156(testoOperaV156(nodo, "rgb_green"));
+  const b = numeroOperaV156(testoOperaV156(nodo, "rgb_blue"));
+  const hex = [r, g, b].every(function (x) { return x !== null; })
+    ? "#" + [r, g, b].map(function (x) { return Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, "0"); }).join("")
+    : (bianco ? "#ffffff" : "#8a6a4a");
+  if (bianco) {
+    return { codice: "bianco", tinta: null, hex: hex, testo: "Bianco in massa",
+      opera: { codice: testoOperaV156(nodo, "col_name"), descrizione: descrizione, tipo: tipo }, daVerificare: false };
+  }
+  const mappata = tintaOperaV156(descrizione);
+  return { codice: "rivestito", tinta: mappata.tinta, hex: hex,
+    testo: "Rivestito - " + (mappata.tinta || descrizione),
+    opera: { codice: testoOperaV156(nodo, "col_name"), descrizione: descrizione, tipo: tipo },
+    daVerificare: !mappata.verificata };
+}
+function vetroOperaV156(componente) {
+  const nome = testoOperaV156(componente, "mat_name");
+  const descrizione = testoOperaV156(componente, "cmp_panes") || testoOperaV156(componente, "mat_description");
+  const testo = normalizzaOperaV156(nome + " " + descrizione);
+  let codice = "singolo", etichetta = "Vetro doppio (a singola camera)", daVerificare = false;
+  if (/ECLAZ/.test(testo)) { codice = "triplo_eclaz"; etichetta = "Vetro triplo ECLAZ"; }
+  else if (/SATINAT/.test(testo)) { codice = "doppio_satinato"; etichetta = "Vetro doppio satinato"; }
+  else if (/ACUSTIC|STRATOPHONE/.test(testo)) { codice = "doppio_acustico"; etichetta = "Vetro doppio acustico"; }
+  else if ((testo.match(/\b(AG|ARGON)\b/g) || []).length >= 2 || /\bTRIPLO\b/.test(testo)) {
+    codice = "triplo"; etichetta = "Vetro triplo (a doppia camera)";
+  } else if (!nome && !descrizione) { daVerificare = true; }
+  return { codice: codice, etichetta: etichetta, composizione: nome || descrizione, daVerificare: daVerificare };
+}
+function opzioniOperaV156(componente) {
+  const opzioni = [];
+  componente.querySelectorAll("cmp_options > coption").forEach(function (o) {
+    const nome = testoOperaV156(o, "opt_description") || testoOperaV156(o, "opt_name");
+    const codice = testoOperaV156(o, "opt_name");
+    if (/SNAPPER/i.test(codice + " " + nome)) { return; }
+    let attiva = null;
+    o.querySelectorAll("opt_values > opt_value").forEach(function (v) {
+      if (/^(true|1|yes)$/i.test(testoOperaV156(v, "ov_active"))) {
+        attiva = { codice: testoOperaV156(v, "ov_name"), scelta: testoOperaV156(v, "ov_description") };
+      }
+    });
+    if (!attiva && testoOperaV156(o, "opt_value")) {
+      attiva = { codice: "", scelta: testoOperaV156(o, "opt_value") };
+    }
+    if (nome && attiva && attiva.scelta) {
+      opzioni.push({ nome: nome, scelta: attiva.scelta, codiceOpera: codice, codiceSceltaOpera: attiva.codice });
+    }
+  });
+  return opzioni;
+}
+function clienteOperaV156(job, tag) {
+  const nodo = job.querySelector(":scope > " + tag);
+  if (!nodo) { return {}; }
+  const leggi = function (tags) {
+    for (const t of tags) { const v = testoOperaV156(nodo, t); if (v) { return v; } }
+    return "";
+  };
+  return {
+    nome: leggi(["cst_name", "cst_company", "cst_business_name", "cst_surname", "customer_name", "name"]),
+    indirizzo: leggi(["cst_address", "cst_street", "customer_address", "address"]),
+    telefono: leggi(["cst_phone", "cst_telephone", "cst_mobile", "phone", "telephone"]),
+    email: leggi(["cst_email", "customer_email", "email"]),
+    citta: leggi(["cst_city", "customer_city", "city"])
+  };
+}
+function analizzaXmlOperaV156(testoXml, nomeFile) {
+  const doc = new DOMParser().parseFromString(testoXml, "text/xml");
+  if (doc.querySelector("parsererror")) { throw new Error("XML Opera non leggibile."); }
+  const job = doc.querySelector("jobs > job") || doc.querySelector("job");
+  if (!job) { throw new Error("Questo non sembra un XML commessa Opera: manca il nodo job."); }
+  const componenti = Array.from(job.querySelectorAll("job_components > component"));
+  if (!componenti.length) { throw new Error("XML Opera senza tipologie: nessun component da importare."); }
+  const avvisi = [];
+  const tipologie = componenti.map(function (componente, indice) {
+    const modelloId = modelloOperaV156(componente);
+    const interno = coloreOperaV156(componente, ["internal", "sash_internal"]);
+    const esterno = coloreOperaV156(componente, ["external", "sash_external"]);
+    const vetro = vetroOperaV156(componente);
+    const opzioni = opzioniOperaV156(componente);
+    const quantita = Math.max(1, Math.round(numeroOperaV156(testoOperaV156(componente, "cmp_quantity")) || 1));
+    const prezzo = numeroOperaV156(testoOperaV156(componente, "cmp_price"));
+    const posizione = testoOperaV156(componente, "cmp_position") || String(indice + 1).padStart(2, "0");
+    if (!modelloId) { avvisi.push("Posizione " + posizione + ": modello Opera non riconosciuto, verifica prima di modificare il serramento."); }
+    if (interno.daVerificare) { avvisi.push("Posizione " + posizione + ": tinta interna da verificare (" + (interno.opera.descrizione || interno.testo) + ")."); }
+    if (esterno.daVerificare) { avvisi.push("Posizione " + posizione + ": tinta esterna da verificare (" + (esterno.opera.descrizione || esterno.testo) + ")."); }
+    if (vetro.daVerificare) { avvisi.push("Posizione " + posizione + ": vetro non indicato chiaramente, impostato doppio."); }
+    if (prezzo === null) { avvisi.push("Posizione " + posizione + ": prezzo Opera assente, importato a 0 €."); }
+    return {
+      posizione: posizione,
+      codiceOpera: testoOperaV156(componente, "cmp_name"),
+      categoriaOpera: testoOperaV156(componente, "cmp_category"),
+      descrizioneOpera: testoOperaV156(componente, "cmp_description"),
+      modelloId: modelloId,
+      modello: nomeModelloOperaV156(modelloId, componente),
+      larghezza: numeroOperaV156(testoOperaV156(componente, "cmp_width")) || 0,
+      altezza: numeroOperaV156(testoOperaV156(componente, "cmp_height")) || 0,
+      quantita: quantita,
+      prezzoUnitario: prezzo || 0,
+      interno: interno, esterno: esterno, vetro: vetro, opzioni: opzioni
+    };
+  });
+  const totaleTipologie = tipologie.reduce(function (s, t) { return s + t.prezzoUnitario * t.quantita; }, 0);
+  const totaleJob = numeroOperaV156(testoOperaV156(job, "job_price"));
+  const sensibili = ["cmp_cost", "cmp_margin", "margin", "production_cost", "profiles_cost",
+    "panes_cost", "working_hourly_cost", "installation_hourly_cost", "CreatorHost",
+    "CreatorID", "CreatorLicense", "parameters", "parameter"].filter(function (tag) {
+      return !!doc.querySelector(tag);
+    });
+  return {
+    nomeFile: nomeFile || "commessa-opera.xml",
+    numero: testoOperaV156(job, "job_id"), anno: testoOperaV156(job, "job_year"),
+    nome: testoOperaV156(job, "job_name"), stato: testoOperaV156(job, "job_status_name") || testoOperaV156(job, "job_status"),
+    cliente: clienteOperaV156(job, "job_customer"),
+    cantiere: clienteOperaV156(job, "job_building_yard"),
+    tipologie: tipologie,
+    totale: totaleJob === null ? totaleTipologie : totaleJob,
+    totaleTipologie: totaleTipologie,
+    avvisi: avvisi,
+    datiSensibiliRimossi: sensibili.length > 0
+  };
+}
+function serramentiDaOperaV156(commessa) {
+  const serramenti = [];
+  commessa.tipologie.forEach(function (t) {
+    const copie = Math.min(t.quantita, 100);
+    for (let i = 0; i < copie; i++) {
+      const interno = { codice: t.interno.codice, tinta: t.interno.tinta, hex: t.interno.hex, testo: t.interno.testo };
+      const esterno = { codice: t.esterno.codice, tinta: t.esterno.tinta, hex: t.esterno.hex, testo: t.esterno.testo };
+      const stesso = interno.codice === esterno.codice && interno.tinta === esterno.tinta;
+      const aperturaOpera = (t.opzioni.find(function (o) { return o.codiceOpera === "SCH-AP"; }) || {}).scelta || "";
+      serramenti.push({
+        nome: ("Pos. " + t.posizione + (t.quantita > 1 ? " (" + (i + 1) + "/" + t.quantita + ")" : "") + " - " + t.modello).slice(0, 60),
+        modelloId: t.modelloId || 11,
+        modello: t.modello,
+        larghezza: t.larghezza, altezza: t.altezza,
+        coloreCodice: interno.codice === "rivestito" || esterno.codice === "rivestito" ? "rivestito" : "bianco",
+        tinta: interno.tinta || esterno.tinta || null,
+        colori: { interno: interno, esterno: esterno },
+        coloreInterno: interno, coloreEsterno: esterno, stessoColore: stesso,
+        colore: stesso ? interno.testo + " (interno ed esterno)" : "Interno: " + interno.testo + " · Esterno: " + esterno.testo,
+        vetroCodice: t.vetro.codice, vetro: t.vetro.etichetta,
+        apertura: "DX",
+        aperturaTesto: aperturaOpera ? aperturaOpera + " · lato DX da verificare" : "Lato apertura da verificare",
+        prezzo: t.prezzoUnitario, prezzoBase: t.prezzoUnitario,
+        misuraNonStandard: false, misuraListino: t.larghezza + " x " + t.altezza + " mm · prezzo Opera importato",
+        voci: [{ nome: "Prezzo Opera importato", scelta: t.codiceOpera || t.descrizioneOpera || t.modello, importo: t.prezzoUnitario }],
+        opzioni: t.opzioni.map(function (o) { return { nome: o.nome, scelta: o.scelta, extra: 0 }; }),
+        scelte: {}, manigliaMm: null, maniglia: null, disegno: "", disegni: { interno: "", esterno: "" },
+        importatoDaOpera: {
+          commessa: [commessa.numero, commessa.anno].filter(Boolean).join("/"),
+          posizione: t.posizione, codiceModello: t.codiceOpera, categoria: t.categoriaOpera,
+          descrizione: t.descrizioneOpera, composizioneVetro: t.vetro.composizione,
+          coloreInternoOpera: t.interno.opera, coloreEsternoOpera: t.esterno.opera,
+          opzioni: t.opzioni, prezzoUnitario: t.prezzoUnitario
+        }
+      });
+    }
+  });
+  return serramenti;
+}
+function payloadPreventivoOperaV156(commessa) {
+  const serramenti = serramentiDaOperaV156(commessa);
+  const cliente = commessa.cliente.nome || "";
+  const sito = [commessa.cantiere.nome, commessa.cantiere.indirizzo, commessa.cantiere.citta].filter(Boolean).join(" · ");
+  const riferimento = [commessa.numero, commessa.anno].filter(Boolean).join("/");
+  const nome = ("Opera " + (riferimento || "commessa") + (commessa.nome ? " - " + commessa.nome : "")).slice(0, 120);
+  const note = [
+    "Importato da Opera Commesse" + (riferimento ? " " + riferimento : "") + ".",
+    "Prezzi unitari Opera IVA esclusa; totale commessa " + euroOperaV156(commessa.totale) + ".",
+    "Costi, margini e dati licenza rimossi durante l'import.",
+    "Verificare lato apertura DX/SX e mapping tinte prima della conferma cliente."
+  ].concat(commessa.avvisi).join("\n").slice(0, 2000);
+  const extra = { altro: [], accessori: [], posaScelta: null, posaProdotti: null };
+  return {
+    nome: nome, cliente: cliente, cliente_indirizzo: commessa.cliente.indirizzo || "",
+    cliente_telefono: commessa.cliente.telefono || "", cliente_email: commessa.cliente.email || "",
+    sito_cantiere: sito, note: note, stato: "bozza", iva_scelte: null,
+    configurazione: {
+      versione: 2, serramenti: serramenti, extra: extra,
+      anagraficaCliente: { nome: cliente, indirizzo: commessa.cliente.indirizzo || "",
+        telefono: commessa.cliente.telefono || "", email: commessa.cliente.email || "", sitoCantiere: sito },
+      metaPreventivo: { nome: nome, cliente: cliente, note: note },
+      iva: null,
+      importOpera: { riferimento: riferimento, nomeCommessa: commessa.nome, statoOpera: commessa.stato,
+        totaleOpera: commessa.totale, tipologie: commessa.tipologie.length,
+        importatoIl: new Date().toISOString(), datiSensibiliRimossi: true }
+    }
+  };
+}
+async function creaPreventivoOperaV156(commessa) {
+  const { data: sessione } = await db.auth.getSession();
+  if (!sessione || !sessione.session || !sessione.session.user) {
+    throw new Error("Sessione Admin scaduta: accedi di nuovo e ripeti l'import.");
+  }
+  const payload = payloadPreventivoOperaV156(commessa);
+  const rpc = await db.rpc("salva_preventivo_melgari", { p_id: null, p_payload: payload });
+  let id = null;
+  if (!rpc.error && rpc.data) {
+    const riga = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data;
+    id = riga && riga.id;
+  }
+  if (!id) {
+    const tentativi = [
+      Object.assign({ user_id: sessione.session.user.id, updated_at: new Date().toISOString() }, payload),
+      { user_id: sessione.session.user.id, configurazione: payload.configurazione, nome: payload.nome,
+        cliente: payload.cliente || null, note: payload.note, stato: "bozza" },
+      { user_id: sessione.session.user.id, configurazione: payload.configurazione, nome: payload.nome },
+      { configurazione: payload.configurazione, nome: payload.nome }
+    ];
+    let ultimoErrore = rpc.error;
+    for (const tentativo of tentativi) {
+      const esito = await db.from("cantieri").insert(tentativo).select("id").single();
+      if (!esito.error && esito.data && esito.data.id) { id = esito.data.id; break; }
+      ultimoErrore = esito.error;
+    }
+    if (!id) { throw new Error("Creazione preventivo non riuscita: " + ((ultimoErrore && ultimoErrore.message) || "errore sconosciuto")); }
+  }
+  const lettura = await db.from("cantieri").select("id,nome,configurazione").eq("id", id).maybeSingle();
+  const serramentiLetti = lettura.data && lettura.data.configurazione && lettura.data.configurazione.serramenti;
+  return { id: id, nome: payload.nome, serramenti: payload.configurazione.serramenti.length,
+    verificato: !lettura.error && Array.isArray(serramentiLetti) &&
+      serramentiLetti.length === payload.configurazione.serramenti.length };
+}
+function disegnaImportOperaV156(cont) {
+  const intro = h("div", { className: "opera-import-v156" });
+  intro.appendChild(h("h3", { textContent: "Importa una commessa Opera nel configuratore" }));
+  intro.appendChild(h("p", { textContent: "Scegli Muse_test_commessa.xml esportato dal filtro Muse. Prima vedi l'anteprima ripulita: nessun preventivo viene creato finché non confermi. Costi, margini, costi orari, licenza e host Opera non vengono salvati." }));
+  const file = h("input", { type: "file", accept: ".xml,text/xml,application/xml" });
+  const msg = h("div", { className: "messaggio" });
+  const anteprima = h("div");
+  intro.appendChild(h("div", { className: "riga" }, [file]));
+  intro.appendChild(msg); intro.appendChild(anteprima); cont.appendChild(intro);
+  let commessa = null;
+  file.addEventListener("change", async function () {
+    anteprima.innerHTML = ""; commessa = null;
+    if (!file.files || !file.files[0]) { return; }
+    msg.className = "messaggio"; msg.textContent = "Lettura e pulizia XML Opera in corso…";
+    try {
+      commessa = analizzaXmlOperaV156(await file.files[0].text(), file.files[0].name);
+      msg.className = "messaggio ok";
+      msg.textContent = "✓ Anteprima pronta. Controlla tipologie e totale, poi conferma esplicitamente la creazione.";
+      const testata = h("section", { className: "opera-testata-v156" });
+      testata.appendChild(h("h3", { textContent: "Commessa Opera " + ([commessa.numero, commessa.anno].filter(Boolean).join("/") || "senza numero") + (commessa.nome ? " - " + commessa.nome : "") }));
+      const dati = h("div", { className: "opera-dati-v156" });
+      [["Stato Opera", commessa.stato || "—"], ["Cliente", commessa.cliente.nome || "Non indicato"],
+       ["Tipologie", String(commessa.tipologie.length)], ["Totale Opera IVA esclusa", euroOperaV156(commessa.totale)],
+       ["Somma tipologie", euroOperaV156(commessa.totaleTipologie)],
+       ["Dati interni", commessa.datiSensibiliRimossi ? "Costi/margini/licenza rimossi" : "Nessun dato sensibile trovato"]
+      ].forEach(function (coppia) {
+        const dato = h("div"); dato.appendChild(h("small", { textContent: coppia[0] }));
+        dato.appendChild(document.createTextNode(coppia[1])); dati.appendChild(dato);
+      });
+      testata.appendChild(dati); anteprima.appendChild(testata);
+      const griglia = h("div", { className: "opera-griglia-v156" });
+      commessa.tipologie.forEach(function (t) {
+        const card = h("article", { className: "opera-card-v156" });
+        card.appendChild(h("h4", { textContent: "Pos. " + t.posizione + " · " + t.modello }));
+        const righe = [
+          ["Codice Opera", t.codiceOpera || "—"], ["Misure", t.larghezza + " × " + t.altezza + " mm"],
+          ["Quantità", String(t.quantita)], ["Interno", t.interno.testo], ["Esterno", t.esterno.testo],
+          ["Vetro", t.vetro.etichetta + (t.vetro.composizione ? " · " + t.vetro.composizione : "")],
+          ["Prezzo unitario", euroOperaV156(t.prezzoUnitario)],
+          ["Totale posizione", euroOperaV156(t.prezzoUnitario * t.quantita)]
+        ];
+        righe.forEach(function (riga) {
+          const p = h("p"); p.appendChild(h("b", { textContent: riga[0] + ": " }));
+          p.appendChild(document.createTextNode(riga[1])); card.appendChild(p);
+        });
+        const dettagli = h("details");
+        dettagli.appendChild(h("summary", { textContent: "Opzioni Opera attive (" + t.opzioni.length + ")" }));
+        const ul = h("ul");
+        t.opzioni.forEach(function (o) { ul.appendChild(h("li", { textContent: o.nome + ": " + o.scelta })); });
+        dettagli.appendChild(ul); card.appendChild(dettagli); griglia.appendChild(card);
+      });
+      anteprima.appendChild(griglia);
+      if (commessa.avvisi.length) {
+        const box = h("div", { className: "nota-revisione-interna-v149" });
+        box.appendChild(h("b", { textContent: "Da verificare prima della conferma cliente:" }));
+        const ul = h("ul"); commessa.avvisi.forEach(function (a) { ul.appendChild(h("li", { textContent: a })); });
+        box.appendChild(ul); anteprima.appendChild(box);
+      }
+      const azioni = h("div", { className: "opera-azioni-v156" });
+      const scarica = h("button", { type: "button", className: "grigio", textContent: "Scarica JSON ripulito" });
+      scarica.addEventListener("click", function () {
+        const payload = payloadPreventivoOperaV156(commessa);
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+        a.download = "preventivo-opera-" + ([commessa.numero, commessa.anno].filter(Boolean).join("-") || "commessa") + ".json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      });
+      const confermaLabel = h("label", { className: "opera-conferma-v156" });
+      const conferma = h("input", { type: "checkbox" });
+      confermaLabel.appendChild(conferma);
+      confermaLabel.appendChild(document.createTextNode(" Confermo: crea un NUOVO preventivo nel mio account Admin, senza modificare o sovrascrivere preventivi esistenti."));
+      const crea = h("button", { type: "button", textContent: "Crea nuovo preventivo da Opera", disabled: true });
+      conferma.addEventListener("change", function () { crea.disabled = !conferma.checked; });
+      crea.addEventListener("click", async function () {
+        if (!commessa || !conferma.checked) { return; }
+        crea.disabled = true; conferma.disabled = true; crea.textContent = "Creazione preventivo…";
+        try {
+          const esito = await creaPreventivoOperaV156(commessa);
+          msg.className = "messaggio ok";
+          msg.textContent = "✓ Preventivo creato: " + esito.nome + " · " + esito.serramenti +
+            " serramenti · id " + esito.id + (esito.verificato ? " · rilettura database verificata." : " · creato, rilettura di controllo non completata.");
+          const link = h("a", { textContent: "Apri il configuratore per vederlo nei tuoi preventivi →" });
+          link.href = "index.html?v=156"; link.target = "_blank"; link.rel = "noopener noreferrer";
+          msg.appendChild(document.createElement("br")); msg.appendChild(link);
+          crea.textContent = "Preventivo creato";
+        } catch (e) {
+          msg.className = "messaggio errore"; msg.textContent = e.message;
+          conferma.disabled = false; crea.disabled = !conferma.checked; crea.textContent = "Crea nuovo preventivo da Opera";
+        }
+      });
+      azioni.appendChild(scarica); azioni.appendChild(confermaLabel); azioni.appendChild(crea);
+      anteprima.appendChild(azioni);
+    } catch (e) {
+      msg.className = "messaggio errore"; msg.textContent = e.message;
+    }
+  });
+}
+window.analizzaXmlOperaV156 = analizzaXmlOperaV156;
+window.payloadPreventivoOperaV156 = payloadPreventivoOperaV156;
+
+
 // ---------- Approvazioni Business v144 ----------
 // Lista e decisione passano solo dalle RPC admin v144: il browser non
 // aggiorna mai direttamente profili.stato_b2b.
@@ -914,6 +1344,7 @@ async function mostra(s) {
   cont.appendChild(h("h2", { textContent: s.titolo }));
   if (s.info) { cont.appendChild(h("p", { textContent: s.info, className:/Esegui supabase|da confermare|indicativo|fallback|da definire/i.test(s.info)?"nota-revisione-interna-v149":"" })); }
   if (s.id === "importa") { disegnaImporta(cont); return; }
+  if (s.id === "import-opera") { disegnaImportOperaV156(cont); return; }
   if (s.id === "approvazioni") { const sotto=h("div"); cont.appendChild(sotto); disegnaApprovazioni(sotto); return; }
 
   let dati = [];
