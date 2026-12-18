@@ -796,7 +796,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=144" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=145" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1074,7 +1074,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <section class="step" data-step="4">
       <h2 id="titolo-opzioni">4 · Opzioni facoltative</h2>
       <p class="sottotitolo" id="sottotitolo-opzioni">Puoi lasciare le scelte consigliate già impostate e andare avanti: non devi cambiare nulla.</p>
-      <div class="intro-semplice-v126 solo-privato-v126"><b>Per te, solo l’essenziale.</b> Le scelte consigliate sono già impostate: puoi andare avanti senza toccare nulla. Maniglia e sicurezza restano qui sotto; profili, battute e altri dettagli tecnici sono raccolti in fondo, chiusi, per l’installatore.</div>
+      <div class="intro-semplice-v126 solo-privato-v126"><b>Per te, solo l’essenziale.</b> Le scelte consigliate sono già impostate: puoi andare avanti senza toccare nulla. Maniglia e sicurezza restano qui sotto; profili, battute, snapper e altri dettagli tecnici sono raccolti in fondo, chiusi, per l’installatore: aprili solo se vuoi cambiare le alternative già impostate.</div>
       <details class="glossario-v126 solo-privato-v126">
         <summary>Parole tecniche, in parole semplici</summary>
         <dl>
@@ -1293,7 +1293,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=144" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=145" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -2024,7 +2024,8 @@ function partitaIvaValida(valore) {
 // Se il database dichiara visibilita (privato / b2b / entrambi) vince quella.
 // In assenza si applica una classificazione prudente da capitolo, codice e
 // descrizione: al privato restano apertura, maniglia base, sicurezza
-// comprensibile e i menu telaio/anta ridotti al valore consigliato.
+// comprensibile e, dentro "Dettagli per l'installatore" chiusi, tutte le
+// alternative di telaio, anta, battute/rifilature e snapper (v145).
 function visibilitaDichiarata(record) {
   if (!record) { return ""; }
   const v = String(record.visibilita || record.visibilità || "").trim().toLowerCase();
@@ -2038,17 +2039,27 @@ function testoOpzione(opzione) {
     String((opzione && opzione.capitolo) || "") + " " +
     String((opzione && opzione.descrizione) || "");
 }
+function opzioneTecnicaInstallatoreV145(opzione) {
+  const capitolo = String((opzione && opzione.capitolo) || "").toUpperCase();
+  const descrizione = String((opzione && opzione.descrizione) || "");
+  const testo = testoOpzione(opzione);
+  if (capitolo === "RIF" || capitolo === "SNAPPER") { return true; }
+  if (/battuta|rifil|snapper/i.test(testo)) { return true; }
+  if (capitolo === "PROF" && /telaio|tipo\s*anta/i.test(descrizione)) { return true; }
+  return /tipo\s*telaio|profili?\s*telaio|tipo\s*anta/i.test(descrizione);
+}
 function opzioneVisibileAlProfilo(opzione) {
   if (profiloB2bApprovato()) { return true; }
+  // v145: le alternative tecniche restano disponibili anche al Privato,
+  // raccolte chiuse nei dettagli installatore; non le nasconde nemmeno
+  // una vecchia classificazione b2b rimasta nel database.
+  if (opzioneTecnicaInstallatoreV145(opzione)) { return true; }
   const dichiarata = visibilitaDichiarata(opzione);
   if (dichiarata) { return dichiarata !== "b2b"; }
   const capitolo = String((opzione && opzione.capitolo) || "").toUpperCase();
   const testo = testoOpzione(opzione);
   if (opzione && opzione.codice === "SCH-AP") { return true; }
-  // Tecnico / da rilievo professionale: mai al privato.
-  if (capitolo === "RIF" || capitolo === "SNAPPER") { return false; }
-  if (/battuta|rifil|snapper/i.test(testo)) { return false; }
-  // Profili: restano solo i menu telaio e anta, con valori ridotti sotto.
+  // Profili: restano solo i menu telaio e anta.
   if (capitolo === "PROF") {
     return /telaio|tipo\s*anta/i.test(String((opzione && opzione.descrizione) || ""));
   }
@@ -2094,28 +2105,24 @@ function aiutoOpzioneV126(opzione) {
     return "Protezione contro i tentativi di scasso: Base è lo standard, RC2 è rafforzata.";
   }
   if (/sensore|allarme/i.test(testo)) { return "Segnala l’apertura della finestra, ad esempio a un impianto d’allarme."; }
-  if (/telaio/i.test(testo)) { return "Parte fissa nel muro: lascia il consigliato, l’installatore lo verifica in rilievo."; }
-  if (/tipo\s*anta/i.test(testo)) { return "Parte mobile che si apre: l’anta standard è la scelta normale."; }
-  if (/battuta|rifil/i.test(testo)) { return "Adattamento al muro esistente: lo decide l’installatore in rilievo."; }
-  if (/snapper/i.test(testo)) { return "Aggancio tecnico del profilo: resta l’impostazione consigliata."; }
+  if (/telaio/i.test(testo)) { return "Parte fissa nel muro: il Telaio a L è consigliato e già impostato, ma puoi scegliere le altre alternative; Melgari le verifica in rilievo."; }
+  if (/tipo\s*anta/i.test(testo)) { return "Parte mobile che si apre: l’anta standard è consigliata e già impostata, ma puoi scegliere le altre alternative."; }
+  if (/battuta|rifil/i.test(testo)) { return "Adattamento al muro esistente: la battuta intera è consigliata, le alternative restano selezionabili e Melgari le verifica in rilievo."; }
+  if (/snapper/i.test(testo)) { return "Aggancio tecnico del profilo: impostazione consigliata già attiva, alternative selezionabili se servono."; }
   if (/maniglia/i.test(testo)) { return "Scegli la forma e la finitura che preferisci: la foto ti aiuta."; }
   return "";
 }
 function valoreVisibileAlProfilo(opzione, valore) {
   if (profiloB2bApprovato()) { return true; }
+  // v145: nessuna alternativa tecnica viene tolta al Privato. Telaio, anta,
+  // battute/rifilature e snapper mostrano tutti i valori del database,
+  // compresi maggiorato, Z 20/35/50, slim, R2/R3 e AS.
+  if (opzioneTecnicaInstallatoreV145(opzione)) { return true; }
   const dichiarata = visibilitaDichiarata(valore);
   if (dichiarata) { return dichiarata !== "b2b"; }
   const descrizioneOpzione = String((opzione && opzione.descrizione) || "");
   const testoValore = String((valore && valore.codice) || "") + " " +
     String((valore && valore.descrizione) || "");
-  // Menu telaio: al privato solo il Telaio a L standard consigliato.
-  if (/telaio/i.test(descrizioneOpzione)) {
-    return /telaio\s*a\s*l\s*$/i.test(String((valore && valore.descrizione) || "").trim());
-  }
-  // Menu anta: al privato solo l'anta standard, senza sigle R2/R3.
-  if (/tipo\s*anta/i.test(descrizioneOpzione)) {
-    return /anta\s*standard\s*$/i.test(String((valore && valore.descrizione) || "").trim());
-  }
   // Maniglia base: niente altezza variabile, esclusa o varianti tecniche.
   if (/maniglia/i.test(descrizioneOpzione + " " + testoValore)) {
     return !/variabil|esclus|altezza|con\s*chiave|chiave|sicurezza|tecnica/i.test(testoValore);
@@ -4979,8 +4986,15 @@ async function caricaOpzioni() {
   altreOpzioni.forEach(function (o) {
     // Le opzioni senza capitolo si dividono: sicurezza (riscontri,
     // sensore allarme) in un capitolo proprio, il resto resta in "Altre opzioni".
-    let chiave = o.capitolo || "ALTRE";
+    let chiave = String(o.capitolo || "ALTRE").toUpperCase();
     if (!o.capitolo && /sicurezza|allarme|sensore/i.test(o.descrizione || "")) { chiave = "SICUREZZA"; }
+    // v145: telaio/anta/battute/snapper stanno sempre nei capitoli tecnici
+    // chiusi del Privato, anche se nel database hanno un altro capitolo.
+    if (!profiloB2bApprovato() && opzioneTecnicaInstallatoreV145(o)) {
+      if (chiave === "SNAPPER" || /snapper/i.test(testoOpzione(o))) { chiave = "SNAPPER"; }
+      else if (chiave === "RIF" || /battuta|rifil/i.test(testoOpzione(o))) { chiave = "RIF"; }
+      else { chiave = "PROF"; }
+    }
     if (!gruppi[chiave]) {
       gruppi[chiave] = [];
     }
@@ -5491,7 +5505,7 @@ function antaAnteprima(testo) {
       installatore.appendChild(titoloInstallatore);
       const notaInstallatore = document.createElement("p");
       notaInstallatore.className = "nota-installatore-v126";
-      notaInstallatore.textContent = "Qui dentro ci sono telaio, anta, battute e agganci tecnici, già impostati sui valori consigliati. Non serve aprirlo: se hai dubbi, li verifica Melgari in fase di rilievo.";
+      notaInstallatore.textContent = "Qui dentro trovi tutte le alternative di telaio, anta, battute e agganci tecnici, già impostate sui valori consigliati. Puoi cambiarle: se hai dubbi, le verifica Melgari in fase di rilievo.";
       installatore.appendChild(notaInstallatore);
       tecnici.forEach(function (d) { installatore.appendChild(d); });
       contenitore.appendChild(installatore);
