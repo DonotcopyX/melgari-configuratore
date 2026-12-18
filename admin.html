@@ -124,11 +124,17 @@ button.approva{background:#1a7f37}button.approva:hover{background:#14662c}
 .approvazione-conferma{border-top:1px solid #e2d5f7;margin-top:14px;padding-top:14px;font-weight:800;line-height:1.45}
 button:disabled{opacity:.55;cursor:not-allowed}
 
+
+/* v149: note di revisione interna ben evidenti anche in Admin */
+.nota-revisione-interna-v149{position:relative;background:#fff200!important;border:2px solid #d6006d!important;border-left:10px solid #d6006d!important;border-radius:10px!important;color:#2b1600!important;padding:12px 14px!important;font-weight:650;line-height:1.5;box-shadow:0 0 0 3px rgba(214,0,109,.14)}
+.nota-revisione-interna-v149::before{content:"REVISIONE INTERNA";display:inline-block;margin:0 8px 6px 0;padding:3px 8px;border-radius:999px;background:#d6006d;color:#fff;font-size:11px;font-weight:950;letter-spacing:.07em;vertical-align:1px}
+.macro-voci small.nota-revisione-interna-v149{display:block;margin-top:8px;font-size:12.5px}
+
 </style>
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=146" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=149" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -254,7 +260,7 @@ function mostraMacro(){
     const voci=h("div",{className:"macro-voci"});
     m.voci.forEach(function(id){const sez=SEZIONI.find(function(x){return x.id===id;});if(!sez)return;
       const b=h("button",{type:"button"});b.appendChild(document.createTextNode(sez.titolo+(id==="approvazioni"&&ctx.richiesteBusiness?" ("+ctx.richiesteBusiness+" in verifica)":"")+" ›"));
-      b.appendChild(h("small",{textContent:sez.info||""}));
+      b.appendChild(h("small",{textContent:sez.info||"",className:/Esegui supabase|da confermare|indicativo|fallback|da definire/i.test(sez.info||"")?"nota-revisione-interna-v149":""}));
       b.addEventListener("click",function(){mostra(sez);});voci.appendChild(b);});
     card.appendChild(voci);griglia.appendChild(card);
   });
@@ -892,7 +898,7 @@ async function mostra(s) {
   bc.appendChild(bHome);bc.appendChild(document.createTextNode(" › "+(macro?macro.titolo+" › ":"")+s.titolo));
   cont.appendChild(bc);
   cont.appendChild(h("h2", { textContent: s.titolo }));
-  if (s.info) { cont.appendChild(h("p", { textContent: s.info })); }
+  if (s.info) { cont.appendChild(h("p", { textContent: s.info, className:/Esegui supabase|da confermare|indicativo|fallback|da definire/i.test(s.info)?"nota-revisione-interna-v149":"" })); }
   if (s.id === "importa") { disegnaImporta(cont); return; }
   if (s.id === "approvazioni") { const sotto=h("div"); cont.appendChild(sotto); disegnaApprovazioni(sotto); return; }
 
