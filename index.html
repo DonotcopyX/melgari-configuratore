@@ -826,7 +826,7 @@ button[data-categoria="accessori"]{position:relative}.badge-materiali-v162{displ
 button.aggiunto-v162{background:#15803d!important;color:#fff!important;border-color:#15803d!important}
 .evidenzia-materiali-v162{outline:4px solid #22c55e!important;outline-offset:3px;transition:outline-color .3s}
 @media(max-width:700px){.toast-materiali-v162{bottom:88px;align-items:flex-start;flex-direction:column}.toast-materiali-v162 .azioni-toast-v162{justify-content:flex-start}}
-/* v163: toast sempre in viewport, note interne solo admin, palette colore richiudibile */
+/* v164: dopo scelta colore, scroll ancorato al riepilogo/Cambia colore */
 .toast-materiali-v162{position:fixed!important;top:max(14px,env(safe-area-inset-top));bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:2147483647!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 .toast-materiali-v162[hidden]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 .toast-materiali-v162 .chiudi-toast-v163{flex:none;width:38px!important;height:38px;padding:0!important;border-radius:50%;font-size:22px;line-height:1}
@@ -839,12 +839,13 @@ body.admin-verificato-v163 .nota-maniglia-v163{background:var(--revisione-fondo)
 body.admin-verificato-v163 .nota-maniglia-v163::before{display:inline-block!important}
 .nota-cliente-v163{margin-top:10px;padding:11px 13px;border:1px solid #ecd28a;border-radius:10px;background:#fff8e6;color:#6b4e00;line-height:1.45}
 body.admin-verificato-v163 .nota-cliente-v163{display:none!important}
-.riepilogo-colore-v163{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:13px 14px;border:1px solid #b9ddd4;border-radius:12px;background:#f2fbf8}
+.riepilogo-colore-v163{scroll-margin-top:148px;display:none;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:13px 14px;border:1px solid #b9ddd4;border-radius:12px;background:#f2fbf8}
 .pannello-colore-v146.palette-chiusa-v163 .riepilogo-colore-v163{display:flex}
 .pannello-colore-v146.palette-chiusa-v163>label,.pannello-colore-v146.palette-chiusa-v163>select,.pannello-colore-v146.palette-chiusa-v163>.categoria-tinte-v148,.pannello-colore-v146.palette-chiusa-v163>[id^="blocco-tinta"]{display:none!important}
 .campione-riepilogo-v163{flex:none;width:42px;height:42px;border-radius:50%;border:2px solid #cbd5e1;background:#fff;box-shadow:inset 0 0 0 2px #fff}
 .testo-riepilogo-colore-v163{min-width:180px;flex:1;line-height:1.35}.testo-riepilogo-colore-v163 small{display:block;color:#5b6b7a;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.testo-riepilogo-colore-v163 b{font-size:16px}
 .btn-cambia-colore-v163{width:auto;padding:10px 15px;font-weight:800}
+@media(max-width:700px){.riepilogo-colore-v163{scroll-margin-top:104px}}
 @media(max-width:700px){.toast-materiali-v162{top:max(10px,env(safe-area-inset-top));width:calc(100vw - 20px)}}
 
 .modale-migrazione-v125{max-width:620px!important}
@@ -932,7 +933,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=163" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=164" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1480,7 +1481,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
 <div id="toast-materiali-v162" class="toast-materiali-v162" role="status" aria-live="polite" hidden><div class="testo-toast-v162"><b id="toast-materiali-titolo-v162"></b><span id="toast-materiali-dettaglio-v162"></span></div><div class="azioni-toast-v162"><button type="button" id="toast-materiali-vedi-v162">Vedi preventivo</button><button type="button" id="toast-materiali-annulla-v162" class="annulla-v162">Annulla</button><button type="button" id="toast-materiali-chiudi-v163" class="chiudi-toast-v163" aria-label="Chiudi avviso">×</button></div></div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=163" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=164" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -6090,10 +6091,22 @@ function impostaPaletteColoreV163(lato, aperta, focusCambia) {
   paletteColoreApertaV163[lato] = !!aperta;
   aggiornaRiepilogoColoreV163(lato);
   if (!aperta && focusCambia) {
+    const riepilogo = document.getElementById("riepilogo-colore-" + lato + "-v163");
     const bottone = document.querySelector('[data-cambia-colore-v163="' + lato + '"]');
-    if (bottone && !bottone.disabled) {
-      requestAnimationFrame(function () { bottone.focus({ preventScroll: true }); });
-    }
+    // v164: la palette lunga si richiude e la pagina restava in basso.
+    // Dopo il collasso riportiamo in vista riepilogo e "Cambia colore",
+    // con scroll-margin per non finire sotto lo stepper sticky.
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        const riduciMovimento = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (riepilogo) {
+          riepilogo.scrollIntoView({ behavior: riduciMovimento ? "auto" : "smooth", block: "start" });
+        }
+        if (bottone && !bottone.disabled) {
+          window.setTimeout(function () { bottone.focus({ preventScroll: true }); }, riduciMovimento ? 0 : 350);
+        }
+      });
+    });
   }
 }
 function chiudiPaletteDopoSceltaV163(lato) {
