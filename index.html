@@ -817,6 +817,15 @@ body.barra-prezzo-nascosta{padding-bottom:28px}
 .toast-undo-v125{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:10050;max-width:min(92vw,620px);background:#1d2733;color:#fff;border-radius:12px;padding:13px 16px;box-shadow:0 14px 38px rgba(0,0,0,.28);display:flex;gap:14px;align-items:center;justify-content:space-between}
 .toast-undo-v125[hidden]{display:none!important}
 .toast-undo-v125 button{width:auto;flex:0 0 auto;padding:9px 16px;background:#fff;color:#123d66}
+/* v162 feedback materiali/accessori */
+.toast-materiali-v162{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:10060;width:min(94vw,680px);box-sizing:border-box;background:#14532d;color:#fff;border:2px solid #22c55e;border-radius:14px;padding:15px 17px;box-shadow:0 16px 42px rgba(0,0,0,.32);display:flex;gap:14px;align-items:center;justify-content:space-between}
+.toast-materiali-v162[hidden]{display:none!important}
+.toast-materiali-v162 .testo-toast-v162{min-width:0;line-height:1.4}.toast-materiali-v162 .testo-toast-v162 b{display:block;font-size:17px}.toast-materiali-v162 .azioni-toast-v162{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.toast-materiali-v162 button{width:auto;padding:9px 13px;background:#fff;color:#14532d;font-weight:800}.toast-materiali-v162 button.annulla-v162{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.75)}
+button[data-categoria="accessori"]{position:relative}.badge-materiali-v162{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 7px;margin-left:9px;border-radius:999px;background:#b7791f;color:#fff;font-size:14px;font-weight:900;vertical-align:middle}.badge-materiali-v162[hidden]{display:none!important}
+button.aggiunto-v162{background:#15803d!important;color:#fff!important;border-color:#15803d!important}
+.evidenzia-materiali-v162{outline:4px solid #22c55e!important;outline-offset:3px;transition:outline-color .3s}
+@media(max-width:700px){.toast-materiali-v162{bottom:88px;align-items:flex-start;flex-direction:column}.toast-materiali-v162 .azioni-toast-v162{justify-content:flex-start}}
 .modale-migrazione-v125{max-width:620px!important}
 .modale-migrazione-v125 .riepilogo-migrazione{background:#f8fafc;border:1px solid #dbe4ee;border-radius:12px;padding:14px;margin:14px 0;line-height:1.5}
 .modale-migrazione-v125 label{display:block;font-weight:700;margin:12px 0 6px}
@@ -902,7 +911,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=159" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=162" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1447,7 +1456,8 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=159" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<div id="toast-materiali-v162" class="toast-materiali-v162" role="status" aria-live="polite" hidden><div class="testo-toast-v162"><b id="toast-materiali-titolo-v162"></b><span id="toast-materiali-dettaglio-v162"></span></div><div class="azioni-toast-v162"><button type="button" id="toast-materiali-vedi-v162">Vedi preventivo</button><button type="button" id="toast-materiali-annulla-v162" class="annulla-v162">Annulla</button></div></div>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=162" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -4232,6 +4242,25 @@ function manigliaScelta() {
     catalogoManiglie.find(function(m){ return m.predefinita && m.attivo !== false && eMartellinaFinestra(m); }) ||
     catalogoManiglie.find(function(m){ return m.attivo !== false && eMartellinaFinestra(m); }) || null;
 }
+// v161: colore della maniglietta SVG dalla finitura scelta in catalogo/Admin.
+// Grigio chiaro per cromato, grigio per satinato/inox, ottone, nero, bianco,
+// bronzo; finitura sconosciuta = grigio neutro.
+function coloreManigliaSvg(m) {
+  const testo = [m && m.finitura, m && m.nome, m && m.modello].filter(Boolean).join(" ")
+    .toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (/nero|nera|black|grafite|antracite/.test(testo)) return { base:"#2b2f33", leva:"#111417", nome:"nero" };
+  if (/bronzo|bronze|\bf4\b/.test(testo)) return { base:"#9a743f", leva:"#73552c", nome:"bronzo" };
+  if (/ottone|oroplus|oromat|\boro\b|gold|brass/.test(testo)) {
+    return /satinat/.test(testo)
+      ? { base:"#c8a75a", leva:"#a5853f", nome:"ottone satinato" }
+      : { base:"#dcb84a", leva:"#b8932a", nome:"ottone" };
+  }
+  if (/avorio|ivory/.test(testo)) return { base:"#f3ead8", leva:"#ddd0b4", nome:"avorio" };
+  if (/bianco|bianca|white|f9016|f9010/.test(testo)) return { base:"#ffffff", leva:"#e3e7eb", nome:"bianco" };
+  if (/satinat|opaco|cromat|inox|argento|nichel|f9\b|f1\b|silver/.test(testo)) return { base:"#c3c9d0", leva:"#98a0a8", nome:"grigio satinato" };
+  if (/cromo|cromato|chrome|lucido/.test(testo)) return { base:"#eef1f4", leva:"#c2ccd4", nome:"cromato" };
+  return { base:"#d7dbe0", leva:"#aeb6bf", nome:"grigio" };
+}
 function supplementoManiglia() {
   const p = prezzoManiglia(manigliaScelta()); return p === null ? 0 : p;
 }
@@ -4441,6 +4470,7 @@ function creaControlloManiglia(onChange) {
     aggiornaDettaglioManiglia();
     if(onChange) onChange();
     aggiornaTotale();
+    if (typeof aggiornaDisegno === "function") aggiornaDisegno(); // v161: colore maniglia SVG
   }
   function cambiaFiltro(campo, valore){
     if(campo==="marca") filtroManigliaMarca=valore; else filtroManigliaFinitura=valore;
@@ -5721,6 +5751,7 @@ function antaAnteprima(testo) {
     filtroManigliaFinitura = "";
     disegnaManiglie();
     aggiornaTotale();
+    aggiornaDisegno(); // v161: maniglia ripristinata, colore SVG coerente
   }
   aggiornaRifilaturePerTelaio();
   aggiornaAnteprimaRifilatura();
@@ -5738,6 +5769,10 @@ const SOTTILE = 'stroke="#1d2733" stroke-opacity="0.35" stroke-width="1" vector-
 // opz.cerniere: "sx" o "dx"
 // opz.ribalta: true/false
 // opz.maniglia: "sx", "dx", "centrale-sx", "centrale-dx" oppure null
+// opz.manigliaBordo: x del bordo visibile della propria anta alla battuta.
+// Nelle ante affiancate il rettangolo dell'anta si sovrappone di 10-20 mm
+// all'anta adiacente: centrare la maniglia su x0 la spostava sul montante
+// vicino. Il bordo visibile tiene la maniglia sul montante della propria anta.
 // opz.hy: altezza (dall'alto dell'anta) a cui mettere la maniglia; se manca va a meta'
 function disegnaAnta(x0, y0, aw, ah, opz, spessoreAnta, coloreProfilo) {
   const S = 64 + (spessoreAnta || 0), FER = 12;
@@ -5778,11 +5813,13 @@ function disegnaAnta(x0, y0, aw, ah, opz, spessoreAnta, coloreProfilo) {
   s += '<rect x="' + cx + '" y="' + (y0 + 70) + '" width="' + cw + '" height="' + ch + '" rx="4" fill="#e6e9ed" ' + LINEA + '/>';
   s += '<rect x="' + cx + '" y="' + (y0 + ah - 70 - ch) + '" width="' + cw + '" height="' + ch + '" rx="4" fill="#e6e9ed" ' + LINEA + '/>';
 
-  // Maniglia
+  // Maniglia: centrata sul montante visibile della propria anta, vicino
+  // alla battuta, mai sul montante dell'anta adiacente (v160).
   if (opz.maniglia) {
-    let hx = x0 + S / 2;
+    const bordoManiglia = (typeof opz.manigliaBordo === "number") ? opz.manigliaBordo : null;
+    let hx = (bordoManiglia !== null ? bordoManiglia : x0) + S / 2;
     if (opz.maniglia === "dx") {
-      hx = x0 + aw - S / 2;
+      hx = (bordoManiglia !== null ? bordoManiglia : x0 + aw) - S / 2;
     } else if (opz.maniglia === "centrale-sx") {
       hx = x0 + S + 26;
     } else if (opz.maniglia === "centrale-dx") {
@@ -5791,8 +5828,9 @@ function disegnaAnta(x0, y0, aw, ah, opz, spessoreAnta, coloreProfilo) {
 
     const hy = (typeof opz.hy === "number") ? opz.hy : y0 + ah / 2;
 
-    s += '<rect x="' + (hx - 11) + '" y="' + (hy - 100) + '" width="22" height="200" rx="11" fill="#f4f5f7" ' + LINEA + '/>';
-    s += '<rect x="' + (hx - 6) + '" y="' + (hy - 70) + '" width="12" height="165" rx="6" fill="#c5cbd2" ' + LINEA + '/>';
+    const colManiglia = opz.coloreManiglia || coloreManigliaSvg(typeof manigliaScelta === "function" ? manigliaScelta() : null);
+    s += '<rect class="maniglia-anta-v161" data-maniglia-lato="' + opz.maniglia + '" data-maniglia-x="' + hx + '" data-maniglia-colore="' + colManiglia.nome + '" x="' + (hx - 11) + '" y="' + (hy - 100) + '" width="22" height="200" rx="11" fill="' + colManiglia.base + '" ' + LINEA + '/>';
+    s += '<rect class="leva-maniglia-v161" x="' + (hx - 6) + '" y="' + (hy - 70) + '" width="12" height="165" rx="6" fill="' + colManiglia.leva + '" ' + LINEA + '/>';
   }
 
   return s;
@@ -6223,7 +6261,7 @@ function disegnaFinestra(W, H, ante, apertureDx, porta, icone, compatto, spessor
   } else if (ante === 1) {
 
     s += disegnaAnta(x0, y0, W - 2 * x0, ah,
-      { cerniere: "sx", ribalta: ribaltaAttiva, maniglia: vista === "esterno" ? null : "dx", hy: hy }, spAnta, coloreVistaV147);
+      { cerniere: "sx", ribalta: ribaltaAttiva, maniglia: vista === "esterno" ? null : "dx", manigliaBordo: x0 + (W - 2 * x0), hy: hy }, spAnta, coloreVistaV147);
 
   } else if (ante === 2) {
 
@@ -6233,8 +6271,10 @@ function disegnaFinestra(W, H, ante, apertureDx, porta, icone, compatto, spessor
     s += disegnaAnta(x0, y0, meta, ah,
       { cerniere: "sx", ribalta: false, maniglia: null }, spAnta, coloreVistaV147);
 
+    // Bordo visibile dell'anta principale: il centro, non centro-10
+    // (sovrapposizione sull'anta secondaria).
     s += disegnaAnta(centro - 10, y0, meta, ah,
-      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: vista === "esterno" ? null : "sx", hy: hy }, spAnta, coloreVistaV147);
+      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: vista === "esterno" ? null : "sx", manigliaBordo: centro, hy: hy }, spAnta, coloreVistaV147);
 
   } else if (ante === 3) {
 
@@ -6244,13 +6284,17 @@ function disegnaFinestra(W, H, ante, apertureDx, porta, icone, compatto, spessor
     s += disegnaAnta(x0, y0, luce, ah,
       { cerniere: "sx", ribalta: false, maniglia: null }, spAnta, coloreVistaV147);
 
-    // anta centrale: cerniere a destra, maniglia sul lato sinistro, anta-ribalta
+    // anta centrale: cerniere a destra, maniglia sul lato sinistro, anta-ribalta.
+    // Bordo visibile alla battuta con l'anta sinistra: x0+luce, non il
+    // rettangolo sovrapposto che parte 10 mm prima.
     s += disegnaAnta(x0 + luce - 10, y0, luce + 20, ah,
-      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: vista === "esterno" ? null : "sx", hy: hy }, spAnta, coloreVistaV147);
+      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: vista === "esterno" ? null : "sx", manigliaBordo: x0 + luce, hy: hy }, spAnta, coloreVistaV147);
 
-    // anta destra: cerniere a destra, maniglia sul lato sinistro, anta-ribalta
+    // anta destra (singola): cerniere a destra, maniglia sul lato sinistro,
+    // anta-ribalta. Bordo visibile: x0+2*luce; il rettangolo parte 20 mm
+    // prima, sopra il montante dell'anta centrale, e li' finiva la maniglia.
     s += disegnaAnta(x0 + 2 * luce - 20, y0, luce + 20, ah,
-      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: vista === "esterno" ? null : "sx", hy: hy }, spAnta, coloreVistaV147);
+      { cerniere: "dx", ribalta: ribaltaAttiva, maniglia: vista === "esterno" ? null : "sx", manigliaBordo: x0 + 2 * luce, hy: hy }, spAnta, coloreVistaV147);
   }
 
   // Soglia (solo porte finestre)
@@ -10992,11 +11036,11 @@ function schedaCatalogo(p,tipo){
       q.disabled=!check.checked;b.disabled=!check.checked;
       q.value=check.checked?Math.max(1,Number(p.quantita_predefinita)||1):0;
     });
-    b.addEventListener("click",function(){ if(check.checked)aggiungiVoce(tipo,p,Math.max(1,Number(q.value)||1)); });
+    b.addEventListener("click",function(){ if(check.checked)aggiungiVoce(tipo,p,Math.max(1,Number(q.value)||1),b); });
   }else{
     b.disabled=prezzo===null;b.textContent=prezzo===null?"Prezzo da confermare":"Aggiungi al preventivo";
     b.title=prezzo===null?"Melgari deve ancora confermare questo prezzo":"";
-    b.addEventListener("click",function(){ aggiungiVoce(tipo,p,Math.max(1,Number(q.value)||1)); });
+    b.addEventListener("click",function(){ aggiungiVoce(tipo,p,Math.max(1,Number(q.value)||1),b); });
   }
   riga.appendChild(lab);riga.appendChild(b);d.appendChild(riga);return d;
 }
@@ -11025,12 +11069,30 @@ function disegnaCataloghi(){
   if(cb){cb.innerHTML=""; if(!catalogoAltro.length)cb.innerHTML="<p class='nota'>Nessun prodotto aggiuntivo disponibile al momento.</p>";
     else{const g=document.createElement("div");g.className="griglia-prodotti";catalogoAltro.forEach(function(p){g.appendChild(schedaCatalogo(p,"altro"));});cb.appendChild(g);}}
 }
-function aggiungiVoce(tipo,p,quantita){
+
+/* v162: feedback immediato aggiunta materiali/accessori */
+let annullaMaterialiV162=null,timerToastMaterialiV162=null;
+function conteggioMaterialiV162(){return tutteVociAccessori().reduce(function(a,v){return a+(Number(v.quantita)||0);},0);}
+function aggiornaBadgeMaterialiV162(){const b=document.querySelector('#bottoni-categorie button[data-categoria="accessori"]');if(!b)return;let badge=b.querySelector('.badge-materiali-v162');if(!badge){badge=document.createElement('span');badge.className='badge-materiali-v162';const t=b.querySelector('.titolo-categoria');if(t)t.appendChild(badge);else b.appendChild(badge);}const n=conteggioMaterialiV162();badge.hidden=n<=0;badge.textContent=n;badge.title=n+' materiali di montaggio nel preventivo';b.setAttribute('aria-label','Accessori di montaggio'+(n>0?': '+n+' nel preventivo':''));}
+function evidenziaMaterialiV162(el){if(!el)return;el.classList.add('evidenzia-materiali-v162');setTimeout(function(){el.classList.remove('evidenzia-materiali-v162');},2600);}
+function mostraFeedbackMaterialiV162(titolo,dettaglio,annulla){const toast=document.getElementById('toast-materiali-v162');if(!toast)return;document.getElementById('toast-materiali-titolo-v162').textContent=titolo;document.getElementById('toast-materiali-dettaglio-v162').textContent=dettaglio+' Totale preventivo: '+formatoEuro(totaleCantiere())+' IVA esclusa.';annullaMaterialiV162=typeof annulla==='function'?annulla:null;document.getElementById('toast-materiali-annulla-v162').hidden=!annullaMaterialiV162;toast.hidden=false;aggiornaBadgeMaterialiV162();evidenziaMaterialiV162(document.getElementById('totale-preventivo'));clearTimeout(timerToastMaterialiV162);timerToastMaterialiV162=setTimeout(function(){toast.hidden=true;annullaMaterialiV162=null;},14000);}
+document.getElementById('toast-materiali-vedi-v162').addEventListener('click',function(){document.getElementById('toast-materiali-v162').hidden=true;if(typeof applicaCategoria==='function')applicaCategoria('serramenti',false);mostraCantiere();const tot=document.getElementById('totale-preventivo');if(tot){tot.scrollIntoView({behavior:'smooth',block:'center'});evidenziaMaterialiV162(tot);}});
+document.getElementById('toast-materiali-annulla-v162').addEventListener('click',function(){const f=annullaMaterialiV162;annullaMaterialiV162=null;document.getElementById('toast-materiali-v162').hidden=true;if(f)f();});
+function aggiungiVoce(tipo,p,quantita,bottone){
   if(quantita<=0)return; const e=extra(),lista=e[tipo];
   let esistente=lista.find(function(v){return String(v.id)===String(p.id);});
   if(esistente){const norm=normalizzaNastroRotolo(esistente,true);Object.assign(esistente,norm);esistente.quantita=(Number(esistente.quantita)||0)+quantita;}
   else lista.push({id:p.id,codice:p.codice||"",categoria:tipo==="accessori"?categoriaAccessorio(p):"",tipologia:p.tipologia||"",nome:p.nome,immagine_url:p.immagine_url||null,link_prodotto:p.link_prodotto||null,lunghezza_mm:p.lunghezza_mm||null,unita:p.unita||"pz",prezzo:prezzoAccessorio(p),quantita:quantita,metri_rotolo:p.metri_rotolo||null});
-  salvaCantiere(); mostraCantiere(); messaggioUtente("Aggiunto al preventivo: "+p.nome);
+  const voce=lista.find(function(v){return String(v.id)===String(p.id);});
+  salvaCantiere(); mostraCantiere();
+  if(bottone){const testoOriginale=bottone.dataset.testoOriginaleV162||bottone.textContent;bottone.dataset.testoOriginaleV162=testoOriginale;bottone.disabled=true;bottone.classList.add('aggiunto-v162');bottone.textContent='✓ Aggiunto · in preventivo '+(voce?voce.quantita:quantita)+' '+(p.unita||'pz');setTimeout(function(){if(document.body.contains(bottone)){bottone.disabled=false;bottone.classList.remove('aggiunto-v162');bottone.textContent='Aggiungi ancora';}},2800);}
+  mostraFeedbackMaterialiV162('✓ Materiale aggiunto al preventivo',p.nome+' × '+quantita+' '+(p.unita||'pz')+'.',function(){
+    const listaAnnulla=extra()[tipo],pos=listaAnnulla.findIndex(function(v){return String(v.id)===String(p.id);});
+    if(pos>=0){listaAnnulla[pos].quantita=(Number(listaAnnulla[pos].quantita)||0)-quantita;if(listaAnnulla[pos].quantita<=0)listaAnnulla.splice(pos,1);}
+    salvaCantiere();mostraCantiere();aggiornaBadgeMaterialiV162();
+    if(bottone&&document.body.contains(bottone)){bottone.disabled=false;bottone.classList.remove('aggiunto-v162');bottone.textContent=bottone.dataset.testoOriginaleV162||'Aggiungi al preventivo';}
+    mostraFeedbackMaterialiV162('Aggiunta annullata',p.nome+' rimosso dal preventivo.',null);
+  });
 }
 function righeVoci(titolo,lista,tipo){
   if(!lista.length)return "";
@@ -11315,6 +11377,7 @@ function collegaKit(){
   });});
   document.querySelectorAll("[data-kit-accetta]").forEach(function(b){if(b.dataset.collegato)return;b.dataset.collegato="1";b.addEventListener("click",function(){
     const i=Number(b.dataset.kitAccetta),f=cantiere[i]; if(!f)return;
+    const kitPrecedenteV162=JSON.parse(JSON.stringify(f.kitAccessoriAccettato||[]));
     const base=kitSuggerito(f);
     document.querySelectorAll("[data-kit-i='"+i+"']").forEach(function(inp){
       const check=document.querySelector("[data-kit-scelto-i='"+i+"'][data-kit-scelto-j='"+inp.dataset.kitJ+"']");
@@ -11324,9 +11387,19 @@ function collegaKit(){
     salvaCantiere(); mostraCantiere();
     if(accessoriTargetIndex===i)renderEditorAccessori(true);
     if(document.getElementById("pagina-riepilogo").style.display!=="none")disegnaRiepilogo();
-    messaggioUtente(f.kitAccessoriAccettato.length?("Accessori aggiornati per "+(f.nome||"questo serramento")+"."):"Nessun prodotto selezionato per "+(f.nome||"questo serramento")+"."); });});
+    const scelteV162=f.kitAccessoriAccettato||[];
+    const dettaglioV162=scelteV162.length?scelteV162.map(function(v){return v.nome+" × "+v.quantita;}).join(" · ")+". Materiali per questo serramento: "+formatoEuro(totaleAccessoriFinestra(f))+".":"Nessun materiale selezionato per questo serramento.";
+    if(accessoriTargetIndex===i)evidenziaMaterialiV162(document.querySelector('#editor-accessori-serramento .mini-riepilogo-accessori'));
+    evidenziaMaterialiV162(document.getElementById('accessori-serramento-'+i));
+    mostraFeedbackMaterialiV162(scelteV162.length?'✓ Materiali aggiunti al preventivo':'Materiali aggiornati',dettaglioV162,function(){
+      f.kitAccessoriAccettato=kitPrecedenteV162;salvaCantiere();mostraCantiere();
+      if(accessoriTargetIndex===i)renderEditorAccessori(true);
+      if(document.getElementById("pagina-riepilogo").style.display!=="none")disegnaRiepilogo();
+      aggiornaBadgeMaterialiV162();mostraFeedbackMaterialiV162('Modifica materiali annullata','Ripristinata la selezione precedente.',null);
+    }); });});
 }
 function aggiornaExtraUI(){
+  aggiornaBadgeMaterialiV162();
   const blocco=document.getElementById("blocco-posa-extra");
   if(blocco){blocco.innerHTML=bloccoPosaHtml();collegaExtra(blocco);}
   // kit sotto ogni scheda serramento
