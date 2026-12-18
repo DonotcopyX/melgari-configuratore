@@ -994,7 +994,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=179" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=180" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1619,7 +1619,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
 <div id="toast-materiali-v162" class="toast-materiali-v162" role="status" aria-live="polite" hidden><div class="testo-toast-v162"><b id="toast-materiali-titolo-v162"></b><span id="toast-materiali-dettaglio-v162"></span></div><div class="azioni-toast-v162"><button type="button" id="toast-materiali-vedi-v162">Vedi preventivo</button><button type="button" id="toast-materiali-annulla-v162" class="annulla-v162">Annulla</button><button type="button" id="toast-materiali-chiudi-v163" class="chiudi-toast-v163" aria-label="Chiudi avviso">×</button></div></div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=179" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=180" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -11443,7 +11443,7 @@ function bloccoPosaHtml(){
   const dis=vuoto?" disabled aria-disabled='true'":"";
   let h="<div class='blocco-extra'><span class='etichetta-sezione-v116 etichetta-posa'>Posa e normativa</span><h3 style='margin-top:0'>Posa</h3>";
   if(vuoto){
-    h+="<div class='avviso-vuoto-v139' role='note'><b>Preventivo ancora vuoto.</b> Qui sotto vedi già le scelte di posa e i materiali di montaggio, ma sono <b>disabilitati</b>: aggiungi almeno un serramento al preventivo e si attivano subito. Nessun costo di posa o materiale è incluso nel totale finché il preventivo è vuoto.</div>";
+    h+="<div class='avviso-vuoto-v139' role='note'><b>Preventivo ancora vuoto.</b> Qui sotto vedi già le scelte di posa, ma sono <b>disabilitati</b>: aggiungi almeno un serramento al preventivo e si attivano subito. Nessun costo di posa o materiale è incluso nel totale finché il preventivo è vuoto.</div>";
   }
   h+="<div class='scelte-posa'>";
   h+="<div class='scelta-posa scelta-posa-cliente-v84"+(e.posaScelta==="autogestione"?" attiva":"")+(vuoto?" disabilitata-v139":"")+"'>"+
@@ -11471,28 +11471,6 @@ function bloccoPosaHtml(){
     h+="<div class='riga-extra'><span><b>Totale posa Melgari</b></span><b>"+formatoEuro(totalePosa())+"</b></div></div>";
   }
   h+=righeVoci("Altro",e.altro,"altro");
-  const vociSerramentiV178=raggruppaVoci(cantiere.reduce(function(a,f){return a.concat(f.kitAccessoriAccettato||[]);},[]));
-  const vociGeneraliV178=raggruppaVoci(e.accessori||[]);
-  const qtaSerramentiV178=vociSerramentiV178.reduce(function(a,v){return a+(Number(v.quantita)||0);},0);
-  const qtaGeneraliV178=vociGeneraliV178.reduce(function(a,v){return a+(Number(v.quantita)||0);},0);
-  const totaleSerramentiV178=totaleKit(),totaleGeneraliV178=totaleVoci(e.accessori);
-  if(qtaSerramentiV178+qtaGeneraliV178>0){
-    h+="<div class='materiali-posa-rimando-v175'><span class='etichetta-sezione-v116' style='background:#fdf3e0;color:#8a5a00'>Materiali di posa</span><h3>Accessori di montaggio</h3>"+
-      "<p><b>Materiali selezionati: "+formatoEuro(totaleSerramentiV178+totaleGeneraliV178)+".</b> "+
-      (qtaSerramentiV178>0?"Sui serramenti: <b>"+qtaSerramentiV178+" pz · "+formatoEuro(totaleSerramentiV178)+"</b>. ":"")+
-      (qtaGeneraliV178>0?"Generali di fine progetto: <b>"+qtaGeneraliV178+" pz · "+formatoEuro(totaleGeneraliV178)+"</b>. ":"")+
-      "Elenco completo e quantità sono sincronizzati nelle card dei serramenti e nel riepilogo raggruppato; ogni materiale è incluso <b>una sola volta</b> nel totale preventivo.</p>"+
-      "<div class='gruppi-materiali-v139'><span>Sigillatura</span><span>Fissaggio</span></div>"+
-      "<button type='button' class='btn-secondario-pagina' data-vai-accessori='1' style='width:auto;padding:11px 18px'>Vedi/modifica accessori →</button></div>";
-  }else{
-    h+="<div class='materiali-vuoto-v139'><span class='etichetta-sezione-v116' style='background:#fdf3e0;color:#8a5a00'>Materiali di posa</span>"+
-      "<h3>Accessori di montaggio</h3>"+
-      "<p class='nota' style='margin:0'>"+(vuoto?"Schiuma, nastri, siliconi, adesivo MS e viti turbo: li sceglierai per ogni serramento, con quantità suggerite su perimetro e fissaggi. <b>Prima aggiungi un serramento</b>: senza misure non possiamo suggerire quantità sensate.":"Nessun prodotto selezionato. Scegli i materiali per ogni serramento: quantità suggerite su perimetro e fissaggi, nessun prodotto preselezionato.")+"</p>"+
-      "<div class='gruppi-materiali-v139'><span>Sigillatura</span><span>Fissaggio</span></div>"+
-      (vuoto?"<button type='button' class='btn-secondario-pagina' disabled aria-disabled='true' style='width:auto;padding:11px 18px'>Accessori di montaggio → (dopo il primo serramento)</button>"
-             :"<button type='button' class='btn-secondario-pagina' data-vai-accessori='1' style='width:auto;padding:11px 18px'>Accessori di montaggio →</button>")+
-      "</div>";
-  }
   return h+"</div>";
 }
 function collegaExtra(cont){
@@ -12658,13 +12636,13 @@ function datiEditorCofidisV166(){
   finanziamento:{importo:c.importo,limite_massimo:5000,differenza_non_finanziata:c.differenza,mesi:c.durata,durata:c.durata+" mesi",rata_indicativa:c.rata,totale_rate_indicativo:c.totaleRate,data:new Date().toISOString().slice(0,10)}};
 }
 $("btn-compila-cofidis-v166").addEventListener("click",function(){
- var payload=datiEditorCofidisV166(),chiave="melgari-cofidis-editor-v179",salvato=false;
+ var payload=datiEditorCofidisV166(),chiave="melgari-cofidis-editor-v180",salvato=false;
  try{localStorage.setItem(chiave,JSON.stringify(payload));salvato=true;}catch(e){}
- var url="cofidis-editor.html?v=179";
+ var url="cofidis-editor.html?v=180";
  var win=null;
  try{win=window.open(url,"_blank");}catch(e){}
  if(win){try{win.opener=null;}catch(e){}try{win.focus();}catch(e){}}
- if(win){$("cofidis-stato-v165").textContent="Editor modulo Cofidis aperto in una nuova scheda. Preventivo, cliente, importo e durata sono passati solo tramite memoria locale del browser, senza dati nell’URL. Controlla tutti i campi: potrai inviare il PDF a Melgari oppure scaricarlo.";}else{$("cofidis-stato-v165").innerHTML="La nuova scheda non si è aperta. <a href=\"cofidis-editor.html?v=179\" target=\"_blank\" rel=\"noopener noreferrer\">Apri editor modulo Cofidis</a>. I dati restano solo nella memoria locale di questo dispositivo e non sono nell’URL.";}
+ if(win){$("cofidis-stato-v165").textContent="Editor modulo Cofidis aperto in una nuova scheda. Preventivo, cliente, importo e durata sono passati solo tramite memoria locale del browser, senza dati nell’URL. Controlla tutti i campi: potrai inviare il PDF a Melgari oppure scaricarlo.";}else{$("cofidis-stato-v165").innerHTML="La nuova scheda non si è aperta. <a href=\"cofidis-editor.html?v=180\" target=\"_blank\" rel=\"noopener noreferrer\">Apri editor modulo Cofidis</a>. I dati restano solo nella memoria locale di questo dispositivo e non sono nell’URL.";}
 });
 window.aggiornaPagamentoV165=aggiorna;
 window.apriPagamentoV165=apri;
