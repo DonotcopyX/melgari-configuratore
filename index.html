@@ -973,7 +973,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=171" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=172" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1512,7 +1512,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p id="cofidis-dettaglio-v165" aria-live="polite"></p>
     <div class="pagamento-avviso-v165"><b>Attenzione:</b> simulazione non vincolante. Approvazione, TAN, TAEG, spese, importo totale dovuto e condizioni definitive devono essere confermati da Cofidis prima della firma. Non avviare produzione prima dell’approvazione definitiva e delle condizioni di liquidazione chiarite.</div>
     <h4>Documenti normalmente richiesti</h4>
-    <ul><li>Documento di identità fronte/retro e codice fiscale / tessera sanitaria.</li><li>Documento di reddito, salvo deroga applicabile.</li><li>Preventivo, commissione o buono d’ordine Melgari.</li><li>IBAN intestato o cointestato al richiedente per addebito rate.</li><li>Eventuali documenti aggiuntivi richiesti da Cofidis.</li></ul>
+    <ul><li>Documento di identità fronte e retro.</li><li>Codice fiscale / tessera sanitaria.</li><li>Preventivo, commissione o buono d’ordine Melgari.</li><li>IBAN intestato o cointestato al richiedente per addebito rate.</li><li>Eventuali documenti aggiuntivi richiesti da Cofidis.</li></ul><p>Potrai caricare i documenti direttamente nel modulo Cofidis, in PDF o foto.</p>
     <button type="button" id="btn-richiesta-cofidis-v165" style="padding:13px 18px;border:0;border-radius:10px;background:#123c2b;color:#fff;font-weight:850;cursor:pointer">Prepara richiesta assistita Cofidis</button>
     <p class="pagamento-nota-v165">La richiesta viene preparata qui, nel configuratore: non si apre Outlook e nessun dato viene inviato automaticamente.</p>
     <div id="cofidis-conferma-v167" class="cofidis-conferma-v167" hidden tabindex="-1" aria-live="polite">
@@ -1586,7 +1586,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
 <div id="toast-materiali-v162" class="toast-materiali-v162" role="status" aria-live="polite" hidden><div class="testo-toast-v162"><b id="toast-materiali-titolo-v162"></b><span id="toast-materiali-dettaglio-v162"></span></div><div class="azioni-toast-v162"><button type="button" id="toast-materiali-vedi-v162">Vedi preventivo</button><button type="button" id="toast-materiali-annulla-v162" class="annulla-v162">Annulla</button><button type="button" id="toast-materiali-chiudi-v163" class="chiudi-toast-v163" aria-label="Chiudi avviso">×</button></div></div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=171" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=172" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -12274,8 +12274,8 @@ function testoRichiestaCofidisV167(r){
  "Rata simulata: circa "+euro(r.finanziamento.rata_indicativa)+" / mese",
  "Totale rate indicativo: "+euro(r.finanziamento.totale_rate_indicativo),"",
  "Documenti normalmente richiesti:",
- "- Documento di identità fronte/retro e codice fiscale / tessera sanitaria.",
- "- Documento di reddito, salvo deroga applicabile.",
+ "- Documento di identità fronte e retro.",
+ "- Codice fiscale / tessera sanitaria.",
  "- Preventivo, commissione o buono d’ordine Melgari.",
  "- IBAN intestato o cointestato al richiedente per addebito rate.",
  "- Eventuali documenti aggiuntivi richiesti da Cofidis.","",
@@ -12322,7 +12322,7 @@ function preparaRichiestaCofidisV167(){
  richiestaCofidisV167=Object.assign({},payload,{
    tipo:"richiesta_assistita_cofidis",
    stato:"preparata_non_inviata",
-   documenti:["Documento di identità fronte/retro e codice fiscale / tessera sanitaria","Documento di reddito, salvo deroga applicabile","Preventivo, commissione o buono d’ordine Melgari","IBAN intestato o cointestato al richiedente","Eventuali documenti aggiuntivi richiesti da Cofidis"],
+   documenti:["Documento di identità fronte e retro","Codice fiscale / tessera sanitaria","Preventivo, commissione o buono d’ordine Melgari","IBAN intestato o cointestato al richiedente","Eventuali documenti aggiuntivi richiesti da Cofidis"],
    avviso:"Simulazione non vincolante: approvazione, TAN, TAEG, spese e condizioni definitive da confermare Cofidis. Nessuna pratica avviata automaticamente."
  });
  var r=richiestaCofidisV167,campi=[
@@ -12371,13 +12371,13 @@ function datiEditorCofidisV166(){
   finanziamento:{importo:c.importo,limite_massimo:5000,differenza_non_finanziata:c.differenza,mesi:c.durata,durata:c.durata+" mesi",rata_indicativa:c.rata,totale_rate_indicativo:c.totaleRate,data:new Date().toISOString().slice(0,10)}};
 }
 $("btn-compila-cofidis-v166").addEventListener("click",function(){
- var payload=datiEditorCofidisV166(),chiave="melgari-cofidis-editor-v171",salvato=false;
+ var payload=datiEditorCofidisV166(),chiave="melgari-cofidis-editor-v172",salvato=false;
  try{localStorage.setItem(chiave,JSON.stringify(payload));salvato=true;}catch(e){}
- var url="cofidis-editor.html?v=171";
+ var url="cofidis-editor.html?v=172";
  var win=null;
  try{win=window.open(url,"_blank");}catch(e){}
  if(win){try{win.opener=null;}catch(e){}try{win.focus();}catch(e){}}
- if(win){$("cofidis-stato-v165").textContent="Editor modulo Cofidis aperto in una nuova scheda. Preventivo, cliente, importo e durata sono passati solo tramite memoria locale del browser, senza dati nell’URL. Controlla tutti i campi: potrai inviare il PDF a Melgari oppure scaricarlo.";}else{$("cofidis-stato-v165").innerHTML="La nuova scheda non si è aperta. <a href=\"cofidis-editor.html?v=171\" target=\"_blank\" rel=\"noopener noreferrer\">Apri editor modulo Cofidis</a>. I dati restano solo nella memoria locale di questo dispositivo e non sono nell’URL.";}
+ if(win){$("cofidis-stato-v165").textContent="Editor modulo Cofidis aperto in una nuova scheda. Preventivo, cliente, importo e durata sono passati solo tramite memoria locale del browser, senza dati nell’URL. Controlla tutti i campi: potrai inviare il PDF a Melgari oppure scaricarlo.";}else{$("cofidis-stato-v165").innerHTML="La nuova scheda non si è aperta. <a href=\"cofidis-editor.html?v=172\" target=\"_blank\" rel=\"noopener noreferrer\">Apri editor modulo Cofidis</a>. I dati restano solo nella memoria locale di questo dispositivo e non sono nell’URL.";}
 });
 window.aggiornaPagamentoV165=aggiorna;
 window.apriPagamentoV165=apri;
