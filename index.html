@@ -973,7 +973,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=170" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=171" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1487,7 +1487,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <div class="pagamento-grid-v165">
     <label class="pagamento-card-v165"><input type="radio" name="modalita-pagamento-v165" value="acconto" checked><h3>Acconto 50%</h3><div class="pagamento-importo-v165" id="pagamento-acconto-v165">€ 0,00</div><p>Acconto all’ordine. Saldo <b id="pagamento-saldo-v165">€ 0,00</b> prima della posa o secondo accordi scritti.</p></label>
     <label class="pagamento-card-v165"><input type="radio" name="modalita-pagamento-v165" value="anticipato"><h3>Anticipato intero</h3><div class="pagamento-importo-v165" id="pagamento-anticipato-v165">€ 0,00</div><p>Pagamento completo anticipato con sconto <b id="pagamento-sconto-anticipato-label-v165">2%</b> configurabile in Admin. Risparmi <b id="pagamento-risparmio-v165">€ 0,00</b>.</p></label>
-    <label class="pagamento-card-v165"><input type="radio" name="modalita-pagamento-v165" value="cofidis"><h3>Finanziamento Cofidis</h3><div class="pagamento-importo-v165" id="pagamento-cofidis-importo-v165">€ 0,00</div><p>Importo da finanziare indicativo. Pratica assistita Melgari, soggetta ad approvazione Cofidis.</p></label>
+    <label class="pagamento-card-v165"><input type="radio" name="modalita-pagamento-v165" value="cofidis"><h3>Finanziamento Cofidis — fino a € 5.000</h3><div class="pagamento-importo-v165" id="pagamento-cofidis-importo-v165">€ 0,00</div><p><b>Melgari finanzia fino a un importo di € 5.000.</b> Se il preventivo supera € 5.000, la differenza di <b id="pagamento-cofidis-differenza-v171">€ 0,00</b> va versata come acconto o saldo secondo gli accordi con Melgari. Pratica assistita, soggetta ad approvazione Cofidis.</p></label>
   </div>
 
   <div id="pagamento-metodi-standard-v165">
@@ -1502,10 +1502,10 @@ body.modalita-privato .solo-privato-v126{display:block}
   <div id="pagamento-cofidis-v165" class="pagamento-cofidis-v165" hidden>
     <span class="pagamento-badge-v165">Simulazione indicativa</span>
     <h3>Finanziamento Cofidis — richiesta assistita</h3>
-    <p>Esempi forniti per <b>€ 5.000</b>: 12 mesi × € 440, 24 mesi × € 232, 36 mesi × € 162. Per altri importi la rata qui sotto è calcolata in proporzione, solo per orientamento.</p>
+    <p><b>Melgari finanzia fino a un importo massimo di € 5.000.</b> Se il totale del preventivo è superiore, l’importo finanziato resta al massimo € 5.000 e la differenza va versata come acconto o saldo secondo gli accordi con Melgari.</p><p>Esempi forniti per <b>€ 5.000</b>: 12 mesi × € 440, 24 mesi × € 232, 36 mesi × € 162. Per altri importi la rata qui sotto è calcolata in proporzione, solo per orientamento.</p>
     <div class="pagamento-esempi-v165"><div><b>€ 5.000</b><br>12 × € 440</div><div><b>€ 5.000</b><br>24 × € 232</div><div><b>€ 5.000</b><br>36 × € 162</div></div>
     <div class="pagamento-cofidis-controlli-v165">
-      <label>Importo da finanziare (€)<input id="cofidis-importo-v165" type="number" min="250" step="50" inputmode="decimal"></label>
+      <label>Importo da finanziare (€, massimo € 5.000)<input id="cofidis-importo-v165" type="number" min="250" max="5000" step="50" inputmode="decimal"></label>
       <label>Durata<select id="cofidis-durata-v165"><option value="12">12 mesi</option><option value="24" selected>24 mesi</option><option value="36">36 mesi</option></select></label>
     </div>
     <div class="pagamento-rata-v165" id="cofidis-rata-v165">€ 0,00 / mese</div>
@@ -1586,7 +1586,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
 <div id="toast-materiali-v162" class="toast-materiali-v162" role="status" aria-live="polite" hidden><div class="testo-toast-v162"><b id="toast-materiali-titolo-v162"></b><span id="toast-materiali-dettaglio-v162"></span></div><div class="azioni-toast-v162"><button type="button" id="toast-materiali-vedi-v162">Vedi preventivo</button><button type="button" id="toast-materiali-annulla-v162" class="annulla-v162">Annulla</button><button type="button" id="toast-materiali-chiudi-v163" class="chiudi-toast-v163" aria-label="Chiudi avviso">×</button></div></div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=170" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=171" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -12196,13 +12196,15 @@ function modalita(){var e=document.querySelector('input[name="modalita-pagamento
 function importoScelto(d){return modalita()==="anticipato"?d.anticipato:(modalita()==="cofidis"?d.totale:d.acconto);}
 function aggiornaCofidis(d){
  var input=$("cofidis-importo-v165"),durata=Number($("cofidis-durata-v165").value)||24;
- if(!input.dataset.toccato||document.activeElement!==input&&Number(input.value)<=0)input.value=String(Math.round(d.totale));
- var importo=Math.max(0,Number(String(input.value).replace(",","."))||0);
+ if(!input.dataset.toccato||document.activeElement!==input&&Number(input.value)<=0)input.value=String(Math.round(Math.min(d.totale,5000)));
+ var importo=Math.min(5000,Math.max(0,Number(String(input.value).replace(",","."))||0));
+ if(Number(String(input.value).replace(",","."))>5000)input.value="5000";
+ var differenza=round(Math.max(0,d.totale-importo));
  var rataBase=esempiCofidis[durata]||232;
  var rata=round(importo/5000*rataBase),totaleRate=round(rata*durata),costo=round(totaleRate-importo);
  $("cofidis-rata-v165").textContent=euro(rata)+" / mese";
- $("cofidis-dettaglio-v165").innerHTML="Simulazione proporzionale: <b>"+euro(importo)+"</b> in <b>"+durata+" rate</b> da circa <b>"+euro(rata)+"</b>; totale rate indicativo <b>"+euro(totaleRate)+"</b>, differenza rispetto all’importo finanziato <b>"+euro(costo)+"</b>. TAN/TAEG e spese da confermare Cofidis.";
- return {importo:importo,durata:durata,rata:rata,totaleRate:totaleRate};
+ $("cofidis-dettaglio-v165").innerHTML="Simulazione proporzionale: <b>"+euro(importo)+"</b> in <b>"+durata+" rate</b> da circa <b>"+euro(rata)+"</b>; totale rate indicativo <b>"+euro(totaleRate)+"</b>, differenza rispetto all’importo finanziato <b>"+euro(costo)+"</b>."+(differenza>0?" <b>Differenza non finanziata: "+euro(differenza)+"</b>, da versare come acconto o saldo secondo gli accordi con Melgari.":"")+" TAN/TAEG e spese da confermare Cofidis.";
+ return {importo:importo,durata:durata,rata:rata,totaleRate:totaleRate,differenza:differenza,limite:5000};
 }
 function aggiorna(){
  var d=dati(),mode=modalita(),scelto=importoScelto(d);
@@ -12218,7 +12220,8 @@ function aggiorna(){
  $("pagamento-anticipato-v165").textContent=euro(d.anticipato);
  $("pagamento-sconto-anticipato-label-v165").textContent=String(d.percAnt).replace(".",",")+"%";
  $("pagamento-risparmio-v165").textContent=euro(d.risparmio);
- $("pagamento-cofidis-importo-v165").textContent=euro(d.totale);
+ $("pagamento-cofidis-importo-v165").textContent=euro(Math.min(d.totale,5000));
+ $("pagamento-cofidis-differenza-v171").textContent=euro(Math.max(0,d.totale-5000));
  $("pagamento-iban-v165").textContent=iban();
  $("pagamento-causale-v165").textContent=(mode==="anticipato"?"Pagamento anticipato ":"Acconto 50% ")+nomePreventivo();
  $("pagamento-bonifico-importo-v165").textContent=euro(scelto);
@@ -12265,7 +12268,8 @@ function testoRichiestaCofidisV167(r){
  "Telefono: "+(r.cliente.telefono||"da compilare"),
  "Indirizzo: "+(r.cliente.indirizzo||"da compilare"),"",
  "Totale preventivo IVA inclusa/stimata: "+euro(r.preventivo.totale),
- "Importo indicativo da finanziare: "+euro(r.finanziamento.importo),
+ "Importo indicativo da finanziare (massimo € 5.000): "+euro(r.finanziamento.importo),
+ "Differenza non finanziata da versare come acconto/saldo secondo accordi: "+euro(r.finanziamento.differenza_non_finanziata||0),
  "Durata indicativa: "+r.finanziamento.durata,
  "Rata simulata: circa "+euro(r.finanziamento.rata_indicativa)+" / mese",
  "Totale rate indicativo: "+euro(r.finanziamento.totale_rate_indicativo),"",
@@ -12324,7 +12328,7 @@ function preparaRichiestaCofidisV167(){
  var r=richiestaCofidisV167,campi=[
    ["Preventivo",r.preventivo.nome],["Cliente",r.cliente.nome_completo||"Da compilare"],
    ["Email",r.cliente.email||"Da compilare"],["Telefono",r.cliente.telefono||"Da compilare"],
-   ["Totale preventivo",euro(r.preventivo.totale)],["Da finanziare",euro(r.finanziamento.importo)],
+   ["Totale preventivo",euro(r.preventivo.totale)],["Da finanziare (max € 5.000)",euro(r.finanziamento.importo)],["Differenza acconto/saldo",euro(r.finanziamento.differenza_non_finanziata||0)],
    ["Durata",r.finanziamento.durata],["Rata simulata","circa "+euro(r.finanziamento.rata_indicativa)+" / mese"],
    ["Totale rate indicativo",euro(r.finanziamento.totale_rate_indicativo)],["Stato","Preparata · non inviata"]
  ];
@@ -12361,19 +12365,19 @@ function datiEditorCofidisV166(){
  var cognome=parti.length>1?parti[parti.length-1]:"";
  var email=String(p.cliente_email||"").trim();
  try{if(!email&&typeof utenteCorrente!=="undefined"&&utenteCorrente)email=String(utenteCorrente.email||"");}catch(e){}
- return {versione:170,creato:new Date().toISOString(),
+ return {versione:171,creato:new Date().toISOString(),
   preventivo:{nome:nomePreventivo(),totale:d.totale,imponibile:d.imponibile,listino:d.sc.listino},
   cliente:{nome:nome,cognome:cognome,nome_completo:clienteCompleto,email:email,telefono:String(p.cliente_telefono||""),cellulare:String(p.cliente_telefono||""),indirizzo:String(p.cliente_indirizzo||"")},
-  finanziamento:{importo:c.importo,mesi:c.durata,durata:c.durata+" mesi",rata_indicativa:c.rata,totale_rate_indicativo:c.totaleRate,data:new Date().toISOString().slice(0,10)}};
+  finanziamento:{importo:c.importo,limite_massimo:5000,differenza_non_finanziata:c.differenza,mesi:c.durata,durata:c.durata+" mesi",rata_indicativa:c.rata,totale_rate_indicativo:c.totaleRate,data:new Date().toISOString().slice(0,10)}};
 }
 $("btn-compila-cofidis-v166").addEventListener("click",function(){
- var payload=datiEditorCofidisV166(),chiave="melgari-cofidis-editor-v170",salvato=false;
+ var payload=datiEditorCofidisV166(),chiave="melgari-cofidis-editor-v171",salvato=false;
  try{localStorage.setItem(chiave,JSON.stringify(payload));salvato=true;}catch(e){}
- var url="cofidis-editor.html?v=170";
+ var url="cofidis-editor.html?v=171";
  var win=null;
  try{win=window.open(url,"_blank");}catch(e){}
  if(win){try{win.opener=null;}catch(e){}try{win.focus();}catch(e){}}
- if(win){$("cofidis-stato-v165").textContent="Editor modulo Cofidis aperto in una nuova scheda. Preventivo, cliente, importo e durata sono passati solo tramite memoria locale del browser, senza dati nell’URL. Controlla tutti i campi: potrai inviare il PDF a Melgari oppure scaricarlo.";}else{$("cofidis-stato-v165").innerHTML="La nuova scheda non si è aperta. <a href=\"cofidis-editor.html?v=170\" target=\"_blank\" rel=\"noopener noreferrer\">Apri editor modulo Cofidis</a>. I dati restano solo nella memoria locale di questo dispositivo e non sono nell’URL.";}
+ if(win){$("cofidis-stato-v165").textContent="Editor modulo Cofidis aperto in una nuova scheda. Preventivo, cliente, importo e durata sono passati solo tramite memoria locale del browser, senza dati nell’URL. Controlla tutti i campi: potrai inviare il PDF a Melgari oppure scaricarlo.";}else{$("cofidis-stato-v165").innerHTML="La nuova scheda non si è aperta. <a href=\"cofidis-editor.html?v=171\" target=\"_blank\" rel=\"noopener noreferrer\">Apri editor modulo Cofidis</a>. I dati restano solo nella memoria locale di questo dispositivo e non sono nell’URL.";}
 });
 window.aggiornaPagamentoV165=aggiorna;
 window.apriPagamentoV165=apri;
