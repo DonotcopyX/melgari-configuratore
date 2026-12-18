@@ -35,6 +35,7 @@ button.rosso{background:#c62828;}
 .schede{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:16px;margin:14px 0}
 .scheda{border:1px solid #cfdce8;border-radius:14px;padding:16px;background:#fbfdff;box-shadow:0 2px 8px rgba(0,0,0,.06);min-width:0}
 .scheda.modificata{outline:3px solid #ffb74d}
+.stato-salvataggio-v151{grid-column:1/-1;padding:12px 14px;border-radius:10px;border:1px solid #9fd3ae;background:#eaf8ee;color:#14532d;font-weight:750;line-height:1.45}.stato-salvataggio-v151.non-salvato{border-color:#d6006d;background:#fff200;color:#3b2400}.stato-salvataggio-v151.errore{border-color:#b91c1c;background:#fef2f2;color:#7f1d1d}
 .scheda-testata{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:1px solid #e1eaf2;padding-bottom:12px;margin-bottom:12px}
 .scheda-titolo{font-size:19px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
 .scheda-id{font-size:12px;color:#667;margin-top:3px}
@@ -134,7 +135,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=150" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=152" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -411,6 +412,19 @@ function erroreColonnaVisibilita(error) {
   return /visibilita/i.test(t) && /(column|colonna|schema|cache|PGRST204|42703|does not exist|non esiste|could not find)/i.test(t);
 }
 
+async function aggiornaRigaVerificata(s, id, upd) {
+  // v151: Supabase/PostgREST puo' rispondere senza errore anche se RLS
+  // aggiorna zero righe. Senza .select() l'Admin diceva "Salvato" a vuoto:
+  // i valori restavano solo a schermo e il configuratore continuava a
+  // leggere i vecchi costi posa (o NULL) dal database.
+  const esito = await db.from(s.tabella).update(upd).eq("id", id).select("*");
+  if (esito.error) return esito;
+  if (!esito.data || !esito.data.length) {
+    return { error: { message: "nessuna riga aggiornata nel database (id " + id + "): valori NON salvati. Controlla autorizzazione Admin/RLS su " + s.tabella + " e ripremi Salva." }, data: [] };
+  }
+  return esito;
+}
+
 async function aggiornaRiga(s, id, upd, riga) {
   if (s.id === "vetri" && typeof id === "string" && id.indexOf("nuovo-") === 0) {
     const inserisci = Object.assign({}, upd, { codice: riga ? riga.codice : id.slice(6), attivo: riga ? riga.attivo !== false : true });
@@ -422,26 +436,26 @@ async function aggiornaRiga(s, id, upd, riga) {
     }
     return { error:ins.error || null, avviso:"", nuovoId:ins.data && ins.data.id };
   }
-  const esito = await db.from(s.tabella).update(upd).eq("id", id);
-  if (!esito.error) { return { error: null, avviso: "" }; }
+  const esito = await aggiornaRigaVerificata(s, id, upd);
+  if (!esito.error) { return { error: null, avviso: "", rigaSalvata: esito.data[0] }; }
   if (Object.prototype.hasOwnProperty.call(upd, "tipo_maniglia") && erroreColonnaTipoManiglia(esito.error)) {
     const senzaTipo = Object.assign({}, upd); delete senzaTipo.tipo_maniglia;
-    const riprovaTipo = await db.from(s.tabella).update(senzaTipo).eq("id", id);
-    if (!riprovaTipo.error) return { error: null, avviso: "colonna tipo_maniglia assente: esegui supabase-maniglie-tipo-v109.sql in Supabase. Le altre modifiche sono state salvate, il tipo no." };
+    const riprovaTipo = await aggiornaRigaVerificata(s, id, senzaTipo);
+    if (!riprovaTipo.error) return { error: null, rigaSalvata: riprovaTipo.data[0], avviso: "colonna tipo_maniglia assente: esegui supabase-maniglie-tipo-v109.sql in Supabase. Le altre modifiche sono state salvate, il tipo no." };
     return { error: riprovaTipo.error, avviso: "" };
   }
   if (s.id === "vetri" && /visibilita|descrizione|composizione|dati_tecnici|immagine_url|ordine/i.test(String(esito.error.message||""))) {
     const base = {}; ["nome","prezzo_mq","attivo"].forEach(function(k){ if(k in upd) base[k]=upd[k]; });
-    const riprovaVetri = await db.from("vetri").update(base).eq("id", id);
-    if (!riprovaVetri.error) return { error:null, avviso:"esegui supabase-vetri-v121.sql in Supabase: nome/prezzo/attivo salvati, visibilità/scheda/icona no." };
+    const riprovaVetri = await aggiornaRigaVerificata({tabella:"vetri"}, id, base);
+    if (!riprovaVetri.error) return { error:null, rigaSalvata: riprovaVetri.data[0], avviso:"esegui supabase-vetri-v121.sql in Supabase: nome/prezzo/attivo salvati, visibilità/scheda/icona no." };
     return { error:riprovaVetri.error, avviso:"" };
   }
   if (Object.prototype.hasOwnProperty.call(upd, "visibilita") && erroreColonnaVisibilita(esito.error)) {
     const senzaVisibilita = Object.assign({}, upd);
     delete senzaVisibilita.visibilita;
-    const riprova = await db.from(s.tabella).update(senzaVisibilita).eq("id", id);
+    const riprova = await aggiornaRigaVerificata(s, id, senzaVisibilita);
     if (!riprova.error) {
-      return { error: null, avviso: "colonna visibilita assente: esegui supabase-privato-b2b.sql in Supabase. Le altre modifiche sono state salvate, la scelta Privato/Business no." };
+      return { error: null, rigaSalvata: riprova.data[0], avviso: "colonna visibilita assente: esegui supabase-privato-b2b.sql in Supabase. Le altre modifiche sono state salvate, la scelta Privato/Business no." };
     }
     return { error: riprova.error, avviso: "" };
   }
@@ -930,7 +944,7 @@ async function mostra(s) {
       s.colonne.forEach(function (col) { if (col.t !== "ro") { upd[col.k] = r[col.k]; } });
       const esito = await aggiornaRiga(s, id, upd, r);
       if (esito.error) { errori++; primoErrore = esito.error.message; }
-      else { ok++; modificati.delete(id); if (esito.avviso) { avvisi++; primoErrore = esito.avviso; } }
+      else { ok++; if (esito.rigaSalvata) Object.assign(r, esito.rigaSalvata); modificati.delete(id); if (esito.avviso) { avvisi++; primoErrore = esito.avviso; } }
     }
     if (errori) {
       aggiornaBottoni();
@@ -1198,7 +1212,7 @@ async function mostra(s) {
         if (s.id==="posa") {
           const gruppiPosa={
             sconto_privati_percentuale:["sconti","💶 Sconti sul prezzo di listino","Applicati al totale IVA esclusa, prima dell’IVA. Modifica la percentuale e premi Salva."],
-            prezzo_posa_serramento:["","🔧 Costi posa Melgari (per serramento)","Il cliente li vede in sola lettura, non può modificarli. Se sono tutti vuoti, scegliendo Posa Melgari il totale non cambia: inserisci almeno il costo generico."],
+            prezzo_posa_serramento:["","🔧 Costi posa Melgari (per serramento)","Il cliente li vede in sola lettura, non può modificarli. I valori a schermo valgono solo dopo Salva e conferma verde “Salvato nel database”: finché vedi “Modifiche non salvate”, il configuratore usa ancora i valori precedenti."],
             sconto_costo_beni_percentuale:["","🧾 IVA — beni significativi","Costo beni = listino serramenti meno questa percentuale. Esempio: 60% → costo pari al 40% del listino, ricarico residuo nella prestazione."],
             nota:["","📝 Nota",""],
             id:["","⚙️ Dati tecnici",""]
@@ -1230,6 +1244,8 @@ async function mostra(s) {
             r[col.k] = leggi(col, input[col.k]);
             modificati.add(r.id); scheda.classList.add("modificata");
             aggiornaBottoni();
+            const statoPosa = scheda.querySelector(".stato-salvataggio-v151");
+            if (statoPosa) { statoPosa.className = "stato-salvataggio-v151 non-salvato"; statoPosa.textContent = "⚠ Modifiche non salvate: i valori a schermo non sono ancora nel database. Premi Salva e attendi la conferma verde."; }
             if (titoloCol && col.k===titoloCol.k) titoloBox.firstChild.textContent=r[col.k]||("Riga "+r.id);
             if (col.k === "visibilita") { aggiornaRiepilogoVisibilita(); }
           });
@@ -1256,6 +1272,13 @@ async function mostra(s) {
         }
         campi.appendChild(wrap);
       });
+      if (s.id === "posa") {
+        const eurPosa = function(v){ return v===null||v===undefined||v==="" ? "—" : Number(v).toLocaleString("it-IT",{style:"currency",currency:"EUR"}); };
+        const statoIniziale = h("div",{className:"stato-salvataggio-v151"+(modificati.has(r.id)?" non-salvato":""), textContent: modificati.has(r.id)
+          ? "⚠ Modifiche non salvate: i valori a schermo non sono ancora nel database. Premi Salva e attendi la conferma verde."
+          : "Valori letti dal database: generico " + eurPosa(r.prezzo_posa_serramento) + " · finestra " + eurPosa(r.prezzo_posa_finestra) + " · portafinestra " + eurPosa(r.prezzo_posa_portafinestra) + " · tre ante " + eurPosa(r.prezzo_posa_tre_ante) + ". Se li modifichi, premi Salva."});
+        campi.appendChild(statoIniziale);
+      }
       scheda.appendChild(campi);
    const azioni = h("div",{className:"azioni-scheda"});
 
@@ -1275,11 +1298,21 @@ bs.addEventListener("click", async function () {
   const esito = await aggiornaRiga(s, r.id, upd, r);
   const error = esito.error;
 
-  scrivi(error ? "Errore: " + error.message : (esito.avviso ? "Salvato in parte: " + esito.avviso : "Salvato."), !error && !esito.avviso);
+  scrivi(error ? "Errore: " + error.message : (esito.avviso ? "Salvato in parte: " + esito.avviso : "Salvato nel database."), !error && !esito.avviso);
+  const statoPosa = scheda.querySelector(".stato-salvataggio-v151");
+  if (statoPosa) {
+    if (error) { statoPosa.className = "stato-salvataggio-v151 errore"; statoPosa.textContent = "✗ NON salvato nel database: " + error.message; }
+    else if (s.id === "posa") {
+      const salvata = esito.rigaSalvata || upd;
+      const eurPosa = function(v){ return v===null||v===undefined||v==="" ? "—" : Number(v).toLocaleString("it-IT",{style:"currency",currency:"EUR"}); };
+      statoPosa.className = "stato-salvataggio-v151";
+      statoPosa.textContent = "✓ Salvato nel database e riletto: generico " + eurPosa(salvata.prezzo_posa_serramento) + " · finestra " + eurPosa(salvata.prezzo_posa_finestra) + " · portafinestra " + eurPosa(salvata.prezzo_posa_portafinestra) + " · tre ante " + eurPosa(salvata.prezzo_posa_tre_ante) + ". Ora il configuratore può leggerli.";
+    }
+  }
 
   if (!error) {
 
-    Object.assign(r, upd); if(esito.nuovoId){r.id=esito.nuovoId;delete r._virtuale;selezionata=r.id;} modificati.delete(r.id); scheda.classList.remove("modificata"); aggiornaBottoni();
+    Object.assign(r, upd, esito.rigaSalvata || {}); if(esito.nuovoId){r.id=esito.nuovoId;delete r._virtuale;selezionata=r.id;} modificati.delete(r.id); scheda.classList.remove("modificata"); aggiornaBottoni();
 
     bs.textContent = "Salvato";
     bs.style.background = "#16a34a";
