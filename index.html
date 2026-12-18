@@ -902,7 +902,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=157" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=159" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1211,7 +1211,7 @@ body.modalita-privato .solo-privato-v126{display:block}
           </div>
         </div>
       </div>
-      <p class="nota-prezzo-colore-v146 nota-revisione-interna-v149" id="nota-prezzo-colore-v146">Prezzo bicolore v155: bianco/bianco = griglia Bianco; bianco interno/rivestito esterno = Bianco + 88,9% del sovrapprezzo Rivestito; interno rivestito con qualsiasi esterno, incluse due tinte rivestite diverse = griglia Rivestito. Fattore 88,9% modificabile in Admin → Posa Melgari e sconti. Validato Opera FI1 vetro doppio: 1000×1600 bianco/bianco 777,08 €, bianco/Umbragrau 868,24 €, Umbragrau/Umbragrau 879,52 €, Umbragrau/bianco 879,44 €; confronto 1000×1790 bianco/bianco 838,45 €, bianco/Umbragrau 936,46 €, Umbragrau/Umbragrau 948,73 €. Da validare ancora su altro modello e altro vetro prima di considerarlo definitivo per tutto il catalogo.</p>
+      <p class="nota-prezzo-colore-v146 nota-revisione-interna-v149" id="nota-prezzo-colore-v146">Prezzo bicolore v159, fattore per modello: bianco/bianco = griglia Bianco; bianco interno/rivestito esterno = Bianco + fattore del modello sul sovrapprezzo Rivestito (FI1 88,9%, FI2 81,9%, FI3 78,8%, PF1 79,2%, PF2 81,7%, PF3 77,3%, Fisso 85% provvisorio); interno rivestito con qualsiasi esterno, incluse due tinte rivestite diverse = griglia Rivestito piena. Fattori modificabili in Admin → Posa Melgari e sconti. Validati Opera vetro triplo: FI3 2100×1400 (1.670,11 / 1.882,99 / 1.940,27 / 1.940,08 €), PF1 800×2000 (902,88 / 1.001,15 / 1.026,94 / 1.026,94 €), PF2 1000×2000 (1.345,21 / 1.518,91 / 1.557,94 / 1.557,86 €), PF3 2000×2300 (2.607,98 / 2.902,11 / 2.988,66 / 2.988,51 €), nell’ordine bianco/bianco, bianco/Umbragrau, Umbragrau/Umbragrau, Umbragrau/bianco; interno rivestito ≈100% del sovrapprezzo in tutti i test. REVISIONE INTERNA: Fisso 85% resta provvisorio da validare; il file FI3 contiene tipologia Opera LIV-MD-FN2.1 “Finestra 2 ante ribalta”, quindi mapping FI3 da confermare.</p>
       <label for="vetro">Vetro</label>
       <select id="vetro">
         <option value="singolo">Vetro doppio (a singola camera)</option>
@@ -1447,7 +1447,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=157" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=159" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -4695,7 +4695,7 @@ async function calcolaPrezzo() {
     const prezzoBianco = Number(rigaBianco.prezzo);
     const prezzoRivestito = Number(rigaRivestito.prezzo);
     prezzoBase = Math.round((prezzoBianco +
-      (prezzoRivestito - prezzoBianco) * fattoreBicoloreV155() / 100) * 100) / 100;
+      (prezzoRivestito - prezzoBianco) * fattoreBicoloreV155(id) / 100) * 100) / 100;
     areaListinoMq = (rigaBianco.larghezza * rigaBianco.altezza) / 1000000;
     misuraEl.innerText = "";
   }
@@ -6042,20 +6042,62 @@ function finituraPrezzoV146() {
   const c = coloriV146();
   return (c.interno.codice === "rivestito" || c.esterno.codice === "rivestito") ? "rivestito" : "bianco";
 }
-function fattoreBicoloreV155() {
-  let valore = null;
+const FATTORI_BICOLORE_DEFAULT_V159 = { 11: 88.9, 12: 81.9, 20: 78.8, 13: 79.2, 18: 81.7, 19: 77.3, 22: 85 };
+function fattoriBicoloreV159() {
+  const fattori = Object.assign({}, FATTORI_BICOLORE_DEFAULT_V159);
+  let nota = "";
   try {
-    const nota = String((typeof impostazioniPosa !== "undefined" && impostazioniPosa && impostazioniPosa.nota) ||
+    nota = String((typeof impostazioniPosa !== "undefined" && impostazioniPosa && impostazioniPosa.nota) ||
       (window.impostazioniPosaV134 && window.impostazioniPosaV134.nota) || "");
-    const m = nota.match(/\[fattore_bicolore=([0-9]+(?:[.,][0-9]+)?)\]/i);
-    if (m) { valore = Number(m[1].replace(",", ".")); }
   } catch (e) {}
-  if (!isFinite(valore)) {
-    try { valore = Number(localStorage.getItem("melgari-fattore-bicolore-v155")); } catch (e) {}
+  // v159, senza SQL: [fattori_bicolore_v159=11:88,9;12:81,9;20:78,8;13:79,2;18:81,7;19:77,3;22:85]
+  // Il vecchio marker v158 viene ancora letto, ma i suoi 85% provvisori per
+  // FI3/PF1/PF2/PF3 non devono coprire i nuovi default validati Opera.
+  const estesoV159 = nota.match(/\[fattori_bicolore_v159=([^\]]+)\]/i);
+  const esteso = estesoV159 || nota.match(/\[fattori_bicolore=([^\]]+)\]/i);
+  if (esteso) {
+    esteso[1].split(";").forEach(function (parte) {
+      const m = parte.trim().match(/^(\d+)\s*:\s*([0-9]+(?:[.,][0-9]+)?)$/);
+      if (m) {
+        const idModello = Number(m[1]);
+        const valore = Number(m[2].replace(",", "."));
+        const vecchioProvvisorio = !estesoV159 && valore === 85 && [20, 13, 18, 19].indexOf(idModello) >= 0;
+        if (isFinite(valore) && !vecchioProvvisorio) { fattori[idModello] = Math.min(100, Math.max(0, valore)); }
+      }
+    });
+    return fattori;
   }
-  if (!isFinite(valore) || valore <= 0) { valore = 88.9; }
-  return Math.min(100, Math.max(0, valore));
+  // Compatibilita' v155: il vecchio fattore singolo resta il fattore FI1.
+  // FI2 e gli altri modelli usano i nuovi default validati/provvisori.
+  const singolo = nota.match(/\[fattore_bicolore=([0-9]+(?:[.,][0-9]+)?)\]/i);
+  if (singolo) {
+    const valore = Number(singolo[1].replace(",", "."));
+    if (isFinite(valore) && valore > 0) { fattori[11] = Math.min(100, Math.max(0, valore)); }
+    return fattori;
+  }
+  try {
+    const locali = JSON.parse(localStorage.getItem("melgari-fattori-bicolore-v159") || "null");
+    if (locali && typeof locali === "object") {
+      Object.keys(locali).forEach(function (id) {
+        const valore = Number(locali[id]);
+        if (isFinite(valore)) { fattori[Number(id)] = Math.min(100, Math.max(0, valore)); }
+      });
+      return fattori;
+    }
+    const localeSingolo = Number(localStorage.getItem("melgari-fattore-bicolore-v155"));
+    if (isFinite(localeSingolo) && localeSingolo > 0) {
+      fattori[11] = Math.min(100, Math.max(0, localeSingolo));
+    }
+  } catch (e) {}
+  return fattori;
 }
+function fattoreBicoloreV155(modelloId) {
+  const id = Number(modelloId || (typeof listinoId !== "undefined" ? listinoId : 11));
+  const fattori = fattoriBicoloreV159();
+  const valore = Number(fattori[id]);
+  return isFinite(valore) ? Math.min(100, Math.max(0, valore)) : 85;
+}
+window.fattoriBicoloreV159 = fattoriBicoloreV159;
 function regolaPrezzoColoreV155() {
   const c = coloriV146();
   if (c.interno.codice === "rivestito") { return "rivestito"; }
