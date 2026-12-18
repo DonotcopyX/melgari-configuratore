@@ -143,7 +143,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=156" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=157" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -801,7 +801,7 @@ function disegnaImporta(cont) {
 
 
 
-// ---------- Import commessa Opera v156 ----------
+// ---------- Import commessa Opera v156, mapping vetro v157 ----------
 // Legge l'XML prodotto dal filtro Muse in Opera e ne estrae SOLO una
 // whitelist commerciale: commessa, tipologie, misure, colori, vetro,
 // opzioni attive e prezzo di vendita. Costi, margini, costi orari,
@@ -912,17 +912,33 @@ function coloreOperaV156(componente, tipi) {
     daVerificare: !mappata.verificata };
 }
 function vetroOperaV156(componente) {
-  const nome = testoOperaV156(componente, "mat_name");
-  const descrizione = testoOperaV156(componente, "cmp_panes") || testoOperaV156(componente, "mat_description");
+  // v157: la composizione decide il numero di camere. Nome e descrizione Opera
+  // ripetono spesso lo stesso argon (es. "16 AG" + "16 WarmEdge Argon"):
+  // contarli insieme trasformava un vetro doppio in triplo.
+  const dettaglio = componente.querySelector("cmp_panes_details > pane_details");
+  const nome = dettaglio ? testoOperaV156(dettaglio, "mat_name") : testoOperaV156(componente, "mat_name");
+  const descrizione = testoOperaV156(componente, "cmp_panes") ||
+    (dettaglio ? testoOperaV156(dettaglio, "mat_description") : testoOperaV156(componente, "mat_description"));
+  const composizione = nome || descrizione;
   const testo = normalizzaOperaV156(nome + " " + descrizione);
+  const testoComposizione = normalizzaOperaV156(composizione);
+  // Conta gli intercalari solo nella composizione scelta: "33.1 / 16 AG / 33.1"
+  // = 1 camera (doppio); "33.1 / 15 AG / 4 / 15 AG / 33.1" = 2 camere (triplo).
+  const camere = (testoComposizione.match(/\b(?:AG|ARGON)\b/g) || []).length;
+  const nomeTriplo = /\bTRIPLO\b/.test(testo);
+  const nomeDoppio = /\bDOPPIO\b/.test(testo);
   let codice = "singolo", etichetta = "Vetro doppio (a singola camera)", daVerificare = false;
-  if (/ECLAZ/.test(testo)) { codice = "triplo_eclaz"; etichetta = "Vetro triplo ECLAZ"; }
+  if (/ECLAZ/.test(testo) && camere !== 1) { codice = "triplo_eclaz"; etichetta = "Vetro triplo ECLAZ"; }
+  else if (camere >= 2) { codice = "triplo"; etichetta = "Vetro triplo (a doppia camera)"; }
   else if (/SATINAT/.test(testo)) { codice = "doppio_satinato"; etichetta = "Vetro doppio satinato"; }
   else if (/ACUSTIC|STRATOPHONE/.test(testo)) { codice = "doppio_acustico"; etichetta = "Vetro doppio acustico"; }
-  else if ((testo.match(/\b(AG|ARGON)\b/g) || []).length >= 2 || /\bTRIPLO\b/.test(testo)) {
+  else if (camere === 0 && nomeTriplo && !nomeDoppio) {
     codice = "triplo"; etichetta = "Vetro triplo (a doppia camera)";
   } else if (!nome && !descrizione) { daVerificare = true; }
-  return { codice: codice, etichetta: etichetta, composizione: nome || descrizione, daVerificare: daVerificare };
+  if ((camere === 1 && nomeTriplo) || (camere >= 2 && nomeDoppio) || (/ECLAZ/.test(testo) && camere === 1)) {
+    daVerificare = true;
+  }
+  return { codice: codice, etichetta: etichetta, composizione: composizione, daVerificare: daVerificare };
 }
 function opzioniOperaV156(componente) {
   const opzioni = [];
@@ -980,7 +996,7 @@ function analizzaXmlOperaV156(testoXml, nomeFile) {
     if (!modelloId) { avvisi.push("Posizione " + posizione + ": modello Opera non riconosciuto, verifica prima di modificare il serramento."); }
     if (interno.daVerificare) { avvisi.push("Posizione " + posizione + ": tinta interna da verificare (" + (interno.opera.descrizione || interno.testo) + ")."); }
     if (esterno.daVerificare) { avvisi.push("Posizione " + posizione + ": tinta esterna da verificare (" + (esterno.opera.descrizione || esterno.testo) + ")."); }
-    if (vetro.daVerificare) { avvisi.push("Posizione " + posizione + ": vetro non indicato chiaramente, impostato doppio."); }
+    if (vetro.daVerificare) { avvisi.push("Posizione " + posizione + ": vetro da verificare: nome e composizione Opera non concordano o non sono chiari."); }
     if (prezzo === null) { avvisi.push("Posizione " + posizione + ": prezzo Opera assente, importato a 0 €."); }
     return {
       posizione: posizione,
@@ -1201,7 +1217,7 @@ function disegnaImportOperaV156(cont) {
           msg.textContent = "✓ Preventivo creato: " + esito.nome + " · " + esito.serramenti +
             " serramenti · id " + esito.id + (esito.verificato ? " · rilettura database verificata." : " · creato, rilettura di controllo non completata.");
           const link = h("a", { textContent: "Apri il configuratore per vederlo nei tuoi preventivi →" });
-          link.href = "index.html?v=156"; link.target = "_blank"; link.rel = "noopener noreferrer";
+          link.href = "index.html?v=157"; link.target = "_blank"; link.rel = "noopener noreferrer";
           msg.appendChild(document.createElement("br")); msg.appendChild(link);
           crea.textContent = "Preventivo creato";
         } catch (e) {
