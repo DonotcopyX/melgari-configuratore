@@ -827,6 +827,18 @@ body.modalita-privato .solo-privato-v126{display:block}
 .nota-revisione-interna-v149:empty{display:none}
 @media(max-width:760px){.barra-utente.fase-accesso-v149{padding:15px}.testa-fase-accesso-v149{align-items:flex-start}}
 
+/* v150: campioni colore senza fill blu: bordino azzurro, fondo chiaro, testo leggibile */
+.campione-tinta{position:relative;box-sizing:border-box;padding:8px 4px 7px;border:2px solid transparent;border-radius:14px;background:transparent;color:#1d2733}
+.campione-tinta:hover{background:#f2f8ff;color:#1d2733;border-color:#7db8ea}
+.campione-tinta:focus-visible{background:#f2f8ff;color:#1d2733;border-color:var(--blu);outline:3px solid rgba(0,102,204,.28);outline-offset:2px}
+.campione-tinta.selezionato{background:#eef6ff;color:#1d2733;border-color:var(--blu);box-shadow:0 0 0 2px rgba(0,102,204,.14)}
+.campione-tinta.selezionato:hover,.campione-tinta.selezionato:focus-visible{background:#e6f2ff;color:#1d2733}
+.campione-tinta.selezionato::after{content:"✓";position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--blu);color:#fff;font-size:13px;font-weight:900;line-height:20px;text-align:center}
+.campione-tinta:hover .nome-tinta,.campione-tinta:focus-visible .nome-tinta,.campione-tinta.selezionato .nome-tinta{color:#1d2733}
+.campione-tinta:hover .nome-originale-tinta,.campione-tinta:focus-visible .nome-originale-tinta,.campione-tinta.selezionato .nome-originale-tinta{color:#526273}
+.campione-tinta:hover img,.campione-tinta:hover .campione-colore,.campione-tinta:focus-visible img,.campione-tinta:focus-visible .campione-colore{border-color:#7db8ea;box-shadow:0 0 0 2px #fff,0 0 0 4px #b9d9f6}
+.campione-tinta.selezionato img,.campione-tinta.selezionato .campione-colore{border-color:var(--blu);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--blu)}
+
 </style>
 </head>
 
@@ -841,7 +853,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=149" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=150" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1386,7 +1398,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=149" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=150" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -6843,7 +6855,9 @@ function aggiornaSelezioneTinta(lato) {
   const idx = RIVESTIMENTI.findIndex(function (t) { return t.nome === coloriSceltiV147[lato].tinta; });
   if (menu && idx >= 0) { menu.selectedIndex = idx; }
   g.querySelectorAll(".campione-tinta").forEach(function (b) {
-    b.classList.toggle("selezionato", Number(b.dataset.indice) === idx);
+    const selezionato = Number(b.dataset.indice) === idx;
+    b.classList.toggle("selezionato", selezionato);
+    b.setAttribute("aria-pressed", selezionato ? "true" : "false");
   });
   filtraTinteV148(lato);
   if (et) {
