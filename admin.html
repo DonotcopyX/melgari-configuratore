@@ -143,7 +143,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </head>
 <body>
 
-<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=172" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
+<div class="in-alto" style="max-width:1440px;margin:0 auto 16px auto;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Gestione Configuratore Melgari</h1><span style="display:inline-block;padding:6px 12px;border:1px solid #ecd28a;background:#fff8e6;color:#6b4e00;border-radius:999px;font-size:13px;font-weight:700">Prezzi IVA esclusa</span><a href="index.html?v=173" style="display:inline-block;padding:10px 16px;background:#0066cc;color:white;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700">← Torna al configuratore</a></div>
 
 <div class="box" id="box-login">
   <h2>Accesso</h2>
@@ -1219,7 +1219,7 @@ function disegnaImportOperaV156(cont) {
           msg.textContent = "✓ Preventivo creato: " + esito.nome + " · " + esito.serramenti +
             " serramenti · id " + esito.id + (esito.verificato ? " · rilettura database verificata." : " · creato, rilettura di controllo non completata.");
           const link = h("a", { textContent: "Apri il configuratore per vederlo nei tuoi preventivi →" });
-          link.href = "index.html?v=172"; link.target = "_blank"; link.rel = "noopener noreferrer";
+          link.href = "index.html?v=173"; link.target = "_blank"; link.rel = "noopener noreferrer";
           msg.appendChild(document.createElement("br")); msg.appendChild(link);
           crea.textContent = "Preventivo creato";
         } catch (e) {
@@ -1350,11 +1350,11 @@ async function disegnaApprovazioni(cont){
 // ---------- Disegno di una sezione ----------
 function disegnaEditorCofidisV166(cont){
  cont.appendChild(h("p",{textContent:"Il cliente compila il modulo Cofidis originale e, con consenso esplicito, preme Invia a Melgari: il PDF compilato arriva come allegato a info@melgari.com tramite Supabase Edge Function + Resend. Da Vai al pagamento i dati passano solo tramite memoria locale del browser, mai nell’URL. Se il backend non è configurato, l’editor propone lo scaricamento del PDF senza fingere un invio riuscito."}));
- const a=h("a",{href:"cofidis-editor.html?v=172&admin=1",target:"_blank",rel:"noopener noreferrer",textContent:"Apri editor modulo Cofidis ↗"});
+ const a=h("a",{href:"cofidis-editor.html?v=173&admin=1",target:"_blank",rel:"noopener noreferrer",textContent:"Apri editor modulo Cofidis ↗"});
  a.style.cssText="display:inline-block;padding:13px 18px;border-radius:10px;background:#b0005a;color:#fff;font-weight:850;text-decoration:none";
  cont.appendChild(a);
  const box=h("div",{className:"nota-revisione-interna-v149"});
- box.innerHTML="<b>REVISIONE INTERNA · Attivazione invio Cofidis e documenti v172</b><ol style=\"margin:8px 0 0;padding-left:22px;line-height:1.55\"><li>Carica <b>index.html</b>, <b>admin.html</b> e <b>cofidis-editor.html</b> nella stessa cartella.</li><li>In Supabase SQL Editor esegui <b>invio-cofidis/supabase-invio-cofidis-v169.sql</b> (log senza PDF e senza dati personali in chiaro).</li><li>Aggiorna e ridistribuisci la Edge Function <b>invia-modulo-cofidis</b> con il codice v172, così riceve anche gli allegati documento.</li><li>In Edge Functions → Secrets imposta <b>RESEND_API_KEY</b> e <b>COFIDIS_DA</b> (mittente su dominio verificato Resend, es. configuratore@melgari.com). Facoltativi: <b>COFIDIS_A=info@melgari.com</b> e <b>COFIDIS_ORIGINI</b>. Se già presenti, la funzione riusa RESEND_API_KEY e NOTIFICA_BUSINESS_DA.</li><li>Deploya la funzione <b>invia-modulo-cofidis</b> dal pacchetto <b>invio-cofidis/</b> con verifica JWT disattivata per gli ospiti: <code>supabase functions deploy invia-modulo-cofidis --no-verify-jwt</code>.</li><li>Prova con dati fittizi: deve arrivare a info@melgari.com un’email con PDF allegato e riferimento invio; senza secrets/deploy il cliente deve vedere il fallback Scarica PDF.</li></ol><p>Verificare modulo, privacy e condizioni con Cofidis/amministrazione prima dell’uso ufficiale. Non inserire mai secrets nei file HTML/GitHub.</p>";
+ box.innerHTML="<b>REVISIONE INTERNA · Attivazione invio Cofidis, documenti e contabile bonifico v173</b><ol style=\"margin:8px 0 0;padding-left:22px;line-height:1.55\"><li>Carica <b>index.html</b>, <b>admin.html</b> e <b>cofidis-editor.html</b> nella stessa cartella.</li><li>In Supabase SQL Editor esegui <b>invio-cofidis/supabase-invio-cofidis-v169.sql</b> (log senza PDF e senza dati personali in chiaro).</li><li>Aggiorna e ridistribuisci la Edge Function <b>invia-modulo-cofidis</b> con il codice v173, così riceve anche gli allegati documento e la contabile del bonifico.</li><li>In Edge Functions → Secrets imposta <b>RESEND_API_KEY</b> e <b>COFIDIS_DA</b> (mittente su dominio verificato Resend, es. configuratore@melgari.com). Facoltativi: <b>COFIDIS_A=info@melgari.com</b> e <b>COFIDIS_ORIGINI</b>. Se già presenti, la funzione riusa RESEND_API_KEY e NOTIFICA_BUSINESS_DA.</li><li>Deploya la funzione <b>invia-modulo-cofidis</b> dal pacchetto <b>invio-cofidis/</b> con verifica JWT disattivata per gli ospiti: <code>supabase functions deploy invia-modulo-cofidis --no-verify-jwt</code>.</li><li>Prova con dati fittizi: deve arrivare a info@melgari.com un’email con PDF allegato e riferimento invio; senza secrets/deploy il cliente deve vedere il fallback Scarica PDF.</li></ol><p>Verificare modulo, privacy e condizioni con Cofidis/amministrazione prima dell’uso ufficiale. Non inserire mai secrets nei file HTML/GitHub.</p>";
  cont.appendChild(box);
 }
 async function mostra(s) {
@@ -1806,7 +1806,7 @@ async function mostra(s) {
         aggiornaBicolore();
         campi.appendChild(esempioBicolore);
 
-        const gruppoPagamentoV165=h("div",{className:"gruppo-posa"},[document.createTextNode("💳 Pagamento online — simulazione v165"),h("small",{textContent:"Sconto pagamento anticipato intero e IBAN bonifico mostrati nella pagina Vai al pagamento. Senza SQL: salvati nel campo Nota esistente di impostazioni_posa; copia locale di riserva. Mollie/PayPal restano placeholder non attivi finché non collegati."})]);
+        const gruppoPagamentoV165=h("div",{className:"gruppo-posa"},[document.createTextNode("💳 Pagamento online — v173"),h("small",{textContent:"Sconto pagamento anticipato intero e IBAN bonifico mostrati nella pagina Vai al pagamento. Senza SQL: salvati nel campo Nota esistente di impostazioni_posa; copia locale di riserva. Mollie/PayPal restano placeholder non attivi finché non collegati."})]);
         campi.appendChild(gruppoPagamentoV165);
         const notaPagamentoV165=String(r.nota||"");
         const matchScontoAnticipatoV165=notaPagamentoV165.match(/\[sconto_anticipato=([0-9]+(?:[.,][0-9]+)?)\]/i);
@@ -1821,9 +1821,11 @@ async function mostra(s) {
         const esempioPagamentoV165=h("div",{className:"sconto-esempio"});
         wrapScontoAnticipatoV165.appendChild(esempioPagamentoV165);campi.appendChild(wrapScontoAnticipatoV165);
         const wrapIbanV165=h("div",{className:"campo largo"});
-        wrapIbanV165.appendChild(h("label",{textContent:"IBAN bonifico Melgari (vuoto = placeholder in configuratore)"}));
+        wrapIbanV165.appendChild(h("label",{textContent:"IBAN bonifico Melgari (vuoto o non valido = copia istruzioni bloccata in configuratore)"}));
         const inputIbanV165=document.createElement("input");inputIbanV165.type="text";inputIbanV165.placeholder="IT.. .... .... .... .... .... ....";inputIbanV165.value=matchIbanV165?matchIbanV165[1].trim():"";
-        wrapIbanV165.appendChild(inputIbanV165);campi.appendChild(wrapIbanV165);
+        wrapIbanV165.appendChild(inputIbanV165);
+        const esitoIbanV173=h("small",{textContent:""});wrapIbanV165.appendChild(esitoIbanV173);
+        campi.appendChild(wrapIbanV165);
         const aggiornaPagamentoV165=function(){
           let v=parseFloat(String(inputScontoAnticipatoV165.value).replace(",","."));if(!isFinite(v))v=2;v=Math.min(100,Math.max(0,v));
           const eur=function(n){return n.toLocaleString("it-IT",{style:"currency",currency:"EUR"});};
@@ -1832,6 +1834,11 @@ async function mostra(s) {
             .replace(/\s*\[sconto_anticipato=[^\]]+\]/ig,"")
             .replace(/\s*\[iban_bonifico=[^\]]+\]/ig,"").trim();
           const ibanPulito=String(inputIbanV165.value||"").trim().replace(/[\[\]]/g,"");
+          const ibanNormV173=ibanPulito.toUpperCase().replace(/[^A-Z0-9]/g,"");
+          let ibanOkV173=/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(ibanNormV173)&&!(ibanNormV173.slice(0,2)==="IT"&&ibanNormV173.length!==27);
+          if(ibanOkV173){const riordV173=ibanNormV173.slice(4)+ibanNormV173.slice(0,4);let restoV173=0;for(const cV173 of riordV173){const nV173=(cV173>="0"&&cV173<="9")?cV173:String(cV173.charCodeAt(0)-55);for(const dV173 of nV173)restoV173=(restoV173*10+Number(dV173))%97;}ibanOkV173=restoV173===1;}
+          esitoIbanV173.textContent=!ibanPulito?"⚠ IBAN assente: in configuratore il pulsante Copia istruzioni bonifico resta bloccato.":(ibanOkV173?"✓ IBAN valido: il pulsante Copia istruzioni bonifico sarà attivo.":"⚠ IBAN non valido: controlla cifre e lettere; finché non è valido il pulsante Copia istruzioni resta bloccato.");
+          esitoIbanV173.style.color=ibanOkV173?"#137333":"#b3261e";
           r.nota=(notaBase?notaBase+" ":"")+"[sconto_anticipato="+String(v).replace(".",",")+"]"+(ibanPulito?" [iban_bonifico="+ibanPulito+"]":"");
           if(input.nota)input.nota.value=r.nota;
           try{localStorage.setItem("melgari-sconto-anticipato-v165",String(v));if(ibanPulito)localStorage.setItem("melgari-iban-bonifico-v165",ibanPulito);else localStorage.removeItem("melgari-iban-bonifico-v165");}catch(e){}
