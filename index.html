@@ -506,6 +506,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .scheda-preventivo.attivo .dettagli-preventivo{border-top:1px solid #dbeafe;padding-top:14px}
 .scheda-preventivo.attivo .dettagli-preventivo #btn-salva-dettagli-preventivo{grid-column:1/-1;width:100%}
 .scheda-preventivo.attivo .dettagli-preventivo .stato-salvataggio-dettagli{grid-column:1/-1}
+/* v153: selezione preventivo = apertura dettagli + serramenti */
+.scheda-preventivo.selezionabile-v153{cursor:pointer}
+.scheda-preventivo.selezionabile-v153:hover{border-color:#93c5fd;box-shadow:0 0 0 2px #dbeafe}
+.scheda-preventivo.selezionabile-v153:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.scheda-preventivo.appena-aperta-v153{animation:evidenzia-preventivo-v153 1.4s ease-out}
+@keyframes evidenzia-preventivo-v153{0%{box-shadow:0 0 0 5px #bfdbfe;background:#eff6ff}100%{box-shadow:0 0 0 2px #dbeafe;background:#fff}}
 .dettagli-preventivo label{font-size:13px;font-weight:700;margin:0}
 .dettagli-preventivo input,.dettagli-preventivo textarea{width:100%;box-sizing:border-box;margin-top:5px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:14px}
 .dettagli-preventivo .note-campo{grid-column:1/-1}
@@ -857,7 +863,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <p>Configura la tua finestra in 5 passi: scegli il modello, le misure, il colore e il vetro, aggiungi le opzioni e salvala nel preventivo.</p>
     <div class="azioni-testata">
       <a href="rilievo-misure.html" class="btn-rilievo">📐 Istruzioni per il rilievo misure</a>
-      <a href="admin.html?v=152" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
+      <a href="admin.html?v=153" class="btn-admin link-admin-v125" hidden target="_blank" rel="noopener noreferrer" title="Apri l’Admin Melgari in una nuova scheda">Admin</a>
     </div>
   </div>
 </header>
@@ -1250,7 +1256,7 @@ body.modalita-privato .solo-privato-v126{display:block}
     <div class="preventivi-testa">
       <div>
         <h3>I tuoi preventivi</h3>
-        <p>Ogni preventivo è separato. Quello attivo, nel bordino blu, contiene nome, cliente e note modificabili; gli altri sono compatti: premi Apri per modificarli.</p>
+        <p>Ogni preventivo è separato. Tocca una scheda o premi Apri: si aprono dettagli e serramenti di quel preventivo. Quello attivo, nel bordino blu, contiene nome, cliente e note modificabili. Con Nuovo preventivo torni subito a Modello → Misure.</p>
       </div>
       <button type="button" id="btn-nuovo-preventivo">＋ Nuovo preventivo</button>
     </div>
@@ -1402,7 +1408,7 @@ body.modalita-privato .solo-privato-v126{display:block}
   <span id="testo-undo-v125"></span>
   <button type="button" id="btn-undo-v125">Annulla</button>
 </div>
-<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=152" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
+<footer class="footer-discreto">Melgari Serramenti · <a href="admin.html?v=153" class="link-admin-v125" hidden target="_blank" rel="noopener noreferrer">Admin · Area riservata</a></footer>
 <!-- Fogli di stampa del progetto (visibili solo in stampa) -->
 <div id="area-stampa"></div>
 
@@ -8420,8 +8426,7 @@ function mostraPreventiviProfilo(attivo) {
     riga.appendChild(dati); riga.appendChild(destra);
     riga.addEventListener("click", async function (evento) {
       evento.preventDefault();
-      if (preventivo !== preventivoAttivo) { await apriPreventivo(preventivo); }
-      vaiAllaSezionePreventivo("sezione-cantiere");
+      await apriPreventivo(preventivo);
     });
     lista.appendChild(riga);
   });
@@ -8536,8 +8541,10 @@ function mostraPreventivi() {
       return b;
     }
     if (!(segnapostoVuoto && preventivo === attivo)) {
-      const apri = bottone(preventivo === attivo ? "Aperto" : "Apri", "btn-secondario-pagina", apriPreventivo);
-      if (preventivo === attivo) { apri.disabled = true; }
+      const apri = bottone(preventivo === attivo ? "Aperto · dettagli e serramenti ↓" : "Apri dettagli e serramenti", "btn-secondario-pagina", apriPreventivo);
+      apri.title = preventivo === attivo
+        ? "Vai ai dettagli e ai serramenti del preventivo attivo"
+        : "Seleziona questo preventivo e apri dettagli e serramenti";
     }
     // v140/v152: niente Duplica/Elimina sul segnaposto vuoto; Rinomina rimossa, nome nel campo card attiva
     // non salvato: non c'e' nulla in archivio da rinominare,
@@ -8564,6 +8571,28 @@ function mostraPreventivi() {
     }
     if (preventivo === attivo && dettagli) { scheda.appendChild(dettagli); }
     scheda.appendChild(azioni);
+    // v153: tutta la scheda seleziona/apre il preventivo. I controlli
+    // interni (campi v152 e pulsanti Duplica/Elimina/Salva) restano
+    // indipendenti e non fanno partire la selezione.
+    scheda.dataset.preventivoV153 = String(indice);
+    if (preventivo !== attivo) {
+      scheda.classList.add("selezionabile-v153");
+      scheda.tabIndex = 0;
+      scheda.setAttribute("role", "button");
+      scheda.setAttribute("aria-label", "Apri preventivo " + nomePreventivoVisualizzatoV140(preventivo) + ": dettagli e serramenti");
+      scheda.title = "Apri dettagli e serramenti di questo preventivo";
+    }
+    scheda.addEventListener("click", function (evento) {
+      if (evento.target.closest("button, input, textarea, select, a, label, fieldset")) { return; }
+      apriPreventivo(preventivo);
+    });
+    scheda.addEventListener("keydown", function (evento) {
+      if (preventivo === preventivoAttivo || evento.target !== scheda) { return; }
+      if (evento.key === "Enter" || evento.key === " ") {
+        evento.preventDefault();
+        apriPreventivo(preventivo);
+      }
+    });
     lista.appendChild(scheda);
   });
   aggiornaBarraPreventivo(attivo);
@@ -8579,31 +8608,99 @@ async function attivaPreventivo(preventivo) {
   mostraCantiere();
   if (document.getElementById("pagina-riepilogo").style.display !== "none") { disegnaRiepilogo(); }
 }
-async function apriPreventivo(preventivo) {
-  if (!preventivo || preventivo === preventivoAttivo) { return; }
-  const salvato = await salvaCantiere();
-  if (utenteCorrente && !salvato) {
-    messaggioUtente("Non sono riuscito a salvare il preventivo attivo: non cambio preventivo per non perdere modifiche.", true);
-    return;
+// v153: prima di cambiare preventivo salva anche nome/cliente/note
+// digitati nella card blu e non ancora confermati. Se il salvataggio
+// account non e' confermato (o email Business non valida) non si
+// cambia preventivo: meglio restare qui che perdere i dettagli.
+async function salvaPreventivoCorrentePrimaCambioV153() {
+  if (typeof modificheDettagliNonSalvate !== "undefined" && modificheDettagliNonSalvate) {
+    await salvaDettagliPreventivo();
+    if (!utenteCorrente || preventivoVuotoNonSalvatoV137(preventivoAttivo)) {
+      modificheDettagliNonSalvate = false;
+      return true;
+    }
+    if (modificheDettagliNonSalvate) { return false; }
+    return true;
   }
-  await attivaPreventivo(preventivo);
-  messaggioUtente("Preventivo aperto: " + nomePreventivoVisualizzatoV140(preventivo) + ".");
+  if (!utenteCorrente) {
+    if (typeof salvaBozzaOspiteV125 === "function") { salvaBozzaOspiteV125(); }
+    return true;
+  }
+  return salvaCantiere();
+}
+function evidenziaPreventivoApertoV153() {
+  const card = document.querySelector("#lista-preventivi .scheda-preventivo.attivo");
+  if (!card) { return; }
+  card.classList.remove("appena-aperta-v153");
+  void card.offsetWidth;
+  card.classList.add("appena-aperta-v153");
+  setTimeout(function () { card.classList.remove("appena-aperta-v153"); }, 1500);
+}
+async function apriPreventivo(preventivo) {
+  if (!preventivo) { return false; }
+  if (preventivo !== preventivoAttivo) {
+    const salvato = await salvaPreventivoCorrentePrimaCambioV153();
+    if (!salvato) {
+      messaggioUtente("Non sono riuscito a salvare il preventivo attivo: non cambio preventivo per non perdere modifiche. Controlla i dettagli nella card blu e riprova.", true);
+      vaiAllaSezionePreventivo("preventivi-multipli");
+      return false;
+    }
+    await attivaPreventivo(preventivo);
+  } else {
+    // Gia' attivo: selezione = riapri in vista dettagli + serramenti.
+    mostraCantiere();
+  }
+  // Dettagli nella card blu e serramenti subito sotto: ancora alla
+  // lista preventivi, non alla sola sezione generica.
+  vaiAllaSezionePreventivo("preventivi-multipli");
+  evidenziaPreventivoApertoV153();
+  messaggioUtente("Preventivo aperto: " + nomePreventivoVisualizzatoV140(preventivo) +
+    " — dettagli nella card blu, serramenti qui sotto.");
+  return true;
+}
+function tornaAlConfiguratoreNuovoPreventivoV153() {
+  if (typeof applicaCategoria === "function") { applicaCategoria("serramenti", false); }
+  uscitaDallaModificaSePresente();
+  const nomeSerramento = document.getElementById("nome-serramento");
+  if (nomeSerramento) { nomeSerramento.value = ""; }
+  const erroreNome = document.getElementById("errore-nome");
+  if (erroreNome) { erroreNome.style.display = "none"; }
+  if (window.stepConfermatiV126) { window.stepConfermatiV126.clear(); }
+  if (window.nascondiBarraPrezzo) { window.nascondiBarraPrezzo(); }
+  // Step 1 Modello senza scroll automatico di vaiStep: poi scroll
+  // esplicito allo stepper/configuratore, fuori dalla lista preventivi.
+  vaiStep(1, { senzaScroll: true });
+  const stepper = document.getElementById("stepper-configuratore");
+  const configuratore = document.getElementById("configuratore-serramenti");
+  const destinazione = stepper || configuratore;
+  if (window.history && history.replaceState) {
+    history.replaceState(null, "", "#configuratore-serramenti");
+  }
+  if (destinazione) {
+    const y = destinazione.getBoundingClientRect().top + window.scrollY - 12;
+    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+  }
+  const modello = document.getElementById("modello");
+  setTimeout(function () {
+    if (modello) { modello.focus({ preventScroll: true }); }
+  }, 350);
 }
 async function nuovoPreventivo() {
   if (preventivoVuotoNonSalvatoV137(preventivoAttivo)) {
-    messaggioUtente("Hai già un nuovo preventivo da iniziare aperto: aggiungi un serramento per cominciarlo, non serve crearne un altro vuoto.");
-    const nomeVuoto = document.getElementById("preventivo-nome");
-    if (nomeVuoto) { nomeVuoto.focus(); nomeVuoto.select(); }
+    messaggioUtente("Nuovo preventivo da iniziare: parti da Modello, poi Misure.");
+    tornaAlConfiguratoreNuovoPreventivoV153();
     return;
   }
   if (!puoCrearePreventivo()) {
     messaggioUtente(messaggioLimitePreventivi(), true);
     mostraPreventivi();
+    vaiAllaSezionePreventivo("preventivi-multipli");
     return;
   }
-  const salvato = await salvaCantiere();
-  if (utenteCorrente && !salvato) {
+  const salvato = await salvaPreventivoCorrentePrimaCambioV153();
+  if (!salvato) {
     messaggioUtente("Non sono riuscito a salvare il preventivo attivo: riprova prima di crearne un altro.", true);
+    vaiAllaSezionePreventivo("preventivi-multipli");
     return;
   }
   uscitaDallaModificaSePresente();
@@ -8615,8 +8712,8 @@ async function nuovoPreventivo() {
   await attivaPreventivo(nuovo);
   if (utenteCorrente) { await salvaCantiere(); }
   mostraCantiere();
-  const nomeEl = document.getElementById("preventivo-nome");
-  if (nomeEl) { nomeEl.focus(); nomeEl.select(); }
+  messaggioUtente("Nuovo preventivo pronto: parti da Modello, poi Misure.");
+  tornaAlConfiguratoreNuovoPreventivoV153();
 }
 async function duplicaPreventivo(preventivo) {
   if (!puoCrearePreventivo()) {
@@ -8624,8 +8721,8 @@ async function duplicaPreventivo(preventivo) {
     mostraPreventivi();
     return;
   }
-  const salvato = await salvaCantiere();
-  if (utenteCorrente && !salvato) {
+  const salvato = await salvaPreventivoCorrentePrimaCambioV153();
+  if (!salvato) {
     messaggioUtente("Non sono riuscito a salvare il preventivo attivo: riprova prima di duplicare.", true);
     return;
   }
